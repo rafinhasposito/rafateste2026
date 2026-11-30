@@ -1,0 +1,224 @@
+/* ============================================================================
+   PROTOCOLO SOLAR — MODO PAPEL A4 (PREVISUALIZAÇÃO + IMPRESSÃO / SALVAR PDF)
+   ISO A4: 210mm × 297mm · Editorial & Econômico (Tinta Branca)
+   ============================================================================ */
+
+/* Portal oculto na tela; exibido exclusivamente no diálogo de impressão / PDF */
+#solar-a4-print-root {
+  display: none;
+}
+
+/* Container do documento A4 */
+.ps-a4-doc {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0b1a33;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.ps-a4-doc *,
+.ps-a4-doc *::before,
+.ps-a4-doc *::after {
+  box-sizing: border-box;
+}
+
+.ps-a4-serif {
+  font-family: "Marcellus", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.ps-a4-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cada folha A4 individual */
+.ps-a4-page {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 13mm 14mm 14mm;
+  background: #fffdf9;
+  color: #0b1a33;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5mm;
+}
+
+/* Visual de folha de papel real na mesa do Visualizador A4 (somente tela) */
+.ps-a4-desk .ps-a4-page {
+  margin: 0 auto 24px;
+  border-radius: 3px;
+  box-shadow:
+    0 24px 60px -16px rgba(4, 10, 22, 0.42),
+    0 2px 6px rgba(4, 10, 22, 0.14);
+  overflow: visible;
+}
+
+.ps-a4-desk .ps-a4-page:last-child {
+  margin-bottom: 0;
+}
+
+.ps-a4-page-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5mm;
+}
+
+/* Cabeçalho corrente (Páginas 2+) */
+.ps-a4-running-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8mm;
+  padding-bottom: 2.6mm;
+  border-bottom: 0.35mm solid rgba(11, 26, 51, 0.14);
+  font-size: 7.5pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #5b708e;
+}
+
+/* Rodapé corrente (Todas as páginas) */
+.ps-a4-running-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-top: 2.6mm;
+  border-top: 0.3mm solid rgba(11, 26, 51, 0.14);
+  font-size: 7.2pt;
+  letter-spacing: 0.08em;
+  color: #5b708e;
+}
+
+/* Blocos que nunca devem quebrar ao meio na impressão */
+.ps-a4-avoid {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Cards internos da folha */
+.ps-a4-card {
+  border-radius: 3mm;
+  border: 0.32mm solid rgba(11, 26, 51, 0.12);
+  background: #ffffff;
+  padding: 3.8mm 4.2mm;
+}
+
+.ps-a4-card-warm {
+  border-radius: 3mm;
+  border: 0.35mm solid rgba(201, 140, 26, 0.36);
+  background: #fdf8ec;
+  padding: 3.8mm 4.2mm;
+}
+
+.ps-a4-card-soft {
+  border-radius: 3mm;
+  border: 0.3mm solid rgba(11, 26, 51, 0.09);
+  background: #f6f3ee;
+  padding: 3.6mm 4mm;
+}
+
+/* Modo Papel Econômico (fundo 100% branco, tinta reduzida para impressora doméstica) */
+.ps-a4-economico .ps-a4-page {
+  background: #ffffff !important;
+}
+
+.ps-a4-economico .ps-a4-hero-dark,
+.ps-a4-economico .ps-a4-mantra-dark,
+.ps-a4-economico .ps-a4-contrast-dark,
+.ps-a4-economico .ps-a4-shield-dark {
+  background: #ffffff !important;
+  color: #0b1a33 !important;
+  border: 0.45mm solid #0b1a33 !important;
+}
+
+.ps-a4-economico .ps-a4-hero-dark *,
+.ps-a4-economico .ps-a4-mantra-dark *,
+.ps-a4-economico .ps-a4-contrast-dark *,
+.ps-a4-economico .ps-a4-shield-dark * {
+  color: #0b1a33 !important;
+}
+
+.ps-a4-economico .ps-a4-card-warm,
+.ps-a4-economico .ps-a4-card-soft {
+  background: #ffffff !important;
+  border-color: rgba(11, 26, 51, 0.22) !important;
+}
+
+/* Escala responsiva da folha A4 na tela (mobile e telas menores que 210mm) */
+.ps-a4-scale-frame {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media screen and (max-width: 860px) {
+  .ps-a4-desk {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .ps-a4-scale-inner {
+    transform-origin: top center;
+  }
+}
+
+/* ============================================================================
+   REGRAS OFICIAIS @media print — IMPRESSÃO FÍSICA & SALVAR COMO PDF (A4)
+   ============================================================================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0b1a33 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    overflow: visible !important;
+  }
+
+  /* Esconde toda a aplicação interativa quando o portal A4 está ativo */
+  body.ps-has-a4-print > #root {
+    display: none !important;
+  }
+
+  body.ps-has-a4-print > #solar-a4-print-root {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .ps-a4-page {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .ps-a4-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
