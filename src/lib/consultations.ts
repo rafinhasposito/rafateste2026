@@ -10,7 +10,8 @@ import {
 export const enrichResultForTier = (
   baseResult: Record<string, any>,
   tier: ConsultationUnlockTier,
-  targetHouse: number
+  targetHouse: number,
+  unlockedHousesOverride?: number[]
 ): Record<string, any> => {
   if (tier === "full_map") {
     return {
@@ -21,11 +22,19 @@ export const enrichResultForTier = (
       unlocked_focuses: buildFullMapUnlockedFocuses(),
     };
   }
+  const housesList =
+    Array.isArray(unlockedHousesOverride) && unlockedHousesOverride.length > 0
+      ? Array.from(new Set([targetHouse, ...unlockedHousesOverride]))
+      : [targetHouse];
+  let focusesMap = baseResult.unlocked_focuses || {};
+  for (const hNum of housesList) {
+    focusesMap = buildHouseAllFocuses(focusesMap, hNum);
+  }
   return {
     ...baseResult,
     all_focuses_unlocked: true,
-    unlocked_houses_list: [targetHouse],
-    unlocked_focuses: buildHouseAllFocuses(baseResult.unlocked_focuses, targetHouse),
+    unlocked_houses_list: housesList,
+    unlocked_focuses: focusesMap,
   };
 };
 

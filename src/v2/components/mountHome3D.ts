@@ -5,7 +5,12 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 export interface Home3DCallbacks {
   onOpenHouse: (houseId: number) => void;
   onOpenFreeAudit: () => void;
-  onBuyPackage: (pkg: "single" | "3" | "full") => void;
+  onBuyPackage: (pkg: "single" | "3" | "full", houseId?: number) => void;
+  onBuilderChange?: (pkg: "single" | "3" | "full", houseId: number) => void;
+  getCreditsTierOverride?: (
+    pkg: "single" | "3" | "full",
+    houseId: number
+  ) => { creditPill: string; savePill: string; title: string; cta: string } | null;
 }
 
 export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): () => void {
@@ -1521,7 +1526,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
 
     tierBuyBtn.addEventListener("click", () => {
       const mapped = pkgMode === "single" ? "single" : pkgMode === "full12" ? "full" : "3";
-      callbacks.onBuyPackage(mapped);
+      callbacks.onBuyPackage(mapped, selectedHouseId || 1);
     });
 
     function renderBuilder(animateText = false) {
@@ -1580,10 +1585,12 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       });
 
       // 4. Crisp copy + blur-masked bullet swap
-      tierCreditPill.textContent = t.creditPill;
-      tierSavePill.textContent = t.savePill;
-      tierTitle.textContent = t.title;
-      tierBuyBtn.textContent = t.cta;
+      const mappedPkg = pkgMode === "single" ? "single" : pkgMode === "full12" ? "full" : "3";
+      const override = callbacks.getCreditsTierOverride?.(mappedPkg, selectedHouseId || 1);
+      tierCreditPill.textContent = override ? override.creditPill : t.creditPill;
+      tierSavePill.textContent = override ? override.savePill : t.savePill;
+      tierTitle.textContent = override ? override.title : t.title;
+      tierBuyBtn.textContent = override ? override.cta : t.cta;
 
       clearTimeout(tierBulletTimer);
       const paintBullets = () => {
@@ -1605,6 +1612,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
         pickedHouseText.textContent = `Casa destacada: Casa ${h.code} · ${h.title}`;
         pickedHousePill.classList.add("show");
       }
+      callbacks.onBuilderChange?.(mappedPkg, selectedHouseId || 1);
     }
 
     function addHouseToBuilder(houseId) {

@@ -17,6 +17,7 @@ import { SolarLoadingOrb, useSolarScrollReveal } from "../components/SolarMotion
 import "../v2.css";
 
 type ConsultMode = "city" | "house" | "intent";
+type ConsultScope = "single" | "combo3" | "full_map";
 
 const INTENTIONS = [
   { id: "dinheiro", label: "Dinheiro & Caixa Forte", sub: "Prosperidade, receita e valorização", houseId: 2, icon: "✦" },
@@ -33,16 +34,28 @@ export default function ConsultV2() {
   const { user, profile, refreshProfile } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { getCost } = usePricing();
+  const houseCost = getCost("cost_house_1", 1);
   const fullMapCost = getCost("cost_full_map", 7);
+  const combo3Cost = houseCost * 3;
 
   const initialMode = (searchParams.get("mode") as ConsultMode) || "house";
   const initialHouse = Number(searchParams.get("house")) || 2;
+  const rawTierParam = searchParams.get("tier") || "";
 
   const [mode, setMode] = useState<ConsultMode>(["city", "house", "intent"].includes(initialMode) ? initialMode : "house");
-  const [unlockTier, setUnlockTier] = useState<ConsultationUnlockTier>(() =>
-    (profile?.credits ?? 0) >= 7 ? "full_map" : "single"
-  );
+  const [consultScope, setConsultScope] = useState<ConsultScope>(() => {
+    if (rawTierParam === "combo3" || rawTierParam === "3") return "combo3";
+    if (rawTierParam === "full_map" || rawTierParam === "full") return "full_map";
+    if (rawTierParam === "single") return "single";
+    return (profile?.credits ?? 0) >= 7 ? "full_map" : "single";
+  });
   const [selectedHouse, setSelectedHouse] = useState<number>(Math.min(12, Math.max(1, initialHouse)));
+  const [extraComboHouses, setExtraComboHouses] = useState<number[]>(() => {
+    const base = Math.min(12, Math.max(1, initialHouse));
+    const prev = base === 1 ? 12 : base - 1;
+    const next = base === 12 ? 1 : base + 1;
+    return [prev, next];
+  });
   const [selectedIntent, setSelectedIntent] = useState<string>("dinheiro");
 
   const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || profile?.display_name || "");
@@ -61,7 +74,11 @@ export default function ConsultV2() {
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
   const envUrls = useMemo(() => HOUSES_V2.map((h) => getEnvelopeDataUrl(h)), []);
-  const activeHouseObj = getHouseV2(selectedHouse);
+  const desiredHouse =
+    mode === "intent"
+      ? INTENTIONS.find((i) => i.id === selectedIntent)?.houseId || 2
+      : selectedHouse;
+  const activeHouseObj = getHouseV2(desiredHouse);
   const availableCredits = profile?.credits ?? 0;
   const rootRef = useRef<HTMLDivElement>(null);
   useSolarScrollReveal(rootRef);
@@ -108,10 +125,6 @@ export default function ConsultV2() {
 
     const cleanName = name.trim() || "Viajante";
     const safeTime = normalizeBirthTime(noTime ? "12:00" : birthTime || "12:00") || "12:00";
-    const desiredHouse =
-      mode === "intent"
-        ? INTENTIONS.find((i) => i.id === selectedIntent)?.houseId || 2
-        : selectedHouse;
 
     try {
       sessionStorage.setItem("ps_natal_name", cleanName);
@@ -121,16 +134,25 @@ export default function ConsultV2() {
       sessionStorage.setItem("ps_natal_unknown_time", noTime ? "1" : "0");
     } catch { /* ignore */ }
 
-    const requiredCredits = unlockTier === "full_map" ? fullMapCost : 1;
+    const effectiveTier: ConsultationUnlockTier = consultScope === "full_map" ? "full_map" : "single";
+    const comboCandidates = [
+      ...extraComboHouses.filter((h) => h !== desiredHouse),
+      desiredHouse === 1 ? 12 : desiredHouse - 1,
+      desiredHouse === 12 ? 1 : desiredHouse + 1,
+      desiredHouse === 10 ? 2 : 10,
+    ].filter((h, i, arr) => h !== desiredHouse && arr.indexOf(h) === i);
+    const selectedThreeHouses = [desiredHouse, comboCandidates[0], comboCandidates[1]].sort((a, b) => a - b);
+    const requiredCredits =
+      consultScope === "full_map" ? fullMapCost : consultScope === "combo3" ? combo3Cost : houseCost;
 
     // Gate real: consulta do futuro exige conta + crédito (ou admin)
     if (!user) {
-      navigate(`/entrar?returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}`)}`);
+      navigate(`/entrar?returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}&tier=${consultScope}`)}`);
       return;
     }
     if (!isAdmin && availableCredits < requiredCredits) {
-      const pkg = unlockTier === "full_map" ? "full" : "single";
-      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}`)}`);
+      const pkg = consultScope === "full_map" ? "full" : consultScope === "combo3" ? "3" : "single";
+      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}&tier=${consultScope}`)}`);
       return;
     }
 
@@ -188,6 +210,15 @@ export default function ConsultV2() {
           }
         } catch { /* non-fatal */ }
 
+        const cityThreeHouses = Array.from(
+          new Set([
+            houseNum,
+            ...selectedThreeHouses.filter((h) => h !== houseNum),
+            houseNum === 12 ? 1 : houseNum + 1,
+            houseNum === 1 ? 12 : houseNum - 1,
+          ])
+        ).slice(0, 3);
+
         const payload = enrichResultForTier(
           {
             results: allResults,
@@ -198,12 +229,13 @@ export default function ConsultV2() {
             sun_sign: auditData?.sun_sign || null,
             ascendant: auditData?.ascendant || null
           },
-          unlockTier,
-          houseNum
+          effectiveTier,
+          houseNum,
+          consultScope === "combo3" ? cityThreeHouses : undefined
         );
 
         let consultationId: string | undefined;
-        if (!isAdmin && unlockTier === "single") {
+        if (!isAdmin && consultScope === "single") {
           consultationId =
             (await chargeAndSaveConsultationV1({
               id: crypto.randomUUID(),
@@ -225,9 +257,11 @@ export default function ConsultV2() {
             currentCredits: availableCredits,
             isAdmin,
             description:
-              unlockTier === "full_map"
+              consultScope === "full_map"
                 ? `Mapa Completo (12 Casas) — ${cityDisplay} em ${targetYear}`
-                : `Consulta por Cidade — ${cityDisplay} em ${targetYear}`,
+                : consultScope === "combo3"
+                  ? `Combo 3 Casas (${cityThreeHouses.join(", ")}) — ${cityDisplay} em ${targetYear}`
+                  : `Consulta por Cidade — ${cityDisplay} em ${targetYear}`,
             amount: requiredCredits
           });
           if (!charge.ok) throw new Error("Créditos insuficientes para esta consulta.");
@@ -244,8 +278,13 @@ export default function ConsultV2() {
               goal: houseNum,
               origin: cityDisplay,
               result: payload,
-              houses_unlocked: unlockTier === "full_map" ? 12 : 1,
-              unlocked_houses: unlockTier === "full_map" ? ALL_TWELVE_HOUSES : [houseNum]
+              houses_unlocked: consultScope === "full_map" ? 12 : consultScope === "combo3" ? 3 : 1,
+              unlocked_houses:
+                consultScope === "full_map"
+                  ? ALL_TWELVE_HOUSES
+                  : consultScope === "combo3"
+                    ? cityThreeHouses
+                    : [houseNum]
             })) ?? undefined;
           await refreshProfile();
         }
@@ -288,12 +327,13 @@ export default function ConsultV2() {
           sun_sign: data?.sun_sign || null,
           ascendant: data?.ascendant || null
         },
-        unlockTier,
-        desiredHouse
+        effectiveTier,
+        desiredHouse,
+        consultScope === "combo3" ? selectedThreeHouses : undefined
       );
 
       let consultationId: string | undefined;
-      if (!isAdmin && unlockTier === "single") {
+      if (!isAdmin && consultScope === "single") {
         consultationId =
           (await chargeAndSaveConsultationV1({
             id: crypto.randomUUID(),
@@ -315,9 +355,11 @@ export default function ConsultV2() {
           currentCredits: availableCredits,
           isAdmin,
           description:
-            unlockTier === "full_map"
+            consultScope === "full_map"
               ? `Mapa Completo (12 Casas) — Casa ${desiredHouse} em ${targetYear}`
-              : `Consulta Solar — Casa ${desiredHouse} em ${targetYear}`,
+              : consultScope === "combo3"
+                ? `Combo 3 Casas (${selectedThreeHouses.join(", ")}) em ${targetYear}`
+                : `Consulta Solar — Casa ${desiredHouse} em ${targetYear}`,
           amount: requiredCredits
         });
         if (!charge.ok) throw new Error("Créditos insuficientes para esta consulta.");
@@ -334,8 +376,13 @@ export default function ConsultV2() {
             goal: desiredHouse,
             intent: mode === "intent" ? selectedIntent : null,
             result: payload,
-            houses_unlocked: unlockTier === "full_map" ? 12 : 1,
-            unlocked_houses: unlockTier === "full_map" ? ALL_TWELVE_HOUSES : [desiredHouse]
+            houses_unlocked: consultScope === "full_map" ? 12 : consultScope === "combo3" ? 3 : 1,
+            unlocked_houses:
+              consultScope === "full_map"
+                ? ALL_TWELVE_HOUSES
+                : consultScope === "combo3"
+                  ? selectedThreeHouses
+                  : [desiredHouse]
           })) ?? undefined;
         await refreshProfile();
       }
@@ -636,42 +683,98 @@ export default function ConsultV2() {
 
             <div style={{ marginTop: 18, padding: 14, borderRadius: 16, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
               <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)", marginBottom: 8 }}>
-                3. Alcance da leitura
+                3. Alcance da leitura {user && !isAdmin && `· seu saldo: ${availableCredits} cr.`}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 8 }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 8 }}>
                 <button
                   type="button"
-                  onClick={() => setUnlockTier("single")}
+                  onClick={() => setConsultScope("single")}
                   style={{
                     padding: "11px 14px",
                     borderRadius: 12,
-                    border: unlockTier === "single" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                    background: unlockTier === "single" ? "#101622" : "#FFFFFF",
-                    color: unlockTier === "single" ? "#FFF8E6" : "#101622",
+                    border: consultScope === "single" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                    background: consultScope === "single" ? "#101622" : "#FFFFFF",
+                    color: consultScope === "single" ? "#FFF8E6" : "#101622",
                     textAlign: "left",
                     cursor: "pointer"
                   }}
                 >
-                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>1 Casa Completa (1 crédito)</div>
-                  <div style={{ fontSize: 12, opacity: 0.75 }}>8 Áreas abertas + cidades da Casa escolhida</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>1 Casa ({houseCost} cr.)</div>
+                  <div style={{ fontSize: 12, opacity: 0.75 }}>8 Áreas abertas + cidades da Casa</div>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setUnlockTier("full_map")}
+                  onClick={() => setConsultScope("combo3")}
                   style={{
                     padding: "11px 14px",
                     borderRadius: 12,
-                    border: unlockTier === "full_map" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                    background: unlockTier === "full_map" ? "#101622" : "#FFFFFF",
-                    color: unlockTier === "full_map" ? "#FFF8E6" : "#101622",
+                    border: consultScope === "combo3" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                    background: consultScope === "combo3" ? "#101622" : "#FFFFFF",
+                    color: consultScope === "combo3" ? "#FFF8E6" : "#101622",
                     textAlign: "left",
                     cursor: "pointer"
                   }}
                 >
-                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>Mapa Completo 12 Casas ({fullMapCost} créditos)</div>
-                  <div style={{ fontSize: 12, opacity: 0.75 }}>Todas as 12 Casas + todos os 8 Focos abertos</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>3 Casas ({combo3Cost} cr.)</div>
+                  <div style={{ fontSize: 12, opacity: 0.75 }}>Compare 3 Casas no mesmo mapa</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConsultScope("full_map")}
+                  style={{
+                    padding: "11px 14px",
+                    borderRadius: 12,
+                    border: consultScope === "full_map" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                    background: consultScope === "full_map" ? "#101622" : "#FFFFFF",
+                    color: consultScope === "full_map" ? "#FFF8E6" : "#101622",
+                    textAlign: "left",
+                    cursor: "pointer"
+                  }}
+                >
+                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>Mapa 12 Casas ({fullMapCost} cr.)</div>
+                  <div style={{ fontSize: 12, opacity: 0.75 }}>Todas as 12 Casas + 8 Focos abertos</div>
                 </button>
               </div>
+
+              {consultScope === "combo3" && mode !== "city" && (
+                <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px dashed rgba(16,22,34,0.12)" }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: "#101622", marginBottom: 8 }}>
+                    Além da Casa {String(desiredHouse).padStart(2, "0")}, escolha outras 2 Casas para abrir juntas:
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {HOUSES_V2.filter((h) => h.id !== desiredHouse).map((h) => {
+                      const picked = extraComboHouses.filter((x) => x !== desiredHouse).slice(0, 2).includes(h.id);
+                      return (
+                        <button
+                          key={h.id}
+                          type="button"
+                          onClick={() => {
+                            setExtraComboHouses((prev) => {
+                              const clean = prev.filter((x) => x !== desiredHouse).slice(0, 2);
+                              if (clean.includes(h.id)) {
+                                return clean.filter((x) => x !== h.id);
+                              }
+                              return clean.length >= 2 ? [clean[1], h.id] : [...clean, h.id];
+                            });
+                          }}
+                          style={{
+                            padding: "6px 10px",
+                            borderRadius: 999,
+                            fontSize: 11.5,
+                            fontWeight: 800,
+                            border: picked ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.14)",
+                            background: picked ? "#101622" : "#FFFFFF",
+                            color: picked ? "#FFF8E6" : "#101622",
+                            cursor: "pointer"
+                          }}
+                        >
+                          Casa {h.code}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 20 }}>
@@ -680,11 +783,15 @@ export default function ConsultV2() {
                   ? <SolarLoadingOrb label="Calculando seu mapa solar..." />
                   : !user
                     ? "Entrar e calcular meu ano →"
-                    : !isAdmin && availableCredits < (unlockTier === "full_map" ? fullMapCost : 1)
+                    : !isAdmin &&
+                        availableCredits <
+                          (consultScope === "full_map" ? fullMapCost : consultScope === "combo3" ? combo3Cost : houseCost)
                       ? "Liberar créditos e consultar →"
-                      : unlockTier === "full_map"
-                        ? `Calcular Mapa Completo (${fullMapCost} créditos) →`
-                        : "Calcular agora (1 crédito) →"}
+                      : consultScope === "full_map"
+                        ? `Usar ${fullMapCost} cr. · Calcular Mapa Completo →`
+                        : consultScope === "combo3"
+                          ? `Usar ${combo3Cost} cr. · Calcular 3 Casas →`
+                          : `Usar ${houseCost} cr. · Calcular Casa ${activeHouseObj.code} →`}
               </button>
               <Link to="/consulta-gratis" className="v2-pill-btn" style={{ height: 54, padding: "0 20px", justifyContent: "center" }}>
                 Testar último aniversário grátis

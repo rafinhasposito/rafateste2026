@@ -1,21 +1,18 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T10:25:00-03:00 — Unificação oficial de /resultado/:houseId e /previa-resultado/:houseId no novo dossiê responsivo (Mobile iOS <1024px preservado + Versão Web Desktop >=1024px editorial em 12 colunas: Hero com pedestal obsidian do crachá 3D, Ato 2 widescreen 16:10, Capítulo 02 SolarFocusArc 2 colunas, Dossier 2/3 colunas, Roadmap 2 colunas, DeepLab 2 colunas e Grade 4 colunas das 12 Casas) com preservação integral da lógica real de desbloqueio, créditos, UnlockPremiumModal (userCredits, isAdmin, houseCost, remainingFullMapCost, onBuyCredits) e persistência no Supabase. tsc, vite build e Playwright (1440x900 e 390x844, zero console errors, overflow 0) PASS.",
+  "last_verification": "2026-11-30T10:37:00-03:00 — Modo inteligente de saldo em Casas (/casas/:houseId), Home (/) e Consultar (/consultar): quem já possui créditos vê 'Consulte Usando Seu Saldo' (1 Casa 1 cr. / 3 Casas 3 cr. / Mapa 12 Casas 7 cr.) com zero preços em R$ e zero ofertas confusas; quem tem 0 créditos ou está deslogado vê a vitrine oficial R$ 19,90 / 49,90 / 99,90. ConsultV2 (/consultar) agora suporta seleção real de 3 Casas (combo3) além de 1 Casa e Mapa Completo 12 Casas. npx tsc --noEmit, 11 suites Vitest (43 testes), vite build e Playwright (0 e 104 cr., Desktop e Mobile) PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
-    "Publicar este release candidate no GitHub Pages (main) e confirmar propagação no site ao vivo",
     "Alinhar tema escuro legado em rotas secundárias (/checkout-cartao, /afiliado, /reset-password, /app/onboarding)",
-    "Smoke test final em produção com usuário logado real (Pix/Cartão + consumo real de créditos + Mapa Completo 12 Casas)"
+    "Smoke test final em produção autenticado com usuário real (Pix/Cartão + consumo real de créditos + 3 Casas + Mapa Completo 12 Casas)"
   ],
   "blockers_fixed": [
-    "Unificação de /resultado/:houseId e /previa-resultado/:houseId com escopo restrito do fixture em isUsingPreviewFixture",
-    "Versão Web Desktop completa do Dossiê de Resultados (ResultV2, SolarDossierIos, SolarProjectRoadmap, SolarDeepLab) preservando 100% da experiência Mobile aprovada",
-    "Conexão real do UnlockPremiumModal no ResultV2 com userCredits, isAdmin, houseCost, remainingFullMapCost e redirecionamento para /creditos",
-    "Proteção contra ChunkLoadError pós-deploy em App.tsx (lazyWithRetry) + main.tsx (vite:preloadError) + ErrorBoundary.tsx",
-    "Blindagem do ResultV2 contra cityOptions vazio / payload string / atributos não textuais ao carregar consultas reais do Supabase",
-    "Navegação centrada no usuário e saldo de créditos: Consultar direto na Home, Meus Dados acessível e CTAs credit-first"
+    "Página de Casas e Home ocultam preços R$ e ofertas de compra quando o usuário já possui créditos, convertendo a vitrine em seletor real de 1 Casa / 3 Casas / Mapa 12 usando o saldo",
+    "Suporte real ao pacote 3 Casas (combo3) em ConsultV2 (/consultar) e enrichResultForTier sem quebrar o modelo de créditos/desbloqueios existente",
+    "Unificação de /resultado/:houseId e /previa-resultado/:houseId com Mobile preservado + Versão Web Desktop em 12 colunas e props reais do UnlockPremiumModal",
+    "Proteção contra ChunkLoadError pós-deploy, blindagem DB ResultV2 e menus úteis (Consultar + Meus Dados)"
   ],
   "v1_1_backlog": [
     "Tradução completa dos textos editoriais das páginas internas para ES/EN/FR/IT",

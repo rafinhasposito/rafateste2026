@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { usePricing } from "@/hooks/usePricing";
 import GradientText from "../components/reactbits/GradientText";
 import { V2Footer } from "../components/V2Chrome";
 import { mountHome3D } from "../components/mountHome3D";
@@ -20,9 +22,19 @@ export default function HomeV2() {
   const navigate = useNavigate();
   const { locale, setLocale } = useI18n();
   const { user, profile } = useAuth();
+  const { isAdmin } = useIsAdmin();
+  const { getCost } = usePricing();
   const availableCredits = profile?.credits ?? 0;
-  const creditsRef = useRef(0);
-  creditsRef.current = availableCredits;
+  const houseCost = getCost("cost_house_1", 1);
+  const fullMapCost = getCost("cost_full_map", 7);
+  const combo3Cost = houseCost * 3;
+  const hasCreditsMode = Boolean(user && (availableCredits > 0 || isAdmin));
+
+  const [homePkg, setHomePkg] = useState<"single" | "3" | "full">("3");
+  const [homeHouseId, setHomeHouseId] = useState(1);
+
+  const authStateRef = useRef({ credits: availableCredits, isAdmin, houseCost, combo3Cost, fullMapCost, hasCreditsMode });
+  authStateRef.current = { credits: availableCredits, isAdmin, houseCost, combo3Cost, fullMapCost, hasCreditsMode };
 
   useEffect(() => {
     document.title = "Protocolo Solar — Onde Passar Seu Aniversário";
@@ -32,26 +44,105 @@ export default function HomeV2() {
     const cleanup = mountHome3D(root, {
       onOpenHouse: (houseId) => navigate(`/casas/${houseId}`),
       onOpenFreeAudit: () => navigate("/consulta-gratis"),
-      onBuyPackage: (pkg) => {
-        const needed = pkg === "single" ? 1 : pkg === "full" ? 7 : 3;
-        if (creditsRef.current >= needed) {
-          navigate("/consultar");
+      onBuilderChange: (pkg, houseId) => {
+        setHomePkg(pkg);
+        setHomeHouseId(houseId || 1);
+      },
+      getCreditsTierOverride: (pkg, houseId) => {
+        const st = authStateRef.current;
+        if (!st.hasCreditsMode) return null;
+        const needed = pkg === "single" ? st.houseCost : pkg === "full" ? st.fullMapCost : st.combo3Cost;
+        const canCover = st.isAdmin || st.credits >= needed;
+        const codeStr = String(houseId || 1).padStart(2, "0");
+        return {
+          creditPill:
+            pkg === "single"
+              ? `${st.houseCost} CRÉDITO · CONSULTA INDIVIDUAL`
+              : pkg === "full"
+                ? `${st.fullMapCost} CRÉDITOS · MAPA COMPLETO 360°`
+                : `${st.combo3Cost} CRÉDITOS · COMPARAR 3 CASAS`,
+          savePill: st.isAdmin
+            ? "Modo Admin"
+            : canCover
+              ? `Saldo após consultar: ${st.credits - needed} cr.`
+              : `Faltam ${needed - st.credits} cr.`,
+          title:
+            pkg === "single"
+              ? `Consultar Casa ${codeStr}`
+              : pkg === "full"
+                ? "Mapa Completo · 12 Casas"
+                : "Consultar 3 Casas no Mesmo Mapa",
+          cta: canCover
+            ? pkg === "single"
+              ? `Usar ${st.houseCost} cr. · Consultar Casa ${codeStr} →`
+              : pkg === "full"
+                ? `Usar ${st.fullMapCost} cr. · Abrir Mapa 12 Casas →`
+                : `Usar ${st.combo3Cost} cr. · Consultar 3 Casas →`
+            : `Completar saldo (faltam ${needed - st.credits} cr.) →`
+        };
+      },
+      onBuyPackage: (pkg, houseId = 1) => {
+        const st = authStateRef.current;
+        const needed = pkg === "single" ? st.houseCost : pkg === "full" ? st.fullMapCost : st.combo3Cost;
+        const tierParam = pkg === "single" ? "single" : pkg === "full" ? "full_map" : "combo3";
+        if (st.hasCreditsMode && (st.isAdmin || st.credits >= needed)) {
+          navigate(`/consultar?mode=house&house=${houseId}&tier=${tierParam}`);
           return;
         }
-        navigate(`/creditos?pkg=${pkg}`);
+        const returnTo = st.hasCreditsMode
+          ? `&returnTo=${encodeURIComponent(`/consultar?mode=house&house=${houseId}&tier=${tierParam}`)}`
+          : "";
+        navigate(`/creditos?pkg=${pkg}${returnTo}`);
       }
     });
 
     return cleanup;
   }, [navigate]);
 
+  const selectedCostCredits =
+    homePkg === "single" ? houseCost : homePkg === "full" ? fullMapCost : combo3Cost;
+  const canCoverSelected = isAdmin || availableCredits >= selectedCostCredits;
+
   useEffect(() => {
     const btn = document.getElementById("tierBuyBtn");
+    const creditPill = document.getElementById("tierCreditPill");
+    const savePill = document.getElementById("tierSavePill");
+    const titleEl = document.getElementById("tierTitle");
     if (!btn) return;
-    if (user && availableCredits > 0) {
-      btn.textContent = `Usar meus ${availableCredits} crédito(s) e Consultar →`;
+    if (hasCreditsMode) {
+      const codeStr = String(homeHouseId).padStart(2, "0");
+      if (creditPill) {
+        creditPill.textContent =
+          homePkg === "single"
+            ? `${houseCost} CRÉDITO · CONSULTA INDIVIDUAL`
+            : homePkg === "full"
+              ? `${fullMapCost} CRÉDITOS · MAPA COMPLETO 360°`
+              : `${combo3Cost} CRÉDITOS · COMPARAR 3 CASAS`;
+      }
+      if (savePill) {
+        savePill.textContent = isAdmin
+          ? "Modo Admin"
+          : canCoverSelected
+            ? `Restarão ${availableCredits - selectedCostCredits} cr.`
+            : `Faltam ${selectedCostCredits - availableCredits} cr.`;
+      }
+      if (titleEl) {
+        titleEl.textContent =
+          homePkg === "single"
+            ? `Consultar Casa ${codeStr}`
+            : homePkg === "full"
+              ? "Mapa Completo · 12 Casas"
+              : "Consultar 3 Casas no Mesmo Mapa";
+      }
+      btn.textContent = canCoverSelected
+        ? homePkg === "single"
+          ? `Usar ${houseCost} cr. · Consultar Casa ${codeStr} →`
+          : homePkg === "full"
+            ? `Usar ${fullMapCost} cr. · Abrir Mapa 12 Casas →`
+            : `Usar ${combo3Cost} cr. · Consultar 3 Casas →`
+        : `Completar saldo (faltam ${selectedCostCredits - availableCredits} cr.) →`;
     }
-  }, [user, availableCredits]);
+  }, [hasCreditsMode, availableCredits, isAdmin, homePkg, homeHouseId, houseCost, combo3Cost, fullMapCost, selectedCostCredits, canCoverSelected]);
 
   return (
     <div className="v2-home3d" ref={rootRef}>
@@ -300,52 +391,36 @@ export default function HomeV2() {
         <div className="builder-wrap">
           <div className="plans-head">
             <div className="sec-eyebrow" style={{ color: "rgba(16,22,34,0.72)" }}>
-              Acesso imediato · Pagamento único
+              {hasCreditsMode
+                ? `Saldo disponível · ${isAdmin ? "Modo Admin" : `${availableCredits} crédito(s) na conta`}`
+                : "Acesso imediato · Pagamento único"}
             </div>
-            <h2 className="builder-title">Escolha Seus Créditos</h2>
+            <h2 className="builder-title">
+              {hasCreditsMode ? "Consulte Usando Seu Saldo" : "Escolha Seus Créditos"}
+            </h2>
             <p className="builder-sub">
-              Cada crédito libera 1 Casa ou 1 Cidade completa (todas as 8 áreas da vida abertas) + seu Guia personalizado.
+              {hasCreditsMode
+                ? `Você já possui ${isAdmin ? "créditos liberados" : `${availableCredits} crédito(s)`} para consultar o seu ano. Escolha quantas Casas abrir agora:`
+                : "Cada crédito libera 1 Casa ou 1 Cidade completa (todas as 8 áreas da vida abertas) + seu Guia personalizado."}
             </p>
             <div className="picked-house-pill" id="pickedHousePill">
               <span className="picked-house-dot" id="pickedHouseDot" />
               <span id="pickedHouseText">Casa selecionada</span>
             </div>
-            {user && availableCredits > 0 && (
-              <div
-                style={{
-                  marginTop: 18,
-                  padding: "14px 20px",
-                  borderRadius: 20,
-                  background: "rgba(255, 255, 255, 0.92)",
-                  border: "1.5px solid rgba(16, 22, 34, 0.14)",
-                  display: "inline-flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 12,
-                  boxShadow: "0 14px 32px -18px rgba(16,22,34,0.22)"
-                }}
-              >
-                <span style={{ fontSize: 13.5, fontWeight: 700, color: "#101622" }}>
-                  ✦ Você já possui <strong>{availableCredits} crédito(s)</strong> na conta
-                </span>
-                <Link
-                  to="/consultar"
-                  className="chip-btn chip-cta"
-                  style={{ textDecoration: "none", height: 38, padding: "0 18px", fontSize: 12.5 }}
-                >
-                  Usar meus créditos agora →
-                </Link>
-              </div>
-            )}
           </div>
 
           <div className="tier-seg-wrap">
-            <div className="tier-seg" id="tierSeg" role="tablist" aria-label="Escolha seus créditos">
+            <div className="tier-seg" id="tierSeg" role="tablist" aria-label={hasCreditsMode ? "Escolha quantas Casas consultar" : "Escolha seus créditos"}>
               <div className="tier-thumb" id="tierThumb" />
-              <button className="tier-seg-btn" data-pkg="single" data-idx="0" type="button" role="tab">1 Crédito</button>
-              <button className="tier-seg-btn active" data-pkg="combo3" data-idx="1" type="button" role="tab">3 Créditos ★</button>
-              <button className="tier-seg-btn" data-pkg="full12" data-idx="2" type="button" role="tab">Mapa 12</button>
+              <button className="tier-seg-btn" data-pkg="single" data-idx="0" type="button" role="tab">
+                {hasCreditsMode ? `1 Casa (${houseCost} cr.)` : "1 Crédito"}
+              </button>
+              <button className="tier-seg-btn active" data-pkg="combo3" data-idx="1" type="button" role="tab">
+                {hasCreditsMode ? `3 Casas (${combo3Cost} cr.)` : "3 Créditos ★"}
+              </button>
+              <button className="tier-seg-btn" data-pkg="full12" data-idx="2" type="button" role="tab">
+                {hasCreditsMode ? `Mapa 12 (${fullMapCost} cr.)` : "Mapa 12"}
+              </button>
             </div>
           </div>
 
@@ -360,7 +435,17 @@ export default function HomeV2() {
                 <span className="tier-save-pill" id="tierSavePill">Economize R$ 9,80</span>
               </div>
               <h3 className="tier-title" id="tierTitle">3 Créditos Solares</h3>
-              <div className="odo-row">
+              {hasCreditsMode && (
+                <div style={{ margin: "10px 0 14px", display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 10 }}>
+                  <span style={{ fontSize: "clamp(34px, 4vw, 48px)", fontWeight: 900, letterSpacing: "-0.04em", color: "#101622", lineHeight: 1 }}>
+                    {isAdmin ? "0" : selectedCostCredits}
+                  </span>
+                  <span style={{ fontSize: 15, fontWeight: 800, color: "#101622" }}>
+                    {isAdmin ? "modo admin · sem desconto" : selectedCostCredits === 1 ? "crédito do seu saldo" : "créditos do seu saldo"}
+                  </span>
+                </div>
+              )}
+              <div className="odo-row" style={hasCreditsMode ? { display: "none" } : undefined}>
                 <div className="odo-price" aria-label="Preço do plano">
                   <span className="odo-prefix">R$</span>
                   <span className="odo-slot">
