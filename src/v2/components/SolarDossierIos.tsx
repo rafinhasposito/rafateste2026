@@ -366,14 +366,14 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   return (
     <section
       id="solar-ios-dossier"
-      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[1140px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-24 text-left space-y-11 lg:space-y-20"
+      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[1120px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-24 text-left space-y-11 lg:space-y-20"
       style={{ color: "#0B1A33" }}
     >
       {/* =====================================================================
-          ATO B · PAINEL CIDADE & O SEGREDO (FRAME BORDER + GOOEYNAV)
+          ATO B · PAINEL CIDADE & O SEGREDO (FRAME BORDER + PARALLAX SCRUBBED NO DESKTOP)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[1040px] lg:mx-auto rounded-[26px] lg:rounded-[34px] overflow-hidden" style={cardSurfaceStyle}>
+        <div className="rounded-[26px] lg:rounded-[34px] overflow-hidden" style={cardSurfaceStyle}>
           <div className="p-3 lg:p-5 pb-0 lg:pb-0">
             <FrameBorder
               primaryColor={house.env}
@@ -381,11 +381,12 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               darkColor={house.envDark}
               borderRadius={22}
             >
-              <div className="relative w-full aspect-[16/10] lg:aspect-[21/9] bg-[#0B1A33] overflow-hidden">
+              <div className="relative w-full aspect-[16/10] lg:aspect-[21/8] bg-[#0B1A33] overflow-hidden">
                 <img
                   src={heroPhotoUrl}
                   alt={activeCity.city}
-                  className="w-full h-full object-cover block"
+                  data-desk-parallax-img
+                  className="w-full h-full object-cover block will-change-transform"
                 />
                 <div
                   aria-hidden="true"
@@ -675,8 +676,8 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               return dnaCards.map((card) => {
                 const CardIcon = card.Icon;
                 return (
+                  <div key={card.key} data-desk-stagger data-desk-tilt="4.2" className="h-full">
                   <BorderGlow
-                    key={card.key}
                     backgroundColor="#091324"
                     glowColor={card.glow}
                     colors={card.colors}
@@ -747,6 +748,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                       </div>
                     </div>
                   </BorderGlow>
+                  </div>
                 );
               });
             })()}
@@ -755,10 +757,10 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO A · SINAIS DE SINTONIA INTERATIVOS (MESMA ARQUITETURA DO MOBILE EM ESCALA WEB)
+          ATO A · SINAIS DE SINTONIA INTERATIVOS (MESMO RAIL 1120PX + ANEL ORBITAL NO DESKTOP)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[920px] lg:mx-auto">
+        <div>
           <div className="px-1 mb-3.5 lg:mb-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.2em] whitespace-nowrap" style={{ color: house.envDark }}>
@@ -830,14 +832,16 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           </div>
 
           <div
-            className="mt-0 rounded-[24px] p-5 relative overflow-hidden flex flex-col justify-between"
+            data-desk-tilt="3.2"
+            className="mt-0 rounded-[24px] p-5 lg:p-7 relative overflow-hidden flex flex-col justify-between"
             style={{
               background: `linear-gradient(155deg, ${house.env} 0%, ${house.envDark} 100%)`,
               color: "#FFF8E6",
               boxShadow: `0 22px 44px -18px ${house.envDark}AA`
             }}
           >
-            <div className="flex items-center justify-between gap-4">
+            {/* Mobile (<1024px): layout original aprovado preservado */}
+            <div className="flex lg:hidden items-center justify-between gap-4">
               <div className="min-w-0">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-80">
                   Sintonia com a Casa {house.code}
@@ -871,7 +875,82 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 />
               </div>
             </div>
-            <div className="mt-4">
+
+            {/* Desktop (>=1024px): Anel Orbital Solar animado em SVG + Envelope físico */}
+            <div className="hidden lg:flex items-center justify-between gap-6">
+              <div className="flex items-center gap-5 min-w-0">
+                <div className="relative w-[108px] h-[108px] shrink-0 flex items-center justify-center">
+                  <svg className="w-full h-full -rotate-90" viewBox="0 0 108 108" aria-hidden="true">
+                    <circle
+                      cx="54"
+                      cy="54"
+                      r="46"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.14)"
+                      strokeWidth="6"
+                    />
+                    <circle
+                      cx="54"
+                      cy="54"
+                      r="46"
+                      fill="none"
+                      stroke="#F5D993"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 46}
+                      strokeDashoffset={2 * Math.PI * 46 * (1 - feel.pct / 100)}
+                      style={{
+                        transition: "stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+                        filter: "drop-shadow(0 0 8px rgba(245, 217, 147, 0.65))"
+                      }}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span
+                      className="v2-serif text-[28px] leading-none"
+                      style={{ fontFamily: "'Marcellus', Georgia, serif", color: "#F5D993", fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {feel.pct}%
+                    </span>
+                    <span className="text-[8.5px] font-extrabold uppercase tracking-[0.16em] text-white/65 mt-1">
+                      {signalCount}/3 sinais
+                    </span>
+                  </div>
+                </div>
+
+                <div className="min-w-0 space-y-1.5">
+                  <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5D993] whitespace-nowrap">
+                    Sintonia com a Casa {house.code}
+                  </div>
+                  <p className="text-[14.5px] font-semibold leading-snug text-white/95">
+                    {feel.msg}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className="relative w-[86px] h-[100px] rounded-2xl flex items-center justify-center shrink-0"
+                style={{
+                  background: signalCount === 3
+                    ? "radial-gradient(circle at 50% 50%, rgba(245,217,147,0.32) 0%, rgba(255,255,255,0.08) 72%)"
+                    : "rgba(255,255,255,0.08)",
+                  border: `1px solid ${signalCount === 3 ? "rgba(245,217,147,0.5)" : "rgba(255,255,255,0.16)"}`
+                }}
+              >
+                <img
+                  src={houseEnvelopeUrl}
+                  alt={`Carta Casa ${house.code}`}
+                  className="h-[80px] w-auto pointer-events-none"
+                  style={{
+                    transform: `scale(${envScales[signalCount]}) rotate(${envRots[signalCount]}deg)`,
+                    filter: signalCount === 3 ? "drop-shadow(0 10px 18px rgba(245,217,147,0.5))" : "drop-shadow(0 8px 14px rgba(0,0,0,0.35))",
+                    transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease"
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 lg:hidden">
               <div className="h-[6px] rounded-full bg-white/15 overflow-hidden mb-3">
                 <div
                   className="h-full rounded-full"
@@ -892,11 +971,12 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO D & E · O PONTO CEGO + O MANTRA DE ATIVAÇÃO (BORDERGLOW EDITORIAL WEB!)
+          ATO D & E · O PONTO CEGO + O MANTRA DE ATIVAÇÃO (RAIL 1120PX + SPOTLIGHT SCRUBBED)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[960px] lg:mx-auto space-y-6 lg:space-y-10">
+        <div className="space-y-6 lg:space-y-10">
           {alertBody && (
+            <div data-desk-spotlight-reveal>
             <BorderGlow
               backgroundColor="#070C17"
               glowColor="348 86 64"
@@ -955,8 +1035,10 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 )}
               </div>
             </BorderGlow>
+            </div>
           )}
 
+          <div data-desk-spotlight-reveal>
           <BorderGlow
             backgroundColor="#08111F"
             glowColor="212 92 68"
@@ -996,14 +1078,15 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               </blockquote>
             </div>
           </BorderGlow>
+          </div>
         </div>
       </RevealOnce>
 
       {/* =====================================================================
-          ATO F · 1º RITUAL 24H NA CIDADE → 2º PLANO DOS PRÓXIMOS 12 MESES (SEM POPUP)
+          ATO F · 1º RITUAL 24H NA CIDADE → 2º PLANO DOS PRÓXIMOS 12 MESES (RAIL 1120PX)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[960px] lg:mx-auto space-y-5 lg:space-y-9">
+        <div className="space-y-5 lg:space-y-9">
           {/* 1º Passo: Ritual 24h na cidade em cartão claro solar (quebra o escuro do Mantra + check positivo sem riscado!) */}
           <div className="rounded-[26px] overflow-hidden" style={cardSurfaceStyle}>
             <div className="p-5 lg:p-8">
@@ -1040,6 +1123,8 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                     <button
                       key={idx}
                       type="button"
+                      data-desk-stagger
+                      data-desk-tilt="3"
                       onClick={() => onToggleRitual(idx)}
                       className="w-full p-3.5 lg:p-5 rounded-2xl flex items-start lg:flex-col lg:justify-between gap-3 text-left cursor-pointer transition-all active:scale-[0.99] lg:h-full"
                       style={{
@@ -1098,6 +1183,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           <div className="flex justify-center pt-1">
             <button
               type="button"
+              data-desk-magnetic
               onClick={onPrint}
               className="no-print w-full sm:w-auto sm:min-w-[300px] sm:px-8 h-12 rounded-full flex items-center justify-center gap-2 text-[13px] font-bold bg-[#FFFDF9] text-[#0B1A33] cursor-pointer active:scale-[0.98] transition-transform"
               style={{
@@ -1332,6 +1418,8 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 <button
                   key={`grid-h-${h.id}`}
                   type="button"
+                  data-desk-stagger
+                  data-desk-tilt="3.5"
                   onClick={() => onSelectHouse(h.id)}
                   className="rounded-[22px] p-3.5 flex flex-col justify-between text-left cursor-pointer active:scale-[0.98] transition-transform relative overflow-hidden min-h-[168px]"
                   style={
@@ -1444,6 +1532,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             <div className="mt-6 flex justify-center">
               <button
                 type="button"
+                data-desk-magnetic
                 onClick={() => {
                   const firstLocked = allHouses.find((h) => isHouseLocked(h.id));
                   if (firstLocked) onSelectHouse(firstLocked.id);

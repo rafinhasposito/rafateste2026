@@ -68,6 +68,7 @@ import { type PrismFocusItem } from "../components/SolarPrism3D";
 import SolarFocusArc from "../components/SolarFocusArc";
 import SolarDossierIos from "../components/SolarDossierIos";
 import { SolarA4PreviewModal } from "../components/SolarA4Document";
+import { useDesktopSolarChoreography } from "../components/useDesktopSolarChoreography";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import GradientText from "../components/reactbits/GradientText";
 import DecryptedText from "../components/reactbits/DecryptedText";
@@ -1029,6 +1030,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   };
 
   const isDesktop = !isMob;
+  useDesktopSolarChoreography(rootRef, `${numericHouse}-${activeCityObj.city}-${selectedAreaId}`);
 
   return (
     <div
@@ -1043,17 +1045,28 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         } as React.CSSProperties
       }
     >
+      {/* Barra solar de progresso vinculada 1:1 ao scroll no Desktop Web */}
+      <div
+        aria-hidden="true"
+        data-desk-scroll-progress
+        className="hidden lg:block fixed top-0 left-0 right-0 h-[3px] z-[60] origin-left pointer-events-none"
+        style={{
+          background: `linear-gradient(90deg, ${house.env} 0%, #F5D993 55%, ${house.envDark} 100%)`,
+          transform: "scaleX(0)"
+        }}
+      />
+
       <V2TopNav
         activeTab="consult"
         backTo={{ label: consultationId ? "← Meus Mapas" : "← Nova Consulta", to: consultationId ? "/perfil" : "/consultar" }}
       />
 
       {/* =====================================================================
-          PARTE 1 UNIFICADA (ATO 1 + ATO 2) — MOBILE-FIRST + DESKTOP WEB EDITORIAL
+          PARTE 1 UNIFICADA (ATO 1 + ATO 2) — RAIL ÚNICO 1120PX NO DESKTOP WEB
           ===================================================================== */}
       <div
         ref={part1WrapRef}
-        className="relative w-full overflow-x-clip max-w-[430px] md:max-w-[780px] lg:max-w-[1140px] mx-auto pb-4"
+        className="relative w-full overflow-x-clip max-w-[430px] md:max-w-[780px] lg:max-w-[1120px] mx-auto pb-4"
       >
         {/* ATO 1 · CARTÃO DE DESTINO + CRACHÁ 3D PENDURADO (TRADUÇÃO FIEL DO MOBILE PARA WEB!) */}
         <header className="relative z-20 w-full pt-[68px] lg:pt-[78px] pb-6 px-5 lg:px-8">
@@ -1216,6 +1229,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                 <div className="relative z-20 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 w-full">
                   <button
                     type="button"
+                    data-desk-magnetic
                     onClick={() => {
                       if (isUnlocked) {
                         envelopeStageRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -1315,13 +1329,13 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                 </div>
               </div>
 
-              {/* 2. CINEMA WIDESCREEN CENTRALIZADO (4:5 MOBILE | 16:9 PROPORCIONAL A 1 TELA NO DESKTOP) */}
-              <div className="relative w-full max-w-[780px] mx-auto flex flex-col items-center">
+              {/* 2. CINEMA WIDESCREEN FULL-RAIL (4:5 MOBILE | 21:9 CINEMA EXPANDINDO NO SCROLL NO DESKTOP) */}
+              <div className="relative w-full mx-auto flex flex-col items-center">
                 {/* Número gigante vazado centralizado ATRÁS DO VÍDEO */}
                 <div
                   ref={energyHollowRef}
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute -top-[52px] lg:-top-[82px] left-1/2 -translate-x-1/2 z-0 will-change-transform text-[256px] lg:text-[260px]"
+                  className="pointer-events-none select-none absolute -top-[52px] lg:-top-[86px] left-1/2 -translate-x-1/2 z-0 will-change-transform text-[256px] lg:text-[280px]"
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
                     fontWeight: 900,
@@ -1336,9 +1350,10 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
 
                 <div
                   ref={energyReelRef}
-                  className="relative z-10 w-full aspect-[4/5] lg:aspect-[16/9] overflow-hidden bg-[#060D1A] will-change-transform"
+                  data-desk-cinema
+                  className="relative z-10 w-full aspect-[4/5] lg:aspect-[21/9] overflow-hidden bg-[#060D1A] will-change-transform"
                   style={{
-                    borderRadius: isDesktop ? 32 : 26,
+                    borderRadius: isDesktop ? 28 : 26,
                     boxShadow: `0 40px 88px -24px ${house.envDark}CC, 0 0 0 1px rgba(255,255,255,0.52)`
                   }}
                 >
@@ -1656,6 +1671,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                   </button>
                   <button
                     type="button"
+                    data-desk-magnetic
                     onClick={() => {
                       setPlayingHouseFilm(false);
                       setEnergyCinemaOpen(false);

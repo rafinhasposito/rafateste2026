@@ -208,6 +208,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
               <button
                 key={ar.name}
                 type="button"
+                data-desk-stagger
                 onClick={() => {
                   setPickedArch(idx);
                   if (idx < wallpaperStories.length) setStoryIdx(idx);
@@ -328,6 +329,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
           {guide.activationSigns.map((sig, idx) => (
             <div
               key={sig.title}
+              data-desk-stagger
               className="rounded-2xl p-4 lg:p-5 bg-[#0B1A33]/[0.028] border border-[#0B1A33]/[0.07] flex items-start gap-3.5"
             >
               <span
@@ -375,6 +377,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
               <button
                 key={spot.title}
                 type="button"
+                data-desk-stagger
                 onClick={() => setSelectedTrap(idx)}
                 className="min-h-[54px] rounded-2xl px-3 py-2.5 text-left flex items-center text-[12.5px] font-bold leading-snug transition-all cursor-pointer active:scale-[0.98]"
                 style={{

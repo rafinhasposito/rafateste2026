@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T17:41:00-03:00 — Limpeza da Hero da Home (botão único 'Consultar Meu Próximo Ano →', removendo o botão redundante 'Meus Dados & Mapas' e a abreviação '(104 cr.)'), criação da Moeda Solar dourada vetorial (SolarCoin.tsx) e eliminação de 100% das abreviações 'cr.' em todo o V2 (HomeV2, V2Chrome, CreditsStageV2, HouseV2, ConsultV2, AccountV2, FreeAuditV2), substituídas por linguagem humana ('1 crédito', '3 créditos', '7 créditos', 'Consultar Casa XX agora →', 'Comparar 3 Casas agora →', 'Liberar Mapa das 12 Casas →') + badge de moeda dourada no topo. Grep 'cr.' = 0, Playwright (0 erros), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
+  "last_verification": "2026-11-30T18:05:00-03:00 — Unificação do trilho arquitetural Desktop Web em 1120px (1056px útil contínuo da Hero ao Grid das 12 Casas, Ato 2 Cinema widescreen 21:9, eliminando caixas de larguras alternadas) + orquestração viva exclusiva Desktop (>=1024px) via GSAP ScrollTrigger + quickTo + Layoza MCP + Apple Scrollytelling (useDesktopSolarChoreography.ts): barra solar de progresso no topo, expansão scrubbed 21:9 do Vídeo 2, parallax panorâmico na foto da cidade, revelação scrubbed em O Ponto Cego e O Mantra, onda 3D staggered imune a saltos (0/30 elementos ocultos em Playwright), tilt 3D 60fps, CTAs magnéticos e Anel Orbital Solar SVG animado na Sintonia. Mobile (<1024px) 100% preservado (0 overflow, 0 erros).",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
