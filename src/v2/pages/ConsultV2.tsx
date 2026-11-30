@@ -13,6 +13,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { HOUSES_V2, getHouseV2 } from "../data/housesV2";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
+import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { SolarLoadingOrb, useSolarScrollReveal } from "../components/SolarMotion";
 import "../v2.css";
 
@@ -293,6 +294,10 @@ export default function ConsultV2() {
           state: {
             consultationId,
             userName: cleanName,
+            birthDate,
+            birthTime: safeTime,
+            birthPlace: birthCity.trim(),
+            usedApproximateTime: noTime,
             targetYear,
             chosenCity: cityDisplay,
             unlocked: true,
@@ -391,6 +396,10 @@ export default function ConsultV2() {
         state: {
           consultationId,
           userName: cleanName,
+          birthDate,
+          birthTime: safeTime,
+          birthPlace: birthCity.trim(),
+          usedApproximateTime: noTime,
           targetYear,
           unlocked: true,
           payload
@@ -682,8 +691,29 @@ export default function ConsultV2() {
             )}
 
             <div style={{ marginTop: 18, padding: 14, borderRadius: 16, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)", marginBottom: 8 }}>
-                3. Alcance da leitura {user && !isAdmin && `· seu saldo: ${availableCredits} cr.`}
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
+                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
+                  3. Alcance da leitura
+                </div>
+                {user && !isAdmin && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      padding: "3px 10px 3px 6px",
+                      borderRadius: 999,
+                      background: "rgba(212, 145, 24, 0.14)",
+                      border: "1px solid rgba(212, 145, 24, 0.35)",
+                      color: "#7A4C05",
+                      fontSize: 11.5,
+                      fontWeight: 800
+                    }}
+                  >
+                    <SolarCoin size={14} />
+                    <span>Seu saldo: {formatCredits(availableCredits)}</span>
+                  </span>
+                )}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 8 }}>
                 <button
@@ -699,7 +729,13 @@ export default function ConsultV2() {
                     cursor: "pointer"
                   }}
                 >
-                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>1 Casa ({houseCost} cr.)</div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 800 }}>1 Casa</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800, opacity: 0.92 }}>
+                      <SolarCoin size={13} />
+                      <span>{formatCredits(houseCost)}</span>
+                    </span>
+                  </div>
                   <div style={{ fontSize: 12, opacity: 0.75 }}>8 Áreas abertas + cidades da Casa</div>
                 </button>
                 <button
@@ -715,7 +751,13 @@ export default function ConsultV2() {
                     cursor: "pointer"
                   }}
                 >
-                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>3 Casas ({combo3Cost} cr.)</div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 800 }}>3 Casas</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800, opacity: 0.92 }}>
+                      <SolarCoin size={13} />
+                      <span>{formatCredits(combo3Cost)}</span>
+                    </span>
+                  </div>
                   <div style={{ fontSize: 12, opacity: 0.75 }}>Compare 3 Casas no mesmo mapa</div>
                 </button>
                 <button
@@ -731,7 +773,13 @@ export default function ConsultV2() {
                     cursor: "pointer"
                   }}
                 >
-                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>Mapa 12 Casas ({fullMapCost} cr.)</div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 800 }}>Mapa 12 Casas</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800, opacity: 0.92 }}>
+                      <SolarCoin size={13} />
+                      <span>{formatCredits(fullMapCost)}</span>
+                    </span>
+                  </div>
                   <div style={{ fontSize: 12, opacity: 0.75 }}>Todas as 12 Casas + 8 Focos abertos</div>
                 </button>
               </div>
@@ -788,10 +836,10 @@ export default function ConsultV2() {
                           (consultScope === "full_map" ? fullMapCost : consultScope === "combo3" ? combo3Cost : houseCost)
                       ? "Liberar créditos e consultar →"
                       : consultScope === "full_map"
-                        ? `Usar ${fullMapCost} cr. · Calcular Mapa Completo →`
+                        ? "Liberar Mapa das 12 Casas →"
                         : consultScope === "combo3"
-                          ? `Usar ${combo3Cost} cr. · Calcular 3 Casas →`
-                          : `Usar ${houseCost} cr. · Calcular Casa ${activeHouseObj.code} →`}
+                          ? "Comparar 3 Casas agora →"
+                          : `Consultar Casa ${activeHouseObj.code} agora →`}
               </button>
               <Link to="/consulta-gratis" className="v2-pill-btn" style={{ height: 54, padding: "0 20px", justifyContent: "center" }}>
                 Testar último aniversário grátis

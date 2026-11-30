@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LOCALE_OPTIONS, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { V2_UI } from "../data/housesV2";
+import { SolarCoin, formatCredits } from "./SolarCoin";
 
 export type V2Tab = "home" | "free" | "houses" | "credits" | "consult" | "account" | "guide";
 
@@ -79,8 +80,33 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
         </select>
 
         {user ? (
-          <Link className="v2-pill-btn v2-pill-dark" to="/perfil">
-            {typeof profile?.credits === "number" ? `Meus Dados · ${profile.credits} cr.` : "Meus Dados"}
+          <Link
+            className="v2-pill-btn v2-pill-dark"
+            to="/perfil"
+            title={typeof profile?.credits === "number" ? `${formatCredits(profile.credits)} disponíveis na conta` : "Minha Conta"}
+            style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
+          >
+            <span>Minha Conta</span>
+            {typeof profile?.credits === "number" && (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "2px 8px 2px 5px",
+                  borderRadius: 999,
+                  background: "rgba(245, 196, 78, 0.18)",
+                  border: "1px solid rgba(245, 196, 78, 0.45)",
+                  color: "#FFF4CC",
+                  fontSize: 11.5,
+                  fontWeight: 800,
+                  lineHeight: 1
+                }}
+              >
+                <SolarCoin size={14} />
+                <span>{profile.credits}</span>
+              </span>
+            )}
           </Link>
         ) : (
           <Link className="v2-pill-btn v2-pill-dark" to="/entrar">

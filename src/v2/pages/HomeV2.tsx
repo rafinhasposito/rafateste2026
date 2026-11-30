@@ -6,6 +6,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePricing } from "@/hooks/usePricing";
 import GradientText from "../components/reactbits/GradientText";
 import { V2Footer } from "../components/V2Chrome";
+import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { mountHome3D } from "../components/mountHome3D";
 import "../styles/home3d.css";
 
@@ -64,8 +65,8 @@ export default function HomeV2() {
           savePill: st.isAdmin
             ? "Modo Admin"
             : canCover
-              ? `Saldo após consultar: ${st.credits - needed} cr.`
-              : `Faltam ${needed - st.credits} cr.`,
+              ? `Sobram ${formatCredits(st.credits - needed)}`
+              : `Faltam ${formatCredits(needed - st.credits)}`,
           title:
             pkg === "single"
               ? `Consultar Casa ${codeStr}`
@@ -74,11 +75,11 @@ export default function HomeV2() {
                 : "Consultar 3 Casas no Mesmo Mapa",
           cta: canCover
             ? pkg === "single"
-              ? `Usar ${st.houseCost} cr. · Consultar Casa ${codeStr} →`
+              ? `Consultar Casa ${codeStr} agora →`
               : pkg === "full"
-                ? `Usar ${st.fullMapCost} cr. · Abrir Mapa 12 Casas →`
-                : `Usar ${st.combo3Cost} cr. · Consultar 3 Casas →`
-            : `Completar saldo (faltam ${needed - st.credits} cr.) →`
+                ? "Liberar Mapa das 12 Casas →"
+                : "Comparar 3 Casas agora →"
+            : "Completar saldo →"
         };
       },
       onBuyPackage: (pkg, houseId = 1) => {
@@ -123,8 +124,8 @@ export default function HomeV2() {
         savePill.textContent = isAdmin
           ? "Modo Admin"
           : canCoverSelected
-            ? `Restarão ${availableCredits - selectedCostCredits} cr.`
-            : `Faltam ${selectedCostCredits - availableCredits} cr.`;
+            ? `Sobram ${formatCredits(availableCredits - selectedCostCredits)}`
+            : `Faltam ${formatCredits(selectedCostCredits - availableCredits)}`;
       }
       if (titleEl) {
         titleEl.textContent =
@@ -136,11 +137,11 @@ export default function HomeV2() {
       }
       btn.textContent = canCoverSelected
         ? homePkg === "single"
-          ? `Usar ${houseCost} cr. · Consultar Casa ${codeStr} →`
+          ? `Consultar Casa ${codeStr} agora →`
           : homePkg === "full"
-            ? `Usar ${fullMapCost} cr. · Abrir Mapa 12 Casas →`
-            : `Usar ${combo3Cost} cr. · Consultar 3 Casas →`
-        : `Completar saldo (faltam ${selectedCostCredits - availableCredits} cr.) →`;
+            ? "Liberar Mapa das 12 Casas →"
+            : "Comparar 3 Casas agora →"
+        : "Completar saldo →";
     }
   }, [hasCreditsMode, availableCredits, isAdmin, homePkg, homeHouseId, houseCost, combo3Cost, fullMapCost, selectedCostCredits, canCoverSelected]);
 
@@ -216,15 +217,40 @@ export default function HomeV2() {
 
           {user ? (
             <>
-              <Link className="chip-btn v2-nav-account-chip" to="/perfil" style={{ textDecoration: "none" }}>
-                Meus Dados
+              <Link
+                className="chip-btn v2-nav-account-chip"
+                to="/perfil"
+                title={availableCredits > 0 ? `${formatCredits(availableCredits)} disponíveis na conta` : "Minha Conta"}
+                style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
+                <span>Minha Conta</span>
+                {availableCredits > 0 && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
+                      padding: "2px 7px 2px 5px",
+                      borderRadius: 999,
+                      background: "rgba(212, 145, 24, 0.14)",
+                      border: "1px solid rgba(212, 145, 24, 0.35)",
+                      color: "#7A4C05",
+                      fontSize: 11.5,
+                      fontWeight: 800,
+                      lineHeight: 1
+                    }}
+                  >
+                    <SolarCoin size={14} />
+                    <span>{availableCredits}</span>
+                  </span>
+                )}
               </Link>
               <Link
                 className="chip-btn chip-cta"
                 to="/consultar"
                 style={{ textDecoration: "none" }}
               >
-                {availableCredits > 0 ? `Consultar (${availableCredits} cr.)` : "Consultar"}
+                Consultar
               </Link>
             </>
           ) : (
@@ -284,23 +310,14 @@ export default function HomeV2() {
           </div>
           <h1 id="title" aria-live="polite">Autonomia &amp; Novo Começo</h1>
           <p id="heroHook">Para tomar decisões por conta própria e resgatar a coragem.</p>
-          <div style={{ display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap", marginTop: 10, pointerEvents: "auto" }}>
+          <div style={{ display: "flex", justifyContent: "center", marginTop: 10, pointerEvents: "auto" }}>
             <Link
               to="/consultar"
               className="chip-btn chip-cta"
-              style={{ textDecoration: "none", padding: "0 18px", height: 38, fontSize: 12.5 }}
+              style={{ textDecoration: "none", padding: "0 22px", height: 40, fontSize: 13 }}
             >
-              {user && availableCredits > 0 ? `✦ Consultar Agora (${availableCredits} cr.) →` : "Consultar Meu Próximo Ano →"}
+              Consultar Meu Próximo Ano →
             </Link>
-            {user && (
-              <Link
-                to="/perfil"
-                className="chip-btn"
-                style={{ textDecoration: "none", padding: "0 14px", height: 38, fontSize: 12.5 }}
-              >
-                Meus Dados &amp; Mapas
-              </Link>
-            )}
           </div>
           <div className="house-dots" id="houseDots" aria-label="Ir direto para uma Casa" />
         </div>
@@ -413,13 +430,13 @@ export default function HomeV2() {
             <div className="tier-seg" id="tierSeg" role="tablist" aria-label={hasCreditsMode ? "Escolha quantas Casas consultar" : "Escolha seus créditos"}>
               <div className="tier-thumb" id="tierThumb" />
               <button className="tier-seg-btn" data-pkg="single" data-idx="0" type="button" role="tab">
-                {hasCreditsMode ? `1 Casa (${houseCost} cr.)` : "1 Crédito"}
+                {hasCreditsMode ? "1 Casa" : "1 Crédito"}
               </button>
               <button className="tier-seg-btn active" data-pkg="combo3" data-idx="1" type="button" role="tab">
-                {hasCreditsMode ? `3 Casas (${combo3Cost} cr.)` : "3 Créditos ★"}
+                {hasCreditsMode ? "3 Casas" : "3 Créditos ★"}
               </button>
               <button className="tier-seg-btn" data-pkg="full12" data-idx="2" type="button" role="tab">
-                {hasCreditsMode ? `Mapa 12 (${fullMapCost} cr.)` : "Mapa 12"}
+                Mapa 12
               </button>
             </div>
           </div>
@@ -436,7 +453,8 @@ export default function HomeV2() {
               </div>
               <h3 className="tier-title" id="tierTitle">3 Créditos Solares</h3>
               {hasCreditsMode && (
-                <div style={{ margin: "10px 0 14px", display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 10 }}>
+                <div style={{ margin: "10px 0 14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                  <SolarCoin size={30} />
                   <span style={{ fontSize: "clamp(34px, 4vw, 48px)", fontWeight: 900, letterSpacing: "-0.04em", color: "#101622", lineHeight: 1 }}>
                     {isAdmin ? "0" : selectedCostCredits}
                   </span>

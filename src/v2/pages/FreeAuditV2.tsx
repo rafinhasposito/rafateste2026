@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Printer } from "lucide-react";
 import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
@@ -15,6 +16,7 @@ import { AFFINITY_MATRIX_V2, V2_UI, getHouseV2, type HouseV2 } from "../data/hou
 import { Lanyard3D } from "../components/Lanyard3D";
 import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
+import { SolarFreeAuditA4Modal } from "../components/SolarA4Document";
 import DecryptedText from "../components/reactbits/DecryptedText";
 import "../v2.css";
 
@@ -226,6 +228,7 @@ export default function FreeAuditV2() {
   const [cipherText, setCipherText] = useState("CALCULANDO");
   const [error, setError] = useState("");
   const [selectedFocusId, setSelectedFocusId] = useState<string>("networking");
+  const [a4PreviewOpen, setA4PreviewOpen] = useState(false);
   const [result, setResult] = useState<{
     house: HouseV2;
     pastYear: string;
@@ -846,7 +849,7 @@ export default function FreeAuditV2() {
                       style={{ flex: "1 1 230px", height: 52 }}
                       onClick={() => navigate(`/consultar?mode=house&house=${result.house.id}`)}
                     >
-                      Usar meus créditos ({availableCredits} cr.) · Consultar {result.nextYear} →
+                      Consultar meu ano de {result.nextYear} →
                     </button>
                   ) : (
                     <>
@@ -868,6 +871,15 @@ export default function FreeAuditV2() {
                       </button>
                     </>
                   )}
+                  <button
+                    type="button"
+                    className="v2-pill-btn"
+                    style={{ height: 48, padding: "0 16px", display: "inline-flex", alignItems: "center", gap: 6 }}
+                    onClick={() => setA4PreviewOpen(true)}
+                  >
+                    <Printer className="w-4 h-4" />
+                    Imprimir / Salvar PDF (A4)
+                  </button>
                   <button
                     type="button"
                     className="v2-pill-btn"
@@ -907,6 +919,24 @@ export default function FreeAuditV2() {
       </main>
 
       <V2IosTabBar activeTab="free" />
+
+      {result && (
+        <SolarFreeAuditA4Modal
+          isOpen={a4PreviewOpen}
+          onClose={() => setA4PreviewOpen(false)}
+          house={result.house}
+          userName={result.userName}
+          birthDate={result.birthDate}
+          birthTime={result.birthTime}
+          birthCity={result.birthCity}
+          usedApproximateTime={result.usedApproximateTime}
+          pastYear={result.pastYear}
+          nextYear={result.nextYear}
+          cityDisplay={result.cityDisplay}
+          cityShort={result.cityShort}
+          sign={result.sign}
+        />
+      )}
     </div>
   );
 }

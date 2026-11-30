@@ -6,6 +6,7 @@ import { usePricing } from "@/hooks/usePricing";
 import { useI18n } from "@/lib/i18n";
 import { HOUSES_V2, V2_UI, getHouseV2 } from "../data/housesV2";
 import { getEnvelopeDataUrl } from "./envelopeCanvas";
+import { SolarCoin, formatCredits } from "./SolarCoin";
 
 type PkgKey = "single" | "3" | "full";
 
@@ -63,7 +64,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             `Libera imediatamente a Casa ${heroHouse.code} (${heroHouse.title}) + cidades recomendadas`,
             "Todas as 8 áreas da vida abertas + Guia completo (12 meses e ritual 24h)"
           ],
-          cta: `Usar ${houseCost} cr. · Consultar Casa ${heroHouse.code} →`,
+          cta: `Consultar Casa ${heroHouse.code} agora →`,
           costCredits: houseCost,
           tierParam: "single"
         },
@@ -76,7 +77,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             `Libera ${comboHousesText} (ou escolha outras 2 Casas na próxima tela)`,
             "Todas as 8 áreas abertas em cada uma das 3 Casas para comparar destinos lado a lado"
           ],
-          cta: `Usar ${combo3Cost} cr. · Consultar 3 Casas →`,
+          cta: "Comparar 3 Casas agora →",
           costCredits: combo3Cost,
           tierParam: "combo3"
         },
@@ -89,7 +90,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             "Desbloqueia todas as 12 Casas e todas as 8 áreas do seu próximo aniversário de uma só vez",
             "Explore destinos perto de casa (300 km), nacionais e internacionais sem restrições"
           ],
-          cta: `Usar ${fullMapCost} cr. · Abrir Mapa 12 Casas →`,
+          cta: "Liberar Mapa das 12 Casas →",
           costCredits: fullMapCost,
           tierParam: "full_map"
         }
@@ -187,7 +188,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             aria-selected={pkg === "single"}
             onClick={() => setPkg("single")}
           >
-            {hasCreditsMode ? `1 Casa (${houseCost} cr.)` : ui.tab1}
+            {hasCreditsMode ? "1 Casa" : ui.tab1}
           </button>
           <button
             className={`v2-tier-btn${pkg === "3" ? " active" : ""}`}
@@ -196,7 +197,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             aria-selected={pkg === "3"}
             onClick={() => setPkg("3")}
           >
-            {hasCreditsMode ? `3 Casas (${combo3Cost} cr.)` : ui.tab3}
+            {hasCreditsMode ? "3 Casas" : ui.tab3}
           </button>
           <button
             className={`v2-tier-btn${pkg === "full" ? " active" : ""}`}
@@ -205,7 +206,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             aria-selected={pkg === "full"}
             onClick={() => setPkg("full")}
           >
-            {hasCreditsMode ? `Mapa 12 (${fullMapCost} cr.)` : ui.tab12}
+            {hasCreditsMode ? "Mapa 12" : ui.tab12}
           </button>
         </div>
 
@@ -270,7 +271,8 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             </h3>
 
             {hasCreditsMode ? (
-              <div style={{ margin: "14px 0 18px", display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 10 }}>
+              <div style={{ margin: "14px 0 18px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                <SolarCoin size={30} />
                 <span style={{ fontSize: "clamp(34px, 4vw, 48px)", fontWeight: 900, letterSpacing: "-0.04em", color: "#101622", lineHeight: 1 }}>
                   {isAdmin ? "0" : t.costCredits}
                 </span>
@@ -280,7 +282,10 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                 {!isAdmin && (
                   <span
                     style={{
-                      padding: "4px 10px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      padding: "5px 11px",
                       borderRadius: 999,
                       fontSize: 11.5,
                       fontWeight: 800,
@@ -288,9 +293,12 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                       color: canCoverSelected ? "#065F46" : "#92400E"
                     }}
                   >
-                    {canCoverSelected
-                      ? `Saldo após consultar: ${remainingAfterUse} cr.`
-                      : `Você tem ${availableCredits} cr. · faltam ${missingCredits} cr.`}
+                    <SolarCoin size={13} />
+                    <span>
+                      {canCoverSelected
+                        ? `Sobram ${formatCredits(remainingAfterUse)}`
+                        : `Você tem ${formatCredits(availableCredits)} · faltam ${formatCredits(missingCredits)}`}
+                    </span>
                   </span>
                 )}
               </div>
@@ -327,7 +335,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
 
             <button className="v2-specular-btn" style={{ width: "100%" }} type="button" onClick={handleAction}>
               {hasCreditsMode && !canCoverSelected
-                ? `Completar saldo (faltam ${missingCredits} cr.) →`
+                ? `Completar saldo (faltam ${formatCredits(missingCredits)}) →`
                 : t.cta}
             </button>
 
@@ -337,7 +345,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                   to={`/consultar?mode=house&house=${focusHouseId}&tier=single`}
                   style={{ fontSize: 12.5, fontWeight: 700, color: "#101622", textDecoration: "underline" }}
                 >
-                  Ou usar {houseCost} cr. do meu saldo na Casa {heroHouse.code} agora →
+                  Ou consultar apenas a Casa {heroHouse.code} agora ({formatCredits(houseCost)}) →
                 </Link>
               </div>
             )}

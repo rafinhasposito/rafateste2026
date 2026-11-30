@@ -338,7 +338,7 @@ export default function AccountV2() {
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                     {(profile?.credits ?? 0) > 0 && (
                       <Link to="/consultar" className="v2-specular-btn" style={{ height: 42, padding: "0 18px", fontSize: 13 }}>
-                        Usar {profile?.credits} cr. · Nova consulta →
+                        Nova consulta →
                       </Link>
                     )}
                     <Link to="/creditos" className={(profile?.credits ?? 0) > 0 ? "v2-pill-btn" : "v2-specular-btn"} style={{ height: 42, padding: "0 16px", fontSize: 13 }}>

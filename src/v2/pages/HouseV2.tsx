@@ -96,7 +96,7 @@ export default function HouseV2() {
                   style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }}
                   to={`/consultar?mode=house&house=${h.id}`}
                 >
-                  Consultar Casa {h.code} ({availableCredits} cr.) →
+                  Consultar Casa {h.code} agora →
                 </Link>
               ) : (
                 <a className="v2-specular-btn" style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }} href="#planos">
