@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { AFFINITY_MATRIX_V2, LIFE_AREAS_V2, getHouseV2 } from "../data/housesV2";
+import { HOUSES_SHOWCASE } from "@/data/housesShowcase";
+import { houseThemes } from "@/data/houseThemes";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
 import { CreditsStageV2 } from "../components/CreditsStageV2";
@@ -13,6 +15,8 @@ export default function HouseV2() {
   const { user, profile } = useAuth();
   const availableCredits = profile?.credits ?? 0;
   const h = getHouseV2(Number(houseId || 1));
+  const showcase = HOUSES_SHOWCASE.find((item) => item.id === h.id) || HOUSES_SHOWCASE[0];
+  const richTheme = houseThemes[h.id] || houseThemes[1];
   const envUrl = useMemo(() => getEnvelopeDataUrl(h), [h]);
 
   const [checked, setChecked] = useState<boolean[]>([true, false, false]);
@@ -251,6 +255,178 @@ export default function HouseV2() {
                 <p style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.4, color: "rgba(255,248,230,0.92)", maxWidth: "28ch" }}>
                   {feel.msg}
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ATO 2.5: GUIA DECISÓRIO DA CASA — PARA QUEM É + NA PRÁTICA + ENERGIA DO ANO + PERFIS */}
+      <section id="guia-pratico" style={{ padding: isMob ? "56px 20px" : "80px min(4vw, 56px)", background: "#FFFDF9", scrollMarginTop: 60 }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: isMob ? 40 : 56 }}>
+          {/* Bloco 1: Para quem é + Energia + Cidade */}
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: h.envDark, opacity: 0.72, marginBottom: 8 }}>
+              Antes de decidir · Visão clara da Casa {h.code}
+            </div>
+            <h2 className="v2-serif" style={{ fontSize: "clamp(28px, 3.8vw, 48px)", lineHeight: 1.04, marginBottom: 24, color: "#101622" }}>
+              Será que a Casa {h.code} é o melhor destino pro seu ano?
+            </h2>
+
+            <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 16 }}>
+              <div style={{ padding: "24px 22px", borderRadius: 24, background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`, border: "1px solid rgba(16,22,34,0.08)" }}>
+                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
+                  01 · Para quem é
+                </div>
+                <p style={{ fontSize: 15, lineHeight: 1.55, color: "#101622", fontWeight: 500 }}>
+                  {showcase.profile}
+                </p>
+              </div>
+
+              <div style={{ padding: "24px 22px", borderRadius: 24, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
+                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#384357", marginBottom: 8 }}>
+                  02 · Foco do Ciclo
+                </div>
+                <p style={{ fontSize: 15, lineHeight: 1.55, color: "#1E293B" }}>
+                  {showcase.cycleFocus}
+                </p>
+              </div>
+
+              <div style={{ padding: "24px 22px", borderRadius: 24, background: "#101622", color: "#FFFDF9" }}>
+                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: 8 }}>
+                  03 · Cidade Símbolo ({showcase.symbolCity.name})
+                </div>
+                <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,253,249,0.88)" }}>
+                  Muda conforme sua hora e local de nascimento. Como referência arquetípica,{" "}
+                  <strong style={{ color: "#FFFFFF" }}>{showcase.symbolCity.name}</strong> simboliza {showcase.symbolCity.reason}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Bloco 2: Como funciona na prática (3 cenas) */}
+          <div style={{ padding: isMob ? "24px 18px" : "34px 32px", borderRadius: 28, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
+            <div style={{ marginBottom: 22 }}>
+              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 6 }}>
+                Na Vida Real
+              </div>
+              <h3 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.08, color: "#101622" }}>
+                Como a Casa {h.code} funciona na prática
+              </h3>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 14 }}>
+              {showcase.inPractice.map((item, idx) => (
+                <div
+                  key={`${h.id}-prac-${idx}`}
+                  style={{
+                    padding: "20px 18px",
+                    borderRadius: 20,
+                    background: "#FFFFFF",
+                    border: "1px solid rgba(16,22,34,0.08)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      background: h.bg1,
+                      color: h.envDark,
+                      fontSize: 11,
+                      fontWeight: 800
+                    }}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <h4 style={{ fontSize: 16, fontWeight: 800, color: "#101622", lineHeight: 1.25 }}>
+                    {item.area}
+                  </h4>
+                  <p style={{ fontSize: 14, lineHeight: 1.55, color: "#384357" }}>
+                    {item.example}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bloco 3: A Energia do Ano + 3 Movimentos + 3 Perfis Ideais */}
+          <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1.05fr 0.95fr", gap: 24, alignItems: "start" }}>
+            <div>
+              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
+                O Que Muda Nos Próximos 12 Meses
+              </div>
+              <h3 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.12, color: "#101622", marginBottom: 14 }}>
+                A Energia do Ano
+              </h3>
+              <p style={{ fontSize: 15.5, lineHeight: 1.58, color: "#1E293B", marginBottom: 20 }}>
+                {richTheme.energyIntro}
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", borderTop: "1px solid rgba(16,22,34,0.1)" }}>
+                {richTheme.energyPoints.map((pt, i) => (
+                  <div key={pt.title} style={{ display: "flex", gap: 16, padding: "18px 0", borderBottom: "1px solid rgba(16,22,34,0.1)" }}>
+                    <span className="v2-serif" style={{ fontSize: 28, lineHeight: 1, color: h.env, opacity: 0.72, flexShrink: 0 }}>
+                      0{i + 1}
+                    </span>
+                    <div>
+                      <h4 style={{ fontSize: 16.5, fontWeight: 800, color: "#101622", marginBottom: 4 }}>{pt.title}</h4>
+                      <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "#384357" }}>{pt.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ padding: isMob ? "22px 18px" : "28px 26px", borderRadius: 26, background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`, border: "1px solid rgba(16,22,34,0.08)" }}>
+              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
+                Perfil Ideal · Casa {h.code}
+              </div>
+              <h3 className="v2-serif" style={{ fontSize: "clamp(22px, 2.6vw, 30px)", lineHeight: 1.12, color: "#101622", marginBottom: 16 }}>
+                Para quem é a Casa {h.code}?
+              </h3>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {richTheme.personas.map((persona, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      padding: "16px 16px",
+                      borderRadius: 18,
+                      background: "rgba(255,255,255,0.92)",
+                      border: "1px solid rgba(16,22,34,0.08)",
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 12
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: "50%",
+                        background: h.env,
+                        color: "#FFFDF9",
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        display: "grid",
+                        placeItems: "center",
+                        flexShrink: 0
+                      }}
+                    >
+                      0{i + 1}
+                    </span>
+                    <p style={{ fontSize: 14, lineHeight: 1.52, color: "#1E293B" }}>
+                      {persona.text}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

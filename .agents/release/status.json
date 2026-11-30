@@ -1,18 +1,20 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T10:43:00-03:00 — Padronização completa do Histórico de Consultas em AccountV2 (/perfil) como recibos/dossiês oficiais do ano (cidade limpa extraída de origin ou result, tema da Casa com faixa superior colorida, selo real de alcance 1/3/12 Casas, filtro por ciclo, viajante, data de emissão/retorno, código #ID e CTA 'Abrir Dossiê →'), preservando os fluxos de Casas/Home (modo saldo vs compra) e dossiê ResultV2 Mobile+Desktop. npx tsc --noEmit, vite build (5.02s) e Playwright (Desktop + Mobile, overflow 0, zero erros) PASS.",
+  "last_verification": "2026-11-30T11:48:00-03:00 — Restauração integral das funcionalidades e experiências da V1+V2: (1) AuthV2 (/entrar) com botão oficial Google OAuth + retorno ao fluxo original; (2) HouseV2 (/casas/:id) com guia decisório completo (Para quem é, Na prática 3 cenas, A Energia do Ano 3 pontos, Perfil Ideal) antes do Modo Saldo; (3) ResultV2 separando Desktop Web oficial de 4e14cf9 (MagicBento, Carta 3D Viajante GSAP, Boarding Pass Solar, DNA Diagonal, SlideCommit, StoryPlayer, Folder, Ponto Cego e Visão 360° 4-col) vs Mobile iOS Scrollytelling aprovado (SolarDossierIos), usando os mesmos dados, RPCs atômicas (unlock_full_map_v1 / unlock_consultation_houses) e carga garantida de dbRow; (4) AccountV2 (/perfil) distinguindo Teste Grátis vs Dossiê pago e priorizando destino revelado; (5) FreeAuditV2 (/consulta-gratis) com persistência em sessão, erro explícito se API não retornar Casa, disclosure de hora aproximada 12:00, 8 áreas interativas e botão Salvar resultado grátis. tsc, 11 suites Vitest (43 testes), vite build e Playwright E2E PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
     "Alinhar tema escuro legado em rotas secundárias (/checkout-cartao, /afiliado, /reset-password, /app/onboarding)",
-    "Smoke test final em produção autenticado com usuário real (Pix/Cartão + consumo real de créditos + 3 Casas + Mapa Completo 12 Casas)"
+    "Smoke test final em produção autenticado com usuário real (Login Google, Pix/Cartão, desbloqueio atômico + Mapa Completo 12 Casas e salvar resultado grátis)"
   ],
   "blockers_fixed": [
-    "Histórico de Consultas em AccountV2 (/perfil) padronizado como recibos/dossiês anuais (zero mistura entre nome de pessoa e nome de cidade)",
-    "Modo saldo em Casas (/casas/:houseId), Home (/) e combo 3 Casas em Consultar (/consultar)",
-    "Unificação de /resultado/:houseId e /previa-resultado/:houseId com Mobile preservado + Versão Web Desktop em 12 colunas",
-    "Proteção contra ChunkLoadError pós-deploy, blindagem DB ResultV2 e menus úteis (Consultar + Meus Dados)"
+    "Login com Google OAuth reintegrado em AuthV2 (/entrar) preservando returnTo via /auth",
+    "Conteúdo rico de Casas (Para quem é, Na Prática, A Energia do Ano, Perfil Ideal) restaurado em HouseV2 (/casas/:id)",
+    "Experiência Desktop Web (4e14cf9) restaurada em ResultV2 preservando integralmente o Mobile iOS aprovado (<1024px)",
+    "Desbloqueio atômico via RPCs unlock_full_map_v1 / unlock_consultation_houses e carregamento garantido de dbRow no ResultV2",
+    "FreeAuditV2 (/consulta-gratis): 8 áreas da vida da V1, disclosure de horário 12:00, erro se Casa ausente, persistência em sessão e Salvar resultado grátis",
+    "AccountV2 (/perfil): distinção clara entre Teste grátis e Dossiê anual + prioridade ao destino revelado (chosen_city)"
   ],
   "v1_1_backlog": [
     "Tradução completa dos textos editoriais das páginas internas para ES/EN/FR/IT",

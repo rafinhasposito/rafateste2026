@@ -70,15 +70,17 @@ function getConsultCardMeta(row: ConsultRow) {
   const resObj = parseResultJson(row.result);
   const bucket = resObj?.results?.[String(targetHouse)] || resObj?.results?.[targetHouse];
 
-  const rawCity =
-    asCleanCityText(row.origin) ||
+  const revealedCity = normalizeCityLabel(
     asCleanCityText(resObj?.chosen_city) ||
-    asCleanCityText(bucket?.city) ||
-    asCleanCityText(bucket?.options?.highticket) ||
-    asCleanCityText(bucket?.options?.acessivel) ||
-    asCleanCityText(bucket?.options?.nacional);
+      asCleanCityText(bucket?.city) ||
+      asCleanCityText(bucket?.options?.highticket) ||
+      asCleanCityText(bucket?.options?.acessivel) ||
+      asCleanCityText(bucket?.options?.nacional)
+  );
+  const originCity = normalizeCityLabel(asCleanCityText(row.origin));
+  const cityTitle = revealedCity || originCity || `Rota da Casa ${house.code}`;
+  const distinctOrigin = originCity && originCity !== cityTitle ? originCity : "";
 
-  const cityTitle = normalizeCityLabel(rawCity) || `Rota da Casa ${house.code}`;
   const unlockedList = getUnlockedHousesList({
     goal: row.goal,
     houses_unlocked: row.houses_unlocked,
@@ -86,15 +88,17 @@ function getConsultCardMeta(row: ConsultRow) {
     result: resObj
   });
   const unlockedCount = Math.max(1, unlockedList.length || Number(row.houses_unlocked) || 1);
-  const scopeLabel =
-    unlockedCount >= 12
+  const isFreePastAudit = row.mode === "passado" || Boolean(resObj?.free_past_audit);
+  const scopeLabel = isFreePastAudit
+    ? "Teste grátis · Último aniversário"
+    : unlockedCount >= 12
       ? "Mapa Completo · 12/12 Casas"
       : unlockedCount > 1
         ? `${unlockedCount} de 12 Casas`
-        : "1 Casa + 8 Áreas + Guia";
+        : "Dossiê · 1 Casa + 8 Áreas";
   const returnDate = typeof resObj?.return_date === "string" ? resObj.return_date.trim() : "";
 
-  return { targetHouse, house, cityTitle, scopeLabel, unlockedCount, returnDate };
+  return { targetHouse, house, cityTitle, distinctOrigin, scopeLabel, unlockedCount, returnDate };
 }
 
 function makeAccountCard(name: string, credits: number, city: string, isFront: boolean) {
@@ -571,6 +575,12 @@ export default function AccountV2() {
                         >
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px" }}>
                             <span>Viajante: <strong style={{ color: "#101622" }}>{row.name || fullName || "Viajante"}</strong></span>
+                            {meta.distinctOrigin && (
+                              <>
+                                <span>•</span>
+                                <span>Origem: <strong style={{ color: "#101622" }}>{meta.distinctOrigin}</strong></span>
+                              </>
+                            )}
                             <span>•</span>
                             <span>{meta.returnDate ? `Ciclo: ${meta.returnDate}` : `Emitido: ${emitDate}`}</span>
                             <span>•</span>
@@ -588,7 +598,7 @@ export default function AccountV2() {
                               flexShrink: 0
                             }}
                           >
-                            Abrir Dossiê →
+                            Reabrir meu mapa →
                           </span>
                         </div>
                       </Link>

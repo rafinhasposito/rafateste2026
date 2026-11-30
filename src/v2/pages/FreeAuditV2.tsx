@@ -1,17 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
+import { saveConsultation } from "@/lib/consultations";
+import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnlocks";
+import { interpolateCityCopy } from "@/lib/cityCopy";
+import { FOCUS_MATRIX } from "@/data/focusMatrix";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
-import { V2_UI, getHouseV2, type HouseV2 } from "../data/housesV2";
+import { AFFINITY_MATRIX_V2, V2_UI, getHouseV2, type HouseV2 } from "../data/housesV2";
 import { Lanyard3D } from "../components/Lanyard3D";
 import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
 import DecryptedText from "../components/reactbits/DecryptedText";
 import "../v2.css";
+
+const FREE_AUDIT_STORAGE_KEY = "ps_v2_free_audit_result_v1";
+
+interface FreeAuditStored {
+  houseId: number;
+  pastYear: string;
+  nextYear: string;
+  cityDisplay: string;
+  cityShort: string;
+  sign: string;
+  userName: string;
+  birthDate: string;
+  birthTime: string;
+  birthCity: string;
+  usedApproximateTime: boolean;
+  savedId?: string;
+}
 
 const SIGNS: [string, number, number][] = [
   ["Capricórnio", 1, 19], ["Aquário", 2, 18], ["Peixes", 3, 20], ["Áries", 4, 19],
@@ -184,28 +206,50 @@ export default function FreeAuditV2() {
   const availableCredits = profile?.credits ?? 0;
   const ui = V2_UI[locale] || V2_UI.pt;
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [name, setName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [birthTime, setBirthTime] = useState("");
-  const [noTime, setNoTime] = useState(false);
-  const [birthCity, setBirthCity] = useState("");
+  const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || "");
+  const [birthDate, setBirthDate] = useState(() => sessionStorage.getItem("ps_natal_date") || "");
+  const [birthTime, setBirthTime] = useState(() => {
+    const t = sessionStorage.getItem("ps_natal_time");
+    return t && t !== "12:00" ? t : "";
+  });
+  const [noTime, setNoTime] = useState(() => sessionStorage.getItem("ps_natal_unknown_time") === "1");
+  const [birthCity, setBirthCity] = useState(() => sessionStorage.getItem("ps_natal_place") || "");
   const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>();
   const [pastCity, setPastCity] = useState("");
   const [pastCoords, setPastCoords] = useState<CityCoords | undefined>();
   const [sameCity, setSameCity] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [savingFree, setSavingFree] = useState(false);
   const [cipherText, setCipherText] = useState("CALCULANDO");
   const [error, setError] = useState("");
+  const [selectedFocusId, setSelectedFocusId] = useState<string>("networking");
   const [result, setResult] = useState<{
     house: HouseV2;
     pastYear: string;
     nextYear: string;
     cityDisplay: string;
+    cityShort: string;
     sign: string;
     userName: string;
-  } | null>(null);
+    birthDate: string;
+    birthTime: string;
+    birthCity: string;
+    usedApproximateTime: boolean;
+    savedId?: string;
+  } | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(FREE_AUDIT_STORAGE_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw) as FreeAuditStored;
+      if (!p?.houseId || !p?.cityDisplay) return null;
+      return { ...p, house: getHouseV2(p.houseId) };
+    } catch {
+      return null;
+    }
+  });
 
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
@@ -216,6 +260,83 @@ export default function FreeAuditV2() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  useEffect(() => {
+    if (!result) return;
+    const aff = AFFINITY_MATRIX_V2[result.house.id] || AFFINITY_MATRIX_V2[1];
+    const best = Object.entries(aff).sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (best) setSelectedFocusId(best);
+  }, [result?.house.id]);
+
+  const handleSaveFreeResult = async () => {
+    if (!result) return;
+    if (!user) {
+      navigate(`/entrar?returnTo=${encodeURIComponent("/consulta-gratis?autosave=1")}`);
+      return;
+    }
+    if (result.savedId) return;
+    setSavingFree(true);
+    try {
+      const freePayload = {
+        house: result.house.id,
+        chosen_city: result.cityDisplay,
+        sun_sign: result.sign,
+        free_past_audit: true,
+        all_focuses_unlocked: true,
+        unlocked_houses_list: [result.house.id],
+        unlocked_focuses: buildHouseAllFocuses(undefined, result.house.id)
+      };
+      const savedId = await saveConsultation({
+        id: crypto.randomUUID(),
+        userId: user.id,
+        name: result.userName,
+        birthdate: result.birthDate,
+        birthtime: result.birthTime,
+        birth_place: result.birthCity,
+        year: result.pastYear,
+        mode: "passado",
+        goal: result.house.id,
+        origin: result.cityDisplay,
+        result: freePayload,
+        houses_unlocked: 1,
+        unlocked_houses: [result.house.id]
+      });
+      if (savedId) {
+        const updated = { ...result, savedId };
+        setResult(updated);
+        try {
+          sessionStorage.setItem(
+            FREE_AUDIT_STORAGE_KEY,
+            JSON.stringify({
+              houseId: updated.house.id,
+              pastYear: updated.pastYear,
+              nextYear: updated.nextYear,
+              cityDisplay: updated.cityDisplay,
+              cityShort: updated.cityShort,
+              sign: updated.sign,
+              userName: updated.userName,
+              birthDate: updated.birthDate,
+              birthTime: updated.birthTime,
+              birthCity: updated.birthCity,
+              usedApproximateTime: updated.usedApproximateTime,
+              savedId
+            } satisfies FreeAuditStored)
+          );
+        } catch { /* ignore */ }
+        toast.success("Resultado grátis salvo no seu histórico!");
+      }
+    } finally {
+      setSavingFree(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user && result && !result.savedId && searchParams.get("autosave") === "1") {
+      searchParams.delete("autosave");
+      setSearchParams(searchParams, { replace: true });
+      void handleSaveFreeResult();
+    }
+  }, [user, result, searchParams]);
 
   useEffect(() => {
     if (!loading) return;
@@ -317,19 +438,50 @@ export default function FreeAuditV2() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Não foi possível calcular agora. Tente novamente.");
 
-      const houseId = Math.min(12, Math.max(1, Number(data?.house || data?.sun_house || 1)));
+      const rawHouseNum = Number(data?.house || data?.sun_house);
+      if (!Number.isFinite(rawHouseNum) || rawHouseNum < 1 || rawHouseNum > 12) {
+        throw new Error("Cálculo incompleto: não foi possível identificar sua Casa Solar com os dados enviados. Confira a cidade e tente novamente.");
+      }
+
+      const houseId = Math.trunc(rawHouseNum);
       const house = getHouseV2(houseId);
+      const cityShort = resolvedPastDisplay.split(",")[0].trim() || resolvedPastDisplay;
+      const usedApproximateTime = Boolean(noTime || !birthTime.trim());
       setCipherText(`CASA ${house.code} · ${house.cover}`);
       await new Promise((r) => setTimeout(r, 360));
 
-      setResult({
+      const nextResult = {
         house,
         pastYear,
         nextYear,
         cityDisplay: resolvedPastDisplay,
+        cityShort,
         sign: getSolarSign(birthDate),
-        userName: cleanName
-      });
+        userName: cleanName,
+        birthDate,
+        birthTime: safeTime,
+        birthCity: birthCity.trim(),
+        usedApproximateTime
+      };
+      try {
+        sessionStorage.setItem(
+          FREE_AUDIT_STORAGE_KEY,
+          JSON.stringify({
+            houseId: house.id,
+            pastYear,
+            nextYear,
+            cityDisplay: resolvedPastDisplay,
+            cityShort,
+            sign: nextResult.sign,
+            userName: cleanName,
+            birthDate,
+            birthTime: safeTime,
+            birthCity: birthCity.trim(),
+            usedApproximateTime
+          } satisfies FreeAuditStored)
+        );
+      } catch { /* ignore */ }
+      setResult(nextResult);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
       setError(err?.message || "Erro ao conectar ao motor astronômico.");
@@ -601,9 +753,9 @@ export default function FreeAuditV2() {
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: result.house.env, marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.env, marginBottom: 6 }}>
                     <DecryptedText
-                      text={`NO SEU ANIVERSÁRIO DE ${result.pastYear} VOCÊ ATIVOU A CASA ${result.house.code}`}
+                      text={`ANIVERSÁRIO ${result.pastYear} EM ${result.cityShort.toUpperCase()} · CASA ${result.house.code} · ${result.house.cover}`}
                       animateOn="view"
                       effect="flip"
                       sequential
@@ -611,21 +763,78 @@ export default function FreeAuditV2() {
                       scrambleColor="#C9A227"
                     />
                   </div>
-                  <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 38px)", lineHeight: 1.05, color: result.house.envDark }}>
+                  <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 38px)", lineHeight: 1.06, color: result.house.envDark, marginBottom: 8 }}>
                     {result.house.title}
                   </h2>
+                  <p style={{ fontSize: 15, lineHeight: 1.54, color: "#1E293B" }}>
+                    No seu aniversário de <strong>{result.pastYear}</strong> em <strong>{result.cityShort}</strong>, sua leitura apontou a{" "}
+                    <strong>Casa {result.house.code} · {result.house.cover}</strong>. {result.house.copy}
+                  </p>
+                  {result.usedApproximateTime && (
+                    <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 12, background: "rgba(217, 119, 6, 0.1)", border: "1px solid rgba(217, 119, 6, 0.25)", fontSize: 12.5, color: "#92400E", fontWeight: 600 }}>
+                      Horário aproximado (12:00) usado no cálculo — para precisão exata das 12 Casas, confirme a hora na certidão.
+                    </div>
+                  )}
                 </div>
 
-                <p style={{ fontSize: 15.5, lineHeight: 1.54, color: "#384357" }}>
-                  {result.house.copy}
-                </p>
+                {/* AS 8 ÁREAS DA VIDA MANIFESTADAS NESTA CASA DO PASSADO (RESTAURADO DA V1) */}
+                {(() => {
+                  const matrixHouse = (FOCUS_MATRIX as Record<string, any>)[String(result.house.id)] || {};
+                  const aff = AFFINITY_MATRIX_V2[result.house.id] || AFFINITY_MATRIX_V2[1];
+                  const activeFocus = matrixHouse[selectedFocusId] || Object.values(matrixHouse)[0] || null;
+                  const activeMeta = FOCUS_AREA_METADATA.find((m) => m.id === selectedFocusId) || FOCUS_AREA_METADATA[0];
+                  const activeScore = activeFocus?.match ?? aff[selectedFocusId] ?? 82;
+                  return (
+                    <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
+                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.envDark, marginBottom: 6 }}>
+                        ✦ Veja como esse tema apareceu nas 8 áreas da sua vida
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+                        {FOCUS_AREA_METADATA.map((area) => {
+                          const on = area.id === selectedFocusId;
+                          const sc = matrixHouse[area.id]?.match ?? aff[area.id] ?? 80;
+                          return (
+                            <button
+                              key={area.id}
+                              type="button"
+                              onClick={() => setSelectedFocusId(area.id)}
+                              style={{
+                                padding: "6px 11px",
+                                borderRadius: 999,
+                                fontSize: 12,
+                                fontWeight: 800,
+                                border: on ? `1.5px solid ${result.house.env}` : "1px solid rgba(16,22,34,0.12)",
+                                background: on ? result.house.env : "#FFFFFF",
+                                color: on ? "#FFFDF9" : "#101622",
+                                cursor: "pointer"
+                              }}
+                            >
+                              {area.label.split(" ")[0]} · {sc}%
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {activeFocus && (
+                        <div style={{ background: "#FFFFFF", borderRadius: 14, padding: "14px 16px", border: "1px solid rgba(16,22,34,0.08)" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                            <strong style={{ fontSize: 14.5, color: "#101622" }}>{activeMeta.label}</strong>
+                            <span style={{ fontSize: 11.5, fontWeight: 800, color: result.house.env }}>{activeScore}% sintonia</span>
+                          </div>
+                          <p style={{ fontSize: 14, lineHeight: 1.52, color: "#384357" }}>
+                            {interpolateCityCopy(activeFocus.headline || "", result.cityShort)}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <div style={{ borderRadius: 18, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
                   <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.env, marginBottom: 6 }}>
                     🔒 SEU PRÓXIMO ANIVERSÁRIO ({result.nextYear}) · BLOQUEADO
                   </div>
                   <p style={{ fontSize: 14.5, lineHeight: 1.48, color: "#101622" }}>
-                    Você viu como o lugar do último aniversário definiu o foco do seu ano atual. Agora você não precisa deixar <strong>{result.nextYear}</strong> no acaso — descubra quais cidades (perto de casa ou fora) ativam a Casa que você escolher.
+                    Se essa leitura bate com o que você viveu em <strong>{result.cityShort}</strong>, você não precisa deixar <strong>{result.nextYear}</strong> no acaso — escolha qual Casa deseja ativar no próximo ciclo.
                   </p>
                 </div>
 
@@ -635,7 +844,7 @@ export default function FreeAuditV2() {
                       type="button"
                       className="v2-specular-btn"
                       style={{ flex: "1 1 230px", height: 52 }}
-                      onClick={() => navigate("/consultar")}
+                      onClick={() => navigate(`/consultar?mode=house&house=${result.house.id}`)}
                     >
                       Usar meus créditos ({availableCredits} cr.) · Consultar {result.nextYear} →
                     </button>
@@ -645,7 +854,7 @@ export default function FreeAuditV2() {
                         type="button"
                         className="v2-specular-btn"
                         style={{ flex: "1 1 210px", height: 52 }}
-                        onClick={() => navigate("/creditos?pkg=single")}
+                        onClick={() => navigate(`/creditos?pkg=single&returnTo=${encodeURIComponent(`/consultar?mode=house&house=${result.house.id}&tier=single`)}`)}
                       >
                         Liberar meu próximo ano →
                       </button>
@@ -653,12 +862,25 @@ export default function FreeAuditV2() {
                         type="button"
                         className="v2-pill-btn"
                         style={{ height: 52, padding: "0 18px", flex: isMob ? "1 1 100%" : undefined, justifyContent: "center" }}
-                        onClick={() => navigate("/creditos?pkg=full")}
+                        onClick={() => navigate(`/creditos?pkg=full&returnTo=${encodeURIComponent(`/consultar?mode=house&house=${result.house.id}&tier=full_map`)}`)}
                       >
                         Liberar mapa completo
                       </button>
                     </>
                   )}
+                  <button
+                    type="button"
+                    className="v2-pill-btn"
+                    disabled={savingFree || Boolean(result.savedId)}
+                    style={{ height: 48, padding: "0 16px" }}
+                    onClick={handleSaveFreeResult}
+                  >
+                    {result.savedId
+                      ? "✓ Salvo no meu histórico"
+                      : savingFree
+                        ? "Salvando..."
+                        : "Salvar meu resultado grátis"}
+                  </button>
                   <Link
                     className="v2-pill-btn"
                     style={{ height: 48, padding: "0 16px" }}
@@ -670,7 +892,10 @@ export default function FreeAuditV2() {
                     type="button"
                     className="v2-pill-btn"
                     style={{ height: 48, padding: "0 16px" }}
-                    onClick={() => setResult(null)}
+                    onClick={() => {
+                      try { sessionStorage.removeItem(FREE_AUDIT_STORAGE_KEY); } catch { /* ignore */ }
+                      setResult(null);
+                    }}
                   >
                     ↺ Testar outra cidade
                   </button>
