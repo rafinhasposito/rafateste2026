@@ -127,7 +127,7 @@ function RevealOnce({ children, delay = 0 }: { children: React.ReactNode; delay?
           io.disconnect();
         }
       },
-      { threshold: 0.14 }
+      { threshold: 0.01, rootMargin: "0px 0px -40px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -1033,7 +1033,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 Três gestos simples nas primeiras 24h do seu aniversário em {activeCity.city} para marcar o início do ciclo.
               </p>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-4 lg:mt-6 space-y-2.5 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-4">
                 {dynamicRitualSteps.map((step, idx) => {
                   const done = checkedRituals.includes(idx);
                   return (
@@ -1041,29 +1041,34 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => onToggleRitual(idx)}
-                      className="w-full p-3.5 rounded-2xl flex items-start gap-3 text-left cursor-pointer transition-all active:scale-[0.99]"
+                      className="w-full p-3.5 lg:p-5 rounded-2xl flex items-start lg:flex-col lg:justify-between gap-3 text-left cursor-pointer transition-all active:scale-[0.99] lg:h-full"
                       style={{
                         backgroundColor: done ? "rgba(245, 217, 147, 0.22)" : "#FFFFFF",
                         border: `1.5px solid ${done ? "#D69B2B" : "rgba(11, 26, 51, 0.09)"}`,
                         boxShadow: done ? "0 8px 18px -12px rgba(214, 155, 43, 0.45)" : "0 4px 12px -10px rgba(11, 26, 51, 0.1)"
                       }}
                     >
-                      <span
-                        className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors"
-                        style={{
-                          backgroundColor: done ? "#15803D" : "transparent",
-                          border: done ? "1px solid #15803D" : "1.5px solid rgba(11, 26, 51, 0.28)",
-                          color: "#FFFFFF"
-                        }}
-                      >
-                        {done && <Check className="w-3 h-3 stroke-[3]" />}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <span className={`text-[13.5px] leading-[1.48] block ${done ? "font-semibold text-[#0B1A33]" : "text-[#243A59]"}`}>
+                      <div className="lg:flex lg:items-center lg:justify-between lg:w-full shrink-0">
+                        <span
+                          className="mt-0.5 lg:mt-0 w-5 h-5 lg:w-6 lg:h-6 rounded-full flex items-center justify-center shrink-0 transition-colors"
+                          style={{
+                            backgroundColor: done ? "#15803D" : "transparent",
+                            border: done ? "1px solid #15803D" : "1.5px solid rgba(11, 26, 51, 0.28)",
+                            color: "#FFFFFF"
+                          }}
+                        >
+                          {done && <Check className="w-3 h-3 stroke-[3]" />}
+                        </span>
+                        <span className="hidden lg:inline-block text-[10px] font-mono font-extrabold uppercase tracking-[0.16em] text-[#5B708E]">
+                          Gesto 0{idx + 1}
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1 lg:w-full">
+                        <span className={`text-[13.5px] lg:text-[14px] leading-[1.52] block ${done ? "font-semibold text-[#0B1A33]" : "text-[#243A59]"}`}>
                           {step}
                         </span>
                         {done && (
-                          <span className="inline-block mt-1 text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-[#15803D]">
+                          <span className="inline-block mt-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-[#15803D]">
                             ✓ Ativado no seu ciclo
                           </span>
                         )}

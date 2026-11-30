@@ -53,7 +53,8 @@ import { HOUSE_RESULTS } from "@/data/houseResults";
 import { houseThemes } from "@/data/houseThemes";
 import { cityDatabase } from "@/data/houses";
 import { REAL_HOUSES_DATA } from "@/data/houses_content";
-import { DEFINITIVE_GUIDES, type DefinitiveGenderProfile } from "@/data/definitiveGuides";
+import { type DefinitiveGenderProfile } from "@/data/definitiveGuides";
+import { getDefinitiveGuide } from "@/data/definitiveGuidesAll";
 import UnlockPremiumModal, { type UnlockTargetArea } from "@/components/UnlockPremiumModal";
 import { AFFINITY_MATRIX_V2, HOUSES_V2, getHouseV2 } from "../data/housesV2";
 import {
@@ -260,7 +261,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const realHouseContent = REAL_HOUSES_DATA.find((r) => r.num === numericHouse) || REAL_HOUSES_DATA[0];
   const dnaByHouse = DNA_MATRIX[numericHouse] || DNA_MATRIX[1];
   const focusByHouse = FOCUS_MATRIX[numericHouse] || FOCUS_MATRIX[1];
-  const definitiveGuide = DEFINITIVE_GUIDES[numericHouse] || null;
+  const definitiveGuide = getDefinitiveGuide(numericHouse);
   const themeColor = houseThemes[numericHouse]?.themeColor || houseResultRich.themeColor || house.env;
 
   const routeState = (location.state || {}) as {
@@ -1055,11 +1056,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         className="relative w-full overflow-x-clip max-w-[430px] md:max-w-[780px] lg:max-w-[1140px] mx-auto pb-4"
       >
         {/* ATO 1 · CARTÃO DE DESTINO + CRACHÁ 3D PENDURADO (TRADUÇÃO FIEL DO MOBILE PARA WEB!) */}
-        <header className="relative z-20 w-full pt-[68px] lg:pt-[84px] pb-6 px-5 lg:px-8">
+        <header className="relative z-20 w-full pt-[68px] lg:pt-[78px] pb-6 px-5 lg:px-8">
           {/* CRACHÁ 3D INTERATIVO LIVRE EM TODA A ÁREA DO HERO (100% LARGURA × ALTURA COMPLETA, SEM CORTES AO ARRASTAR!) */}
           <div
             className="absolute left-0 right-0 z-30 pointer-events-none"
-            style={{ top: 0, height: isDesktop ? 820 : 540 }}
+            style={{ top: 0, height: isDesktop ? 760 : 540 }}
           >
             <Lanyard3D
               key={`hero-lanyard-${isDesktop ? "desk" : "mob"}-${house.id}-${activeCityObj.city}`}
@@ -1072,8 +1073,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               anchor="right"
               anchorX={isDesktop ? 0.785 : 0.73}
               cornerRadius={0.28}
-              size={isDesktop ? 0.41 : 0.30}
-              strapLength={isDesktop ? 0.72 : 0.62}
+              size={isDesktop ? 0.43 : 0.30}
+              strapLength={isDesktop ? 0.67 : 0.62}
               strapWidth={isDesktop ? 0.56 : 0.5}
               damping={0.74}
               breeze={0.42}
@@ -1098,7 +1099,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               {/* BANNER WIDESCREEN EM LARGURA TOTAL */}
               <div className="p-3.5 lg:p-5 pb-3 lg:pb-4">
                 <div
-                  className="relative w-full overflow-hidden bg-[#0A1322] transition-shadow duration-700 h-[180px] sm:h-[240px] lg:h-[340px] rounded-[18px] lg:rounded-[26px]"
+                  className="relative w-full overflow-hidden bg-[#0A1322] transition-shadow duration-700 h-[180px] sm:h-[240px] lg:h-[300px] rounded-[18px] lg:rounded-[26px]"
                   style={
                     playingHouseFilm
                       ? { boxShadow: `0 0 0 2px ${house.env}55, 0 22px 44px -14px ${house.env}88` }
@@ -1173,7 +1174,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               </div>
 
               {/* PICOTE DO BOARDING PASS + CIDADE MONUMENTAL (EXATAMENTE OS MESMOS ELEMENTOS DO MOBILE!) */}
-              <div className="relative border-t border-dashed border-[#0B1A33]/18 px-5 lg:px-12 pt-3.5 lg:pt-8 pb-5 lg:pb-11">
+              <div className="relative border-t border-dashed border-[#0B1A33]/18 px-5 lg:px-12 pt-3.5 lg:pt-6 pb-5 lg:pb-8">
                 <div className="pr-[138px] lg:pr-[340px] min-h-[70px] lg:min-h-[46px] flex items-center relative z-0 pointer-events-none select-none mb-2 lg:mb-2">
                   <div
                     className="text-[14.5px] lg:text-[15.5px] font-normal leading-[1.35]"
@@ -1272,29 +1273,29 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           <div className="relative z-10 w-full flex flex-col items-center gap-8 lg:gap-14">
             <div className="w-full flex flex-col items-center text-center">
               {/* 1. TIPOGRAFIA CINÉTICA CENTRALIZADA */}
-              <div className="mb-14 lg:mb-16 px-1 relative z-20 flex flex-col items-center max-w-[820px] mx-auto">
+              <div className="mb-14 lg:mb-10 px-1 relative z-20 flex flex-col items-center max-w-[820px] mx-auto">
                 <div
-                  className="ps-energy-line text-[10px] lg:text-[11.5px] font-extrabold uppercase tracking-[0.24em] mb-3"
+                  className="ps-energy-line text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.24em] mb-2.5"
                   style={{ color: house.env }}
                 >
                   ✦ 01 · A frequência da Casa {house.code}
                 </div>
 
                 <h2
-                  className="v2-serif text-[34px] lg:text-[58px] leading-[1.06] tracking-[-0.028em]"
+                  className="v2-serif text-[34px] lg:text-[48px] leading-[1.06] tracking-[-0.028em]"
                   style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
                 >
                   <span className="ps-energy-line block" style={{ color: "#0B1A33" }}>
                     Você não muda de cidade.
                   </span>
                 </h2>
-                <div className="ps-energy-line w-full max-w-[340px] lg:max-w-[760px] mx-auto -mt-1">
+                <div className="ps-energy-line w-full max-w-[340px] lg:max-w-[700px] mx-auto -mt-1">
                   <WarpText
                     text={isDesktop ? "Você muda de frequência." : "Você muda de\nfrequência."}
                     color={house.env}
                     fontFamily="'Marcellus', Georgia, serif"
                     fontWeight={400}
-                    fontSize={isDesktop ? "58px" : "34px"}
+                    fontSize={isDesktop ? "48px" : "34px"}
                     letterSpacing="-0.028em"
                     lineHeight={1.06}
                     warpStrength={0.07}
@@ -1309,18 +1310,18 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                     ripple
                     clickRipple
                     intro
-                    style={{ height: isDesktop ? "84px" : "94px" }}
+                    style={{ height: isDesktop ? "68px" : "94px" }}
                   />
                 </div>
               </div>
 
-              {/* 2. CINEMA WIDESCREEN CENTRALIZADO (4:5 MOBILE | 16:9 DESKTOP) */}
-              <div className="relative w-full max-w-[980px] mx-auto flex flex-col items-center">
+              {/* 2. CINEMA WIDESCREEN CENTRALIZADO (4:5 MOBILE | 16:9 PROPORCIONAL A 1 TELA NO DESKTOP) */}
+              <div className="relative w-full max-w-[780px] mx-auto flex flex-col items-center">
                 {/* Número gigante vazado centralizado ATRÁS DO VÍDEO */}
                 <div
                   ref={energyHollowRef}
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute -top-[52px] lg:-top-[106px] left-1/2 -translate-x-1/2 z-0 will-change-transform text-[256px] lg:text-[310px]"
+                  className="pointer-events-none select-none absolute -top-[52px] lg:-top-[82px] left-1/2 -translate-x-1/2 z-0 will-change-transform text-[256px] lg:text-[260px]"
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
                     fontWeight: 900,
@@ -1387,19 +1388,19 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
             </div>
 
             {/* =====================================================================
-                CAPÍTULO 02 · ARCO SOLAR 8 ÁREAS (HARMONIZADO E FIEL AO MOBILE & HOME!)
+                CAPÍTULO 02 · ARCO SOLAR 8 ÁREAS (HARMONIZADO E PROPORCIONAL A 1 TELA NO DESKTOP!)
                 ===================================================================== */}
-            <div id="solar-prism-stage" className="w-full flex flex-col items-center text-center mt-8 lg:mt-10 pt-8 lg:pt-16 border-t border-[#0B1A33]/10">
-              <div className="w-full max-w-[760px] mx-auto flex flex-col items-center mb-2 lg:mb-5 px-1">
+            <div id="solar-prism-stage" className="w-full flex flex-col items-center text-center mt-8 lg:mt-6 pt-8 lg:pt-12 border-t border-[#0B1A33]/10">
+              <div className="w-full max-w-[760px] mx-auto flex flex-col items-center mb-2 lg:mb-3 px-1">
                 <div
-                  className="text-[10px] lg:text-[11.5px] font-extrabold uppercase tracking-[0.24em] mb-2.5"
+                  className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.24em] mb-2"
                   style={{ color: house.env }}
                 >
                   ✦ 02 · Foco do Ciclo · 8 Áreas da Vida
                 </div>
 
                 <h2
-                  className="v2-serif text-[31px] lg:text-[52px] leading-[1.06] tracking-[-0.026em]"
+                  className="v2-serif text-[31px] lg:text-[46px] leading-[1.06] tracking-[-0.026em]"
                   style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
                 >
                   <span className="block lg:inline" style={{ color: "#0B1A33" }}>
@@ -1412,7 +1413,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               </div>
 
               {/* PALCO CENTRALIZADO DAS 8 CARTAS EM LEQUE 3D */}
-              <div className="w-[calc(100%+2.5rem)] -mx-5 lg:w-full lg:mx-0 mt-3 lg:mt-2">
+              <div className="w-[calc(100%+2.5rem)] -mx-5 lg:w-full lg:mx-0 mt-3 lg:mt-1">
                 <SolarFocusArc
                   items={prismItems}
                   selectedId={selectedAreaId}
@@ -1427,7 +1428,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               </div>
 
               {/* LEITURA HARMONIZADA DIRETO ABAIXO DO ARCO (SEM DUPLICAÇÃO DE PILLS OU BADGES!) */}
-              <div className="w-full max-w-[660px] mx-auto mt-6 lg:mt-7 px-1">
+              <div className="w-full max-w-[660px] mx-auto mt-6 lg:mt-4 px-1">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`prism-stage-${selectedAreaMeta.id}`}
@@ -1696,6 +1697,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         heroPhotoUrl={heroPhotoUrl}
         pillars={deckPillarItems}
         dynamicHeadline={dynamicHeadline}
+        destinyLine={HOUSE_CINEMATIC_TEXTS[numericHouse]}
         dynamicTheme={dynamicTheme}
         dynamicSecret={dynamicSecret}
         dynamicMantra={dynamicMantra}

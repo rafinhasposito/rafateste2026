@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T16:26:00-03:00 — Liberada área completa de interação do crachá 3D Lanyard3D em todo o Hero (100% largura × 820px desktop / 540px mobile) com anchorX preciso (0.785 desktop / 0.73 mobile) e modo passthrough no canvas para zero bloqueio de cliques/scroll + correção do botão 'Liberar Casa XX →' no Hero para abrir diretamente UnlockPremiumModal quando bloqueada. Playwright (arraste livre sem cortes + clique passthrough abrindo modal + 0 erros), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
+  "last_verification": "2026-11-30T17:19:00-03:00 — (1) Cobertura completa de DefinitiveHouseGuide criada para todas as 12 Casas (definitiveGuidesAll.ts), habilitando Na Vida Real, Protocolo de Defesa e todo o SolarDeepLab (01 Tradição, 02 4 Arquétipos, 03 Tela do Celular 9:16, 04 4 Sinais, 05 4 Riscos & Escudos) nas Casas 1–12 em Mobile e Web; (2) Calibração Desktop 1440×900 para enquadramento 1 capítulo = 1 tela (Hero 100% acima da dobra, Vídeo 2 780px 16:9 sem corte, 8 Áreas completas em 1 tela, Ritual 24h em 3 cards horizontais Gesto 01–03, 01 Tradição com Folder à esquerda + leitura à direita, 05 Blindagem Armadilha/Escudo lado a lado) mantendo Mobile <1024px 100% intacto; (3) Correção de blocker crítico em RevealOnce (threshold 0.14 -> 0.01) que mantinha blocos altos invisíveis. Playwright (Casa 04 desktop+mobile 0 erros/0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [

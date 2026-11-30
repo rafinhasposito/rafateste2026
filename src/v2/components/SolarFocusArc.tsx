@@ -109,7 +109,7 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
       {/* Arco 3D em leque da Home com o <SolarCard /> em 5 camadas */}
       <div
         className={`relative w-full flex items-center justify-center overflow-x-clip overflow-y-visible ${
-          isWide ? "h-[400px]" : "h-[332px]"
+          isWide ? "h-[350px]" : "h-[332px]"
         }`}
         style={{
           perspective: isWide ? "1400px" : "1200px",

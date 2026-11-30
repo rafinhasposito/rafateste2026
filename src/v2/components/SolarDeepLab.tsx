@@ -90,90 +90,96 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
           </p>
         </header>
 
-        <Folder
-          label={`Arquivo · Casa ${houseCode}`}
-          color={env}
-          items={folderItems}
-          activeId={activeFolderId}
-          onSelect={(item) => {
-            const idx = FOLDER_TABS.findIndex((t) => t.id === item.id);
-            if (idx >= 0) setFolderTabIdx(idx);
-          }}
-          defaultOpen
-          theme="light"
-          showPills={false}
-        />
+        <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
+          <div className="lg:col-span-5">
+            <Folder
+              label={`Arquivo · Casa ${houseCode}`}
+              color={env}
+              items={folderItems}
+              activeId={activeFolderId}
+              onSelect={(item) => {
+                const idx = FOLDER_TABS.findIndex((t) => t.id === item.id);
+                if (idx >= 0) setFolderTabIdx(idx);
+              }}
+              defaultOpen
+              theme="light"
+              showPills={false}
+            />
+          </div>
 
-        <div className="flex justify-center">
-          <GooeyNav
-            items={FOLDER_TABS.map((t) => ({ label: t.label }))}
-            activeIndex={folderTabIdx}
-            onChange={(idx) => setFolderTabIdx(idx)}
-            theme="light"
-            color={envDark}
-            activeTextColor="#FFFDF9"
-            colors={[env, "#E6A94C", envDark]}
-            size="sm"
-            frame
-            particleCount={14}
-            spread={44}
-            animationTime={550}
-            timeVariance={240}
-            gooeyness={0.55}
-            wobble={0.5}
-          />
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex justify-center lg:justify-start">
+              <GooeyNav
+                items={FOLDER_TABS.map((t) => ({ label: t.label }))}
+                activeIndex={folderTabIdx}
+                onChange={(idx) => setFolderTabIdx(idx)}
+                theme="light"
+                color={envDark}
+                activeTextColor="#FFFDF9"
+                colors={[env, "#E6A94C", envDark]}
+                size="sm"
+                frame
+                particleCount={14}
+                spread={44}
+                animationTime={550}
+                timeVariance={240}
+                gooeyness={0.55}
+                wobble={0.5}
+              />
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeFolderId}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="rounded-2xl p-4 lg:p-5 bg-[#0B1A33]/[0.03] border border-[#0B1A33]/[0.07]"
+              >
+                {activeFolderId === "origem" && (
+                  <div className="space-y-2">
+                    <div className="text-[10.5px] font-extrabold uppercase tracking-[0.14em]" style={{ color: envDark }}>
+                      Tradição Helenística & Védica
+                    </div>
+                    <p className="text-[13.5px] lg:text-[14.5px] leading-[1.6] text-[#243A59]">{guide.intro}</p>
+                  </div>
+                )}
+
+                {activeFolderId === "codigo" && (
+                  <div className="space-y-2.5">
+                    {guide.codeSummary.map((line, i) => (
+                      <div key={i} className="flex items-start gap-2.5 text-[13.5px] lg:text-[14px] leading-[1.58] text-[#243A59]">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full mt-2 shrink-0"
+                          style={{ backgroundColor: env }}
+                        />
+                        <span>{line}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeFolderId === "perfil" && genderProfile && (
+                  <div className="space-y-3">
+                    <div>
+                      <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] mb-1" style={{ color: envDark }}>
+                        No Trabalho
+                      </div>
+                      <p className="text-[13.5px] lg:text-[14px] leading-[1.58] text-[#243A59]">{genderProfile.work}</p>
+                    </div>
+                    <div className="pt-3 border-t border-[#0B1A33]/[0.08]">
+                      <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] mb-1" style={{ color: "#9E6E14" }}>
+                        No Amor & Alianças
+                      </div>
+                      <p className="text-[13.5px] lg:text-[14px] leading-[1.58] text-[#243A59]">{genderProfile.love}</p>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeFolderId}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2 }}
-            className="rounded-2xl p-4 bg-[#0B1A33]/[0.03] border border-[#0B1A33]/[0.07]"
-          >
-            {activeFolderId === "origem" && (
-              <div className="space-y-2">
-                <div className="text-[10.5px] font-extrabold uppercase tracking-[0.14em]" style={{ color: envDark }}>
-                  Tradição Helenística & Védica
-                </div>
-                <p className="text-[13.5px] leading-[1.58] text-[#243A59]">{guide.intro}</p>
-              </div>
-            )}
-
-            {activeFolderId === "codigo" && (
-              <div className="space-y-2.5">
-                {guide.codeSummary.map((line, i) => (
-                  <div key={i} className="flex items-start gap-2.5 text-[13.5px] leading-[1.55] text-[#243A59]">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full mt-2 shrink-0"
-                      style={{ backgroundColor: env }}
-                    />
-                    <span>{line}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeFolderId === "perfil" && genderProfile && (
-              <div className="space-y-3">
-                <div>
-                  <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] mb-1" style={{ color: envDark }}>
-                    No Trabalho
-                  </div>
-                  <p className="text-[13.5px] leading-[1.55] text-[#243A59]">{genderProfile.work}</p>
-                </div>
-                <div className="pt-3 border-t border-[#0B1A33]/[0.08]">
-                  <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] mb-1" style={{ color: "#9E6E14" }}>
-                    No Amor & Alianças
-                  </div>
-                  <p className="text-[13.5px] leading-[1.55] text-[#243A59]">{genderProfile.love}</p>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
       </section>
 
       {/* =====================================================================
@@ -391,33 +397,32 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2 }}
-            className="rounded-2xl overflow-hidden border border-[#0B1A33]/[0.1]"
+            className="rounded-2xl overflow-hidden border border-[#0B1A33]/[0.1] grid grid-cols-1 md:grid-cols-2"
           >
-            {/* Parte superior: o risco */}
-            <div className="p-4 bg-[#FFFDF9] space-y-1.5">
+            {/* Parte esquerda/superior: o risco */}
+            <div className="p-4 lg:p-6 bg-[#FFFDF9] space-y-2 flex flex-col justify-center">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#BE123C]">
                 <TriangleAlert className="w-3.5 h-3.5" />
                 Armadilha · {activeTrap.title}
               </div>
-              <p className="text-[13.5px] leading-[1.55] text-[#243A59]">
+              <p className="text-[13.5px] lg:text-[14.5px] leading-[1.58] text-[#243A59]">
                 {activeTrap.text}
               </p>
             </div>
 
-            {/* Parte inferior integrada: a defesa */}
+            {/* Parte direita/inferior integrada: a defesa */}
             {matchingShield && (
               <div
-                className="p-4 text-white space-y-1.5"
+                className="p-4 lg:p-6 text-white space-y-2 flex flex-col justify-center border-t md:border-t-0 md:border-l border-[#F5D993]/30"
                 style={{
-                  background: `linear-gradient(155deg, ${envDark} 0%, #071226 100%)`,
-                  borderTop: "1px solid rgba(245, 217, 147, 0.28)"
+                  background: `linear-gradient(155deg, ${envDark} 0%, #071226 100%)`
                 }}
               >
                 <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5D993]">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Escudo · {matchingShield.title}
                 </div>
-                <p className="text-[13.5px] leading-[1.55] text-white/90">
+                <p className="text-[13.5px] lg:text-[14.5px] leading-[1.58] text-white/90">
                   {matchingShield.text}
                 </p>
               </div>
