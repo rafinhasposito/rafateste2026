@@ -163,7 +163,7 @@ export default function AuthV2() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex.: Marina"
                   required
-                  style={{ height: 50, padding: "0 14px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16 }}
+                  style={{ height: 50, padding: "0 14px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", backgroundColor: "#FFFDF9", color: "#0B1A33", fontSize: 16 }}
                 />
               </div>
             )}
@@ -179,7 +179,7 @@ export default function AuthV2() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="voce@email.com"
                 required
-                style={{ height: 50, padding: "0 14px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16 }}
+                style={{ height: 50, padding: "0 14px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", backgroundColor: "#FFFDF9", color: "#0B1A33", fontSize: 16 }}
               />
             </div>
 
@@ -196,7 +196,7 @@ export default function AuthV2() {
                   placeholder="Mínimo 6 caracteres"
                   required
                   minLength={6}
-                  style={{ height: 50, padding: "0 14px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16 }}
+                  style={{ height: 50, padding: "0 14px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", backgroundColor: "#FFFDF9", color: "#0B1A33", fontSize: 16 }}
                 />
               </div>
             )}

@@ -49,7 +49,7 @@ export default function PartnersV2() {
               textAlign: "center"
             }}
           >
-            <span style={{ display: "inline-flex", padding: "6px 14px", borderRadius: 999, background: "rgba(245,217,147,0.14)", color: "#F5D993", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", marginBottom: 14 }}>
+            <span style={{ display: "inline-flex", padding: "6px 14px", borderRadius: 999, background: "rgba(11,16,27,0.75)", border: "1px solid rgba(245,217,147,0.35)", color: "#F5D993", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", marginBottom: 14 }}>
               ✦ Programa Oficial de Parceiros
             </span>
             <h1 className="v2-serif" style={{ fontSize: "clamp(30px, 4.6vw, 52px)", lineHeight: 1.04, marginBottom: 14 }}>

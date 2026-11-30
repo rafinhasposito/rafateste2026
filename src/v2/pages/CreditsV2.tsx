@@ -405,24 +405,24 @@ export default function CreditsV2() {
                 {current.title}
               </h2>
 
-              <div className="v2-odo-row">
-                <div className="v2-odo-price">
-                  <span className="v2-odo-prefix">R$</span>
-                  <span className="v2-odo-slot">
-                    <span className="v2-odo-strip" style={{ transform: `translateY(-${(current.idx * 100) / 3}%)` }}>
-                      <span>1</span>
-                      <span>4</span>
-                      <span>9</span>
+              <div className="v2-odo-row" style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+                <div className="v2-odo-price" style={{ margin: 0 }}>
+                  <span style={{ fontSize: 22, fontWeight: 800, color: "#101622" }}>R$</span>
+                  <span className="v2-odo-win">
+                    <span className="v2-odo-col" style={{ transform: `translateY(-${(current.idx * 100) / 3}%)` }}>
+                      <span style={{ height: "1.05em", display: "flex", alignItems: "center" }}>1</span>
+                      <span style={{ height: "1.05em", display: "flex", alignItems: "center" }}>4</span>
+                      <span style={{ height: "1.05em", display: "flex", alignItems: "center" }}>9</span>
                     </span>
                   </span>
-                  <span className="v2-odo-slot">
-                    <span className="v2-odo-strip" style={{ transform: `translateY(-${(current.idx * 100) / 3}%)` }}>
-                      <span>9</span>
-                      <span>9</span>
-                      <span>9</span>
+                  <span className="v2-odo-win">
+                    <span className="v2-odo-col" style={{ transform: `translateY(-${(current.idx * 100) / 3}%)` }}>
+                      <span style={{ height: "1.05em", display: "flex", alignItems: "center" }}>9</span>
+                      <span style={{ height: "1.05em", display: "flex", alignItems: "center" }}>9</span>
+                      <span style={{ height: "1.05em", display: "flex", alignItems: "center" }}>9</span>
                     </span>
                   </span>
-                  <span>,90</span>
+                  <span style={{ fontSize: 26, fontWeight: 800, color: "#101622" }}>,90</span>
                 </div>
                 <span style={{ fontSize: 12.5, fontWeight: 700, color: "#384357" }}>pagamento único</span>
               </div>
