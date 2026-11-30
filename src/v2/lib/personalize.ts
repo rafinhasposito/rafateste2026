@@ -1,0 +1,239 @@
+import { prefixosAscendente, prefixosSol } from "@/data/modifiers";
+import { DNA_MATRIX } from "@/data/dnaMatrix";
+import { DEFINITIVE_GUIDES, type DefinitiveGenderProfile } from "@/data/definitiveGuides";
+
+export type GenderId = DefinitiveGenderProfile["id"];
+export type MomentId = "livre" | "casal" | "carreira" | "virada";
+export type ElementId = "Fogo" | "Terra" | "Ar" | "Água";
+export type AgeBandId = "inicio" | "escala" | "consolidacao" | "legado";
+
+export interface Persona {
+  name: string;
+  age: number;
+  sun: string;
+  asc: string;
+  gender: GenderId;
+  moment: MomentId;
+  wish: string;
+}
+
+export const PERSONA_PRESETS: Array<{ id: string; label: string; persona: Persona }> = [
+  {
+    id: "ana",
+    label: "Ana · 26",
+    persona: { name: "Ana", age: 26, sun: "Leão", asc: "Virgem", gender: "mulher", moment: "livre", wish: "Abrir meu estúdio de design em Londres" }
+  },
+  {
+    id: "rafael",
+    label: "Rafael · 38",
+    persona: { name: "Rafael", age: 38, sun: "Escorpião", asc: "Capricórnio", gender: "homem", moment: "carreira", wish: "Escalar minha empresa para fora do Brasil" }
+  },
+  {
+    id: "lu",
+    label: "Lu · 45",
+    persona: { name: "Lu", age: 45, sun: "Peixes", asc: "Câncer", gender: "lgbtqia", moment: "virada", wish: "Recomeçar com leveza e uma rede que me abrace" }
+  }
+];
+
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+const ELEMENT_BY_SIGN: Record<string, ElementId> = {
+  Aries: "Fogo", Leao: "Fogo", Sagitario: "Fogo",
+  Touro: "Terra", Virgem: "Terra", Capricornio: "Terra",
+  Gemeos: "Ar", Libra: "Ar", Aquario: "Ar",
+  Cancer: "Água", Escorpiao: "Água", Peixes: "Água"
+};
+
+export const elementOf = (sign: string): ElementId => ELEMENT_BY_SIGN[norm(sign)] || "Ar";
+
+export const phaseOfAge = (age: number): string =>
+  age < 28 ? "Entrada & Afirmação" : age < 38 ? "Virada & Escala" : age < 50 ? "Consolidação & Poder" : "Legado & Soberania";
+
+const ageBandOf = (age: number): AgeBandId =>
+  age < 28 ? "inicio" : age < 38 ? "escala" : age < 50 ? "consolidacao" : "legado";
+
+const AGE_HOUSE_HOOKS: Record<number, Record<AgeBandId, string>> = {
+  1: {
+    inicio: "Você está na fase de cravar quem você é antes que escolham por você.",
+    escala: "Na faixa dos 30, ninguém te leva a sério enquanto sua presença continuar discreta.",
+    consolidacao: "Você não chegou aos {age} anos para pedir licença ou suavizar seu posicionamento.",
+    legado: "Aos {age} anos, sua assinatura dispensa explicação: a presença comanda a sala antes da fala."
+  },
+  2: {
+    inicio: "Construir base financeira cedo evita vender seu tempo barato por anos.",
+    escala: "A fase de testar preço acabou: agora o trabalho precisa virar patrimônio real.",
+    consolidacao: "Aos {age} anos, cobrar abaixo do que você entrega não é modéstia — é sabotagem.",
+    legado: "Nesta etapa aos {age} anos, dinheiro deixa de ser correria e vira estrutura intocável."
+  },
+  3: {
+    inicio: "Quem aprende a negociar e comunicar rápido nessa idade queima uma década.",
+    escala: "Sua entrega já é boa; o gargalo está em tornar a mensagem afiada e vendável.",
+    consolidacao: "Aos {age} anos, o mercado paga pela clareza com que você articula sua autoridade.",
+    legado: "Aos {age} anos, sua palavra encurta negociações que levariam meses para iniciantes."
+  },
+  4: {
+    inicio: "Antes de escalar alto, você precisa de uma base emocional e física que não rache.",
+    escala: "Sem território firme e casa organizada, o crescimento vira exaustão constante.",
+    consolidacao: "Aos {age} anos, sucesso fora de casa não compensa caos dentro da própria rotina.",
+    legado: "Aos {age} anos, blindar família, patrimônio e raízes é o centro de qualquer vitória."
+  },
+  5: {
+    inicio: "Ousadia autoral e visibilidade agora definem o tamanho do seu espaço lá na frente.",
+    escala: "Copiar o mercado cansou: sua assinatura criativa é o que te separa da média.",
+    consolidacao: "Você não chegou aos {age} anos para esconder o projeto autoral que só você sabe fazer.",
+    legado: "Aos {age} anos, criar com prazer e marca própria vale mais do que qualquer aprovação externa."
+  },
+  6: {
+    inicio: "Disciplina e método aos {age} anos colocam você anos à frente de quem depende de sorte.",
+    escala: "O improviso parou de escalar; só sistema, saúde e agenda limpa sustentam o salto.",
+    consolidacao: "Aos {age} anos, o corpo e o método cobram a conta de tudo o que ainda está bagunçado.",
+    legado: "Aos {age} anos, rotina cirúrgica e energia vital protegida valem mais que agenda lotada."
+  },
+  7: {
+    inicio: "As parcerias que você escolhe agora aceleram — ou travam — os próximos dez anos.",
+    escala: "Sociedade ou relacionamento que exige que você se diminua já venceu o prazo.",
+    consolidacao: "Aos {age} anos, contrato e aliança só ficam de pé quando há admiração e ganho mútuo.",
+    legado: "Nesta fase aos {age} anos, alianças estratégicas multiplicam poder sem desgaste desnecessário."
+  },
+  8: {
+    inicio: "Entender capital de terceiros, acordos grandes e poder muda sua régua cedo.",
+    escala: "Crescer só com esforço braçal chegou ao teto; é hora de operar estrutura e capital.",
+    consolidacao: "Aos {age} anos, o jogo não é sobre trabalhar mais horas — é sobre alavancar patrimônio.",
+    legado: "Aos {age} anos, você tem estômago e leitura fria para gerir recursos grandes sem ansiedade."
+  },
+  9: {
+    inicio: "Expandir visão, idioma e fronteira aos {age} anos tira você da bolha local para sempre.",
+    escala: "Seu mercado pequeno já ficou estreito para o tamanho da ambição que você carrega.",
+    consolidacao: "Aos {age} anos, conhecimento acumulado vira ensino, autoridade internacional e expansão.",
+    legado: "Aos {age} anos, sua experiência cruza fronteiras e vira referência para quem vem depois."
+  },
+  10: {
+    inicio: "Cansou de ser tratado como iniciante? Este ciclo força postura de gente grande.",
+    escala: "A fase de testes acabou: é hora de ocupar cargo, marca e cobrança de topo.",
+    consolidacao: "Você não chegou aos {age} anos para continuar entregando no escuro enquanto gente menos preparada brilha na vitrine.",
+    legado: "Aos {age} anos, você não pede espaço nem explica currículo: você assume o topo e firma o legado."
+  },
+  11: {
+    inicio: "Entrar cedo na mesa certa vale mais do que dez anos tentando sozinho.",
+    escala: "Tocar tudo solo estagnou sua escala; o próximo salto vem de rede e distribuição.",
+    consolidacao: "Aos {age} anos, continuar isolado no operacional desperdiça seu maior ativo: aliados no seu nível.",
+    legado: "Aos {age} anos, você lidera ecossistemas inteiros onde visão e influência multiplicam resultados."
+  },
+  12: {
+    inicio: "Desacelerar o ruído externo cedo clareia qual batalha realmente merece sua vida.",
+    escala: "Apagar incêndio todo dia drenou seu foco; agora é cortar excesso e reorganizar nos bastidores.",
+    consolidacao: "Aos {age} anos, o poder está no silêncio estratégico e em encerrar ciclos que só consomem energia.",
+    legado: "Aos {age} anos, paz mental e trabalho profundo sem plateia trazem respostas que nenhum barulho dá."
+  }
+};
+
+const lowerFirst = (t: string) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+
+const MOMENT_FRAME: Record<MomentId, { label: string; frame: string }> = {
+  livre: { label: "Livre para conexões novas", frame: "Livre para novas conexões," },
+  casal: { label: "Com alguém ao lado", frame: "Com alguém ao seu lado," },
+  carreira: { label: "Foco no negócio", frame: "Com o foco total no seu negócio," },
+  virada: { label: "Virada de vida", frame: "Em plena virada de vida," }
+};
+export const MOMENTS = (Object.keys(MOMENT_FRAME) as MomentId[]).map((id) => ({ id, label: MOMENT_FRAME[id].label }));
+
+export const GENDERS: Array<{ id: GenderId; label: string }> = [
+  { id: "mulher", label: "Ela" },
+  { id: "homem", label: "Ele" },
+  { id: "lgbtqia", label: "LGBTQIA+" },
+  { id: "neutro", label: "Neutro" }
+];
+
+export interface Narrative {
+  element: ElementId;
+  ascElement: ElementId;
+  phase: string;
+  essencia: { eyebrow: string; title: string; body: string };
+  metodo: { eyebrow: string; title: string; body: string };
+  fase: { eyebrow: string; title: string; body: string };
+  momentLine: string;
+  alert: string;
+  oracle: string;
+}
+
+export function buildNarrative(p: Persona, houseId: number, focusId: string, city: string): Narrative {
+  const dna = (DNA_MATRIX[houseId] || DNA_MATRIX[1])[focusId] || (DNA_MATRIX[houseId] || DNA_MATRIX[1]).networking;
+  const guide = DEFINITIVE_GUIDES[houseId];
+  const profile = guide?.genderProfiles.find((g) => g.id === p.gender) || guide?.genderProfiles[0];
+  const phase = phaseOfAge(p.age);
+  const ageBand = ageBandOf(p.age);
+  const houseHooks = AGE_HOUSE_HOOKS[houseId] || AGE_HOUSE_HOOKS[10];
+  const rawAgeHook = (houseHooks[ageBand] || "").replace(/\{age\}/g, String(p.age));
+  const sunKey = norm(p.sun);
+  const ascKey = norm(p.asc);
+
+  const momentText =
+    p.moment === "livre" || p.moment === "casal"
+      ? profile?.love
+      : p.moment === "carreira"
+        ? profile?.work
+        : profile?.alert;
+
+  return {
+    element: elementOf(p.sun),
+    ascElement: elementOf(p.asc),
+    phase,
+    essencia: {
+      eyebrow: `Sol em ${p.sun} · ${elementOf(p.sun)}`,
+      title: "O que te move em " + city,
+      body: `${prefixosSol[sunKey] || ""} ${lowerFirst(dna.essencia)}`.trim()
+    },
+    metodo: {
+      eyebrow: `Ascendente em ${p.asc} · ${elementOf(p.asc)}`,
+      title: "Como você age lá",
+      body: `${prefixosAscendente[ascKey] || ""} ${lowerFirst(dna.metodo)}`.trim()
+    },
+    fase: {
+      eyebrow: `${phase} · ${p.age} anos`,
+      title: "O momento certo",
+      body: `${rawAgeHook} ${dna.fase}`.trim()
+    },
+    momentLine: `${MOMENT_FRAME[p.moment].frame} ${lowerFirst(momentText || "")}`.trim(),
+    alert: profile?.alert || "",
+    oracle: p.wish
+      ? `${p.name}, você quer "${p.wish.trim()}". Com Sol em ${p.sun} e ${city} ativando a Casa ${houseId}, o primeiro movimento é levar esse desejo para uma pessoa da sua rede nas primeiras 24h do aniversário.`
+      : ""
+  };
+}
+
+const MONTHS_PT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const MONTHS_FULL_PT: Record<string, number> = {
+  janeiro: 0, fevereiro: 1, marco: 2, abril: 3, maio: 4, junho: 5,
+  julho: 6, agosto: 7, setembro: 8, outubro: 9, novembro: 10, dezembro: 11
+};
+
+export function parseReturnDatePt(returnDate: string, targetYear: string): Date {
+  const clean = norm(returnDate).toLowerCase();
+  const yMatch = clean.match(/\b(19|20)\d{2}\b/);
+  const year = yMatch ? Number(yMatch[0]) : Number(targetYear) || new Date().getFullYear() + 1;
+  for (const [name, idx] of Object.entries(MONTHS_FULL_PT)) {
+    if (clean.includes(name)) return new Date(year, idx, 1);
+  }
+  return new Date(year, 0, 1);
+}
+
+export function computeAgeAtYear(birthDate: string | undefined, targetYear: string): number {
+  if (birthDate && /^\d{4}/.test(birthDate)) {
+    const birthYear = Number(birthDate.slice(0, 4));
+    const tYear = Number(targetYear) || new Date().getFullYear() + 1;
+    if (birthYear > 1900 && tYear >= birthYear) return tYear - birthYear;
+  }
+  return 34;
+}
+
+/** 12 meses reais do ciclo a partir do aniversário (Ago/27 → Jul/28). */
+export function realCycleMonths(returnDate: Date): Array<{ n: number; label: string; phase: 1 | 2 | 3 }> {
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(returnDate.getFullYear(), returnDate.getMonth() + i, 1);
+    return {
+      n: i + 1,
+      label: `${MONTHS_PT[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`,
+      phase: (i < 3 ? 1 : i < 8 ? 2 : 3) as 1 | 2 | 3
+    };
+  });
+}

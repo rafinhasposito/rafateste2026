@@ -208,14 +208,47 @@ export default function CreditsV2() {
     }
   };
 
+  // Polling automático a cada 3.5s (mesmo contrato oficial da Edge Function: action='check_payment', order_id, payment_id)
+  useEffect(() => {
+    if (!pixData?.paymentId || !pixData?.orderId || approved) return;
+
+    const interval = window.setInterval(async () => {
+      try {
+        const token = await resolveToken();
+        if (!token) return;
+        const { data } = await supabase.functions.invoke("create-mercadopago-checkout", {
+          body: {
+            action: "check_payment",
+            order_id: pixData.orderId,
+            payment_id: pixData.paymentId
+          },
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (data?.status === "approved" || data?.approved) {
+          setApproved(true);
+          await refreshProfile();
+          toast.success("Pix confirmado! Seus créditos já foram liberados.");
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 3500);
+
+    return () => window.clearInterval(interval);
+  }, [pixData, approved, resolveToken, refreshProfile]);
+
   const handleCheckPix = async () => {
-    if (!pixData) return;
+    if (!pixData?.paymentId || !pixData?.orderId) return;
     setChecking(true);
     try {
       const token = await resolveToken();
       if (!token) return;
       const { data } = await supabase.functions.invoke("create-mercadopago-checkout", {
-        body: { action: "check_pix_status", orderId: pixData.orderId, paymentId: pixData.paymentId },
+        body: {
+          action: "check_payment",
+          order_id: pixData.orderId,
+          payment_id: pixData.paymentId
+        },
         headers: { Authorization: `Bearer ${token}` }
       });
       if (data?.status === "approved" || data?.approved) {

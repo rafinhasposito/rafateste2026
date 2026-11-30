@@ -9,9 +9,10 @@ export type V2Tab = "home" | "free" | "houses" | "credits" | "consult" | "accoun
 interface V2ChromeProps {
   activeTab: V2Tab;
   backTo?: { label: string; to: string };
+  forceMobile?: boolean;
 }
 
-export function V2TopNav({ activeTab, backTo }: V2ChromeProps) {
+export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromeProps) {
   const { locale, setLocale } = useI18n();
   const { user, profile } = useAuth();
   const ui = V2_UI[locale] || V2_UI.pt;
@@ -24,21 +25,34 @@ export function V2TopNav({ activeTab, backTo }: V2ChromeProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const BrandEl = (
+    <Link className="v2-brand" to="/">
+      <span className="v2-brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="#C9A227" strokeWidth="1.4" />
+          <path d="M12 4.5 Q12 12 19.5 12 Q12 12 12 19.5 Q12 12 4.5 12 Q12 12 12 4.5Z" fill="#C9A227" />
+        </svg>
+      </span>
+      <span className="v2-brand-name">Protocolo Solar</span>
+    </Link>
+  );
+
   return (
-    <nav className={`v2-nav${scrolled ? " scrolled" : ""}`} aria-label="Navegação Protocolo Solar V2">
-      {backTo ? (
-        <Link className="v2-pill-btn" to={backTo.to}>{backTo.label}</Link>
-      ) : (
-        <Link className="v2-brand" to="/">
-          <span className="v2-brand-mark" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="8.5" stroke="#C9A227" strokeWidth="1.3" />
-              <path d="M12 4.5 Q12 12 19.5 12 Q12 12 12 19.5 Q12 12 4.5 12 Q12 12 12 4.5Z" fill="#C9A227" />
-            </svg>
-          </span>
-          <span className="v2-brand-name">Protocolo Solar</span>
-        </Link>
-      )}
+    <nav
+      className={`v2-nav${scrolled ? " scrolled" : ""}${forceMobile ? " v2-nav-mobile-preview" : ""}${backTo ? " has-back" : ""}`}
+      aria-label="Navegação Protocolo Solar V2"
+    >
+      <div className="v2-nav-left">
+        {backTo && (
+          <Link className="v2-pill-btn v2-back-btn" to={backTo.to} aria-label={backTo.label} title={backTo.label}>
+            <span className="v2-back-arrow" aria-hidden="true">←</span>
+            <span className="v2-back-text">{backTo.label.replace(/^←\s*/, "")}</span>
+          </Link>
+        )}
+        {!backTo && BrandEl}
+      </div>
+
+      {backTo && <div className="v2-brand-center">{BrandEl}</div>}
 
       <div className="v2-nav-center">
         <Link className={`v2-nav-link${activeTab === "home" ? " active" : ""}`} to="/">{ui.navHome}</Link>
@@ -48,7 +62,7 @@ export function V2TopNav({ activeTab, backTo }: V2ChromeProps) {
         <Link className={`v2-nav-link${activeTab === "guide" ? " active" : ""}`} to="/como-funciona">Como Funciona</Link>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <div className="v2-nav-right" style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <select
           aria-label="Idioma"
           className="v2-lang-select"
@@ -74,14 +88,14 @@ export function V2TopNav({ activeTab, backTo }: V2ChromeProps) {
   );
 }
 
-export function V2IosTabBar({ activeTab }: { activeTab: V2Tab }) {
+export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2Tab; forceMobile?: boolean }) {
   const { locale } = useI18n();
   const ui = V2_UI[locale] || V2_UI.pt;
   const location = useLocation();
   const isHome = location.pathname === "/";
 
   return (
-    <nav className="v2-ios-tabbar" aria-label="Navegação inferior">
+    <nav className={`v2-ios-tabbar${forceMobile ? " v2-ios-tabbar-force" : ""}`} aria-label="Navegação inferior">
       <Link className={activeTab === "home" ? "on" : ""} to="/">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
           <circle cx="12" cy="12" r="4" />

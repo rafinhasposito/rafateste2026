@@ -1,0 +1,249 @@
+import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { DefinitiveHouseGuide } from "@/data/definitiveGuides";
+import GooeyNav from "./reactbits/GooeyNav";
+
+interface SolarMonthsTimelineProps {
+  guide: DefinitiveHouseGuide;
+  accent: string;
+  accentDark: string;
+}
+
+export default function SolarMonthsTimeline({ guide, accent, accentDark }: SolarMonthsTimelineProps) {
+  const [monthIdx, setMonthIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+
+  const months = guide.months;
+  const safeIdx = Math.min(monthIdx, Math.max(0, months.length - 1));
+  const current = months[safeIdx];
+  const currentPhase = current?.phase ?? 1;
+  const phaseMeta = guide.phasesMeta.find((p) => p.phase === currentPhase) || guide.phasesMeta[0];
+
+  const phaseNavItems = useMemo(
+    () =>
+      guide.phasesMeta.map((p) => ({
+        label: `Fase ${p.phase}`
+      })),
+    [guide.phasesMeta]
+  );
+
+  const monthsInCurrentPhase = useMemo(
+    () =>
+      months
+        .map((m, idx) => ({ ...m, idx }))
+        .filter((m) => m.phase === currentPhase),
+    [months, currentPhase]
+  );
+
+  if (!current) return null;
+
+  const monthCode = String(current.month).padStart(2, "0");
+
+  const selectPhase = (phaseIndexZeroBased: number) => {
+    const targetPhase = (phaseIndexZeroBased + 1) as 1 | 2 | 3;
+    const firstInPhase = months.findIndex((m) => m.phase === targetPhase);
+    if (firstInPhase !== -1) {
+      setDirection(firstInPhase >= safeIdx ? 1 : -1);
+      setMonthIdx(firstInPhase);
+    }
+  };
+
+  const jumpToMonth = (idx: number) => {
+    setDirection(idx >= safeIdx ? 1 : -1);
+    setMonthIdx(idx);
+  };
+
+  const prev = () => {
+    if (safeIdx <= 0) return;
+    setDirection(-1);
+    setMonthIdx(safeIdx - 1);
+  };
+
+  const next = () => {
+    if (safeIdx >= months.length - 1) return;
+    setDirection(1);
+    setMonthIdx(safeIdx + 1);
+  };
+
+  return (
+    <div className="w-full flex flex-col items-center">
+      {/* 1. SELETOR DE FASES LÍQUIDO (FASE 1 · FASE 2 · FASE 3) — LIMPO E ÓBVIO! */}
+      <div className="mb-3">
+        <GooeyNav
+          items={phaseNavItems}
+          activeIndex={currentPhase - 1}
+          theme="light"
+          size="sm"
+          color={accent}
+          activeTextColor="#FFFDF9"
+          colors={[accent, "#F2C55C", accentDark]}
+          particleCount={10}
+          spread={34}
+          gooeyness={0.56}
+          wobble={0.42}
+          onChange={selectPhase}
+        />
+      </div>
+
+      {/* Subtítulo da Fase atual (1 linha limpa no céu pastel) */}
+      {phaseMeta && (
+        <div className="text-center mb-5 px-2">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accent }}>
+            {phaseMeta.title}
+          </div>
+          <div className="text-[11.5px] mt-0.5" style={{ color: "#3B5272" }}>
+            {phaseMeta.range} · {monthsInCurrentPhase.length} meses de foco
+          </div>
+        </div>
+      )}
+
+      {/* 2. FOLHA EDITORIAL LIMPA (#FFFDF9) — APENAS OS MESES DA FASE ATUAL! */}
+      <div
+        className="relative w-full rounded-[28px] overflow-hidden text-left"
+        style={{
+          backgroundColor: "#FFFDF9",
+          border: "1px solid rgba(255,255,255,0.95)",
+          boxShadow: `0 24px 50px -22px ${accentDark}3E`
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[3px]"
+          style={{ background: `linear-gradient(90deg, ${accent} 0%, #F2C55C 100%)` }}
+        />
+
+        {/* Barra única de meses daquela Fase (3 a 5 botões grandes, zero poluição!) */}
+        <div
+          className="px-5 pt-5 pb-3.5 flex items-center gap-2"
+          style={{ borderBottom: "1px solid rgba(11, 26, 51, 0.07)" }}
+        >
+          {monthsInCurrentPhase.map((m) => {
+            const active = m.idx === safeIdx;
+            const num = String(m.month).padStart(2, "0");
+            return (
+              <button
+                key={`phase-m-${m.month}`}
+                type="button"
+                onClick={() => jumpToMonth(m.idx)}
+                className="flex-1 h-9 rounded-full text-[11px] font-extrabold tracking-[0.08em] transition-all active:scale-[0.95] cursor-pointer"
+                style={
+                  active
+                    ? {
+                        background: "linear-gradient(135deg, #FFF2C2 0%, #F2C55C 100%)",
+                        color: "#3A2502",
+                        boxShadow: "0 6px 14px -8px rgba(196, 146, 40, 0.7)"
+                      }
+                    : {
+                        backgroundColor: "rgba(11, 26, 51, 0.045)",
+                        color: "rgba(11, 26, 51, 0.58)"
+                      }
+                }
+              >
+                M{num}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Conteúdo animado do mês selecionado */}
+        <div className="relative px-5 pt-5 pb-5 min-h-[264px] flex flex-col justify-between overflow-hidden">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute top-3 right-5 text-[62px] font-black leading-none"
+            style={{
+              fontFamily: "'DM Sans', sans-serif",
+              letterSpacing: "-0.06em",
+              color: "transparent",
+              WebkitTextStroke: `1.5px ${accent}24`
+            }}
+          >
+            {monthCode}
+          </span>
+
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={`month-slide-${current.month}`}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 20, filter: "blur(4px)" }}
+              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, x: direction * -20, filter: "blur(4px)" }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex flex-col gap-3.5"
+            >
+              <div className="text-[10.5px] font-extrabold uppercase tracking-[0.2em]" style={{ color: accent }}>
+                Mês {monthCode} de 12
+              </div>
+
+              <h3
+                className="v2-serif text-[26px] leading-[1.12] tracking-[-0.015em] pr-14"
+                style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400, color: "#0B1A33" }}
+              >
+                {current.title}
+              </h3>
+
+              <p className="text-[14.5px] leading-[1.6] font-normal" style={{ color: "#243A59" }}>
+                {current.action}
+              </p>
+
+              {current.attention && (
+                <div
+                  className="rounded-2xl p-4 mt-1"
+                  style={{
+                    backgroundColor: "rgba(242, 197, 92, 0.13)",
+                    border: "1px solid rgba(196, 146, 40, 0.28)"
+                  }}
+                >
+                  <div className="text-[9.5px] font-extrabold uppercase tracking-[0.18em] mb-1" style={{ color: "#8A5F0A" }}>
+                    ✦ Atenção neste mês
+                  </div>
+                  <p className="text-[13px] leading-[1.54]" style={{ color: "#3D2E12" }}>
+                    {current.attention}
+                  </p>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Navegação limpa entre os 12 meses (avança fases automaticamente!) */}
+          <div
+            className="relative z-10 flex items-center justify-between pt-4 mt-5"
+            style={{ borderTop: "1px solid rgba(11, 26, 51, 0.08)" }}
+          >
+            <button
+              type="button"
+              onClick={prev}
+              disabled={safeIdx === 0}
+              className="h-9 px-3.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1 disabled:opacity-30 cursor-pointer"
+              style={{
+                backgroundColor: "rgba(11, 26, 51, 0.05)",
+                color: "#0B1A33"
+              }}
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              {safeIdx > 0 ? `Mês ${String(months[safeIdx - 1].month).padStart(2, "0")}` : "Início"}
+            </button>
+
+            <span className="text-[10.5px] font-extrabold tracking-[0.16em]" style={{ color: "rgba(11,26,51,0.45)" }}>
+              {monthCode} / 12
+            </span>
+
+            <button
+              type="button"
+              onClick={next}
+              disabled={safeIdx >= months.length - 1}
+              className="h-9 px-4 rounded-full text-[10.5px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1 disabled:opacity-30 active:scale-[0.96] transition-transform cursor-pointer"
+              style={{
+                backgroundColor: accent,
+                color: "#FFFDF9"
+              }}
+            >
+              {safeIdx < months.length - 1 ? `Mês ${String(months[safeIdx + 1].month).padStart(2, "0")}` : "Fim"}
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

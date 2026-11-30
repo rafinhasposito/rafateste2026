@@ -3,7 +3,10 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
-import { chargeAndSaveConsultationV1, enrichResultForTier } from "@/lib/consultations";
+import { chargeAndSaveConsultationV1, enrichResultForTier, saveConsultation } from "@/lib/consultations";
+import { ALL_TWELVE_HOUSES, type ConsultationUnlockTier } from "@/lib/consultationUnlocks";
+import { chargeConsultation } from "@/lib/credits";
+import { usePricing } from "@/hooks/usePricing";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -29,11 +32,16 @@ export default function ConsultV2() {
   const [searchParams] = useSearchParams();
   const { user, profile, refreshProfile } = useAuth();
   const { isAdmin } = useIsAdmin();
+  const { getCost } = usePricing();
+  const fullMapCost = getCost("cost_full_map", 7);
 
   const initialMode = (searchParams.get("mode") as ConsultMode) || "house";
   const initialHouse = Number(searchParams.get("house")) || 2;
 
   const [mode, setMode] = useState<ConsultMode>(["city", "house", "intent"].includes(initialMode) ? initialMode : "house");
+  const [unlockTier, setUnlockTier] = useState<ConsultationUnlockTier>(() =>
+    (profile?.credits ?? 0) >= 7 ? "full_map" : "single"
+  );
   const [selectedHouse, setSelectedHouse] = useState<number>(Math.min(12, Math.max(1, initialHouse)));
   const [selectedIntent, setSelectedIntent] = useState<string>("dinheiro");
 
@@ -113,13 +121,16 @@ export default function ConsultV2() {
       sessionStorage.setItem("ps_natal_unknown_time", noTime ? "1" : "0");
     } catch { /* ignore */ }
 
+    const requiredCredits = unlockTier === "full_map" ? fullMapCost : 1;
+
     // Gate real: consulta do futuro exige conta + crédito (ou admin)
     if (!user) {
       navigate(`/entrar?returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}`)}`);
       return;
     }
-    if (!isAdmin && availableCredits < 1) {
-      navigate(`/creditos?pkg=single&returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}`)}`);
+    if (!isAdmin && availableCredits < requiredCredits) {
+      const pkg = unlockTier === "full_map" ? "full" : "single";
+      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}`)}`);
       return;
     }
 
@@ -187,12 +198,12 @@ export default function ConsultV2() {
             sun_sign: auditData?.sun_sign || null,
             ascendant: auditData?.ascendant || null
           },
-          "single",
+          unlockTier,
           houseNum
         );
 
         let consultationId: string | undefined;
-        if (!isAdmin) {
+        if (!isAdmin && unlockTier === "single") {
           consultationId =
             (await chargeAndSaveConsultationV1({
               id: crypto.randomUUID(),
@@ -206,6 +217,35 @@ export default function ConsultV2() {
               goal: houseNum,
               origin: cityDisplay,
               result: payload
+            })) ?? undefined;
+          await refreshProfile();
+        } else {
+          const charge = await chargeConsultation({
+            userId: user.id,
+            currentCredits: availableCredits,
+            isAdmin,
+            description:
+              unlockTier === "full_map"
+                ? `Mapa Completo (12 Casas) — ${cityDisplay} em ${targetYear}`
+                : `Consulta por Cidade — ${cityDisplay} em ${targetYear}`,
+            amount: requiredCredits
+          });
+          if (!charge.ok) throw new Error("Créditos insuficientes para esta consulta.");
+          consultationId =
+            (await saveConsultation({
+              id: crypto.randomUUID(),
+              userId: user.id,
+              name: cleanName,
+              birthdate: birthDate,
+              birthtime: safeTime,
+              birth_place: birthCity.trim(),
+              year: targetYear,
+              mode: "presente",
+              goal: houseNum,
+              origin: cityDisplay,
+              result: payload,
+              houses_unlocked: unlockTier === "full_map" ? 12 : 1,
+              unlocked_houses: unlockTier === "full_map" ? ALL_TWELVE_HOUSES : [houseNum]
             })) ?? undefined;
           await refreshProfile();
         }
@@ -248,12 +288,12 @@ export default function ConsultV2() {
           sun_sign: data?.sun_sign || null,
           ascendant: data?.ascendant || null
         },
-        "single",
+        unlockTier,
         desiredHouse
       );
 
       let consultationId: string | undefined;
-      if (!isAdmin) {
+      if (!isAdmin && unlockTier === "single") {
         consultationId =
           (await chargeAndSaveConsultationV1({
             id: crypto.randomUUID(),
@@ -267,6 +307,35 @@ export default function ConsultV2() {
             goal: desiredHouse,
             intent: mode === "intent" ? selectedIntent : null,
             result: payload
+          })) ?? undefined;
+        await refreshProfile();
+      } else {
+        const charge = await chargeConsultation({
+          userId: user.id,
+          currentCredits: availableCredits,
+          isAdmin,
+          description:
+            unlockTier === "full_map"
+              ? `Mapa Completo (12 Casas) — Casa ${desiredHouse} em ${targetYear}`
+              : `Consulta Solar — Casa ${desiredHouse} em ${targetYear}`,
+          amount: requiredCredits
+        });
+        if (!charge.ok) throw new Error("Créditos insuficientes para esta consulta.");
+        consultationId =
+          (await saveConsultation({
+            id: crypto.randomUUID(),
+            userId: user.id,
+            name: cleanName,
+            birthdate: birthDate,
+            birthtime: safeTime,
+            birth_place: birthCity.trim(),
+            year: targetYear,
+            mode: "futuro",
+            goal: desiredHouse,
+            intent: mode === "intent" ? selectedIntent : null,
+            result: payload,
+            houses_unlocked: unlockTier === "full_map" ? 12 : 1,
+            unlocked_houses: unlockTier === "full_map" ? ALL_TWELVE_HOUSES : [desiredHouse]
           })) ?? undefined;
         await refreshProfile();
       }
@@ -565,15 +634,57 @@ export default function ConsultV2() {
               </div>
             )}
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 22 }}>
+            <div style={{ marginTop: 18, padding: 14, borderRadius: 16, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
+              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)", marginBottom: 8 }}>
+                3. Alcance da leitura
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => setUnlockTier("single")}
+                  style={{
+                    padding: "11px 14px",
+                    borderRadius: 12,
+                    border: unlockTier === "single" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                    background: unlockTier === "single" ? "#101622" : "#FFFFFF",
+                    color: unlockTier === "single" ? "#FFF8E6" : "#101622",
+                    textAlign: "left",
+                    cursor: "pointer"
+                  }}
+                >
+                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>1 Casa Completa (1 crédito)</div>
+                  <div style={{ fontSize: 12, opacity: 0.75 }}>8 Áreas abertas + cidades da Casa escolhida</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUnlockTier("full_map")}
+                  style={{
+                    padding: "11px 14px",
+                    borderRadius: 12,
+                    border: unlockTier === "full_map" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                    background: unlockTier === "full_map" ? "#101622" : "#FFFFFF",
+                    color: unlockTier === "full_map" ? "#FFF8E6" : "#101622",
+                    textAlign: "left",
+                    cursor: "pointer"
+                  }}
+                >
+                  <div style={{ fontSize: 13.5, fontWeight: 800 }}>Mapa Completo 12 Casas ({fullMapCost} créditos)</div>
+                  <div style={{ fontSize: 12, opacity: 0.75 }}>Todas as 12 Casas + todos os 8 Focos abertos</div>
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 20 }}>
               <button type="submit" disabled={loading} className="v2-specular-btn" style={{ flex: "1 1 260px" }}>
                 {loading
                   ? <SolarLoadingOrb label="Calculando seu mapa solar..." />
                   : !user
                     ? "Entrar e calcular meu ano →"
-                    : !isAdmin && availableCredits < 1
+                    : !isAdmin && availableCredits < (unlockTier === "full_map" ? fullMapCost : 1)
                       ? "Liberar créditos e consultar →"
-                      : "Calcular agora (1 crédito) →"}
+                      : unlockTier === "full_map"
+                        ? `Calcular Mapa Completo (${fullMapCost} créditos) →`
+                        : "Calcular agora (1 crédito) →"}
               </button>
               <Link to="/consulta-gratis" className="v2-pill-btn" style={{ height: 54, padding: "0 20px", justifyContent: "center" }}>
                 Testar último aniversário grátis

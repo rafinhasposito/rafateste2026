@@ -38,7 +38,7 @@ export const HOUSE_RESULTS = {
     "focusLabel": "Dinheiro e Recursos",
     "score": 98,
     "tema": "Este é um ano focado em melhorar sua relação com o dinheiro, organizar suas contas, aumentar seus ganhos de trabalho e construir estabilidade material.",
-    "segredo": "A verdadeira prosperidade neste ciclo não virá do esforço exaustivo, mas do posicionamento estratégico. O universo pede que você pare de trocar tempo por dinheiro e comece a ancorar o seu valor.",
+    "segredo": "A verdadeira prosperidade neste ciclo vem do posicionamento estratégico, não de acumular horas sem retorno. É um ano propício para parar de vender seu tempo no automático e precificar com segurança o valor que você entrega.",
     "mantra": "Eu reconheço o valor do meu trabalho, organizo minhas contas e colho a estabilidade material.",
     "ritual": "No dia do seu aniversário, dê um passo prático em direção à sua prosperidade. Organize sua carteira física, limpe seus cartões e abra uma nova conta ou investimento.",
     "fases": [
@@ -158,14 +158,14 @@ export const HOUSE_RESULTS = {
     "focusLabel": "Saúde e Rotina",
     "score": 52,
     "tema": "Um ano onde a disciplina diária e a saúde física serão a chave. Excelente para criar sistemas de trabalho eficientes e purificar seu estilo de vida.",
-    "segredo": "O universo organiza o seu tempo para transformar disciplina na sua maior alavanca. Este destino acelera o seu metabolismo e convida ao biohacking natural.",
-    "mantra": "A minha disciplina é a minha liberdade. Um corpo saudável suporta uma mente milionária.",
-    "ritual": "Agende um check-up médico completo ou pague a anuidade da academia. Jogue fora suplementos vencidos, limpe a despensa e organize sua agenda da semana com foco inflexível no seu autocuidado diário.",
+    "segredo": "Este ciclo organiza seu ritmo diário para transformar constância prática na sua maior alavanca — facilitando manter treino, sono e método sem depender de força de vontade extrema.",
+    "mantra": "A minha disciplina é a minha liberdade. Um corpo cuidado sustenta uma mente clara e produtiva.",
+    "ritual": "Agende um check-up médico completo ou organize sua assinatura da academia. Revise suplementos, ajuste a despensa e monte a agenda da semana com horários protegidos para o seu autocuidado.",
     "fases": [
       {
         "phase": "Fase 1: Limpeza",
         "period": "Meses 1 a 4",
-        "text": "Momento para detox geral: cortar péssimos hábitos de saúde, demitir clientes difíceis e limpar a agenda de reuniões inúteis."
+        "text": "Momento para revisão geral: ajustar horários de sono e alimentação, enxugar compromissos desgastantes e limpar a agenda de reuniões sem retorno."
       },
       {
         "phase": "Fase 2: Biohacking",
@@ -278,7 +278,7 @@ export const HOUSE_RESULTS = {
     "focusLabel": "Carreira e Propósito",
     "score": 95,
     "tema": "O ápice do sucesso público. Um ano para bater grandes metas na carreira, receber prêmios, assumir novos cargos e ver o seu esforço virar reconhecimento visível.",
-    "segredo": "O romantismo encontra a praticidade. O universo favorece parceiros que trazem ordem, cuidado diário e que saibam construir uma vida a dois sem dramas desnecessários.",
+    "segredo": "A Casa 10 coloca seu mérito e sua entrega em evidência pública. A coordenada escolhida favorece assumir decisões estratégicas, sair dos bastidores e transformar experiência acumulada em respeito visível.",
     "mantra": "Eu aceito o topo da montanha. O meu sucesso é público, inegável e a recompensa pelo meu foco absoluto.",
     "ritual": "Atualize o seu perfil do LinkedIn ou monte seu novo portfólio. Invista em uma peça de roupa executiva de alta alfaiataria. Envie uma proposta de negócio ambiciosa no primeiro dia útil após seu aniversário.",
     "fases": [
@@ -308,9 +308,9 @@ export const HOUSE_RESULTS = {
     "focusLabel": "Comunicação e Networking",
     "score": 65,
     "tema": "Este é um ano em que pessoas, amizades, grupos, internet e novos contatos terão um papel muito maior na realização dos seus objetivos práticos.",
-    "segredo": "A sua palavra se torna magnética e as conexões certas encurtam caminhos de décadas. O magnetismo deste destino aproxima pessoas que abrem portas restritas do seu mercado.",
+    "segredo": "Este ciclo favorece conversas mais objetivas com pessoas decisivas do seu meio — diminuindo a distância entre uma boa ideia e projetos reais apoiados pela rede certa.",
     "mantra": "A minha visão inspira multidões. Os meus aliados elevam e aceleram os meus resultados.",
-    "ritual": "Não passe o dia do seu aniversário sozinha. Jante com amigos, mande mensagens para pessoas importantes da sua rede de contatos ou visite um local dinâmico e movimentado na cidade escolhida.",
+    "ritual": "Evite passar o dia do seu aniversário isolado(a). Almoce ou jante com amigos, envie mensagens a contatos estratégicos da sua rede ou frequente um espaço dinâmico e movimentado na cidade escolhida.",
     "fases": [
       {
         "phase": "Fase 1: Contatos",

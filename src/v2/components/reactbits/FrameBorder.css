@@ -1,0 +1,57 @@
+.rb-frame-border {
+  position: relative;
+  display: block;
+  padding: 2px;
+  isolation: isolate;
+}
+
+.rb-frame-border__halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  opacity: 0.48;
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: -2;
+}
+
+.rb-frame-border__track {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  padding: 1.75px;
+}
+
+.rb-frame-border__beam {
+  position: absolute;
+  inset: -85%;
+  pointer-events: none;
+  z-index: 0;
+  animation: rbFrameSpin 7.5s linear infinite;
+  will-change: transform;
+}
+
+.rb-frame-border__surface {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+@keyframes rbFrameSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-frame-border__beam {
+    animation: none;
+  }
+}

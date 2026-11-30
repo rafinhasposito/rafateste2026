@@ -109,7 +109,7 @@ export default function AccountV2() {
   }, []);
 
   useEffect(() => {
-    if (!loading && !user) navigate("/entrar?returnTo=/v2/perfil", { replace: true });
+    if (!loading && !user) navigate("/entrar?returnTo=/perfil", { replace: true });
   }, [loading, user, navigate]);
 
   useEffect(() => {

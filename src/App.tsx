@@ -62,6 +62,9 @@ const HouseV2 = lazy(() => import("./v2/pages/HouseV2"));
 const FreeAuditV2 = lazy(() => import("./v2/pages/FreeAuditV2"));
 const ConsultV2 = lazy(() => import("./v2/pages/ConsultV2"));
 const ResultV2 = lazy(() => import("./v2/pages/ResultV2"));
+const FocusLabV2 = lazy(() => import("./v2/pages/FocusLabV2"));
+const LabDossieV2 = lazy(() => import("./v2/pages/LabDossieV2"));
+const LabV2 = lazy(() => import("./v2/pages/LabV2"));
 const CreditsV2 = lazy(() => import("./v2/pages/CreditsV2"));
 const AuthV2 = lazy(() => import("./v2/pages/AuthV2"));
 const AccountV2 = lazy(() => import("./v2/pages/AccountV2"));
@@ -106,9 +109,15 @@ const HomeEntry = () => {
   return <Suspense fallback={v2Fallback}><HomeV2 /></Suspense>;
 };
 
+const PreserveQueryRedirect = ({ to }: { to: string }) => {
+  const location = useLocation();
+  return <Navigate to={{ pathname: to, search: location.search, hash: location.hash }} replace />;
+};
+
 const V2HouseRedirect = () => {
   const { houseId } = useParams<{ houseId: string }>();
-  return <Navigate to={`/casas/${houseId || 1}`} replace />;
+  const location = useLocation();
+  return <Navigate to={{ pathname: `/casas/${houseId || 1}`, search: location.search }} replace />;
 };
 
 const V2ResultRedirect = () => {
@@ -170,24 +179,31 @@ const App = () => (
             <Route path="/termos" element={<Suspense fallback={v2Fallback}><LegalV2 doc="terms" /></Suspense>} />
             <Route path="/privacidade" element={<Suspense fallback={v2Fallback}><LegalV2 doc="privacy" /></Suspense>} />
 
-            {/* 2. Redirecionamentos limpos de /v2/* para as rotas oficiais (zero link quebrado) */}
-            <Route path="/v2" element={<Navigate to="/" replace />} />
+            {/* Prévia isolada do Resultado (comparação lado a lado antes de promover) */}
+            <Route path="/previa-resultado" element={<Navigate to="/previa-resultado/2" replace />} />
+            <Route path="/previa-resultado/:houseId" element={<Suspense fallback={v2Fallback}><ResultV2 previewMode /></Suspense>} />
+            <Route path="/previa-focos" element={<Suspense fallback={v2Fallback}><FocusLabV2 /></Suspense>} />
+            <Route path="/lab-dossie" element={<Suspense fallback={v2Fallback}><LabDossieV2 /></Suspense>} />
+            <Route path="/lab-v2" element={<Suspense fallback={v2Fallback}><LabV2 /></Suspense>} />
+
+            {/* 2. Redirecionamentos limpos de /v2/* preservando query params (?pkg=, ?code=, ?utm_*) */}
+            <Route path="/v2" element={<PreserveQueryRedirect to="/" />} />
             <Route path="/v2/casas/:houseId" element={<V2HouseRedirect />} />
-            <Route path="/v2/consulta-gratis" element={<Navigate to="/consulta-gratis" replace />} />
-            <Route path="/v2/consultar" element={<Navigate to="/consultar" replace />} />
+            <Route path="/v2/consulta-gratis" element={<PreserveQueryRedirect to="/consulta-gratis" />} />
+            <Route path="/v2/consultar" element={<PreserveQueryRedirect to="/consultar" />} />
             <Route path="/v2/resultado/:houseId" element={<V2ResultRedirect />} />
-            <Route path="/v2/creditos" element={<Navigate to="/creditos" replace />} />
-            <Route path="/v2/resgatar" element={<Navigate to="/resgatar" replace />} />
-            <Route path="/v2/entrar" element={<Navigate to="/entrar" replace />} />
-            <Route path="/v2/perfil" element={<Navigate to="/perfil" replace />} />
-            <Route path="/v2/minha-conta" element={<Navigate to="/perfil" replace />} />
-            <Route path="/v2/dashboard" element={<Navigate to="/perfil" replace />} />
-            <Route path="/v2/historico" element={<Navigate to="/perfil" replace />} />
-            <Route path="/v2/como-funciona" element={<Navigate to="/como-funciona" replace />} />
-            <Route path="/v2/guia-rapido" element={<Navigate to="/como-funciona" replace />} />
-            <Route path="/v2/parceiros" element={<Navigate to="/parceiros" replace />} />
-            <Route path="/v2/termos" element={<Navigate to="/termos" replace />} />
-            <Route path="/v2/privacidade" element={<Navigate to="/privacidade" replace />} />
+            <Route path="/v2/creditos" element={<PreserveQueryRedirect to="/creditos" />} />
+            <Route path="/v2/resgatar" element={<PreserveQueryRedirect to="/resgatar" />} />
+            <Route path="/v2/entrar" element={<PreserveQueryRedirect to="/entrar" />} />
+            <Route path="/v2/perfil" element={<PreserveQueryRedirect to="/perfil" />} />
+            <Route path="/v2/minha-conta" element={<PreserveQueryRedirect to="/perfil" />} />
+            <Route path="/v2/dashboard" element={<PreserveQueryRedirect to="/perfil" />} />
+            <Route path="/v2/historico" element={<PreserveQueryRedirect to="/perfil" />} />
+            <Route path="/v2/como-funciona" element={<PreserveQueryRedirect to="/como-funciona" />} />
+            <Route path="/v2/guia-rapido" element={<PreserveQueryRedirect to="/como-funciona" />} />
+            <Route path="/v2/parceiros" element={<PreserveQueryRedirect to="/parceiros" />} />
+            <Route path="/v2/termos" element={<PreserveQueryRedirect to="/termos" />} />
+            <Route path="/v2/privacidade" element={<PreserveQueryRedirect to="/privacidade" />} />
 
             {/* 3. Fluxos dedicados & Backup completo da V1 (/v1-arquivo/*) */}
             <Route element={<ConsumerShell />}>
