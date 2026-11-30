@@ -98,7 +98,7 @@ const CityAutocomplete = ({ value, onChange, placeholder, required, className, i
           isUnstyled
             ? `w-full h-full ${isLight ? "text-[#111520]" : "text-white"} focus:outline-none transition-all duration-300 ${className || ""}`
             : isLight
-            ? `w-full h-full bg-white border rounded-xl px-4 text-[#111520] placeholder:text-[#111520]/40 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D99B26]/35 transition-all duration-200 ${invalid && !isValid ? "border-red-500/60" : "border-[#111520]/15 focus:border-[#B8861E]"} ${className || ""}`
+            ? `w-full min-h-[50px] h-[50px] bg-white border-[1.5px] rounded-[14px] px-3.5 py-2.5 text-[#111520] placeholder:text-[#111520]/40 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-[#D99B26]/35 transition-all duration-200 ${invalid && !isValid ? "border-red-500/60" : "border-[#101622]/15 focus:border-[#101622]/45"} ${className || ""}`
             : `w-full h-full bg-white/5 border rounded-xl px-4 text-white placeholder:text-white/30 text-base sm:text-sm focus:outline-none focus:bg-white/[0.08] transition-all duration-300 ${invalid && !isValid ? "border-red-500/50" : "border-white/10 focus:border-[#C9A227]/50"} ${className || ""}`
         }
         autoComplete="off"
