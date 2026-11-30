@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T12:00:00-03:00 — ResultV2 Desktop Web e Mobile agora unificados no sistema visual reformado do Protocolo Solar (Hero Split Lanyard3D, Ato 2 16:10, SolarFocusArc 8 Áreas, SolarDossierIos O Contraste + Guia/Roadmap + DeepLab + CardSwap + Grid 4-col 12 Casas), mantendo integralmente as RPCs atômicas (unlock_full_map_v1 / unlock_consultation_houses) e carregamento garantido de dbRow; além de AuthV2 (Google OAuth), HouseV2 (conteúdo rico V1+V2 + Modo Saldo), AccountV2 (Recibo Anual) e FreeAuditV2 (8 áreas + persistência + salvar grátis). tsc, 11 suites Vitest (43 testes), vite build e Playwright E2E PASS (0 erros, 0 overflow).",
+  "last_verification": "2026-11-30T12:28:00-03:00 — Proporções Web Desktop do dossiê de Resultados totalmente calibradas (coluna editorial centrada 820–860px sem cards forçados lado a lado nem buracos vazios; PixelCard full-width horizontal acima do Stepper no Roteiro; SolarDeepLab com 4 arquétipos/4 riscos em linha, 2x2 Sinais de Confirmação, split 03 Tela do Celular; CTAs centrados sem esticar 100%; rail externo unificado em 1060px) preservando Mobile <768px intacto + contraste de O Ponto Cego corrigido. Playwright desktop+mobile (0 erros, 0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [

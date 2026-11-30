@@ -319,7 +319,7 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
       </div>
 
       {/* Palco animado horizontal do trimestre + PixelCard + Stepper Mês a Mês */}
-      <div className="p-4 sm:p-5 overflow-hidden">
+      <div className="p-4 sm:p-6 lg:p-8 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${houseId}-${selectedAreaId || "default"}-q-${current.id}`}
@@ -327,10 +327,10 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: direction * -20 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+            className="space-y-5 lg:space-y-6"
           >
             {/* PixelCard em azul profundo da Casa para destacar o brilho dos pixels dourados */}
-            <div className="lg:col-span-5">
+            <div>
             <PixelCard
               theme="dark"
               colors={["#FFF3CC", "#F5D993", "#93C5FD"]}
@@ -349,26 +349,28 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
                 boxShadow: `0 18px 36px -18px ${envDark}99`
               }}
             >
-              <div className="p-4 sm:p-5 space-y-3 text-white">
-                <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#F5D993]">
-                  <span>{current.code}</span>
-                  <span>{current.fullRange}</span>
-                </div>
+              <div className="p-4 sm:p-5 lg:p-6 space-y-3 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 md:items-center text-white">
+                <div className="md:col-span-6 space-y-2">
+                  <div className="flex items-center justify-between md:justify-start gap-3 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#F5D993]">
+                    <span>{current.code}</span>
+                    <span className="opacity-75">· {current.fullRange}</span>
+                  </div>
 
-                <div>
-                  <h4
-                    className="v2-serif text-[21px] leading-[1.18] text-white"
-                    style={{ fontFamily: "'Marcellus', Georgia, serif" }}
-                  >
-                    {current.title}
-                  </h4>
-                  <p className="text-[14px] leading-[1.58] text-white/85 mt-1.5">
-                    {current.objective}
-                  </p>
+                  <div>
+                    <h4
+                      className="v2-serif text-[21px] lg:text-[24px] leading-[1.18] text-white"
+                      style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                    >
+                      {current.title}
+                    </h4>
+                    <p className="text-[14px] leading-[1.58] text-white/85 mt-1.5">
+                      {current.objective}
+                    </p>
+                  </div>
                 </div>
 
                 <div
-                  className="rounded-xl p-3"
+                  className="md:col-span-6 rounded-xl p-3.5 lg:p-4"
                   style={{
                     backgroundColor: "rgba(255, 255, 255, 0.08)",
                     border: "1px solid rgba(245, 217, 147, 0.24)"
@@ -378,14 +380,14 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
                     {safeIdx === 2 ? <Compass className="w-3.5 h-3.5" /> : <Target className="w-3.5 h-3.5" />}
                     <span>{current.executionLabel}</span>
                   </div>
-                  <p className="text-[13px] leading-[1.52] text-white/90">{current.executionBody}</p>
+                  <p className="text-[13px] leading-[1.54] text-white/90">{current.executionBody}</p>
                 </div>
               </div>
             </PixelCard>
             </div>
 
             {/* Stepper animado conduzindo os 3 meses reais do trimestre */}
-            <div className="pt-1 lg:col-span-7">
+            <div className="pt-1">
               <div className="text-[10px] font-extrabold uppercase tracking-[0.15em] px-1 mb-2" style={{ color: envDark }}>
                 Execução Mês a Mês ({current.fullRange})
               </div>

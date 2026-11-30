@@ -1030,7 +1030,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           ===================================================================== */}
       <div
         ref={part1WrapRef}
-        className="relative w-full overflow-x-clip max-w-[430px] md:max-w-[780px] lg:max-w-[1180px] mx-auto pb-4"
+        className="relative w-full overflow-x-clip max-w-[430px] md:max-w-[780px] lg:max-w-[1060px] mx-auto pb-4"
       >
         {/* ATO 1 · CARTÃO DE DESTINO + CRACHÁ 3D (MOBILE HANGING TOP-RIGHT | DESKTOP PEDESTAL DEDICADO) */}
         <header className="relative z-20 w-full pt-[68px] lg:pt-24 pb-5 px-5 lg:px-8">

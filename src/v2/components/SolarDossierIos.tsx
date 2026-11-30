@@ -364,22 +364,22 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   return (
     <section
       id="solar-ios-dossier"
-      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[1180px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-16 text-left space-y-11"
+      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[1060px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-20 text-left space-y-11 lg:space-y-16"
       style={{ color: "#0B1A33" }}
     >
       {/* =====================================================================
-          ATO B · PAINEL SPLIT CIDADE & O SEGREDO (FRAME BORDER + GOOEYNAV)
+          ATO B · PAINEL CIDADE & O SEGREDO (FRAME BORDER + GOOEYNAV)
           ===================================================================== */}
       <RevealOnce>
-        <div className="rounded-[26px] overflow-hidden" style={cardSurfaceStyle}>
-          <div className="p-3 pb-0">
+        <div className="lg:max-w-[860px] lg:mx-auto rounded-[26px] overflow-hidden" style={cardSurfaceStyle}>
+          <div className="p-3 lg:p-4 pb-0 lg:pb-0">
             <FrameBorder
               primaryColor={house.env}
               accentColor={house.ticket}
               darkColor={house.envDark}
               borderRadius={20}
             >
-              <div className="relative w-full aspect-[16/10] lg:aspect-[21/8] bg-[#0B1A33] overflow-hidden">
+              <div className="relative w-full aspect-[16/10] lg:aspect-[21/9] bg-[#0B1A33] overflow-hidden">
                 <img
                   src={heroPhotoUrl}
                   alt={activeCity.city}
@@ -416,7 +416,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             </FrameBorder>
           </div>
 
-          <div className="p-5 space-y-5">
+          <div className="p-5 lg:p-8 space-y-5 lg:space-y-7">
             {/* Choque de Contraste visual: Sem Viagem vs. Destino Ativado */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
@@ -603,7 +603,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           ATO A · SINAIS DE SINTONIA INTERATIVOS (APÓS CIDADE, CONTRASTE E LEITURA PESSOAL)
           ===================================================================== */}
       <RevealOnce>
-        <div>
+        <div className="lg:max-w-[860px] lg:mx-auto">
           <div className="px-1 mb-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] whitespace-nowrap" style={{ color: house.envDark }}>
@@ -737,20 +737,20 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO D & E · O PONTO CEGO + O MANTRA DE ATIVAÇÃO (2 COLUNAS NO DESKTOP WEB!)
+          ATO D & E · O PONTO CEGO + O MANTRA DE ATIVAÇÃO (COLUNA EDITORIAL FOCADA NA WEB)
           ===================================================================== */}
       <RevealOnce>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <div className="lg:max-w-[820px] lg:mx-auto space-y-6 lg:space-y-10">
           {alertBody && (
             <div
-              className="rounded-[28px] px-6 py-8 text-center flex flex-col justify-between"
+              className="rounded-[28px] px-6 py-8 lg:px-12 lg:py-11 text-center flex flex-col items-center"
               style={{
                 background: "linear-gradient(165deg, #0B1322 0%, #050811 100%)",
                 border: "1px solid rgba(255, 255, 255, 0.08)",
                 boxShadow: "0 24px 48px -20px rgba(5, 8, 17, 0.75)"
               }}
             >
-              <div>
+              <div className="max-w-[56ch] mx-auto">
                 <span
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.18em]"
                   style={{
@@ -764,20 +764,20 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 </span>
 
                 <h3
-                  className="v2-serif text-[32px] leading-[1.1] text-white mt-4"
+                  className="v2-serif text-[32px] lg:text-[38px] leading-[1.1] text-white mt-4"
                   style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                 >
                   O Ponto Cego.
                 </h3>
 
-                <p className="text-[14.5px] leading-[1.65] text-white/75 mt-3">
+                <p className="text-[14.5px] lg:text-[16px] leading-[1.68] text-white/80 mt-3.5">
                   {alertBody}
                 </p>
               </div>
 
               {definitiveGuide?.shieldProtocol?.[0] && (
                 <div
-                  className="mt-6 rounded-2xl p-4 text-left"
+                  className="mt-6 w-full max-w-[600px] rounded-2xl p-4 lg:p-5 text-left"
                   style={{
                     backgroundColor: "rgba(255, 255, 255, 0.03)",
                     border: "1px solid rgba(251, 113, 133, 0.22)"
@@ -787,7 +787,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                     <ShieldAlert className="w-3.5 h-3.5" />
                     Protocolo de Defesa
                   </div>
-                  <p className="text-[13.5px] italic leading-[1.55] text-white/90">
+                  <p className="text-[13.5px] lg:text-[14.5px] italic leading-[1.58] text-white/90">
                     “{definitiveGuide.shieldProtocol[0].text}”
                   </p>
                 </div>
@@ -796,7 +796,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           )}
 
           <div
-            className="rounded-[28px] px-6 py-10 text-center flex flex-col items-center justify-center"
+            className="rounded-[28px] px-6 py-10 lg:px-14 lg:py-14 text-center flex flex-col items-center justify-center"
             style={{
               background: "radial-gradient(ellipse at 50% 0%, #162942 0%, #0D1827 55%, #070E18 100%)",
               border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -815,10 +815,10 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               O Mantra de Ativação
             </span>
             <blockquote
-              className="v2-serif mt-6 tracking-[-0.02em] leading-[1.16]"
+              className="v2-serif mt-6 max-w-[26ch] mx-auto tracking-[-0.02em] leading-[1.18]"
               style={{
                 fontFamily: "'Marcellus', Georgia, serif",
-                fontSize: "clamp(25px, 6.8vw, 32px)",
+                fontSize: "clamp(25px, 3.2vw, 38px)",
                 backgroundImage: "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 38%, #8FC0FF 72%, #5294FF 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent"
@@ -834,10 +834,10 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           ATO F · 1º RITUAL 24H NA CIDADE → 2º PLANO DOS PRÓXIMOS 12 MESES (SEM POPUP)
           ===================================================================== */}
       <RevealOnce>
-        <div className="space-y-5">
+        <div className="lg:max-w-[820px] lg:mx-auto space-y-5 lg:space-y-8">
           {/* 1º Passo: Ritual 24h na cidade em cartão claro solar (quebra o escuro do Mantra + check positivo sem riscado!) */}
           <div className="rounded-[26px] overflow-hidden" style={cardSurfaceStyle}>
-            <div className="p-5">
+            <div className="p-5 lg:p-8">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: house.envDark }}>
                   <Flame className="w-3.5 h-3.5" style={{ color: house.env }} />
@@ -921,18 +921,20 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           />
 
           {/* Ação discreta para imprimir / salvar PDF com a capa oficial */}
-          <button
-            type="button"
-            onClick={onPrint}
-            className="no-print w-full h-12 rounded-full flex items-center justify-center gap-2 text-[13px] font-bold bg-[#FFFDF9] text-[#0B1A33] cursor-pointer active:scale-[0.98] transition-transform"
-            style={{
-              border: "1px solid rgba(11, 26, 51, 0.12)",
-              boxShadow: "0 8px 20px -14px rgba(11, 26, 51, 0.25)"
-            }}
-          >
-            <Printer className="w-4 h-4" style={{ color: house.envDark }} />
-            Baixar Dossiê em PDF / Imprimir
-          </button>
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={onPrint}
+              className="no-print w-full sm:w-auto sm:min-w-[300px] sm:px-8 h-12 rounded-full flex items-center justify-center gap-2 text-[13px] font-bold bg-[#FFFDF9] text-[#0B1A33] cursor-pointer active:scale-[0.98] transition-transform"
+              style={{
+                border: "1px solid rgba(11, 26, 51, 0.12)",
+                boxShadow: "0 8px 20px -14px rgba(11, 26, 51, 0.25)"
+              }}
+            >
+              <Printer className="w-4 h-4" style={{ color: house.envDark }} />
+              Baixar Dossiê em PDF / Imprimir
+            </button>
+          </div>
 
           {/* Guia Definitivo Gamificado (Pasta + Arquétipos + Radar + Escudo) */}
           {definitiveGuide && (
@@ -1265,21 +1267,23 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
 
           {/* CTA de conversão incentivando abrir as outras Casas */}
           {allHouses.some((h) => isHouseLocked(h.id)) && (
-            <button
-              type="button"
-              onClick={() => {
-                const firstLocked = allHouses.find((h) => isHouseLocked(h.id));
-                if (firstLocked) onSelectHouse(firstLocked.id);
-              }}
-              className="mt-4 w-full h-12 rounded-full text-[13px] font-extrabold tracking-[0.02em] cursor-pointer active:scale-[0.98] transition-transform flex items-center justify-center gap-2"
-              style={{
-                background: "linear-gradient(90deg, #F5D993 0%, #E6A94C 100%)",
-                color: "#0B1A33",
-                boxShadow: "0 14px 30px -12px rgba(214, 155, 43, 0.7)"
-              }}
-            >
-              Descobrir as Cidades das 12 Casas →
-            </button>
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  const firstLocked = allHouses.find((h) => isHouseLocked(h.id));
+                  if (firstLocked) onSelectHouse(firstLocked.id);
+                }}
+                className="w-full sm:w-auto sm:min-w-[340px] sm:px-10 h-12 rounded-full text-[13px] font-extrabold tracking-[0.02em] cursor-pointer active:scale-[0.98] transition-transform flex items-center justify-center gap-2"
+                style={{
+                  background: "linear-gradient(90deg, #F5D993 0%, #E6A94C 100%)",
+                  color: "#0B1A33",
+                  boxShadow: "0 14px 30px -12px rgba(214, 155, 43, 0.7)"
+                }}
+              >
+                Descobrir as Cidades das 12 Casas →
+              </button>
+            </div>
           )}
         </div>
       </RevealOnce>

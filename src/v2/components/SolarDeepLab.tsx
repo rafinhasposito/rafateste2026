@@ -70,11 +70,11 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
   };
 
   return (
-    <div className="space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 items-start">
+    <div className="space-y-5 lg:space-y-8">
       {/* =====================================================================
           01 · ARQUIVO PROFUNDO (PASTA + GOOEYNAV + LEITURA)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-5 lg:col-span-6 h-full" style={cardSurfaceStyle}>
+      <section className="rounded-[26px] p-5 lg:p-8 space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             01 · Arquivo Profundo · Casa {houseCode}
@@ -177,25 +177,25 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       </section>
 
       {/* =====================================================================
-          02 · FORÇAS VIVAS (GRID 2×2 SIMÉTRICO DOS 4 ARQUÉTIPOS)
+          02 · FORÇAS VIVAS (4 ARQUÉTIPOS EM LINHA NO DESKTOP, 2×2 NO MOBILE)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-4 lg:col-span-6 h-full" style={cardSurfaceStyle}>
+      <section className="rounded-[26px] p-5 lg:p-8 space-y-4 lg:space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             02 · Forças Vivas · Escolha 1
           </div>
           <h3
-            className="v2-serif text-[24px] leading-[1.12] text-[#0B1A33]"
+            className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
             Qual Arquétipo Você Assume?
           </h3>
-          <p className="text-[13px] leading-[1.45] text-[#5B708E]">
+          <p className="text-[13px] lg:text-[14px] leading-[1.48] text-[#5B708E]">
             Quatro posturas para viver este ciclo. Escolha a que mais traduz o seu momento.
           </p>
         </header>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
           {guide.archetypes.map((ar, idx) => {
             const active = idx === pickedArch;
             return (
@@ -266,23 +266,23 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       {/* =====================================================================
           03 · PLANO DE FUNDO NO CELULAR (STORY PLAYER 9:16 DEDICADO)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-4 lg:col-span-5" style={cardSurfaceStyle}>
-        <header className="space-y-1">
+      <section className="rounded-[26px] p-5 lg:p-8 space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-8 md:items-center" style={cardSurfaceStyle}>
+        <header className="space-y-2 md:col-span-5">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             03 · Ancoragem Visual · 3 Modelos
           </div>
           <h3
-            className="v2-serif text-[24px] leading-[1.12] text-[#0B1A33]"
+            className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
             Seu Arquétipo na Tela do Celular
           </h3>
-          <p className="text-[13px] leading-[1.45] text-[#5B708E]">
+          <p className="text-[13px] lg:text-[14.5px] leading-[1.58] text-[#5B708E]">
             Três variações para sua tela de bloqueio, para levar o arquétipo do ciclo com você todos os dias.
           </p>
         </header>
 
-        <div className="max-w-[330px] mx-auto w-full">
+        <div className="max-w-[310px] mx-auto w-full md:col-span-7">
         <WallpaperStoryPlayer
           stories={wallpaperStories}
           activeIndex={storyIdx}
@@ -297,31 +297,33 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
         </div>
       </section>
 
-      <div className="space-y-5 lg:col-span-7">
       {/* =====================================================================
-          04 · SINAIS NO CICLO (LISTA EDITORIAL LIMPA, ZERO BLOCOS PESADOS)
+          04 · SINAIS NO CICLO (GRID 2×2 EDITORIAL NA WEB, LISTA LIMPA NO MOBILE)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-4" style={cardSurfaceStyle}>
+      <section className="rounded-[26px] p-5 lg:p-8 space-y-4 lg:space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             04 · Sinais de Confirmação
           </div>
           <h3
-            className="v2-serif text-[24px] leading-[1.12] text-[#0B1A33]"
+            className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
             Como Saber Que Está Dando Certo?
           </h3>
-          <p className="text-[13px] leading-[1.48] text-[#5B708E]">
+          <p className="text-[13px] lg:text-[14px] leading-[1.52] text-[#5B708E]">
             {cityName
               ? `Quatro sinais práticos que mostram na rotina quando a energia da Casa ${houseCode} entra em movimento a partir de ${cityName}.`
               : `Quatro sinais práticos que mostram na rotina quando a energia da Casa ${houseCode} entra em movimento.`}
           </p>
         </header>
 
-        <div className="rounded-2xl bg-[#0B1A33]/[0.028] border border-[#0B1A33]/[0.07] divide-y divide-[#0B1A33]/[0.07]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
           {guide.activationSigns.map((sig, idx) => (
-            <div key={sig.title} className="p-4 flex items-start gap-3.5">
+            <div
+              key={sig.title}
+              className="rounded-2xl p-4 lg:p-5 bg-[#0B1A33]/[0.028] border border-[#0B1A33]/[0.07] flex items-start gap-3.5"
+            >
               <span
                 className="v2-serif text-[20px] leading-none shrink-0 mt-0.5 tabular-nums"
                 style={{ fontFamily: "'Marcellus', Georgia, serif", color: env }}
@@ -332,7 +334,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
                 <div className="text-[14.5px] font-bold text-[#0B1A33] leading-snug">
                   {sig.title}
                 </div>
-                <p className="text-[13px] leading-[1.52] text-[#435978]">
+                <p className="text-[13px] leading-[1.54] text-[#435978]">
                   {sig.text}
                 </p>
               </div>
@@ -342,25 +344,25 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       </section>
 
       {/* =====================================================================
-          05 · BLINDAGEM ATIVA (GRID 2×2 SIMÉTRICO + CARD UNIFICADO ARMADILHA → ESCUDO)
+          05 · BLINDAGEM ATIVA (4 RISCOS EM LINHA NA WEB + CARD UNIFICADO ARMADILHA → ESCUDO)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-4" style={cardSurfaceStyle}>
+      <section className="rounded-[26px] p-5 lg:p-8 space-y-4 lg:space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             05 · Blindagem Ativa
           </div>
           <h3
-            className="v2-serif text-[24px] leading-[1.12] text-[#0B1A33]"
+            className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
             Qual Risco Pode Te Atrapalhar?
           </h3>
-          <p className="text-[13px] leading-[1.45] text-[#5B708E]">
+          <p className="text-[13px] lg:text-[14px] leading-[1.48] text-[#5B708E]">
             Todo ciclo favorável tem seus excessos. Veja onde mora o tropeço e como se proteger.
           </p>
         </header>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
           {guide.blindSpots.map((spot, idx) => {
             const active = idx === selectedTrap;
             return (
@@ -423,7 +425,6 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
           </motion.div>
         </AnimatePresence>
       </section>
-      </div>
     </div>
   );
 };
