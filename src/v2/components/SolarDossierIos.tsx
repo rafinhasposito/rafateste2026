@@ -12,7 +12,8 @@ import {
   MapPin,
   Printer,
   ShieldAlert,
-  Sparkles
+  Sparkles,
+  Sun
 } from "lucide-react";
 import type { DefinitiveHouseGuide } from "@/data/definitiveGuides";
 import type { HouseV2 } from "../data/housesV2";
@@ -23,6 +24,7 @@ import SolarProjectRoadmap from "./SolarProjectRoadmap";
 import SolarDeepLab from "./SolarDeepLab";
 import GooeyNav from "./reactbits/GooeyNav";
 import FrameBorder from "./reactbits/FrameBorder";
+import BorderGlow from "./reactbits/BorderGlow";
 import {
   buildNarrative,
   computeAgeAtYear,
@@ -364,20 +366,20 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   return (
     <section
       id="solar-ios-dossier"
-      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[1060px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-20 text-left space-y-11 lg:space-y-16"
+      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[1140px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-24 text-left space-y-11 lg:space-y-20"
       style={{ color: "#0B1A33" }}
     >
       {/* =====================================================================
           ATO B · PAINEL CIDADE & O SEGREDO (FRAME BORDER + GOOEYNAV)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[860px] lg:mx-auto rounded-[26px] overflow-hidden" style={cardSurfaceStyle}>
-          <div className="p-3 lg:p-4 pb-0 lg:pb-0">
+        <div className="lg:max-w-[1040px] lg:mx-auto rounded-[26px] lg:rounded-[34px] overflow-hidden" style={cardSurfaceStyle}>
+          <div className="p-3 lg:p-5 pb-0 lg:pb-0">
             <FrameBorder
               primaryColor={house.env}
               accentColor={house.ticket}
               darkColor={house.envDark}
-              borderRadius={20}
+              borderRadius={22}
             >
               <div className="relative w-full aspect-[16/10] lg:aspect-[21/9] bg-[#0B1A33] overflow-hidden">
                 <img
@@ -401,14 +403,14 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                     {activeCity.city}{activeCity.country ? ` · ${activeCity.country}` : ""}
                   </span>
                 </div>
-                <div className="absolute bottom-3.5 left-4 right-4">
+                <div className="absolute bottom-3.5 left-4 right-4 lg:bottom-7 lg:left-8 lg:right-8">
                   <h2
-                    className="v2-serif text-[23px] leading-[1.15] text-white"
+                    className="v2-serif text-[23px] lg:text-[38px] leading-[1.12] text-white"
                     style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                   >
                     Sua Casa {house.code} em {activeCity.city}.
                   </h2>
-                  <div className="text-[10.5px] font-mono text-white/80 mt-1 tracking-[0.04em]">
+                  <div className="text-[10.5px] lg:text-[12px] font-mono text-white/80 mt-1.5 tracking-[0.06em]">
                     {returnDate} · {returnTimeUtc}{activeCity.coords ? ` · ${activeCity.coords}` : ""}
                   </div>
                 </div>
@@ -570,54 +572,185 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO C · NARRATIVA BORDERLESS COREOGRAFADA (SOL · ASC · FASE)
-          ===================================================================== */}
-      <div className="py-4 grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-10 items-start">
-        <ChoreoBeat
-          eyebrow={`01 · Sua Essência · ${selectedAreaLabel}`}
-          eyebrowColor={house.env}
-          title={`Sol em ${sunSign}.`}
-          body={narrative.essencia.body}
-          accent={house.env}
-          align="left"
-        />
-        <ChoreoBeat
-          eyebrow={`02 · Seu Método · ${narrative.ascElement}`}
-          eyebrowColor={house.envDark}
-          title={`Ascendente em ${ascendant}.`}
-          body={narrative.metodo.body}
-          accent={house.envDark}
-          align="left"
-        />
-        <ChoreoBeat
-          eyebrow={`03 · Fase Atual · ${realAge} Anos`}
-          eyebrowColor="#9E6E14"
-          title={`${narrative.phase}.`}
-          body={narrative.fase.body}
-          accent="#D69B2B"
-          align="left"
-        />
-      </div>
-
-      {/* =====================================================================
-          ATO A · SINAIS DE SINTONIA INTERATIVOS (APÓS CIDADE, CONTRASTE E LEITURA PESSOAL)
+          ATO C · ASSINATURA SOLAR 3D — 3 PILARES EM BORDERGLOW (SOL · ASC · FASE)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[860px] lg:mx-auto">
-          <div className="px-1 mb-3.5">
+        <div className="space-y-6 lg:space-y-9">
+          <div className="text-center max-w-[700px] mx-auto px-1">
+            <div
+              className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.24em] mb-2"
+              style={{ color: house.envDark }}
+            >
+              ✦ Assinatura Solar · Leitura 3D do Mapa
+            </div>
+            <h2
+              className="v2-serif text-[30px] lg:text-[46px] leading-[1.08] tracking-[-0.025em] text-[#0B1A33]"
+              style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+            >
+              O DNA do Seu Novo Ciclo.
+            </h2>
+            <p className="text-[13.5px] lg:text-[16px] text-[#1E3250]/80 mt-2 leading-[1.6]">
+              Como a sua essência, o seu estilo de ação e o momento atual da sua vida se combinam em{" "}
+              <strong className="text-[#0B1A33]">{activeCity.city}</strong>.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch">
+            {(() => {
+              const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+              const cleanSunTitle =
+                !sunSign || sunSign.toLowerCase() === "solar"
+                  ? "Essência Solar."
+                  : `Sol em ${sunSign}.`;
+              const cleanAscTitle =
+                !ascendant || ascendant.toLowerCase().includes("mapa")
+                  ? "Estilo de Ação."
+                  : `Ascendente em ${ascendant}.`;
+              const dnaCards = [
+                {
+                  key: "essencia",
+                  num: "01",
+                  eyebrow: "Sua Essência",
+                  pill: selectedAreaLabel,
+                  title: cleanSunTitle,
+                  body: cap(narrative.essencia.body),
+                  accent: house.env,
+                  glow: "212 90 66",
+                  colors: [house.env, house.ticket, "#60A5FA"],
+                  Icon: Sun
+                },
+                {
+                  key: "metodo",
+                  num: "02",
+                  eyebrow: "Seu Método",
+                  pill: `Elemento ${narrative.ascElement}`,
+                  title: cleanAscTitle,
+                  body: cap(narrative.metodo.body),
+                  accent: house.envDark,
+                  glow: "198 85 62",
+                  colors: [house.envDark, house.env, "#93C5FD"],
+                  Icon: Compass
+                },
+                {
+                  key: "fase",
+                  num: "03",
+                  eyebrow: "Fase Atual",
+                  pill: `${realAge} Anos`,
+                  title: `${narrative.phase}.`,
+                  body: cap(narrative.fase.body),
+                  accent: "#D69B2B",
+                  glow: "42 92 66",
+                  colors: ["#F5D993", "#D69B2B", house.env],
+                  Icon: Sparkles
+                }
+              ];
+
+              return dnaCards.map((card) => {
+                const CardIcon = card.Icon;
+                return (
+                  <BorderGlow
+                    key={card.key}
+                    backgroundColor="#091324"
+                    glowColor={card.glow}
+                    colors={card.colors}
+                    borderRadius={28}
+                    glowRadius={34}
+                    glowIntensity={0.85}
+                    className="h-full"
+                  >
+                    <div
+                      className="h-full p-6 lg:p-8 flex flex-col justify-between text-left relative overflow-hidden rounded-[28px]"
+                      style={{
+                        background:
+                          card.key === "fase"
+                            ? "radial-gradient(ellipse at 85% 0%, rgba(214,155,43,0.2) 0%, #091324 62%)"
+                            : `radial-gradient(ellipse at 85% 0%, ${card.accent}35 0%, #091324 64%)`
+                      }}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3 mb-5">
+                          <span
+                            className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: "rgba(255,255,255,0.06)",
+                              border: `1px solid ${card.accent}66`,
+                              color: card.key === "fase" ? "#F5D993" : "#93C5FD"
+                            }}
+                          >
+                            <CardIcon className="w-5 h-5" />
+                          </span>
+
+                          <span
+                            className="px-3 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.16em]"
+                            style={{
+                              backgroundColor: "rgba(255,255,255,0.05)",
+                              border: "1px solid rgba(255,255,255,0.12)",
+                              color: card.key === "fase" ? "#F5D993" : "rgba(255,255,255,0.8)"
+                            }}
+                          >
+                            {card.num} · {card.eyebrow}
+                          </span>
+                        </div>
+
+                        <h3
+                          className="v2-serif text-[28px] lg:text-[31px] leading-[1.1] text-white"
+                          style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                        >
+                          {card.title}
+                        </h3>
+
+                        <div
+                          aria-hidden="true"
+                          className="h-[2px] w-12 rounded-full mt-4 mb-4"
+                          style={{
+                            background: `linear-gradient(90deg, ${card.accent}, transparent)`
+                          }}
+                        />
+
+                        <p className="text-[14.5px] lg:text-[15.5px] leading-[1.68] text-white/80">
+                          {card.body}
+                        </p>
+                      </div>
+
+                      <div className="mt-7 pt-4 border-t border-white/10 flex items-center justify-between text-[10.5px] font-mono uppercase tracking-[0.14em] text-white/60">
+                        <span>{card.pill}</span>
+                        <span style={{ color: card.key === "fase" ? "#F5D993" : "#93C5FD" }}>
+                          Casa {house.code}
+                        </span>
+                      </div>
+                    </div>
+                  </BorderGlow>
+                );
+              });
+            })()}
+          </div>
+        </div>
+      </RevealOnce>
+
+      {/* =====================================================================
+          ATO A · SINAIS DE SINTONIA INTERATIVOS (PALCO EDITORIAL ELEVADO NA WEB)
+          ===================================================================== */}
+      <RevealOnce>
+        <div
+          className="lg:max-w-[960px] lg:mx-auto lg:rounded-[32px] lg:p-9 lg:bg-[#FFFDF9]"
+          style={{
+            boxShadow: "0 24px 60px -30px rgba(11, 26, 51, 0.16)"
+          }}
+        >
+          <div className="px-1 mb-4 lg:mb-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] whitespace-nowrap" style={{ color: house.envDark }}>
+              <span className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.2em] whitespace-nowrap" style={{ color: house.envDark }}>
                 Sinais da Casa {house.code}
               </span>
               <span
-                className="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0"
-                style={{ backgroundColor: "rgba(255,253,249,0.85)", color: house.envDark }}
+                className="px-3 py-1 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0"
+                style={{ backgroundColor: "rgba(11,26,51,0.06)", color: house.envDark }}
               >
                 {house.cover}
               </span>
             </div>
             <h2
-              className="v2-serif text-[28px] leading-[1.1] mt-1.5 text-[#0B1A33]"
+              className="v2-serif text-[28px] lg:text-[38px] leading-[1.08] mt-2 text-[#0B1A33]"
               style={{ fontFamily: "'Marcellus', Georgia, serif" }}
             >
               Você Sente Isso?
@@ -737,96 +870,110 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO D & E · O PONTO CEGO + O MANTRA DE ATIVAÇÃO (COLUNA EDITORIAL FOCADA NA WEB)
+          ATO D & E · O PONTO CEGO + O MANTRA DE ATIVAÇÃO (BORDERGLOW EDITORIAL WEB!)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[820px] lg:mx-auto space-y-6 lg:space-y-10">
+        <div className="lg:max-w-[960px] lg:mx-auto space-y-6 lg:space-y-10">
           {alertBody && (
-            <div
-              className="rounded-[28px] px-6 py-8 lg:px-12 lg:py-11 text-center flex flex-col items-center"
-              style={{
-                background: "linear-gradient(165deg, #0B1322 0%, #050811 100%)",
-                border: "1px solid rgba(255, 255, 255, 0.08)",
-                boxShadow: "0 24px 48px -20px rgba(5, 8, 17, 0.75)"
-              }}
+            <BorderGlow
+              backgroundColor="#070C17"
+              glowColor="348 86 64"
+              colors={["#FB7185", "#E11D48", "#F5D993"]}
+              borderRadius={30}
+              glowRadius={36}
+              glowIntensity={0.85}
             >
-              <div className="max-w-[56ch] mx-auto">
-                <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.18em]"
-                  style={{
-                    backgroundColor: "rgba(225, 29, 72, 0.14)",
-                    border: "1px solid rgba(225, 29, 72, 0.35)",
-                    color: "#FB7185"
-                  }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FB7185]" />
-                  Risco de Autossabotagem
-                </span>
+              <div
+                className="rounded-[30px] px-6 py-8 lg:px-14 lg:py-14 text-center flex flex-col items-center"
+                style={{
+                  background: "radial-gradient(ellipse at 50% 0%, rgba(225,29,72,0.16) 0%, #09101E 56%, #050811 100%)"
+                }}
+              >
+                <div className="max-w-[58ch] mx-auto">
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[9.5px] lg:text-[10.5px] font-extrabold uppercase tracking-[0.2em]"
+                    style={{
+                      backgroundColor: "rgba(225, 29, 72, 0.14)",
+                      border: "1px solid rgba(225, 29, 72, 0.35)",
+                      color: "#FB7185"
+                    }}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FB7185]" />
+                    Risco de Autossabotagem
+                  </span>
 
-                <h3
-                  className="v2-serif text-[32px] lg:text-[38px] leading-[1.1] text-white mt-4"
-                  style={{ fontFamily: "'Marcellus', Georgia, serif" }}
-                >
-                  O Ponto Cego.
-                </h3>
+                  <h3
+                    className="v2-serif text-[32px] lg:text-[46px] leading-[1.08] text-white mt-4"
+                    style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                  >
+                    O Ponto Cego.
+                  </h3>
 
-                <p className="text-[14.5px] lg:text-[16px] leading-[1.68] text-white/80 mt-3.5">
-                  {alertBody}
-                </p>
-              </div>
-
-              {definitiveGuide?.shieldProtocol?.[0] && (
-                <div
-                  className="mt-6 w-full max-w-[600px] rounded-2xl p-4 lg:p-5 text-left"
-                  style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.03)",
-                    border: "1px solid rgba(251, 113, 133, 0.22)"
-                  }}
-                >
-                  <div className="flex items-center gap-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-[#FB7185] mb-1.5">
-                    <ShieldAlert className="w-3.5 h-3.5" />
-                    Protocolo de Defesa
-                  </div>
-                  <p className="text-[13.5px] lg:text-[14.5px] italic leading-[1.58] text-white/90">
-                    “{definitiveGuide.shieldProtocol[0].text}”
+                  <p className="text-[14.5px] lg:text-[17px] leading-[1.68] text-white/80 mt-4">
+                    {alertBody}
                   </p>
                 </div>
-              )}
-            </div>
+
+                {definitiveGuide?.shieldProtocol?.[0] && (
+                  <div
+                    className="mt-7 w-full max-w-[660px] rounded-2xl p-4 lg:p-6 text-left"
+                    style={{
+                      backgroundColor: "rgba(255, 255, 255, 0.035)",
+                      border: "1px solid rgba(251, 113, 133, 0.25)"
+                    }}
+                  >
+                    <div className="flex items-center gap-1.5 text-[9.5px] lg:text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#FB7185] mb-1.5">
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                      Protocolo de Defesa
+                    </div>
+                    <p className="text-[13.5px] lg:text-[15.5px] italic leading-[1.6] text-white/90">
+                      “{definitiveGuide.shieldProtocol[0].text}”
+                    </p>
+                  </div>
+                )}
+              </div>
+            </BorderGlow>
           )}
 
-          <div
-            className="rounded-[28px] px-6 py-10 lg:px-14 lg:py-14 text-center flex flex-col items-center justify-center"
-            style={{
-              background: "radial-gradient(ellipse at 50% 0%, #162942 0%, #0D1827 55%, #070E18 100%)",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
-              boxShadow: "0 24px 50px -20px rgba(7, 14, 24, 0.8)"
-            }}
+          <BorderGlow
+            backgroundColor="#08111F"
+            glowColor="212 92 68"
+            colors={["#7EB2F8", house.env, "#F5D993"]}
+            borderRadius={30}
+            glowRadius={40}
+            glowIntensity={0.9}
           >
-            <span
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[9.5px] font-bold uppercase tracking-[0.2em]"
+            <div
+              className="rounded-[30px] px-6 py-10 lg:px-16 lg:py-16 text-center flex flex-col items-center justify-center"
               style={{
-                backgroundColor: "rgba(255, 255, 255, 0.04)",
-                border: "1px solid rgba(125, 179, 255, 0.28)",
-                color: "#7EB2F8"
+                background: "radial-gradient(ellipse at 50% 0%, #172C47 0%, #0C1728 56%, #060D17 100%)"
               }}
             >
-              <Sparkles className="w-3 h-3" />
-              O Mantra de Ativação
-            </span>
-            <blockquote
-              className="v2-serif mt-6 max-w-[26ch] mx-auto tracking-[-0.02em] leading-[1.18]"
-              style={{
-                fontFamily: "'Marcellus', Georgia, serif",
-                fontSize: "clamp(25px, 3.2vw, 38px)",
-                backgroundImage: "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 38%, #8FC0FF 72%, #5294FF 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent"
-              }}
-            >
-              “{dynamicMantra}”
-            </blockquote>
-          </div>
+              <span
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[9.5px] lg:text-[10.5px] font-bold uppercase tracking-[0.22em]"
+                style={{
+                  backgroundColor: "rgba(255, 255, 255, 0.05)",
+                  border: "1px solid rgba(125, 179, 255, 0.3)",
+                  color: "#7EB2F8"
+                }}
+              >
+                <Sparkles className="w-3 h-3" />
+                O Mantra de Ativação
+              </span>
+              <blockquote
+                className="v2-serif mt-6 max-w-[26ch] mx-auto tracking-[-0.02em] leading-[1.16]"
+                style={{
+                  fontFamily: "'Marcellus', Georgia, serif",
+                  fontSize: "clamp(26px, 3.6vw, 44px)",
+                  backgroundImage: "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 38%, #8FC0FF 72%, #5294FF 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent"
+                }}
+              >
+                “{dynamicMantra}”
+              </blockquote>
+            </div>
+          </BorderGlow>
         </div>
       </RevealOnce>
 
@@ -834,7 +981,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           ATO F · 1º RITUAL 24H NA CIDADE → 2º PLANO DOS PRÓXIMOS 12 MESES (SEM POPUP)
           ===================================================================== */}
       <RevealOnce>
-        <div className="lg:max-w-[820px] lg:mx-auto space-y-5 lg:space-y-8">
+        <div className="lg:max-w-[960px] lg:mx-auto space-y-5 lg:space-y-9">
           {/* 1º Passo: Ritual 24h na cidade em cartão claro solar (quebra o escuro do Mantra + check positivo sem riscado!) */}
           <div className="rounded-[26px] overflow-hidden" style={cardSurfaceStyle}>
             <div className="p-5 lg:p-8">

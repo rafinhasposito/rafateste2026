@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import type { PrismFocusItem } from "./SolarPrism3D";
 import SolarCard from "./SolarCard";
@@ -75,6 +75,18 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
   const N = items.length;
   const activeIdx = Math.max(0, items.findIndex((it) => it.id === selectedId));
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const [isWide, setIsWide] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsWide(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
+  }, []);
 
   const step = useCallback(
     (delta: number) => {
@@ -96,12 +108,18 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
     <div className="w-full flex flex-col items-center select-none">
       {/* Arco 3D em leque da Home com o <SolarCard /> em 5 camadas */}
       <div
-        className="relative w-full h-[332px] flex items-center justify-center overflow-x-clip overflow-y-visible"
+        className={`relative w-full flex items-center justify-center overflow-x-clip overflow-y-visible ${
+          isWide ? "h-[400px]" : "h-[332px]"
+        }`}
         style={{
-          perspective: "1200px",
+          perspective: isWide ? "1400px" : "1200px",
           touchAction: "pan-y",
-          WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%)",
-          maskImage: "linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%)"
+          WebkitMaskImage: isWide
+            ? "linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%)"
+            : "linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%)",
+          maskImage: isWide
+            ? "linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%)"
+            : "linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%)"
         }}
         onPointerDown={(e) => {
           swipeStart.current = { x: e.clientX, y: e.clientY };
@@ -121,13 +139,27 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
           const abs = Math.abs(offset);
           if (abs > 3) return null;
 
-          const tx = offset * 116;
-          const ty = abs * abs * 7;
-          const scale = offset === 0 ? 1 : abs === 1 ? 0.84 : abs === 2 ? 0.68 : 0.56;
-          const rotZ = offset * 4.5;
-          const rotY = -offset * 12;
+          const tx = offset * (isWide ? 158 : 116);
+          const ty = abs * abs * (isWide ? 8 : 7);
+          const scale = isWide
+            ? offset === 0
+              ? 1.12
+              : abs === 1
+                ? 0.92
+                : abs === 2
+                  ? 0.78
+                  : 0.64
+            : offset === 0
+              ? 1
+              : abs === 1
+                ? 0.84
+                : abs === 2
+                  ? 0.68
+                  : 0.56;
+          const rotZ = offset * (isWide ? 3.8 : 4.5);
+          const rotY = -offset * (isWide ? 11 : 12);
           const zIndex = 30 - abs * 6;
-          const opacity = offset === 0 ? 1 : abs === 1 ? 0.92 : abs === 2 ? 0.68 : 0.35;
+          const opacity = offset === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.78 : 0.48;
           const meta = SOLAR_CARDS_META[item.id] || SOLAR_CARDS_META.trabalho;
 
           return (
