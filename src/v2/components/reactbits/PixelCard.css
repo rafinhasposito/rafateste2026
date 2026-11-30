@@ -16,6 +16,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.pixel-card:focus-visible {
+  outline: 2px solid #C9A227;
+  outline-offset: 2px;
+}
+
 .pixel-card[data-theme="light"] {
   --pixel-card-surface: linear-gradient(180deg, #ffffff 0%, #faf8f4 100%);
   --pixel-card-edge: rgba(11, 26, 51, 0.08);

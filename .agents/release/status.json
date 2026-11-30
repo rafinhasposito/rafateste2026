@@ -1,20 +1,22 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T02:30:00-03:00 — Prévia iOS de /previa-resultado/:houseId refatorada e verificada: SolarFocusArc + Contraste Real (sem assumir cidade natal = residência) + Leitura Pessoal antecipada (Sol/Ascendente/42 anos) + O Tema/O Segredo dinâmicos por Foco + GooeyNav em Na Vida Real + FrameBorder luminoso + Ritual 24h claro + SolarProjectRoadmap 12 meses por Foco com Ponto de Conferência e .ics + SolarDeepLab unificado em 5 cards (Pasta, Arquétipos, Wallpaper StoryPlayer 9:16 com pastas casa-01..casa-12, Sinais, Blindagem) + Grid das 12 Casas mostrando cidades e fotos reais. tsc --noEmit, vite build e Playwright 390x844 PASS com 0 erros.",
+  "last_verification": "2026-11-30T09:12:00-03:00 — Corrigidos crash pós-deploy em rotas lazy (lazyWithRetry + vite:preloadError + ErrorBoundary auto-reload), blindagem completa contra campos ausentes/objetos no ResultV2 (/resultado/4?consultationId=...), correção de menus úteis na Home e internas (Consultar sempre visível no header, Hero e barra inferior mobile; Meus Dados sempre acessível; zero redirecionamento para compra quando usuário já possui créditos no HomeV2, HouseV2, CreditsStageV2, FreeAuditV2, CreditsV2 e AccountV2). npx tsc --noEmit, npm run build e Playwright PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
-    "Revisar todas as demais rotas/páginas que ainda carregam visual/branding antigo da V1",
-    "Adaptação Desktop da prévia Mobile-First em /previa-resultado/:houseId e decisão final de promoção da prévia para /resultado/:houseId",
-    "Rodar QA final completo (Build, Functional, Responsive Mobile+Desktop, fluxo Pix + Mapa Completo 12 Casas)"
+    "Publicar estas correções no GitHub Pages (main) para eliminar o erro pós-deploy e os menus antigos no ar",
+    "Aprovação explícita de Rafael para promover /previa-resultado/:houseId para a rota oficial /resultado/:houseId",
+    "Alinhar tema escuro legado em rotas secundárias (/checkout-cartao, /afiliado, /reset-password, /app/onboarding)",
+    "Smoke test final em produção com usuário logado real (Pix/Cartão + Mapa Completo 12 Casas)"
   ],
   "blockers_fixed": [
-    "Reforma completa de /previa-resultado/:houseId com design unificado e sem texto defensivo/cara de IA",
-    "Tema, Segredo e Roteiro de 12 Meses (Q1-Q4 + meses 1-12 + lembrete .ics) conectados dinamicamente ao Foco selecionado em FOCUS_MATRIX",
-    "Reordenação da abertura pós-foco (Contraste + Leitura Pessoal Sol/Ascendente/Idade antes dos Sinais de Sintonia)",
-    "Grid das 12 Casas exibindo cidade e fotografia reais para todas as Casas desbloqueadas",
-    "Sistema modular de planos de fundo 9:16 por Casa em src/assets/wallpapers/casa-01..12 com WallpaperStoryPlayer"
+    "Proteção contra ChunkLoadError pós-deploy em App.tsx (lazyWithRetry) + main.tsx (vite:preloadError) + ErrorBoundary.tsx",
+    "Blindagem do ResultV2 contra cityOptions vazio / payload string / atributos não textuais ao carregar consultas reais do Supabase",
+    "Navegação centrada no usuário e saldo de créditos: botão Consultar direto na Home (header, hero e tabbar mobile), acesso direto a Meus Dados (/perfil) e CTAs credit-first em HomeV2, HouseV2, CreditsStageV2, FreeAuditV2, CreditsV2 e AccountV2",
+    "Inputs claros globais em .v2-root (v2.css) e coordenadas {lat, lon} no CityAutocomplete (ConsultV2 e AccountV2)",
+    "Rethink visual/interativo de HouseV2 (sem Memojis + SolarFocusArc), HowItWorksV2 (Simulador Orbital) e PartnersV2 (Simulador Pix 20%)",
+    "Versão Web Desktop responsiva em /previa-resultado/:houseId + 0 violações WCAG no Layoza MCP (src/v2)"
   ],
   "v1_1_backlog": [
     "Tradução completa dos textos editoriais das páginas internas para ES/EN/FR/IT",

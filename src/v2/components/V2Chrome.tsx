@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { LOCALE_OPTIONS, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { V2_UI } from "../data/housesV2";
@@ -59,7 +59,11 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
         <Link className={`v2-nav-link${activeTab === "consult" ? " active" : ""}`} to="/consultar">Consultar</Link>
         <Link className={`v2-nav-link${activeTab === "free" ? " active" : ""}`} to="/consulta-gratis">{ui.navFree}</Link>
         <Link className={`v2-nav-link${activeTab === "credits" ? " active" : ""}`} to="/creditos">{ui.navCredits}</Link>
-        <Link className={`v2-nav-link${activeTab === "guide" ? " active" : ""}`} to="/como-funciona">Como Funciona</Link>
+        {user ? (
+          <Link className={`v2-nav-link${activeTab === "account" ? " active" : ""}`} to="/perfil">Meus Dados</Link>
+        ) : (
+          <Link className={`v2-nav-link${activeTab === "guide" ? " active" : ""}`} to="/como-funciona">Como Funciona</Link>
+        )}
       </div>
 
       <div className="v2-nav-right" style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -76,7 +80,7 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
 
         {user ? (
           <Link className="v2-pill-btn v2-pill-dark" to="/perfil">
-            {typeof profile?.credits === "number" ? `${profile.credits} cr · Conta` : "Minha Conta"}
+            {typeof profile?.credits === "number" ? `Meus Dados · ${profile.credits} cr.` : "Meus Dados"}
           </Link>
         ) : (
           <Link className="v2-pill-btn v2-pill-dark" to="/entrar">
@@ -90,9 +94,9 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
 
 export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2Tab; forceMobile?: boolean }) {
   const { locale } = useI18n();
+  const { user, profile } = useAuth();
   const ui = V2_UI[locale] || V2_UI.pt;
-  const location = useLocation();
-  const isHome = location.pathname === "/";
+  const credits = profile?.credits ?? 0;
 
   return (
     <nav className={`v2-ios-tabbar${forceMobile ? " v2-ios-tabbar-force" : ""}`} aria-label="Navegação inferior">
@@ -110,19 +114,29 @@ export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2T
         </svg>
         <span>Grátis</span>
       </Link>
-      <Link className={activeTab === "consult" || activeTab === "houses" ? "on" : ""} to={isHome ? "/consultar" : "/consultar"}>
+      <Link className={activeTab === "consult" || activeTab === "houses" ? "on" : ""} to="/consultar">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
         </svg>
         <span>Consultar</span>
       </Link>
-      <Link className={activeTab === "credits" || activeTab === "account" ? "on" : ""} to="/creditos">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <rect x="2" y="5" width="20" height="14" rx="2.5" />
-          <path d="M2 10h20" />
-        </svg>
-        <span>{ui.navCredits}</span>
-      </Link>
+      {user ? (
+        <Link className={activeTab === "account" || activeTab === "credits" ? "on" : ""} to="/perfil">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+          </svg>
+          <span>{credits > 0 ? `Conta (${credits})` : "Meus Dados"}</span>
+        </Link>
+      ) : (
+        <Link className={activeTab === "credits" ? "on" : ""} to="/creditos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <rect x="2" y="5" width="20" height="14" rx="2.5" />
+            <path d="M2 10h20" />
+          </svg>
+          <span>{ui.navCredits}</span>
+        </Link>
+      )}
     </nav>
   );
 }

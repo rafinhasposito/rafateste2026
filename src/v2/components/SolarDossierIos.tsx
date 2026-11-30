@@ -364,7 +364,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   return (
     <section
       id="solar-ios-dossier"
-      className="relative z-20 w-full max-w-[430px] mx-auto px-5 pt-2 pb-28 text-left space-y-11"
+      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[920px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-16 text-left space-y-11"
       style={{ color: "#0B1A33" }}
     >
       {/* =====================================================================
@@ -429,6 +429,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 </span>
               </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="rounded-2xl p-3.5 border border-dashed border-[#0B1A33]/15 bg-[#0B1A33]/[0.025]">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5B708E]">
@@ -468,6 +469,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 <p className="relative z-10 text-[13.5px] leading-[1.54] text-white/95">
                   Passar o aniversário em {activeCity.city} desloca o ângulo do seu Retorno Solar para ativar a Casa {house.code} — colocando {house.cover.toLowerCase()} no centro do ciclo.
                 </p>
+              </div>
               </div>
             </div>
 
@@ -620,6 +622,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             </h2>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-[1.12fr_0.88fr] gap-4 items-stretch">
           <div className="space-y-2.5">
             {house.signals.map((sig, idx) => {
               const on = checkedSignals[idx];
@@ -670,7 +673,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           </div>
 
           <div
-            className="mt-4 rounded-[24px] p-5 relative overflow-hidden"
+            className="mt-0 rounded-[24px] p-5 relative overflow-hidden flex flex-col justify-between"
             style={{
               background: `linear-gradient(155deg, ${house.env} 0%, ${house.envDark} 100%)`,
               color: "#FFF8E6",
@@ -726,6 +729,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 {feel.msg}
               </p>
             </div>
+          </div>
           </div>
         </div>
       </RevealOnce>
@@ -1112,7 +1116,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3">
             {allHouses.map((h) => {
               const locked = isHouseLocked(h.id);
               const current = h.id === numericHouse;

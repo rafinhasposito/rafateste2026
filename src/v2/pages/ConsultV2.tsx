@@ -534,7 +534,7 @@ export default function ConsultV2() {
                 </label>
                 <CityAutocomplete
                   value={targetCity}
-                  onChange={(val, coords) => {
+                  onChange={(val, _valid, coords) => {
                     setTargetCity(val);
                     setTargetCoords(coords);
                   }}
@@ -618,7 +618,7 @@ export default function ConsultV2() {
                 </label>
                 <CityAutocomplete
                   value={birthCity}
-                  onChange={(val, coords) => {
+                  onChange={(val, _valid, coords) => {
                     setBirthCity(val);
                     setBirthCoords(coords);
                   }}

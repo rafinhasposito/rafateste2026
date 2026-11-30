@@ -257,6 +257,13 @@
   outline: none;
 }
 
+.stepper__pane:focus-visible,
+.stepper__segment:focus-visible,
+.stepper__button:focus-visible {
+  outline: 2px solid #C9A227;
+  outline-offset: 2px;
+}
+
 .stepper__pane--leaving {
   position: absolute;
   top: 0;

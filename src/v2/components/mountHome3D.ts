@@ -827,7 +827,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
 
     const navEl = byId("nav");
     const navHi = byId("navHi");
-    const navLinks = [...rootEl.querySelectorAll(".nav-pill a")];
+    const navLinks = [...rootEl.querySelectorAll(".nav-pill a[data-sec]")];
     const casasSec = byId("casas");
     const insideSec = byId("inside");
     const colecaoSec = byId("colecao");
@@ -1761,8 +1761,8 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       if (currentStep < 3) scrollToInsideStep(currentStep + 1);
       else colecaoSec.scrollIntoView({ behavior: "smooth" });
     });
-    byId("navPastCta").addEventListener("click", () => callbacks.onOpenFreeAudit());
-    byId("pastStripBtn").addEventListener("click", () => callbacks.onOpenFreeAudit());
+    byId("navPastCta")?.addEventListener("click", () => callbacks.onOpenFreeAudit());
+    byId("pastStripBtn")?.addEventListener("click", () => callbacks.onOpenFreeAudit());
 
     const autoBtn = byId("autoBtn");
     const autoIcon = byId("autoIcon");

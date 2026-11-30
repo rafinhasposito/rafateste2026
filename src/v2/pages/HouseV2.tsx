@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { AFFINITY_MATRIX_V2, LIFE_AREAS_V2, getHouseV2 } from "../data/housesV2";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
 import { CreditsStageV2 } from "../components/CreditsStageV2";
+import SolarFocusArc from "../components/SolarFocusArc";
 import "../v2.css";
 
 export default function HouseV2() {
   const { houseId } = useParams<{ houseId: string }>();
+  const { user, profile } = useAuth();
+  const availableCredits = profile?.credits ?? 0;
   const h = getHouseV2(Number(houseId || 1));
   const envUrl = useMemo(() => getEnvelopeDataUrl(h), [h]);
 
@@ -82,9 +86,19 @@ export default function HouseV2() {
               </p>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              <a className="v2-specular-btn" style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }} href="#planos">
-                Ativar Casa {h.code} ↓
-              </a>
+              {user && availableCredits > 0 ? (
+                <Link
+                  className="v2-specular-btn"
+                  style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }}
+                  to={`/consultar?mode=house&house=${h.id}`}
+                >
+                  Consultar Casa {h.code} ({availableCredits} cr.) →
+                </Link>
+              ) : (
+                <a className="v2-specular-btn" style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }} href="#planos">
+                  Ativar Casa {h.code} ↓
+                </a>
+              )}
               <Link className="v2-pill-btn" style={{ height: 50, padding: "0 20px", display: isMob ? "none" : "inline-flex" }} to="/consulta-gratis">
                 Consulta Grátis
               </Link>
@@ -144,11 +158,25 @@ export default function HouseV2() {
                       transition: "all 220ms cubic-bezier(0.22, 1, 0.36, 1)"
                     }}
                   >
-                    <img
-                      src={sig.avatar}
-                      alt=""
-                      style={{ width: 46, height: 46, borderRadius: "50%", background: "#FAF4EC", objectFit: "cover", flexShrink: 0 }}
-                    />
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: "50%",
+                        display: "grid",
+                        placeItems: "center",
+                        fontSize: 12,
+                        fontWeight: 800,
+                        letterSpacing: "0.08em",
+                        background: on ? "rgba(255,255,255,0.16)" : `color-mix(in srgb, ${h.bg1} 55%, #FFFFFF)`,
+                        color: on ? "#F5D993" : h.envDark,
+                        flexShrink: 0,
+                        fontVariantNumeric: "tabular-nums"
+                      }}
+                    >
+                      0{idx + 1}
+                    </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <strong style={{ display: "block", fontSize: 13.5, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 2 }}>
                         {sig.tag}
@@ -240,38 +268,26 @@ export default function HouseV2() {
           </h2>
 
           <div className="v2-focos-grid">
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10 }}>
-              {sortedFocos.map((f, idx) => {
-                const on = idx === selectedFocus;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setSelectedFocus(idx)}
-                    style={{
-                      padding: "14px 16px",
-                      borderRadius: 18,
-                      border: `1.5px solid ${on ? h.env : "rgba(16,22,34,0.08)"}`,
-                      background: on ? h.env : "#FAF6F0",
-                      color: on ? "#FFFFFF" : "#101622",
-                      cursor: "pointer",
-                      textAlign: "left",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 8,
-                      transition: "all 200ms ease"
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.2 }}>{f.label}</span>
-                      <span style={{ fontSize: 13, fontWeight: 800, color: on ? "#F5D993" : h.envDark }}>{f.score}%</span>
-                    </div>
-                    <div style={{ height: 5, borderRadius: 999, background: on ? "rgba(255,255,255,0.2)" : "rgba(16,22,34,0.1)", overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${f.score}%`, background: on ? "#F5D993" : h.env, borderRadius: 999 }} />
-                    </div>
-                  </button>
-                );
-              })}
+            <div>
+              <SolarFocusArc
+                items={sortedFocos.map((f) => ({
+                  id: f.id,
+                  label: f.label,
+                  score: f.score,
+                  unlocked: true,
+                  text: f.text
+                }))}
+                selectedId={activeFoco.id}
+                onSelect={(focusId) => {
+                  const foundIdx = sortedFocos.findIndex((item) => item.id === focusId);
+                  if (foundIdx >= 0) setSelectedFocus(foundIdx);
+                }}
+                accent={h.env}
+                accentDark={h.envDark}
+                ticket={h.ticket}
+                houseCode={h.code}
+                city={`Casa ${h.code}`}
+              />
             </div>
 
             <div
@@ -295,12 +311,10 @@ export default function HouseV2() {
                 <h3 style={{ fontSize: 22, fontWeight: 800, color: h.envDark, marginBottom: 10 }}>{activeFoco.label}</h3>
                 <p style={{ fontSize: 15.5, lineHeight: 1.5, color: "rgba(16,22,34,0.84)" }}>{activeFoco.text}</p>
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 14, borderTop: "1px solid rgba(16,22,34,0.12)" }}>
-                {["01. Sua Essência", "02. Seu Método", "03. Fase Atual"].map((pillar) => (
-                  <span key={pillar} style={{ padding: "6px 12px", borderRadius: 999, background: "rgba(255,255,255,0.84)", fontSize: 11.5, fontWeight: 800, color: h.envDark }}>
-                    {pillar}
-                  </span>
-                ))}
+              <div style={{ paddingTop: 14, borderTop: "1px solid rgba(16,22,34,0.12)", display: "grid", gap: 6, fontSize: 12.5, color: "rgba(16,22,34,0.78)" }}>
+                <div><strong>01. Sua Essência</strong> — O tom do seu signo solar neste cenário.</div>
+                <div><strong>02. Seu Método</strong> — Como seu Ascendente anual executa a virada.</div>
+                <div><strong>03. Fase Atual</strong> — Calibrado para o momento da sua idade.</div>
               </div>
             </div>
           </div>

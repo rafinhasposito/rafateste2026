@@ -56,21 +56,47 @@ import MobileOnboarding from "./components/mobile/onboarding/MobileOnboarding";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import { UsersTable } from "./components/admin/UsersTable";
 
-const OnboardingV2 = lazy(() => import("./components/onboarding-v2/OnboardingV2"));
-const HomeV2 = lazy(() => import("./v2/pages/HomeV2"));
-const HouseV2 = lazy(() => import("./v2/pages/HouseV2"));
-const FreeAuditV2 = lazy(() => import("./v2/pages/FreeAuditV2"));
-const ConsultV2 = lazy(() => import("./v2/pages/ConsultV2"));
-const ResultV2 = lazy(() => import("./v2/pages/ResultV2"));
-const FocusLabV2 = lazy(() => import("./v2/pages/FocusLabV2"));
-const LabDossieV2 = lazy(() => import("./v2/pages/LabDossieV2"));
-const LabV2 = lazy(() => import("./v2/pages/LabV2"));
-const CreditsV2 = lazy(() => import("./v2/pages/CreditsV2"));
-const AuthV2 = lazy(() => import("./v2/pages/AuthV2"));
-const AccountV2 = lazy(() => import("./v2/pages/AccountV2"));
-const HowItWorksV2 = lazy(() => import("./v2/pages/HowItWorksV2"));
-const PartnersV2 = lazy(() => import("./v2/pages/PartnersV2"));
-const LegalV2 = lazy(() => import("./v2/pages/LegalV2"));
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  importer: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    const key = "ps_chunk_retry_ts";
+    try {
+      const mod = await importer();
+      if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(key);
+      return mod;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isChunkError =
+        /ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
+          msg
+        );
+      const last = typeof sessionStorage !== "undefined" ? Number(sessionStorage.getItem(key) || 0) : 0;
+      if (isChunkError && Date.now() - last > 8000 && typeof window !== "undefined") {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+      throw err;
+    }
+  });
+}
+
+const OnboardingV2 = lazyWithRetry(() => import("./components/onboarding-v2/OnboardingV2"));
+const HomeV2 = lazyWithRetry(() => import("./v2/pages/HomeV2"));
+const HouseV2 = lazyWithRetry(() => import("./v2/pages/HouseV2"));
+const FreeAuditV2 = lazyWithRetry(() => import("./v2/pages/FreeAuditV2"));
+const ConsultV2 = lazyWithRetry(() => import("./v2/pages/ConsultV2"));
+const ResultV2 = lazyWithRetry(() => import("./v2/pages/ResultV2"));
+const FocusLabV2 = lazyWithRetry(() => import("./v2/pages/FocusLabV2"));
+const LabDossieV2 = lazyWithRetry(() => import("./v2/pages/LabDossieV2"));
+const LabV2 = lazyWithRetry(() => import("./v2/pages/LabV2"));
+const CreditsV2 = lazyWithRetry(() => import("./v2/pages/CreditsV2"));
+const AuthV2 = lazyWithRetry(() => import("./v2/pages/AuthV2"));
+const AccountV2 = lazyWithRetry(() => import("./v2/pages/AccountV2"));
+const HowItWorksV2 = lazyWithRetry(() => import("./v2/pages/HowItWorksV2"));
+const PartnersV2 = lazyWithRetry(() => import("./v2/pages/PartnersV2"));
+const LegalV2 = lazyWithRetry(() => import("./v2/pages/LegalV2"));
 
 const AdminShowcase = () => (
   <AdminLayout title="User management" description="Manage your team members and their account permissions here.">

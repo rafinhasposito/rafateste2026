@@ -20,6 +20,9 @@ export default function HomeV2() {
   const navigate = useNavigate();
   const { locale, setLocale } = useI18n();
   const { user, profile } = useAuth();
+  const availableCredits = profile?.credits ?? 0;
+  const creditsRef = useRef(0);
+  creditsRef.current = availableCredits;
 
   useEffect(() => {
     document.title = "Protocolo Solar — Onde Passar Seu Aniversário";
@@ -29,11 +32,26 @@ export default function HomeV2() {
     const cleanup = mountHome3D(root, {
       onOpenHouse: (houseId) => navigate(`/casas/${houseId}`),
       onOpenFreeAudit: () => navigate("/consulta-gratis"),
-      onBuyPackage: (pkg) => navigate(`/creditos?pkg=${pkg}`)
+      onBuyPackage: (pkg) => {
+        const needed = pkg === "single" ? 1 : pkg === "full" ? 7 : 3;
+        if (creditsRef.current >= needed) {
+          navigate("/consultar");
+          return;
+        }
+        navigate(`/creditos?pkg=${pkg}`);
+      }
     });
 
     return cleanup;
   }, [navigate]);
+
+  useEffect(() => {
+    const btn = document.getElementById("tierBuyBtn");
+    if (!btn) return;
+    if (user && availableCredits > 0) {
+      btn.textContent = `Usar meus ${availableCredits} crédito(s) e Consultar →`;
+    }
+  }, [user, availableCredits]);
 
   return (
     <div className="v2-home3d" ref={rootRef}>
@@ -83,6 +101,12 @@ export default function HomeV2() {
             </svg>
             <span>Créditos</span>
           </a>
+          <Link to="/consultar" style={{ fontWeight: 800 }}>
+            <svg className="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span>Consultar</span>
+          </Link>
         </div>
 
         <div className="nav-actions">
@@ -100,18 +124,28 @@ export default function HomeV2() {
           </select>
 
           {user ? (
-            <Link className="chip-btn v2-nav-account-chip" to="/perfil" style={{ textDecoration: "none" }}>
-              ✦ {profile?.credits ?? 0} cr.
-            </Link>
+            <>
+              <Link className="chip-btn v2-nav-account-chip" to="/perfil" style={{ textDecoration: "none" }}>
+                Meus Dados
+              </Link>
+              <Link
+                className="chip-btn chip-cta"
+                to="/consultar"
+                style={{ textDecoration: "none" }}
+              >
+                {availableCredits > 0 ? `Consultar (${availableCredits} cr.)` : "Consultar"}
+              </Link>
+            </>
           ) : (
-            <Link className="chip-btn v2-nav-account-chip" to="/entrar" style={{ textDecoration: "none" }}>
-              Entrar
-            </Link>
+            <>
+              <Link className="chip-btn v2-nav-account-chip" to="/entrar" style={{ textDecoration: "none" }}>
+                Entrar
+              </Link>
+              <button className="chip-btn chip-cta" id="navPastCta" type="button">
+                Consulta Grátis
+              </button>
+            </>
           )}
-
-          <button className="chip-btn chip-cta" id="navPastCta" type="button">
-            Consulta Grátis
-          </button>
         </div>
       </nav>
 
@@ -159,6 +193,24 @@ export default function HomeV2() {
           </div>
           <h1 id="title" aria-live="polite">Autonomia &amp; Novo Começo</h1>
           <p id="heroHook">Para tomar decisões por conta própria e resgatar a coragem.</p>
+          <div style={{ display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap", marginTop: 10, pointerEvents: "auto" }}>
+            <Link
+              to="/consultar"
+              className="chip-btn chip-cta"
+              style={{ textDecoration: "none", padding: "0 18px", height: 38, fontSize: 12.5 }}
+            >
+              {user && availableCredits > 0 ? `✦ Consultar Agora (${availableCredits} cr.) →` : "Consultar Meu Próximo Ano →"}
+            </Link>
+            {user && (
+              <Link
+                to="/perfil"
+                className="chip-btn"
+                style={{ textDecoration: "none", padding: "0 14px", height: 38, fontSize: 12.5 }}
+              >
+                Meus Dados &amp; Mapas
+              </Link>
+            )}
+          </div>
           <div className="house-dots" id="houseDots" aria-label="Ir direto para uma Casa" />
         </div>
       </section>
@@ -258,6 +310,34 @@ export default function HomeV2() {
               <span className="picked-house-dot" id="pickedHouseDot" />
               <span id="pickedHouseText">Casa selecionada</span>
             </div>
+            {user && availableCredits > 0 && (
+              <div
+                style={{
+                  marginTop: 18,
+                  padding: "14px 20px",
+                  borderRadius: 20,
+                  background: "rgba(255, 255, 255, 0.92)",
+                  border: "1.5px solid rgba(16, 22, 34, 0.14)",
+                  display: "inline-flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 12,
+                  boxShadow: "0 14px 32px -18px rgba(16,22,34,0.22)"
+                }}
+              >
+                <span style={{ fontSize: 13.5, fontWeight: 700, color: "#101622" }}>
+                  ✦ Você já possui <strong>{availableCredits} crédito(s)</strong> na conta
+                </span>
+                <Link
+                  to="/consultar"
+                  className="chip-btn chip-cta"
+                  style={{ textDecoration: "none", height: 38, padding: "0 18px", fontSize: 12.5 }}
+                >
+                  Usar meus créditos agora →
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="tier-seg-wrap">

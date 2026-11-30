@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { usePricing, type PricingItem } from "@/hooks/usePricing";
@@ -330,6 +330,36 @@ export default function CreditsV2() {
             <p style={{ fontSize: 16, lineHeight: 1.5, color: "#384357" }}>
               Cada crédito libera <strong>1 Casa ou 1 Cidade completa</strong> (já com todas as 8 áreas da vida abertas) + seu Guia personalizado.
             </p>
+            {user && (profile?.credits ?? 0) > 0 && (
+              <div
+                style={{
+                  marginTop: 18,
+                  padding: "16px 20px",
+                  borderRadius: 20,
+                  background: "rgba(255,255,255,0.95)",
+                  border: "1.5px solid #A7F3D0",
+                  boxShadow: "0 16px 36px -22px rgba(16,22,34,0.18)",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  textAlign: "left"
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#047857" }}>
+                    ✦ Saldo Pronto para Uso
+                  </div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: "#101622" }}>
+                    Você já possui {profile?.credits} crédito(s) disponíveis na sua conta.
+                  </div>
+                </div>
+                <Link to="/consultar" className="v2-specular-btn" style={{ height: 46, padding: "0 20px", fontSize: 13.5 }}>
+                  Usar créditos e consultar agora →
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* KINETIC TIER SELECTOR */}

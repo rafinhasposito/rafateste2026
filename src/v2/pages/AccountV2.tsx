@@ -254,11 +254,20 @@ export default function AccountV2() {
                       {fullName || profile?.display_name || user.email}
                     </h1>
                   </div>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <Link to="/creditos" className="v2-specular-btn" style={{ height: 42, padding: "0 16px", fontSize: 13 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {(profile?.credits ?? 0) > 0 && (
+                      <Link to="/consultar" className="v2-specular-btn" style={{ height: 42, padding: "0 18px", fontSize: 13 }}>
+                        Usar {profile?.credits} cr. · Nova consulta →
+                      </Link>
+                    )}
+                    <Link to="/creditos" className={(profile?.credits ?? 0) > 0 ? "v2-pill-btn" : "v2-specular-btn"} style={{ height: 42, padding: "0 16px", fontSize: 13 }}>
                       + Comprar créditos
                     </Link>
                   </div>
+                </div>
+
+                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#384357", marginBottom: 12, paddingTop: 12, borderTop: "1px solid rgba(16,22,34,0.08)" }}>
+                  Atualizar Meus Dados Natais
                 </div>
 
                 <form onSubmit={handleSaveProfile} style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 12 }}>
@@ -301,7 +310,7 @@ export default function AccountV2() {
                     </label>
                     <CityAutocomplete
                       value={birthCity}
-                      onChange={(val, coords) => {
+                      onChange={(val, _valid, coords) => {
                         setBirthCity(val);
                         if (coords) setBirthCoords(coords);
                       }}

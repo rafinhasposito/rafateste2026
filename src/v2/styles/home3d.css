@@ -1529,6 +1529,7 @@
     @media (max-width: 819px) {
       #nav { height: 60px; padding: 0 16px; }
       .brand-name { font-size: 13px; }
+      .nav-pill a[data-sec="inside"] { display: none; }
       .nav-pill a .nav-ic { display: block; width: 20px; height: 20px; margin: 0 auto 3px; opacity: 0.5; transition: opacity 180ms ease, transform 180ms var(--ease-out); }
       .nav-pill a.active .nav-ic { opacity: 1; transform: scale(1.06); }
       .nav-pill {
@@ -1821,14 +1822,19 @@
         font-size: 12px;
         letter-spacing: 0.12em;
       }
-      .v2-home3d .v2-lang-select,
-      .v2-home3d .v2-nav-account-chip {
+      .v2-home3d .v2-lang-select {
         display: none !important;
       }
+      .v2-home3d .v2-nav-account-chip {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
       .v2-home3d .chip-cta {
-        height: 36px;
-        padding: 0 14px;
-        font-size: 12px;
+        height: 32px;
+        padding: 0 11px;
+        font-size: 11px;
         white-space: nowrap;
       }
     }

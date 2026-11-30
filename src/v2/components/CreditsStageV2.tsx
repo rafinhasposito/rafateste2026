@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
 import { HOUSES_V2, V2_UI, getHouseV2 } from "../data/housesV2";
 import { getEnvelopeDataUrl } from "./envelopeCanvas";
@@ -14,10 +15,12 @@ interface CreditsStageV2Props {
 
 export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg = "3" }: CreditsStageV2Props) {
   const { locale } = useI18n();
+  const { user, profile } = useAuth();
   const ui = V2_UI[locale] || V2_UI.pt;
   const navigate = useNavigate();
   const [pkg, setPkg] = useState<PkgKey>(initialPkg);
   const [isCompact] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
+  const availableCredits = profile?.credits ?? 0;
 
   const heroHouse = getHouseV2(focusHouseId);
   const heroIdx = heroHouse.id - 1;
@@ -70,8 +73,14 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
 
   const t = tierMap[pkg];
 
+  const neededCredits = pkg === "single" ? 1 : pkg === "full" ? 7 : 3;
+  const hasEnoughCredits = Boolean(user && availableCredits >= neededCredits);
+
   const handleCheckout = () => {
-    // Preserva UTMs atuais ao ir direto para o checkout real V2 (/v2/creditos?pkg=...)
+    if (hasEnoughCredits) {
+      navigate(`/consultar?mode=house&house=${focusHouseId}`);
+      return;
+    }
     const currentParams = new URLSearchParams(window.location.search);
     currentParams.set("pkg", pkg);
     navigate(`/creditos?${currentParams.toString()}`);
@@ -195,8 +204,20 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             </ul>
 
             <button className="v2-specular-btn" style={{ width: "100%" }} type="button" onClick={handleCheckout}>
-              {t.cta}
+              {hasEnoughCredits
+                ? `Usar meu saldo (${availableCredits} cr.) · Consultar Casa ${heroHouse.code} →`
+                : t.cta}
             </button>
+            {user && availableCredits > 0 && (
+              <div style={{ marginTop: 10, textAlign: "center" }}>
+                <Link
+                  to={`/creditos?pkg=${pkg}`}
+                  style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(16,22,34,0.68)", textDecoration: "underline" }}
+                >
+                  Ou comprar pacote extra ({availableCredits} cr. já disponíveis)
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 

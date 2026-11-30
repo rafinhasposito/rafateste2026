@@ -157,3 +157,13 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-commit__spinner {
+    animation: none !important;
+  }
+  .slide-commit__text,
+  .slide-commit__capsule {
+    transition-duration: 0.01ms !important;
+  }
+}

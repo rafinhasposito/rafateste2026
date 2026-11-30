@@ -22,12 +22,26 @@
   --v2-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
   color: var(--v2-ink);
   background: var(--v2-cream);
   min-height: 100svh;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+.v2-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.v2-root textarea,
+.v2-root select:not(.v2-lang-select) {
+  color-scheme: light;
+  background-color: #FFFDF9;
+  color: #101622;
+}
+
+.v2-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+.v2-root textarea::placeholder {
+  color: rgba(16, 22, 34, 0.42);
 }
 
 .v2-root *,

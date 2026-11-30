@@ -4,6 +4,7 @@ import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
+import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
 import { V2_UI, getHouseV2, type HouseV2 } from "../data/housesV2";
 import { Lanyard3D } from "../components/Lanyard3D";
@@ -179,6 +180,8 @@ function makeLockedBackBadge(h: HouseV2, nextYear: string) {
 
 export default function FreeAuditV2() {
   const { locale } = useI18n();
+  const { user, profile } = useAuth();
+  const availableCredits = profile?.credits ?? 0;
   const ui = V2_UI[locale] || V2_UI.pt;
   const navigate = useNavigate();
 
@@ -627,23 +630,35 @@ export default function FreeAuditV2() {
                 </div>
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                  {/* PASSAGEM CONSISTENTE PARA R$ 19,90 (?pkg=single) OU MAPA COMPLETO (?pkg=full) */}
-                  <button
-                    type="button"
-                    className="v2-specular-btn"
-                    style={{ flex: "1 1 210px", height: 52 }}
-                    onClick={() => navigate("/creditos?pkg=single")}
-                  >
-                    Liberar meu próximo ano →
-                  </button>
-                  <button
-                    type="button"
-                    className="v2-pill-btn"
-                    style={{ height: 52, padding: "0 18px", flex: isMob ? "1 1 100%" : undefined, justifyContent: "center" }}
-                    onClick={() => navigate("/creditos?pkg=full")}
-                  >
-                    Liberar mapa completo
-                  </button>
+                  {user && availableCredits > 0 ? (
+                    <button
+                      type="button"
+                      className="v2-specular-btn"
+                      style={{ flex: "1 1 230px", height: 52 }}
+                      onClick={() => navigate("/consultar")}
+                    >
+                      Usar meus créditos ({availableCredits} cr.) · Consultar {result.nextYear} →
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="v2-specular-btn"
+                        style={{ flex: "1 1 210px", height: 52 }}
+                        onClick={() => navigate("/creditos?pkg=single")}
+                      >
+                        Liberar meu próximo ano →
+                      </button>
+                      <button
+                        type="button"
+                        className="v2-pill-btn"
+                        style={{ height: 52, padding: "0 18px", flex: isMob ? "1 1 100%" : undefined, justifyContent: "center" }}
+                        onClick={() => navigate("/creditos?pkg=full")}
+                      >
+                        Liberar mapa completo
+                      </button>
+                    </>
+                  )}
                   <Link
                     className="v2-pill-btn"
                     style={{ height: 48, padding: "0 16px" }}

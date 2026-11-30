@@ -231,6 +231,17 @@ const PREVIEW_CONSULTATION_FIXTURE: Record<string, any> = {
   }
 };
 
+function asText(value: unknown, fallback = ""): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) return value.length ? asText(value[0], fallback) : fallback;
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    return asText(o.city || o.display_name || o.name || o.sign || o.label || o.title, fallback);
+  }
+  return fallback;
+}
+
 export default function ResultV2({ previewMode = false }: { previewMode?: boolean }) {
   const { houseId } = useParams();
   const [searchParams] = useSearchParams();
@@ -533,40 +544,69 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     return null;
   }, [dbRow, routeState.payload, numericHouse, isUsingPreviewFixture, previewUnlocked]);
 
-  const payload = activeRecord?.result || null;
+  const rawResult = activeRecord?.result as any;
+  const payload = useMemo(() => {
+    if (!rawResult) return null;
+    if (typeof rawResult === "string") {
+      try {
+        return JSON.parse(rawResult);
+      } catch {
+        return null;
+      }
+    }
+    return rawResult;
+  }, [rawResult]);
+
   const unlockedHousesList = useMemo(() => getUnlockedHousesList(activeRecord), [activeRecord]);
   const isUnlocked = activeRecord ? !isHouseLockedByConsultation(activeRecord, numericHouse) : Boolean(routeState.unlocked);
 
+  const cachedNatalName = (() => {
+    try {
+      return sessionStorage.getItem("ps_natal_name") || "";
+    } catch {
+      return "";
+    }
+  })();
   const userName =
-    routeState.userName ||
-    dbRow?.name ||
-    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.name : sessionStorage.getItem("ps_natal_name") || "Viajante");
-  const firstName = userName.split(" ")[0];
-  const birthPlace = dbRow?.birth_place || (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birth_place : "Sua origem natal");
+    asText(routeState.userName) ||
+    asText(dbRow?.name) ||
+    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.name : cachedNatalName || "Viajante");
+  const firstName = userName.split(" ")[0] || "Viajante";
+  const birthPlace =
+    asText(dbRow?.birth_place) ||
+    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birth_place : "Sua origem natal");
   const targetYear =
-    routeState.targetYear ||
-    dbRow?.year ||
+    asText(routeState.targetYear) ||
+    asText(dbRow?.year) ||
     (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.year : String(new Date().getFullYear() + 1));
-  const sunSign = payload?.sun_sign || (isUsingPreviewFixture ? "Leão" : "Solar");
-  const ascendant = payload?.ascendant || (isUsingPreviewFixture ? "Virgem" : "Mapa individual");
-  const returnDate = payload?.return_date || (isUsingPreviewFixture ? "09 de agosto de 2027" : `Aniversário ${targetYear}`);
-  const returnTimeUtc = payload?.return_time_utc || (isUsingPreviewFixture ? "05:30 UTC" : "Swiss Ephemeris");
+  const sunSign = asText(payload?.sun_sign) || (isUsingPreviewFixture ? "Leão" : "Solar");
+  const ascendant = asText(payload?.ascendant) || (isUsingPreviewFixture ? "Virgem" : "Mapa individual");
+  const returnDate = asText(payload?.return_date) || (isUsingPreviewFixture ? "09 de agosto de 2027" : `Aniversário ${targetYear}`);
+  const returnTimeUtc = asText(payload?.return_time_utc) || (isUsingPreviewFixture ? "05:30 UTC" : "Swiss Ephemeris");
   const solarHash = `#SOLAR-${targetYear}-C${house.code}`;
 
   // Opções reais de cidades calculadas (Destino principal no Hero; Rotas Alternativas no Ato 10!)
   const houseEntry = payload?.results?.[String(numericHouse)] || null;
   const cityOptions = useMemo(() => {
     const opts: Array<{ tier: string; desc: string; city: string; country: string; coords?: string; score: number; photoUrl?: string }> = [];
-    const pushOpt = (tier: string, desc: string, raw: CityLike | CityLike[] | null | undefined, score: number) => {
+    const pushOpt = (tier: string, desc: string, raw: CityLike | CityLike[] | string | null | undefined, score: number) => {
       if (!raw) return;
       const item = Array.isArray(raw) ? raw[0] : raw;
-      const city = (item?.city || item?.display_name || "").split(",")[0].trim();
+      const rawCity =
+        typeof item === "string"
+          ? item
+          : asText(item?.city || item?.display_name || (item as any)?.name);
+      const city = rawCity.split(",")[0].trim();
       if (!city) return;
+      const rawCountry =
+        typeof item === "string"
+          ? rawCity.split(",").slice(1).join(",").trim()
+          : asText(item?.country || item?.continent);
       const coords =
-        item?.lat != null && item?.lon != null
+        typeof item !== "string" && item?.lat != null && item?.lon != null && Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon))
           ? `${Number(item.lat).toFixed(2)}°, ${Number(item.lon).toFixed(2)}°`
           : undefined;
-      opts.push({ tier, desc, city, country: item?.country || item?.continent || "", coords, score, photoUrl: CITY_PHOTOS[city] || houseResultRich.img });
+      opts.push({ tier, desc, city, country: rawCountry, coords, score, photoUrl: CITY_PHOTOS[city] || houseResultRich.img });
     };
     if (houseEntry?.options) {
       pushOpt("Nacional", "Perto de casa · sem passaporte", houseEntry.options.nacional, 95);
@@ -574,7 +614,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       pushOpt("High Ticket", "Destino principal de destaque", houseEntry.options.highticket, 98);
     } else if (houseEntry?.city) {
       pushOpt("Destino Calculado", "Rota principal da sua consulta", houseEntry.city, 98);
-    } else {
+    }
+    if (opts.length === 0 && (payload?.chosen_city || routeState.chosenCity || dbRow?.origin)) {
+      pushOpt("Destino Escolhido", "Rota principal da sua consulta", payload?.chosen_city || routeState.chosenCity || dbRow?.origin, 98);
+    }
+    if (opts.length === 0) {
       opts.push({
         tier: "Destino Referência",
         desc: houseResultRich.country || "Rota Solar",
@@ -584,7 +628,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       });
     }
     return opts;
-  }, [houseEntry, houseResultRich]);
+  }, [houseEntry, houseResultRich, payload?.chosen_city, routeState.chosenCity, dbRow?.origin]);
 
   const activeCityObj = cityOptions[Math.min(selectedCityIdx, Math.max(0, cityOptions.length - 1))] || cityOptions[0];
   const heroPhotoUrl = CITY_PHOTOS[activeCityObj.city] || houseResultRich.img;
@@ -934,17 +978,16 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     >
       <V2TopNav
         activeTab="consult"
-        forceMobile={previewMode}
         backTo={{ label: consultationId ? "← Meus Mapas" : "← Nova Consulta", to: consultationId ? "/perfil" : "/consultar" }}
       />
 
       {/* =====================================================================
-          PARTE 1 UNIFICADA (ATO 1 + ATO 2) — MOBILE-FIRST EM /previa-resultado/:houseId
+          PARTE 1 UNIFICADA (ATO 1 + ATO 2) — MOBILE-FIRST + DESKTOP WEB EM /previa-resultado/:houseId
           UMA ÚNICA CARTA FÍSICA 3D QUE COMEÇA GRANDE NO HERO E DESCE GIRANDO 180° ATÉ O SLOT!
           ===================================================================== */}
       <div
         ref={part1WrapRef}
-        className={`relative w-full overflow-x-clip ${previewMode ? "max-w-[430px] mx-auto pb-4" : ""}`}
+        className={`relative w-full overflow-x-clip ${previewMode ? "max-w-[430px] md:max-w-[780px] lg:max-w-[920px] mx-auto pb-4" : ""}`}
         style={
           previewMode
             ? undefined
@@ -1000,7 +1043,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         )}
 
         {/* ATO 1 · CARTÃO DE DESTINO + CRACHÁ 3D PENDURADO DESDE O TOPO DA TELA! */}
-        <header className={previewMode ? "relative z-20 w-full pt-[60px] pb-5 px-5" : "relative w-full pt-24 md:pt-28 pb-20 md:pb-24 px-4 sm:px-6 md:px-10"}>
+        <header className={previewMode ? "relative z-20 w-full pt-[68px] md:pt-24 pb-5 px-5 md:px-8" : "relative w-full pt-24 md:pt-28 pb-20 md:pb-24 px-4 sm:px-6 md:px-10"}>
           {/* O CRACHÁ 3D HOLOGRÁFICO CAINDO DESDE O TOPO (ATRAVESSA A FOTO E PARA ACIMA DO NOME GIGANTE!) */}
           {previewMode && (
             <div
@@ -1044,7 +1087,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               <div className={previewMode ? "p-3.5 pb-3" : "p-3.5 sm:p-5 md:p-6 pb-4"}>
                 <div
                   className={`relative w-full overflow-hidden bg-[#0A1322] transition-shadow duration-700 ${
-                    previewMode ? "h-[180px] rounded-[18px]" : "h-[250px] sm:h-[360px] md:h-[455px] rounded-[24px] md:rounded-[28px]"
+                    previewMode ? "h-[180px] md:h-[290px] rounded-[18px] md:rounded-[24px]" : "h-[250px] sm:h-[360px] md:h-[455px] rounded-[24px] md:rounded-[28px]"
                   }`}
                   style={
                     playingHouseFilm
@@ -2578,8 +2621,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       </main>
       )}
 
-      {!previewMode && <V2Footer />}
-      <V2IosTabBar activeTab="consult" forceMobile={previewMode} />
+      {!previewMode ? <V2Footer /> : <div className="hidden md:block"><V2Footer /></div>}
+      <V2IosTabBar activeTab="consult" />
 
       {/* CINEMA IMERSIVO DA ENERGIA DA CASA (VERTICAL MOBILE STORIES FEEL!) */}
       <AnimatePresence>
