@@ -572,10 +572,37 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO C · ASSINATURA SOLAR 3D — 3 PILARES EM BORDERGLOW (SOL · ASC · FASE)
+          ATO C · NARRATIVA COREOGRAFADA ORIGINAL NO MOBILE (<1024px) + 3 CARDS BORDERGLOW NO WEB (>=1024px)
           ===================================================================== */}
+      <div className="py-4 space-y-12 lg:hidden">
+        <ChoreoBeat
+          eyebrow={`01 · Sua Essência · ${selectedAreaLabel}`}
+          eyebrowColor={house.env}
+          title={`Sol em ${sunSign}.`}
+          body={narrative.essencia.body}
+          accent={house.env}
+          align="left"
+        />
+        <ChoreoBeat
+          eyebrow={`02 · Seu Método · ${narrative.ascElement}`}
+          eyebrowColor={house.envDark}
+          title={`Ascendente em ${ascendant}.`}
+          body={narrative.metodo.body}
+          accent={house.envDark}
+          align="right"
+        />
+        <ChoreoBeat
+          eyebrow={`03 · Fase Atual · ${realAge} Anos`}
+          eyebrowColor="#9E6E14"
+          title={`${narrative.phase}.`}
+          body={narrative.fase.body}
+          accent="#D69B2B"
+          align="center"
+        />
+      </div>
+
       <RevealOnce>
-        <div className="space-y-6 lg:space-y-9">
+        <div className="hidden lg:block space-y-9">
           <div className="text-center max-w-[700px] mx-auto px-1">
             <div
               className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.24em] mb-2"
@@ -1074,7 +1101,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               }}
             >
               <Printer className="w-4 h-4" style={{ color: house.envDark }} />
-              Baixar Dossiê em PDF / Imprimir
+              Abrir Dossiê A4 · Imprimir / Salvar PDF
             </button>
           </div>
 
