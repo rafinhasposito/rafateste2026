@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T15:59:00-03:00 — Paridade fiel Mobile ↔ Web no ResultV2 sem elementos extras desconexos: (1) Crachá Lanyard3D maior no desktop cruzando metade foto / metade parte branca na linha tracejada exatamente como no Mobile; (2) Remoção de botões/selos extras no Hero, Ato 2, 8 Áreas e Você Sente Isso (apenas CTA principal único, sem barra extra de 8 pills nem caixa branca desktop-only); (3) Badge dourado '★ Área mais forte' direto na carta SolarCard mais forte (Mobile + Web) e bloco textual centralizado harmonizado. Playwright desktop+mobile (0 erros, 0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
+  "last_verification": "2026-11-30T16:26:00-03:00 — Liberada área completa de interação do crachá 3D Lanyard3D em todo o Hero (100% largura × 820px desktop / 540px mobile) com anchorX preciso (0.785 desktop / 0.73 mobile) e modo passthrough no canvas para zero bloqueio de cliques/scroll + correção do botão 'Liberar Casa XX →' no Hero para abrir diretamente UnlockPremiumModal quando bloqueada. Playwright (arraste livre sem cortes + clique passthrough abrindo modal + 0 erros), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [

@@ -66,6 +66,7 @@ import { Lanyard3D } from "../components/Lanyard3D";
 import { type PrismFocusItem } from "../components/SolarPrism3D";
 import SolarFocusArc from "../components/SolarFocusArc";
 import SolarDossierIos from "../components/SolarDossierIos";
+import { SolarA4PreviewModal } from "../components/SolarA4Document";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import GradientText from "../components/reactbits/GradientText";
 import DecryptedText from "../components/reactbits/DecryptedText";
@@ -265,6 +266,10 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const routeState = (location.state || {}) as {
     consultationId?: string;
     userName?: string;
+    birthDate?: string;
+    birthTime?: string;
+    birthPlace?: string;
+    usedApproximateTime?: boolean;
     targetYear?: string;
     chosenCity?: string;
     unlocked?: boolean;
@@ -297,6 +302,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const [dnaTab, setDnaTab] = useState<"essencia" | "metodo" | "fase">("essencia");
   const [shieldTab, setShieldTab] = useState<"cego" | "defesa">("cego");
   const [checkedRituals, setCheckedRituals] = useState<number[]>([]);
+  const [a4PreviewOpen, setA4PreviewOpen] = useState<boolean>(() => searchParams.get("a4") === "1");
   const [unlockModalTarget, setUnlockModalTarget] = useState<UnlockTargetArea | null>(null);
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 1024);
 
@@ -561,21 +567,37 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const unlockedHousesList = useMemo(() => getUnlockedHousesList(activeRecord), [activeRecord]);
   const isUnlocked = activeRecord ? !isHouseLockedByConsultation(activeRecord, numericHouse) : Boolean(routeState.unlocked);
 
-  const cachedNatalName = (() => {
+  const cachedNatal = (() => {
     try {
-      return sessionStorage.getItem("ps_natal_name") || "";
+      return {
+        name: sessionStorage.getItem("ps_natal_name") || "",
+        date: sessionStorage.getItem("ps_natal_date") || "",
+        time: sessionStorage.getItem("ps_natal_time") || "",
+        place: sessionStorage.getItem("ps_natal_place") || "",
+        unknownTime: sessionStorage.getItem("ps_natal_unknown_time") === "1"
+      };
     } catch {
-      return "";
+      return { name: "", date: "", time: "", place: "", unknownTime: false };
     }
   })();
   const userName =
     asText(routeState.userName) ||
     asText(dbRow?.name) ||
-    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.name : cachedNatalName || "Viajante");
+    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.name : cachedNatal.name || "Viajante");
   const firstName = userName.split(" ")[0] || "Viajante";
+  const birthDate =
+    asText(dbRow?.birthdate) ||
+    asText(routeState.birthDate) ||
+    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birthdate : cachedNatal.date || undefined);
+  const birthTime =
+    asText(dbRow?.birthtime) ||
+    asText(routeState.birthTime) ||
+    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birthtime : cachedNatal.time || undefined);
+  const usedApproximateTime = Boolean(routeState.usedApproximateTime ?? (!dbRow?.birthtime && cachedNatal.unknownTime));
   const birthPlace =
     asText(dbRow?.birth_place) ||
-    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birth_place : "Sua origem natal");
+    asText(routeState.birthPlace) ||
+    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birth_place : cachedNatal.place || "Sua origem natal");
   const targetYear =
     asText(routeState.targetYear) ||
     asText(dbRow?.year) ||
@@ -1034,31 +1056,31 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       >
         {/* ATO 1 · CARTÃO DE DESTINO + CRACHÁ 3D PENDURADO (TRADUÇÃO FIEL DO MOBILE PARA WEB!) */}
         <header className="relative z-20 w-full pt-[68px] lg:pt-[84px] pb-6 px-5 lg:px-8">
-          {/* CRACHÁ 3D INTERATIVO PENDURADO CRUZANDO A LINHA ENTRE A FOTO E A PARTE BRANCA (MOBILE + WEB!) */}
+          {/* CRACHÁ 3D INTERATIVO LIVRE EM TODA A ÁREA DO HERO (100% LARGURA × ALTURA COMPLETA, SEM CORTES AO ARRASTAR!) */}
           <div
-            className="absolute left-0 right-0 lg:left-auto lg:right-12 lg:w-[400px] z-30 pointer-events-none"
-            style={{ top: 0, height: isDesktop ? 590 : 378 }}
+            className="absolute left-0 right-0 z-30 pointer-events-none"
+            style={{ top: 0, height: isDesktop ? 820 : 540 }}
           >
-            <div className="relative w-full h-full pointer-events-auto">
-              <Lanyard3D
-                key={`hero-lanyard-${isDesktop ? "desk" : "mob"}-${house.id}-${activeCityObj.city}`}
-                frontImage={lanyardFrontUrl}
-                backImage={lanyardBackUrl}
-                cardColor={house.env}
-                strapColor={house.envDark}
-                metal="gold"
-                finish="holographic"
-                anchor={isDesktop ? "center" : "right"}
-                cornerRadius={0.28}
-                size={isDesktop ? 0.56 : 0.42}
-                strapLength={isDesktop ? 1.18 : 0.96}
-                strapWidth={isDesktop ? 0.56 : 0.5}
-                damping={0.76}
-                breeze={0.42}
-                interactive
-                intro={false}
-              />
-            </div>
+            <Lanyard3D
+              key={`hero-lanyard-${isDesktop ? "desk" : "mob"}-${house.id}-${activeCityObj.city}`}
+              frontImage={lanyardFrontUrl}
+              backImage={lanyardBackUrl}
+              cardColor={house.env}
+              strapColor={house.envDark}
+              metal="gold"
+              finish="holographic"
+              anchor="right"
+              anchorX={isDesktop ? 0.785 : 0.73}
+              cornerRadius={0.28}
+              size={isDesktop ? 0.41 : 0.30}
+              strapLength={isDesktop ? 0.72 : 0.62}
+              strapWidth={isDesktop ? 0.56 : 0.5}
+              damping={0.74}
+              breeze={0.42}
+              interactive
+              passthrough
+              intro={false}
+            />
           </div>
 
           <div className="relative w-full">
@@ -1190,21 +1212,47 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                   </strong>
                 </p>
 
-                <div className="relative z-20 flex items-center justify-center lg:justify-start w-full">
+                <div className="relative z-20 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 w-full">
                   <button
                     type="button"
-                    onClick={() =>
-                      isUnlocked
-                        ? envelopeStageRef.current?.scrollIntoView({ behavior: "smooth" })
-                        : handleHouseTileClick(numericHouse)
-                    }
-                    className="v2-specular-btn whitespace-nowrap w-full lg:w-auto lg:min-w-[280px] justify-center"
+                    onClick={() => {
+                      if (isUnlocked) {
+                        envelopeStageRef.current?.scrollIntoView({ behavior: "smooth" });
+                        return;
+                      }
+                      setUnlockModalTarget({
+                        id: String(numericHouse),
+                        label: `Casa ${house.code} · ${house.title}`,
+                        color: houseThemes[numericHouse]?.themeColor || house.env,
+                        type: "rota",
+                        houseNum: numericHouse
+                      });
+                    }}
+                    className="v2-specular-btn whitespace-nowrap w-full sm:w-auto lg:min-w-[280px] justify-center"
                     style={{ height: isDesktop ? 54 : 50, padding: isDesktop ? "0 32px" : "0 24px", fontSize: isDesktop ? 14.5 : 13.5 }}
                   >
                     {isUnlocked
                       ? `Sentir a Energia da Casa ${house.code} ↓`
                       : `Liberar Casa ${house.code} →`}
                   </button>
+                  {isUnlocked && (
+                    <button
+                      type="button"
+                      onClick={() => setA4PreviewOpen(true)}
+                      className="no-print whitespace-nowrap w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer active:scale-[0.98] transition-transform"
+                      style={{
+                        height: isDesktop ? 54 : 48,
+                        padding: isDesktop ? "0 22px" : "0 18px",
+                        fontSize: isDesktop ? 13.5 : 13,
+                        backgroundColor: "rgba(11, 26, 51, 0.055)",
+                        color: house.envDark,
+                        border: "1px solid rgba(11, 26, 51, 0.14)"
+                      }}
+                    >
+                      <Printer className="w-4 h-4" />
+                      Dossiê A4 · PDF / Imprimir
+                    </button>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -1452,7 +1500,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           targetYear={targetYear}
           userName={userName}
           birthPlace={birthPlace}
-          birthDate={dbRow?.birthdate || (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birthdate : undefined)}
+          birthDate={birthDate}
           returnDate={returnDate}
           returnTimeUtc={returnTimeUtc}
           solarHash={solarHash}
@@ -1488,7 +1536,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           onToggleRitual={(i) =>
             setCheckedRituals((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]))
           }
-          onPrint={() => window.print()}
+          onPrint={() => setA4PreviewOpen(true)}
           onCopyPassport={() => {
             const summary = `✦ Protocolo Solar ${targetYear}\nViajante: ${userName}\nDestino: ${activeCityObj.city}${activeCityObj.country ? `, ${activeCityObj.country}` : ""} (Casa ${house.code})\nFoco: ${selectedAreaMeta.label} (${selectedScore}% sintonia)\nRetorno: ${returnDate}\nMantra: "${dynamicMantra}"`;
             navigator.clipboard?.writeText(summary);
@@ -1621,6 +1669,46 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           </motion.div>
         )}
       </AnimatePresence>
+
+      <SolarA4PreviewModal
+        isOpen={a4PreviewOpen}
+        onClose={() => setA4PreviewOpen(false)}
+        house={house}
+        allHouses={HOUSES_V2}
+        numericHouse={numericHouse}
+        targetYear={targetYear}
+        userName={userName}
+        birthPlace={birthPlace}
+        birthDate={birthDate}
+        birthTime={birthTime}
+        usedApproximateTime={usedApproximateTime}
+        returnDate={returnDate}
+        returnTimeUtc={returnTimeUtc}
+        solarHash={solarHash}
+        sunSign={sunSign}
+        ascendant={ascendant}
+        selectedAreaId={selectedAreaMeta.id}
+        selectedAreaLabel={selectedAreaMeta.label}
+        selectedScore={selectedScore}
+        rankedFocusAreas={rankedFocusAreas.map((a) => ({ id: a.id, label: a.label, score: a.score }))}
+        activeCity={activeCityObj}
+        cityOptions={cityOptions}
+        heroPhotoUrl={heroPhotoUrl}
+        pillars={deckPillarItems}
+        dynamicHeadline={dynamicHeadline}
+        dynamicTheme={dynamicTheme}
+        dynamicSecret={dynamicSecret}
+        dynamicMantra={dynamicMantra}
+        dynamicBlindSpot={dynamicBlindSpot}
+        dynamicDefense={dynamicDefense}
+        dynamicRitualSteps={dynamicRitualSteps}
+        checkedRituals={checkedRituals}
+        definitiveGuide={definitiveGuide}
+        isHouseLocked={(hId) =>
+          activeRecord ? isHouseLockedByConsultation(activeRecord, hId) : hId !== numericHouse
+        }
+        houseCities={houseCitiesMap}
+      />
 
       <UnlockPremiumModal
         isOpen={Boolean(unlockModalTarget)}

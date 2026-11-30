@@ -570,6 +570,7 @@ export interface Lanyard3DProps {
   cornerRadius?: number;
   size?: number;
   anchor?: keyof typeof ANCHORS;
+  anchorX?: number;
   strapLength?: number;
   strapColor?: string;
   strapWidth?: number;
@@ -579,6 +580,7 @@ export interface Lanyard3DProps {
   elasticity?: number;
   breeze?: number;
   interactive?: boolean;
+  passthrough?: boolean;
   intro?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -766,7 +768,11 @@ export function Lanyard3D(props: Lanyard3DProps) {
       foilUniforms.foilKey.value.set(-2.5, 4, 6).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
-      const anchorX = ((ANCHORS[s.anchor || "center"] ?? 0.5) - 0.5) * viewWidth;
+      const anchorFrac =
+        typeof s.anchorX === "number"
+          ? clamp(s.anchorX, 0.05, 0.95)
+          : (ANCHORS[s.anchor || "center"] ?? 0.5);
+      const anchorX = (anchorFrac - 0.5) * viewWidth;
       const anchorY = viewHeight / 2 + 0.2;
       const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength ?? 0.34, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
@@ -790,7 +796,7 @@ export function Lanyard3D(props: Lanyard3DProps) {
         ring.position.set(0, layout.ringY, 0);
         applied.framingKey = "";
       }
-      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}`;
+      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.anchorX ?? ""}|${s.strapLength}|${view.width}|${view.height}`;
       if (framingKey !== applied.framingKey) {
         frameView();
         if (!placed) { placeHanging(sim, layout, Boolean(s.intro) && !reducedMotion); placed = true; }
@@ -946,7 +952,21 @@ export function Lanyard3D(props: Lanyard3DProps) {
       cardGroup.updateMatrixWorld();
       return raycaster.intersectObjects([bodyMesh, frontMesh, backMesh], false)[0] || null;
     };
-    const setCursor = (v: string) => { if (canvas.style.cursor !== v) canvas.style.cursor = v; };
+    const isPassthrough = Boolean(settingsRef.current.passthrough);
+    if (isPassthrough) {
+      canvas.style.pointerEvents = "none";
+    }
+    const setCursor = (v: string) => {
+      if (isPassthrough) {
+        if (document.body.style.cursor !== v) document.body.style.cursor = v;
+      } else {
+        if (canvas.style.cursor !== v) canvas.style.cursor = v;
+      }
+    };
+    const isInsideCanvas = (ev: { clientX: number; clientY: number }) => {
+      const r = canvas.getBoundingClientRect();
+      return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+    };
     const flip = (pt: THREE.Vector3) => {
       const body = sim.body;
       const up = scratch.a.set(0, 1, 0).applyQuaternion(body.quaternion);
@@ -961,6 +981,7 @@ export function Lanyard3D(props: Lanyard3DProps) {
 
     const onPointerDown = (ev: PointerEvent) => {
       if (!settingsRef.current.interactive || ev.button > 0) return;
+      if (isPassthrough && !isInsideCanvas(ev)) return;
       toPointer(ev);
       const hit = pickCard();
       if (!hit) return;
@@ -969,7 +990,7 @@ export function Lanyard3D(props: Lanyard3DProps) {
         rotation: sim.body.quaternion.clone(), reach: hit.distance, from: hit.point.clone(), target: hit.point.clone()
       };
       press = { x: ev.clientX, y: ev.clientY, time: performance.now(), point: hit.point.clone() };
-      canvas.setPointerCapture?.(ev.pointerId);
+      if (!isPassthrough) canvas.setPointerCapture?.(ev.pointerId);
       setCursor("grabbing");
       ev.preventDefault();
       start();
@@ -983,7 +1004,7 @@ export function Lanyard3D(props: Lanyard3DProps) {
         start(); return;
       }
       if (ev.pointerType === "touch") return;
-      hovering = !!pickCard();
+      hovering = (!isPassthrough || isInsideCanvas(ev)) && !!pickCard();
       setCursor(hovering ? "grab" : "");
     };
     const onPointerUp = (ev: PointerEvent) => {
@@ -991,22 +1012,24 @@ export function Lanyard3D(props: Lanyard3DProps) {
       sim.grab = null;
       if (press && ev.type === "pointerup" && performance.now() - press.time < 450) flip(press.point);
       press = null;
-      canvas.releasePointerCapture?.(ev.pointerId);
+      if (!isPassthrough) canvas.releasePointerCapture?.(ev.pointerId);
       setCursor(hovering && ev.pointerType !== "touch" ? "grab" : "");
       start();
     };
     const onTouchStart = (ev: TouchEvent) => {
       if (!settingsRef.current.interactive || ev.touches.length !== 1) return;
+      if (isPassthrough && !isInsideCanvas(ev.touches[0])) return;
       toPointer(ev.touches[0]);
       if (pickCard()) ev.preventDefault();
     };
 
-    canvas.addEventListener("pointerdown", onPointerDown);
-    canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("pointerup", onPointerUp);
-    canvas.addEventListener("pointercancel", onPointerUp);
-    canvas.addEventListener("lostpointercapture", onPointerUp);
-    canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+    const target: EventTarget = isPassthrough ? window : canvas;
+    target.addEventListener("pointerdown", onPointerDown as EventListener);
+    target.addEventListener("pointermove", onPointerMove as EventListener);
+    target.addEventListener("pointerup", onPointerUp as EventListener);
+    target.addEventListener("pointercancel", onPointerUp as EventListener);
+    if (!isPassthrough) canvas.addEventListener("lostpointercapture", onPointerUp);
+    target.addEventListener("touchstart", onTouchStart as EventListener, { passive: false });
 
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
@@ -1026,13 +1049,14 @@ export function Lanyard3D(props: Lanyard3DProps) {
 
     return () => {
       alive = false; cancelAnimationFrame(raf); applyRef.current = null;
+      if (isPassthrough && document.body.style.cursor) document.body.style.cursor = "";
       ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis);
-      canvas.removeEventListener("pointerdown", onPointerDown);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerup", onPointerUp);
-      canvas.removeEventListener("pointercancel", onPointerUp);
-      canvas.removeEventListener("lostpointercapture", onPointerUp);
-      canvas.removeEventListener("touchstart", onTouchStart);
+      target.removeEventListener("pointerdown", onPointerDown as EventListener);
+      target.removeEventListener("pointermove", onPointerMove as EventListener);
+      target.removeEventListener("pointerup", onPointerUp as EventListener);
+      target.removeEventListener("pointercancel", onPointerUp as EventListener);
+      if (!isPassthrough) canvas.removeEventListener("lostpointercapture", onPointerUp);
+      target.removeEventListener("touchstart", onTouchStart as EventListener);
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach((m) => m.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach((m) => m.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach((t) => t.dispose());
