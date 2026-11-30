@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T18:05:00-03:00 — Unificação do trilho arquitetural Desktop Web em 1120px (1056px útil contínuo da Hero ao Grid das 12 Casas, Ato 2 Cinema widescreen 21:9, eliminando caixas de larguras alternadas) + orquestração viva exclusiva Desktop (>=1024px) via GSAP ScrollTrigger + quickTo + Layoza MCP + Apple Scrollytelling (useDesktopSolarChoreography.ts): barra solar de progresso no topo, expansão scrubbed 21:9 do Vídeo 2, parallax panorâmico na foto da cidade, revelação scrubbed em O Ponto Cego e O Mantra, onda 3D staggered imune a saltos (0/30 elementos ocultos em Playwright), tilt 3D 60fps, CTAs magnéticos e Anel Orbital Solar SVG animado na Sintonia. Mobile (<1024px) 100% preservado (0 overflow, 0 erros).",
+  "last_verification": "2026-11-30T18:14:00-03:00 — Minimalismo 'Menos é mais' na Hero Desktop da Home (HomeV2.tsx + home3d.css): removidos no Desktop (>=820px) o botão preto redundante inferior 'Consultar Meu Próximo Ano →', as 12 bolinhas numeradas 01–12 (.house-dots) e o link duplicado 'Consultar' na pílula central quando autenticado (mantendo o botão principal no topo direito). Mobile (<820px) 100% preservado. Validado via Playwright (Desktop 1440x900 + Mobile 390x844, 0 erros, 0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [

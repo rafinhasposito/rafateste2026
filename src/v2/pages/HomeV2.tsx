@@ -193,7 +193,11 @@ export default function HomeV2() {
             </svg>
             <span>Créditos</span>
           </a>
-          <Link to="/consultar" style={{ fontWeight: 800 }}>
+          <Link
+            to="/consultar"
+            className={user ? "v2-nav-consultar-dup" : undefined}
+            style={{ fontWeight: 800 }}
+          >
             <svg className="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
@@ -310,7 +314,7 @@ export default function HomeV2() {
           </div>
           <h1 id="title" aria-live="polite">Autonomia &amp; Novo Começo</h1>
           <p id="heroHook">Para tomar decisões por conta própria e resgatar a coragem.</p>
-          <div style={{ display: "flex", justifyContent: "center", marginTop: 10, pointerEvents: "auto" }}>
+          <div className="v2-hero-mobile-cta" style={{ display: "flex", justifyContent: "center", marginTop: 10, pointerEvents: "auto" }}>
             <Link
               to="/consultar"
               className="chip-btn chip-cta"

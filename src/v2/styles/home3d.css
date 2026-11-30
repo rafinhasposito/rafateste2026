@@ -352,7 +352,7 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: calc(28 * var(--u) + env(safe-area-inset-bottom, 0px));
+      bottom: calc(44 * var(--u) + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -427,14 +427,15 @@
       line-height: 1.42;
       transition: opacity 0.28s, transform 0.28s;
     }
+    /* Desktop (>= 820px): Menos é mais — remove bolinhas 01–12 e CTAs duplicados na Hero */
     .house-dots {
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      pointer-events: auto;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: none;
+    }
+    @media (min-width: 820px) {
+      .v2-hero-mobile-cta,
+      .nav-pill a.v2-nav-consultar-dup {
+        display: none !important;
+      }
     }
     .h-dot {
       height: 28px;
