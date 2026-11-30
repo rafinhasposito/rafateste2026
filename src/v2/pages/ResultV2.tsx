@@ -65,7 +65,7 @@ import {
 } from "../components/envelopeCanvas";
 import { Lanyard3D } from "../components/Lanyard3D";
 import { type PrismFocusItem } from "../components/SolarPrism3D";
-import SolarFocusArc from "../components/SolarFocusArc";
+import { SolarFocusShowcase } from "../components/SolarFocusShowcase";
 import SolarDossierIos from "../components/SolarDossierIos";
 import { SolarA4PreviewModal } from "../components/SolarA4Document";
 import { useDesktopSolarChoreography } from "../components/useDesktopSolarChoreography";
@@ -304,7 +304,19 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const [dnaTab, setDnaTab] = useState<"essencia" | "metodo" | "fase">("essencia");
   const [shieldTab, setShieldTab] = useState<"cego" | "defesa">("cego");
   const [checkedRituals, setCheckedRituals] = useState<number[]>([]);
+  const [checkedSignals, setCheckedSignals] = useState<boolean[]>([true, false, false]);
   const [a4PreviewOpen, setA4PreviewOpen] = useState<boolean>(() => searchParams.get("a4") === "1");
+  const savedDossierPrefs = useMemo(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("ps_dossier_personal_prefs") || "{}");
+      return {
+        gender: (raw.gender || "neutro") as DefinitiveGenderProfile["id"],
+        moment: (raw.moment || "carreira") as "livre" | "casal" | "carreira" | "virada"
+      };
+    } catch {
+      return { gender: "neutro" as DefinitiveGenderProfile["id"], moment: "carreira" as const };
+    }
+  }, []);
   const [unlockModalTarget, setUnlockModalTarget] = useState<UnlockTargetArea | null>(null);
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 1024);
 
@@ -334,6 +346,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     setOpenTimelinePhase(0);
     setRitualSealed(false);
     setCheckedRituals([]);
+    setCheckedSignals([true, false, false]);
     setDnaTab("essencia");
     setShieldTab("cego");
     setActiveFolderSheet("origem");
@@ -585,21 +598,33 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const userName =
     asText(routeState.userName) ||
     asText(dbRow?.name) ||
-    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.name : cachedNatal.name || "Viajante");
+    asText(payload?.name) ||
+    (isUsingPreviewFixture
+      ? PREVIEW_CONSULTATION_FIXTURE.name
+      : asText(profile?.full_name) || asText(profile?.display_name) || cachedNatal.name || "Viajante");
   const firstName = userName.split(" ")[0] || "Viajante";
   const birthDate =
     asText(dbRow?.birthdate) ||
     asText(routeState.birthDate) ||
-    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birthdate : cachedNatal.date || undefined);
+    asText(payload?.birthdate || payload?.birth_date || payload?.dob) ||
+    (isUsingPreviewFixture
+      ? PREVIEW_CONSULTATION_FIXTURE.birthdate
+      : asText(profile?.birth_date) || cachedNatal.date || undefined);
   const birthTime =
     asText(dbRow?.birthtime) ||
     asText(routeState.birthTime) ||
-    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birthtime : cachedNatal.time || undefined);
-  const usedApproximateTime = Boolean(routeState.usedApproximateTime ?? (!dbRow?.birthtime && cachedNatal.unknownTime));
+    asText(payload?.birthtime || payload?.birth_time) ||
+    (isUsingPreviewFixture
+      ? PREVIEW_CONSULTATION_FIXTURE.birthtime
+      : asText(profile?.birth_time) || cachedNatal.time || undefined);
+  const usedApproximateTime = Boolean(routeState.usedApproximateTime ?? (!dbRow?.birthtime && !profile?.birth_time && cachedNatal.unknownTime));
   const birthPlace =
     asText(dbRow?.birth_place) ||
     asText(routeState.birthPlace) ||
-    (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.birth_place : cachedNatal.place || "Sua origem natal");
+    asText(payload?.birth_place || payload?.place_of_birth) ||
+    (isUsingPreviewFixture
+      ? PREVIEW_CONSULTATION_FIXTURE.birth_place
+      : asText(profile?.birth_city) || cachedNatal.place || "Sua origem natal");
   const targetYear =
     asText(routeState.targetYear) ||
     asText(dbRow?.year) ||
@@ -1403,105 +1428,28 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
             </div>
 
             {/* =====================================================================
-                CAPÍTULO 02 · ARCO SOLAR 8 ÁREAS (HARMONIZADO E PROPORCIONAL A 1 TELA NO DESKTOP!)
+                CAPÍTULO 02 · ARCO SOLAR 8 ÁREAS (COMPONENTE CANÔNICO COMPARTILHADO)
                 ===================================================================== */}
-            <div id="solar-prism-stage" className="w-full flex flex-col items-center text-center mt-8 lg:mt-6 pt-8 lg:pt-12 border-t border-[#0B1A33]/10">
-              <div className="w-full max-w-[760px] mx-auto flex flex-col items-center mb-2 lg:mb-3 px-1">
-                <div
-                  className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.24em] mb-2"
-                  style={{ color: house.env }}
-                >
-                  ✦ 02 · Foco do Ciclo · 8 Áreas da Vida
-                </div>
-
-                <h2
-                  className="v2-serif text-[31px] lg:text-[46px] leading-[1.06] tracking-[-0.026em]"
-                  style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
-                >
-                  <span className="block lg:inline" style={{ color: "#0B1A33" }}>
-                    Onde a Casa {house.code}{" "}
-                  </span>
-                  <span className="block lg:inline" style={{ color: house.env }}>
-                    brilha mais forte.
-                  </span>
-                </h2>
-              </div>
-
-              {/* PALCO CENTRALIZADO DAS 8 CARTAS EM LEQUE 3D */}
-              <div className="w-[calc(100%+2.5rem)] -mx-5 lg:w-full lg:mx-0 mt-3 lg:mt-1">
-                <SolarFocusArc
-                  items={prismItems}
-                  selectedId={selectedAreaId}
-                  onSelect={setSelectedAreaId}
-                  accent={house.env}
-                  accentDark={house.envDark}
-                  ticket={house.ticket}
-                  houseCode={house.code}
-                  city={activeCityObj.city}
-                  cityPhotoUrl={heroPhotoUrl}
-                />
-              </div>
-
-              {/* LEITURA HARMONIZADA DIRETO ABAIXO DO ARCO (SEM DUPLICAÇÃO DE PILLS OU BADGES!) */}
-              <div className="w-full max-w-[660px] mx-auto mt-6 lg:mt-4 px-1">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`prism-stage-${selectedAreaMeta.id}`}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative w-full text-left lg:text-center"
-                  >
-                    <div className="flex items-center justify-between lg:justify-center gap-2.5 mb-2.5">
-                      <div
-                        className="inline-flex items-end gap-[3px] h-4 px-2 py-1 rounded-full"
-                        style={{ backgroundColor: "rgba(255,253,249,0.85)", border: "1px solid rgba(11,26,51,0.08)" }}
-                        aria-hidden="true"
-                      >
-                        {[1, 2, 3, 4, 5].map((lvl) => {
-                          const threshold = 58 + lvl * 8;
-                          const lit = selectedScore >= threshold;
-                          const isTop = selectedAreaMeta.id === topFocusArea?.id;
-                          return (
-                            <span
-                              key={lvl}
-                              className="w-[3px] rounded-full transition-colors duration-300"
-                              style={{
-                                height: `${35 + lvl * 13}%`,
-                                backgroundColor: lit
-                                  ? isTop
-                                    ? "#C98C1A"
-                                    : house.env
-                                  : "rgba(11,26,51,0.18)"
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-
-                      <span className="text-[10.5px] font-mono uppercase tracking-[0.16em]" style={{ color: "rgba(11,26,51,0.58)" }}>
-                        {activeCityObj.city}
-                      </span>
-                    </div>
-
-                    <h3
-                      className="v2-serif text-[30px] lg:text-[42px] leading-[1.08] tracking-[-0.024em] mb-2.5"
-                      style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400, color: "#0B1A33" }}
-                    >
-                      {selectedAreaMeta.label}
-                    </h3>
-
-                    <p
-                      className="text-[15px] lg:text-[17px] leading-[1.64] font-normal lg:max-w-[50ch] lg:mx-auto"
-                      style={{ color: "#1E3250" }}
-                    >
-                      {dynamicHeadline}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
+            <SolarFocusShowcase
+              id="solar-prism-stage"
+              className="mt-8 lg:mt-6 pt-8 lg:pt-12 border-t border-[#0B1A33]/10"
+              eyebrow="✦ 02 · Foco do Ciclo · 8 Áreas da Vida"
+              titleLead={`Onde a Casa ${house.code}`}
+              titleAccent="brilha mais forte."
+              items={prismItems}
+              selectedId={selectedAreaId}
+              onSelect={setSelectedAreaId}
+              accent={house.env}
+              accentDark={house.envDark}
+              ticket={house.ticket}
+              houseCode={house.code}
+              contextTag={activeCityObj.city}
+              cityPhotoUrl={heroPhotoUrl}
+              selectedLabel={selectedAreaMeta.label}
+              selectedScore={selectedScore}
+              selectedDescription={dynamicHeadline}
+              topItemId={topFocusArea?.id}
+            />
           </div>
         </section>
       </div>
@@ -1551,6 +1499,10 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           checkedRituals={checkedRituals}
           onToggleRitual={(i) =>
             setCheckedRituals((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]))
+          }
+          checkedSignals={checkedSignals}
+          onToggleSignal={(idx) =>
+            setCheckedSignals((prev) => prev.map((v, i) => (i === idx ? !v : v)))
           }
           onPrint={() => setA4PreviewOpen(true)}
           onCopyPassport={() => {
@@ -1704,6 +1656,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         solarHash={solarHash}
         sunSign={sunSign}
         ascendant={ascendant}
+        genderId={savedDossierPrefs.gender}
+        momentId={savedDossierPrefs.moment}
         selectedAreaId={selectedAreaMeta.id}
         selectedAreaLabel={selectedAreaMeta.label}
         selectedScore={selectedScore}
@@ -1721,6 +1675,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         dynamicDefense={dynamicDefense}
         dynamicRitualSteps={dynamicRitualSteps}
         checkedRituals={checkedRituals}
+        checkedSignals={checkedSignals}
         definitiveGuide={definitiveGuide}
         isHouseLocked={(hId) =>
           activeRecord ? isHouseLockedByConsultation(activeRecord, hId) : hId !== numericHouse

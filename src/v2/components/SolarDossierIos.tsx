@@ -22,6 +22,7 @@ import CardSwap, { SwapCard } from "./CardSwap";
 import SolarPassportCard from "./SolarPassportCard";
 import SolarProjectRoadmap from "./SolarProjectRoadmap";
 import SolarDeepLab from "./SolarDeepLab";
+import { SolarSignalsMeter } from "./SolarSignalsMeter";
 import GooeyNav from "./reactbits/GooeyNav";
 import FrameBorder from "./reactbits/FrameBorder";
 import BorderGlow from "./reactbits/BorderGlow";
@@ -92,6 +93,8 @@ interface SolarDossierIosProps {
   definitiveGuide: DefinitiveHouseGuide | null;
   checkedRituals: number[];
   onToggleRitual: (idx: number) => void;
+  checkedSignals?: boolean[];
+  onToggleSignal?: (idx: number) => void;
   onPrint: () => void;
   onCopyPassport: () => void;
   isHouseLocked: (houseId: number) => boolean;
@@ -277,6 +280,8 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   definitiveGuide,
   checkedRituals,
   onToggleRitual,
+  checkedSignals: controlledSignals,
+  onToggleSignal,
   onPrint,
   onCopyPassport,
   isHouseLocked,
@@ -285,8 +290,16 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
 }) => {
   const [dailyTab, setDailyTab] = useState<DailyTabId>("trabalho");
 
-  // Sinais de sintonia vivos (Print 1)
-  const [checkedSignals, setCheckedSignals] = useState<boolean[]>([true, false, false]);
+  // Sinais de sintonia vivos (sincronizados com o Dossiê A4 quando controlado pelo ResultV2)
+  const [internalSignals, setInternalSignals] = useState<boolean[]>([true, false, false]);
+  const checkedSignals = controlledSignals ?? internalSignals;
+  const toggleSignal = (idx: number) => {
+    if (onToggleSignal) {
+      onToggleSignal(idx);
+      return;
+    }
+    setInternalSignals((prev) => prev.map((v, i) => (i === idx ? !v : v)));
+  };
 
   const [genderId] = useState<GenderId>(() => {
     try {
@@ -306,7 +319,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   });
 
   useEffect(() => {
-    setCheckedSignals([true, false, false]);
+    setInternalSignals([true, false, false]);
   }, [numericHouse]);
 
   const firstName = userName.split(" ")[0] || "Viajante";
@@ -344,18 +357,6 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
     });
     return map;
   }, [allHouses]);
-
-  // Termômetro de sintonia (Print 1)
-  const signalCount = checkedSignals.filter(Boolean).length;
-  const feelStates = [
-    { pct: 0, msg: `Escolha o que ressoa com você acima para medir sua sintonia com a Casa ${house.code}.` },
-    { pct: 38, msg: `1 sinal marcado — a Casa ${house.code} já começou a falar com você.` },
-    { pct: 74, msg: `2 sinais marcados — forte alinhamento com a energia da Casa ${house.code}.` },
-    { pct: 98, msg: `98% de sintonia — ${activeCity.city} é exatamente a virada do seu novo ciclo.` }
-  ];
-  const feel = feelStates[signalCount];
-  const envScales = [0.88, 0.94, 1.0, 1.06];
-  const envRots = [-3, -1, 1.5, 3];
 
   const cardSurfaceStyle: React.CSSProperties = {
     backgroundColor: "#FFFDF9",
@@ -757,217 +758,20 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO A · SINAIS DE SINTONIA INTERATIVOS (MESMO RAIL 1120PX + ANEL ORBITAL NO DESKTOP)
+          ATO A · SINAIS DE SINTONIA INTERATIVOS (COMPONENTE CANÔNICO COMPARTILHADO)
           ===================================================================== */}
       <RevealOnce>
-        <div>
-          <div className="px-1 mb-3.5 lg:mb-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.2em] whitespace-nowrap" style={{ color: house.envDark }}>
-                Sinais da Casa {house.code}
-              </span>
-              <span
-                className="px-3 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0"
-                style={{ backgroundColor: "rgba(255,253,249,0.88)", color: house.envDark }}
-              >
-                {house.cover}
-              </span>
-            </div>
-            <h2
-              className="v2-serif text-[28px] lg:text-[38px] leading-[1.08] mt-1.5 text-[#0B1A33]"
-              style={{ fontFamily: "'Marcellus', Georgia, serif" }}
-            >
-              Você Sente Isso?
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-[1.12fr_0.88fr] gap-4 items-stretch">
-          <div className="space-y-2.5">
-            {house.signals.map((sig, idx) => {
-              const on = checkedSignals[idx];
-              return (
-                <button
-                  key={`after-${sig.tag}`}
-                  type="button"
-                  onClick={() => setCheckedSignals((prev) => prev.map((v, i) => (i === idx ? !v : v)))}
-                  className="w-full flex items-center gap-3.5 p-3.5 rounded-[20px] text-left transition-all cursor-pointer active:scale-[0.99]"
-                  style={{
-                    backgroundColor: on ? house.env : "rgba(255, 253, 249, 0.92)",
-                    color: on ? "#FFFFFF" : "#0B1A33",
-                    border: `1.5px solid ${on ? house.env : "rgba(255,255,255,0.95)"}`,
-                    boxShadow: on ? `0 14px 28px -18px ${house.envDark}` : "0 8px 20px -16px rgba(11,26,51,0.15)"
-                  }}
-                >
-                  <span
-                    className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 v2-serif text-[14px]"
-                    style={{
-                      fontFamily: "'Marcellus', Georgia, serif",
-                      backgroundColor: on ? "rgba(245, 217, 147, 0.2)" : "rgba(11, 26, 51, 0.05)",
-                      color: on ? "#F5D993" : house.envDark,
-                      border: `1px solid ${on ? "rgba(245, 217, 147, 0.45)" : "rgba(11, 26, 51, 0.1)"}`
-                    }}
-                  >
-                    0{idx + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] leading-tight">
-                      {sig.tag}
-                    </div>
-                    <div className="text-[12.5px] leading-snug mt-0.5" style={{ opacity: on ? 0.9 : 0.72 }}>
-                      {sig.line}
-                    </div>
-                  </div>
-                  <span
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-black shrink-0"
-                    style={{
-                      backgroundColor: on ? "#F5D993" : "rgba(11, 26, 51, 0.06)",
-                      color: on ? house.envDark : "#0B1A33"
-                    }}
-                  >
-                    {on ? "✓" : "+"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            data-desk-tilt="3.2"
-            className="mt-0 rounded-[24px] p-5 lg:p-7 relative overflow-hidden flex flex-col justify-between"
-            style={{
-              background: `linear-gradient(155deg, ${house.env} 0%, ${house.envDark} 100%)`,
-              color: "#FFF8E6",
-              boxShadow: `0 22px 44px -18px ${house.envDark}AA`
-            }}
-          >
-            {/* Mobile (<1024px): layout original aprovado preservado */}
-            <div className="flex lg:hidden items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-80">
-                  Sintonia com a Casa {house.code}
-                </div>
-                <div
-                  className="v2-serif text-[46px] leading-none mt-1.5"
-                  style={{ fontFamily: "'Marcellus', Georgia, serif", color: "#F5D993", fontVariantNumeric: "tabular-nums" }}
-                >
-                  {feel.pct}%
-                </div>
-              </div>
-
-              <div
-                className="relative w-[78px] h-[90px] rounded-2xl flex items-center justify-center shrink-0"
-                style={{
-                  background: signalCount === 3
-                    ? "radial-gradient(circle at 50% 50%, rgba(245,217,147,0.28) 0%, rgba(255,255,255,0.08) 72%)"
-                    : "rgba(255,255,255,0.08)",
-                  border: `1px solid ${signalCount === 3 ? "rgba(245,217,147,0.45)" : "rgba(255,255,255,0.16)"}`
-                }}
-              >
-                <img
-                  src={houseEnvelopeUrl}
-                  alt={`Carta Casa ${house.code}`}
-                  className="h-[74px] w-auto pointer-events-none"
-                  style={{
-                    transform: `scale(${envScales[signalCount]}) rotate(${envRots[signalCount]}deg)`,
-                    filter: signalCount === 3 ? "drop-shadow(0 8px 16px rgba(245,217,147,0.45))" : "drop-shadow(0 8px 14px rgba(0,0,0,0.35))",
-                    transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease"
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Desktop (>=1024px): Anel Orbital Solar animado em SVG + Envelope físico */}
-            <div className="hidden lg:flex items-center justify-between gap-6">
-              <div className="flex items-center gap-5 min-w-0">
-                <div className="relative w-[108px] h-[108px] shrink-0 flex items-center justify-center">
-                  <svg className="w-full h-full -rotate-90" viewBox="0 0 108 108" aria-hidden="true">
-                    <circle
-                      cx="54"
-                      cy="54"
-                      r="46"
-                      fill="none"
-                      stroke="rgba(255,255,255,0.14)"
-                      strokeWidth="6"
-                    />
-                    <circle
-                      cx="54"
-                      cy="54"
-                      r="46"
-                      fill="none"
-                      stroke="#F5D993"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeDasharray={2 * Math.PI * 46}
-                      strokeDashoffset={2 * Math.PI * 46 * (1 - feel.pct / 100)}
-                      style={{
-                        transition: "stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1)",
-                        filter: "drop-shadow(0 0 8px rgba(245, 217, 147, 0.65))"
-                      }}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span
-                      className="v2-serif text-[28px] leading-none"
-                      style={{ fontFamily: "'Marcellus', Georgia, serif", color: "#F5D993", fontVariantNumeric: "tabular-nums" }}
-                    >
-                      {feel.pct}%
-                    </span>
-                    <span className="text-[8.5px] font-extrabold uppercase tracking-[0.16em] text-white/65 mt-1">
-                      {signalCount}/3 sinais
-                    </span>
-                  </div>
-                </div>
-
-                <div className="min-w-0 space-y-1.5">
-                  <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5D993] whitespace-nowrap">
-                    Sintonia com a Casa {house.code}
-                  </div>
-                  <p className="text-[14.5px] font-semibold leading-snug text-white/95">
-                    {feel.msg}
-                  </p>
-                </div>
-              </div>
-
-              <div
-                className="relative w-[86px] h-[100px] rounded-2xl flex items-center justify-center shrink-0"
-                style={{
-                  background: signalCount === 3
-                    ? "radial-gradient(circle at 50% 50%, rgba(245,217,147,0.32) 0%, rgba(255,255,255,0.08) 72%)"
-                    : "rgba(255,255,255,0.08)",
-                  border: `1px solid ${signalCount === 3 ? "rgba(245,217,147,0.5)" : "rgba(255,255,255,0.16)"}`
-                }}
-              >
-                <img
-                  src={houseEnvelopeUrl}
-                  alt={`Carta Casa ${house.code}`}
-                  className="h-[80px] w-auto pointer-events-none"
-                  style={{
-                    transform: `scale(${envScales[signalCount]}) rotate(${envRots[signalCount]}deg)`,
-                    filter: signalCount === 3 ? "drop-shadow(0 10px 18px rgba(245,217,147,0.5))" : "drop-shadow(0 8px 14px rgba(0,0,0,0.35))",
-                    transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease"
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="mt-4 lg:hidden">
-              <div className="h-[6px] rounded-full bg-white/15 overflow-hidden mb-3">
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${feel.pct}%`,
-                    backgroundColor: "#F5D993",
-                    transition: "width 400ms cubic-bezier(0.22, 1, 0.36, 1)"
-                  }}
-                />
-              </div>
-              <p className="text-[13.5px] font-semibold leading-snug text-white/90">
-                {feel.msg}
-              </p>
-            </div>
-          </div>
-          </div>
-        </div>
+        <SolarSignalsMeter
+          houseCode={house.code}
+          houseCover={house.cover}
+          accent={house.env}
+          accentDark={house.envDark}
+          signals={house.signals}
+          envelopeUrl={houseEnvelopeUrl}
+          checkedSignals={checkedSignals}
+          onToggleSignal={toggleSignal}
+          fullMatchMessage={`98% de sintonia — ${activeCity.city} é exatamente a virada do seu novo ciclo.`}
+        />
       </RevealOnce>
 
       {/* =====================================================================

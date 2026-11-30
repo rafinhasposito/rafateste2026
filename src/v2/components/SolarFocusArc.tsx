@@ -214,7 +214,9 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
           style={{ border: "1px solid rgba(11,26,51,0.08)" }}
         >
           <Sparkles className="w-3.5 h-3.5" style={{ color: accent }} />
-          <span>{items[activeIdx]?.short} · {items[activeIdx]?.score}%</span>
+          <span>
+            {items[activeIdx]?.short || SOLAR_CARDS_META[items[activeIdx]?.id || ""]?.name || items[activeIdx]?.label} · {items[activeIdx]?.score}%
+          </span>
         </div>
 
         <button

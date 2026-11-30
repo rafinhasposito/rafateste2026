@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T18:14:00-03:00 — Minimalismo 'Menos é mais' na Hero Desktop da Home (HomeV2.tsx + home3d.css): removidos no Desktop (>=820px) o botão preto redundante inferior 'Consultar Meu Próximo Ano →', as 12 bolinhas numeradas 01–12 (.house-dots) e o link duplicado 'Consultar' na pílula central quando autenticado (mantendo o botão principal no topo direito). Mobile (<820px) 100% preservado. Validado via Playwright (Desktop 1440x900 + Mobile 390x844, 0 erros, 0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
+  "last_verification": "2026-11-30T20:12:00-03:00 — Unificação real em Fonte Única de Verdade (Single Source of Truth) dos blocos repetidos entre /casas/:id (HouseV2) e /resultado/:house (ResultV2 + SolarDossierIos): criados SolarFocusShowcase.tsx (8 Focos centralizados + selo ★ Área mais forte + fallback automático de rótulo curto + pilares 01/02/03 preservados) e SolarSignalsMeter.tsx (Você Sente Isso? com Anel Orbital SVG no Desktop >=1024px e layout preservado no Mobile <1024px), ambos acoplados também ao useDesktopSolarChoreography no Desktop. Validado em Playwright (/casas/1 e /resultado/4, Desktop 1440x900 e Mobile 390x844, 0 erros, 0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
