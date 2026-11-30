@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T11:48:00-03:00 — Restauração integral das funcionalidades e experiências da V1+V2: (1) AuthV2 (/entrar) com botão oficial Google OAuth + retorno ao fluxo original; (2) HouseV2 (/casas/:id) com guia decisório completo (Para quem é, Na prática 3 cenas, A Energia do Ano 3 pontos, Perfil Ideal) antes do Modo Saldo; (3) ResultV2 separando Desktop Web oficial de 4e14cf9 (MagicBento, Carta 3D Viajante GSAP, Boarding Pass Solar, DNA Diagonal, SlideCommit, StoryPlayer, Folder, Ponto Cego e Visão 360° 4-col) vs Mobile iOS Scrollytelling aprovado (SolarDossierIos), usando os mesmos dados, RPCs atômicas (unlock_full_map_v1 / unlock_consultation_houses) e carga garantida de dbRow; (4) AccountV2 (/perfil) distinguindo Teste Grátis vs Dossiê pago e priorizando destino revelado; (5) FreeAuditV2 (/consulta-gratis) com persistência em sessão, erro explícito se API não retornar Casa, disclosure de hora aproximada 12:00, 8 áreas interativas e botão Salvar resultado grátis. tsc, 11 suites Vitest (43 testes), vite build e Playwright E2E PASS.",
+  "last_verification": "2026-11-30T12:00:00-03:00 — ResultV2 Desktop Web e Mobile agora unificados no sistema visual reformado do Protocolo Solar (Hero Split Lanyard3D, Ato 2 16:10, SolarFocusArc 8 Áreas, SolarDossierIos O Contraste + Guia/Roadmap + DeepLab + CardSwap + Grid 4-col 12 Casas), mantendo integralmente as RPCs atômicas (unlock_full_map_v1 / unlock_consultation_houses) e carregamento garantido de dbRow; além de AuthV2 (Google OAuth), HouseV2 (conteúdo rico V1+V2 + Modo Saldo), AccountV2 (Recibo Anual) e FreeAuditV2 (8 áreas + persistência + salvar grátis). tsc, 11 suites Vitest (43 testes), vite build e Playwright E2E PASS (0 erros, 0 overflow).",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
@@ -10,8 +10,8 @@
   ],
   "blockers_fixed": [
     "Login com Google OAuth reintegrado em AuthV2 (/entrar) preservando returnTo via /auth",
-    "Conteúdo rico de Casas (Para quem é, Na Prática, A Energia do Ano, Perfil Ideal) restaurado em HouseV2 (/casas/:id)",
-    "Experiência Desktop Web (4e14cf9) restaurada em ResultV2 preservando integralmente o Mobile iOS aprovado (<1024px)",
+    "Conteúdo rico de Casas (Para quem é, Na Prática, A Energia do Ano, Perfil Ideal) restaurado em HouseV2 (/casas/:id) com lógica inteligente de Saldo vs Compra",
+    "ResultV2 Desktop Web e Mobile unificados no dossiê reformado (SolarDossierIos, Hero Split Lanyard3D, Ato 2 16:10, SolarFocusArc, Grid 4-col 12 Casas)",
     "Desbloqueio atômico via RPCs unlock_full_map_v1 / unlock_consultation_houses e carregamento garantido de dbRow no ResultV2",
     "FreeAuditV2 (/consulta-gratis): 8 áreas da vida da V1, disclosure de horário 12:00, erro se Casa ausente, persistência em sessão e Salvar resultado grátis",
     "AccountV2 (/perfil): distinção clara entre Teste grátis e Dossiê anual + prioridade ao destino revelado (chosen_city)"
