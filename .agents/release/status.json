@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T10:37:00-03:00 — Modo inteligente de saldo em Casas (/casas/:houseId), Home (/) e Consultar (/consultar): quem já possui créditos vê 'Consulte Usando Seu Saldo' (1 Casa 1 cr. / 3 Casas 3 cr. / Mapa 12 Casas 7 cr.) com zero preços em R$ e zero ofertas confusas; quem tem 0 créditos ou está deslogado vê a vitrine oficial R$ 19,90 / 49,90 / 99,90. ConsultV2 (/consultar) agora suporta seleção real de 3 Casas (combo3) além de 1 Casa e Mapa Completo 12 Casas. npx tsc --noEmit, 11 suites Vitest (43 testes), vite build e Playwright (0 e 104 cr., Desktop e Mobile) PASS.",
+  "last_verification": "2026-11-30T10:43:00-03:00 — Padronização completa do Histórico de Consultas em AccountV2 (/perfil) como recibos/dossiês oficiais do ano (cidade limpa extraída de origin ou result, tema da Casa com faixa superior colorida, selo real de alcance 1/3/12 Casas, filtro por ciclo, viajante, data de emissão/retorno, código #ID e CTA 'Abrir Dossiê →'), preservando os fluxos de Casas/Home (modo saldo vs compra) e dossiê ResultV2 Mobile+Desktop. npx tsc --noEmit, vite build (5.02s) e Playwright (Desktop + Mobile, overflow 0, zero erros) PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
@@ -9,9 +9,9 @@
     "Smoke test final em produção autenticado com usuário real (Pix/Cartão + consumo real de créditos + 3 Casas + Mapa Completo 12 Casas)"
   ],
   "blockers_fixed": [
-    "Página de Casas e Home ocultam preços R$ e ofertas de compra quando o usuário já possui créditos, convertendo a vitrine em seletor real de 1 Casa / 3 Casas / Mapa 12 usando o saldo",
-    "Suporte real ao pacote 3 Casas (combo3) em ConsultV2 (/consultar) e enrichResultForTier sem quebrar o modelo de créditos/desbloqueios existente",
-    "Unificação de /resultado/:houseId e /previa-resultado/:houseId com Mobile preservado + Versão Web Desktop em 12 colunas e props reais do UnlockPremiumModal",
+    "Histórico de Consultas em AccountV2 (/perfil) padronizado como recibos/dossiês anuais (zero mistura entre nome de pessoa e nome de cidade)",
+    "Modo saldo em Casas (/casas/:houseId), Home (/) e combo 3 Casas em Consultar (/consultar)",
+    "Unificação de /resultado/:houseId e /previa-resultado/:houseId com Mobile preservado + Versão Web Desktop em 12 colunas",
     "Proteção contra ChunkLoadError pós-deploy, blindagem DB ResultV2 e menus úteis (Consultar + Meus Dados)"
   ],
   "v1_1_backlog": [

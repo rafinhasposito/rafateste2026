@@ -7,6 +7,8 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useIsAffiliate } from "@/hooks/useIsAffiliate";
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeBirthTime } from "@/lib/astro";
+import { getUnlockedHousesList } from "@/lib/consultationUnlocks";
+import { getHouseV2 } from "../data/housesV2";
 import { Lanyard3D } from "../components/Lanyard3D";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import "../v2.css";
@@ -18,7 +20,81 @@ interface ConsultRow {
   mode: string;
   goal: number | null;
   origin: string | null;
+  houses_unlocked?: number | null;
+  unlocked_houses?: number[] | null;
+  result?: any;
   created_at: string;
+}
+
+function asCleanCityText(val: unknown): string {
+  if (!val) return "";
+  if (typeof val === "string") return val.trim();
+  if (typeof val === "object") {
+    const o = val as Record<string, unknown>;
+    const c = typeof o.city === "string" ? o.city.trim() : "";
+    const country = typeof o.country === "string" ? o.country.trim() : "";
+    if (c && country && !c.toLowerCase().includes(country.toLowerCase())) return `${c}, ${country}`;
+    if (c) return c;
+    if (typeof o.display_name === "string") return o.display_name.trim();
+    if (typeof o.name === "string") return o.name.trim();
+  }
+  return "";
+}
+
+function normalizeCityLabel(raw: string): string {
+  const clean = raw.trim();
+  if (!clean) return "";
+  const parts = clean.split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 3) {
+    return `${parts[0]}, ${parts[parts.length - 1]}`;
+  }
+  return parts.join(", ");
+}
+
+function parseResultJson(raw: unknown): Record<string, any> | null {
+  if (!raw) return null;
+  if (typeof raw === "string") {
+    try {
+      const p = JSON.parse(raw);
+      return p && typeof p === "object" ? p : null;
+    } catch {
+      return null;
+    }
+  }
+  return typeof raw === "object" ? (raw as Record<string, any>) : null;
+}
+
+function getConsultCardMeta(row: ConsultRow) {
+  const targetHouse = Math.min(12, Math.max(1, Number(row.goal) || 1));
+  const house = getHouseV2(targetHouse);
+  const resObj = parseResultJson(row.result);
+  const bucket = resObj?.results?.[String(targetHouse)] || resObj?.results?.[targetHouse];
+
+  const rawCity =
+    asCleanCityText(row.origin) ||
+    asCleanCityText(resObj?.chosen_city) ||
+    asCleanCityText(bucket?.city) ||
+    asCleanCityText(bucket?.options?.highticket) ||
+    asCleanCityText(bucket?.options?.acessivel) ||
+    asCleanCityText(bucket?.options?.nacional);
+
+  const cityTitle = normalizeCityLabel(rawCity) || `Rota da Casa ${house.code}`;
+  const unlockedList = getUnlockedHousesList({
+    goal: row.goal,
+    houses_unlocked: row.houses_unlocked,
+    unlocked_houses: row.unlocked_houses,
+    result: resObj
+  });
+  const unlockedCount = Math.max(1, unlockedList.length || Number(row.houses_unlocked) || 1);
+  const scopeLabel =
+    unlockedCount >= 12
+      ? "Mapa Completo · 12/12 Casas"
+      : unlockedCount > 1
+        ? `${unlockedCount} de 12 Casas`
+        : "1 Casa + 8 Áreas + Guia";
+  const returnDate = typeof resObj?.return_date === "string" ? resObj.return_date.trim() : "";
+
+  return { targetHouse, house, cityTitle, scopeLabel, unlockedCount, returnDate };
 }
 
 function makeAccountCard(name: string, credits: number, city: string, isFront: boolean) {
@@ -99,6 +175,7 @@ export default function AccountV2() {
   const [birthCoords, setBirthCoords] = useState<{ lat: number; lon: number } | undefined>();
   const [saving, setSaving] = useState(false);
   const [consultations, setConsultations] = useState<ConsultRow[]>([]);
+  const [yearFilter, setYearFilter] = useState<string>("all");
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
   useEffect(() => {
@@ -134,7 +211,7 @@ export default function AccountV2() {
 
       const { data: rows } = await supabase
         .from("consultations")
-        .select("id, name, year, mode, goal, origin, created_at")
+        .select("id, name, year, mode, goal, origin, houses_unlocked, unlocked_houses, result, created_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(20);
@@ -352,21 +429,60 @@ export default function AccountV2() {
             </div>
           </div>
 
-          {/* HISTÓRICO DE CONSULTAS REAL (SUPABASE) */}
+          {/* HISTÓRICO DE CONSULTAS PADRONIZADO — RECIBOS & DOSSIÊS DO ANO */}
           <section
             style={{
-              background: "rgba(255,255,255,0.94)",
+              background: "rgba(255,255,255,0.95)",
               borderRadius: 28,
               padding: isMob ? "22px 18px" : "30px 30px",
               boxShadow: "0 20px 54px -24px rgba(16,22,34,0.14)"
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 6 }}>
-              ✦ Seus Mapas Salvos
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14, marginBottom: 18 }}>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 6 }}>
+                  ✦ Seus Recibos &amp; Mapas Salvos
+                </div>
+                <h2 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 30px)", color: "#101622", marginBottom: 4 }}>
+                  Histórico de Consultas ({consultations.length})
+                </h2>
+                <p style={{ fontSize: 13.5, color: "#384357", maxWidth: "56ch", lineHeight: 1.45 }}>
+                  Reabra qualquer consulta durante o ano para acompanhar o guia mês a mês, o ritual 24h e as cidades do seu ciclo.
+                </p>
+              </div>
+
+              {consultations.length > 0 && (() => {
+                const years = Array.from(new Set(consultations.map((c) => String(c.year || "")).filter(Boolean))).sort((a, b) => b.localeCompare(a));
+                if (years.length <= 1) return null;
+                return (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {["all", ...years].map((yr) => {
+                      const active = yearFilter === yr;
+                      return (
+                        <button
+                          key={yr}
+                          type="button"
+                          onClick={() => setYearFilter(yr)}
+                          style={{
+                            height: 34,
+                            padding: "0 13px",
+                            borderRadius: 999,
+                            border: active ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.14)",
+                            background: active ? "#101622" : "#FAF6F0",
+                            color: active ? "#FFF8E6" : "#101622",
+                            fontSize: 12,
+                            fontWeight: 800,
+                            cursor: "pointer"
+                          }}
+                        >
+                          {yr === "all" ? "Todos os ciclos" : `Ciclo ${yr}`}
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </div>
-            <h2 className="v2-serif" style={{ fontSize: 28, color: "#101622", marginBottom: 16 }}>
-              Histórico de Consultas ({consultations.length})
-            </h2>
 
             {consultations.length === 0 ? (
               <div style={{ padding: 24, borderRadius: 20, background: "#FAF6F0", textAlign: "center" }}>
@@ -378,39 +494,106 @@ export default function AccountV2() {
                 </Link>
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(2, 1fr)", gap: 12 }}>
-                {consultations.map((row) => {
-                  const targetHouse = Math.min(12, Math.max(1, Number(row.goal) || 1));
-                  return (
-                    <Link
-                      key={row.id}
-                      to={`/resultado/${targetHouse}?consultationId=${row.id}`}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 12,
-                        padding: "16px 18px",
-                        borderRadius: 18,
-                        background: "#FAF6F0",
-                        border: "1.5px solid rgba(16,22,34,0.08)",
-                        textDecoration: "none",
-                        color: "#101622"
-                      }}
-                    >
-                      <div>
-                        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#C9A227" }}>
-                          Ciclo {row.year} · Casa {String(targetHouse).padStart(2, "0")}
+              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(2, 1fr)", gap: 14 }}>
+                {consultations
+                  .filter((row) => yearFilter === "all" || String(row.year) === yearFilter)
+                  .map((row) => {
+                    const meta = getConsultCardMeta(row);
+                    const emitDate = new Date(row.created_at).toLocaleDateString("pt-BR");
+                    const shortCode = row.id.slice(0, 6).toUpperCase();
+                    return (
+                      <Link
+                        key={row.id}
+                        to={`/resultado/${meta.targetHouse}?consultationId=${row.id}`}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
+                          gap: 12,
+                          padding: "18px 20px",
+                          borderRadius: 20,
+                          background: "#FAF6F0",
+                          border: "1.5px solid rgba(16,22,34,0.09)",
+                          borderTop: `4px solid ${meta.house.env}`,
+                          textDecoration: "none",
+                          color: "#101622",
+                          transition: "transform 180ms ease, box-shadow 180ms ease"
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                              letterSpacing: "0.12em",
+                              textTransform: "uppercase",
+                              color: meta.house.envDark
+                            }}
+                          >
+                            Ciclo {row.year} · Casa {meta.house.code} ({meta.house.cover})
+                          </span>
+                          <span
+                            style={{
+                              padding: "3px 9px",
+                              borderRadius: 999,
+                              fontSize: 10,
+                              fontWeight: 800,
+                              letterSpacing: "0.06em",
+                              textTransform: "uppercase",
+                              background: meta.unlockedCount >= 12 ? "#101622" : "rgba(16,22,34,0.08)",
+                              color: meta.unlockedCount >= 12 ? "#F5D993" : "#101622"
+                            }}
+                          >
+                            {meta.scopeLabel}
+                          </span>
                         </div>
-                        <div style={{ fontSize: 16, fontWeight: 800 }}>{row.origin || row.name}</div>
-                        <div style={{ fontSize: 12.5, color: "#384357" }}>
-                          {new Date(row.created_at).toLocaleDateString("pt-BR")}
+
+                        <div>
+                          <div className="v2-serif" style={{ fontSize: 21, lineHeight: 1.15, color: "#101622", marginBottom: 4 }}>
+                            {meta.cityTitle}
+                          </div>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: "#384357" }}>
+                            {meta.house.title}
+                          </div>
                         </div>
-                      </div>
-                      <span style={{ fontWeight: 800, fontSize: 13 }}>Abrir →</span>
-                    </Link>
-                  );
-                })}
+
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: 10,
+                            paddingTop: 10,
+                            borderTop: "1px dashed rgba(16,22,34,0.14)",
+                            fontSize: 12,
+                            color: "rgba(16,22,34,0.68)"
+                          }}
+                        >
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px" }}>
+                            <span>Viajante: <strong style={{ color: "#101622" }}>{row.name || fullName || "Viajante"}</strong></span>
+                            <span>•</span>
+                            <span>{meta.returnDate ? `Ciclo: ${meta.returnDate}` : `Emitido: ${emitDate}`}</span>
+                            <span>•</span>
+                            <span style={{ fontFamily: "monospace" }}>#{shortCode}</span>
+                          </div>
+                          <span
+                            style={{
+                              padding: "6px 12px",
+                              borderRadius: 999,
+                              background: "#101622",
+                              color: "#FFF8E6",
+                              fontSize: 11.5,
+                              fontWeight: 800,
+                              whiteSpace: "nowrap",
+                              flexShrink: 0
+                            }}
+                          >
+                            Abrir Dossiê →
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
               </div>
             )}
           </section>
