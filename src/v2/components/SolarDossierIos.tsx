@@ -728,29 +728,24 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO A · SINAIS DE SINTONIA INTERATIVOS (PALCO EDITORIAL ELEVADO NA WEB)
+          ATO A · SINAIS DE SINTONIA INTERATIVOS (MESMA ARQUITETURA DO MOBILE EM ESCALA WEB)
           ===================================================================== */}
       <RevealOnce>
-        <div
-          className="lg:max-w-[960px] lg:mx-auto lg:rounded-[32px] lg:p-9 lg:bg-[#FFFDF9]"
-          style={{
-            boxShadow: "0 24px 60px -30px rgba(11, 26, 51, 0.16)"
-          }}
-        >
-          <div className="px-1 mb-4 lg:mb-6">
+        <div className="lg:max-w-[920px] lg:mx-auto">
+          <div className="px-1 mb-3.5 lg:mb-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.2em] whitespace-nowrap" style={{ color: house.envDark }}>
                 Sinais da Casa {house.code}
               </span>
               <span
-                className="px-3 py-1 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0"
-                style={{ backgroundColor: "rgba(11,26,51,0.06)", color: house.envDark }}
+                className="px-3 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0"
+                style={{ backgroundColor: "rgba(255,253,249,0.88)", color: house.envDark }}
               >
                 {house.cover}
               </span>
             </div>
             <h2
-              className="v2-serif text-[28px] lg:text-[38px] leading-[1.08] mt-2 text-[#0B1A33]"
+              className="v2-serif text-[28px] lg:text-[38px] leading-[1.08] mt-1.5 text-[#0B1A33]"
               style={{ fontFamily: "'Marcellus', Georgia, serif" }}
             >
               Você Sente Isso?

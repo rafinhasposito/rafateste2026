@@ -306,13 +306,15 @@ const SolarCard: React.FC<SolarCardProps> = ({
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[6.8px] font-extrabold uppercase tracking-[0.1em] whitespace-nowrap"
               style={{
                 background: isTop
-                  ? "linear-gradient(135deg, #FFF3CC 0%, #E8B84B 100%)"
+                  ? "linear-gradient(135deg, #FFF5D1 0%, #F2C14E 100%)"
                   : "linear-gradient(135deg, #F6DF9F 0%, #DFB357 100%)",
                 color: "#3D2702",
-                boxShadow: "0 2px 6px rgba(0, 0, 0, 0.14)"
+                boxShadow: isTop
+                  ? "0 3px 10px rgba(242, 193, 78, 0.42)"
+                  : "0 2px 6px rgba(0, 0, 0, 0.14)"
               }}
             >
-              ✦ {archetypeTag}
+              {isTop ? "★ Área mais forte" : `✦ ${archetypeTag}`}
             </span>
             <span
               className="v2-serif text-[17px] leading-none"

@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T15:30:00-03:00 — Redesign Web monumental do ResultV2 concluído em escala desktop (1440px) mantendo o Mobile aprovado intacto: (1) Hero Boarding Pass full-width (1140px) com foto widescreen 400px e Lanyard3D pendurado livre no topo-direito sem caixa preta dividida; (2) Ato 2 cinema centralizado monumental (WarpText + vídeo 16:9 full-stage + marca d'água gigante); (3) Arco Solar das 8 Áreas 100% centralizado no padrão da Home com leque expandido + barra rápida de 8 áreas abaixo; (4) O DNA do Seu Novo Ciclo elevado para 3 cards dark interativos em BorderGlow com ícones, títulos limpos e capitalização corrigida; (5) Você Sente Isso em palco editorial elevado + O Ponto Cego e Mantra em BorderGlow + Dossiê em 960–1040px. Playwright desktop+mobile (0 erros, 0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
+  "last_verification": "2026-11-30T15:59:00-03:00 — Paridade fiel Mobile ↔ Web no ResultV2 sem elementos extras desconexos: (1) Crachá Lanyard3D maior no desktop cruzando metade foto / metade parte branca na linha tracejada exatamente como no Mobile; (2) Remoção de botões/selos extras no Hero, Ato 2, 8 Áreas e Você Sente Isso (apenas CTA principal único, sem barra extra de 8 pills nem caixa branca desktop-only); (3) Badge dourado '★ Área mais forte' direto na carta SolarCard mais forte (Mobile + Web) e bloco textual centralizado harmonizado. Playwright desktop+mobile (0 erros, 0 overflow), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
