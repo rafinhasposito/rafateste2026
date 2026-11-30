@@ -327,9 +327,10 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: direction * -20 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-4"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
           >
             {/* PixelCard em azul profundo da Casa para destacar o brilho dos pixels dourados */}
+            <div className="lg:col-span-5">
             <PixelCard
               theme="dark"
               colors={["#FFF3CC", "#F5D993", "#93C5FD"]}
@@ -381,9 +382,10 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
                 </div>
               </div>
             </PixelCard>
+            </div>
 
             {/* Stepper animado conduzindo os 3 meses reais do trimestre */}
-            <div className="pt-1">
+            <div className="pt-1 lg:col-span-7">
               <div className="text-[10px] font-extrabold uppercase tracking-[0.15em] px-1 mb-2" style={{ color: envDark }}>
                 Execução Mês a Mês ({current.fullRange})
               </div>

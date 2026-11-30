@@ -364,7 +364,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   return (
     <section
       id="solar-ios-dossier"
-      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[920px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-16 text-left space-y-11"
+      className="relative z-20 w-full max-w-[430px] md:max-w-[780px] lg:max-w-[1180px] mx-auto px-5 md:px-8 pt-2 pb-28 md:pb-16 text-left space-y-11"
       style={{ color: "#0B1A33" }}
     >
       {/* =====================================================================
@@ -379,7 +379,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               darkColor={house.envDark}
               borderRadius={20}
             >
-              <div className="relative w-full aspect-[16/10] bg-[#0B1A33] overflow-hidden">
+              <div className="relative w-full aspect-[16/10] lg:aspect-[21/8] bg-[#0B1A33] overflow-hidden">
                 <img
                   src={heroPhotoUrl}
                   alt={activeCity.city}
@@ -473,36 +473,38 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               </div>
             </div>
 
-            {/* O Tema com filete lateral luminoso */}
-            <div className="relative pl-3.5">
-              <div
-                aria-hidden="true"
-                className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full"
-                style={{ background: `linear-gradient(180deg, ${house.env} 0%, ${house.ticket} 100%)` }}
-              />
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: house.env }}>
-                O Tema do Seu Ano
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+              {/* O Tema com filete lateral luminoso */}
+              <div className="relative pl-3.5 flex flex-col justify-center">
+                <div
+                  aria-hidden="true"
+                  className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full"
+                  style={{ background: `linear-gradient(180deg, ${house.env} 0%, ${house.ticket} 100%)` }}
+                />
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: house.env }}>
+                  O Tema do Seu Ano
+                </div>
+                <p className="text-[15.5px] lg:text-[17px] font-medium leading-[1.55] mt-1.5 text-[#0B1A33]">
+                  {dynamicTheme}
+                </p>
               </div>
-              <p className="text-[15.5px] font-medium leading-[1.55] mt-1.5 text-[#0B1A33]">
-                {dynamicTheme}
-              </p>
-            </div>
 
-            {/* O Segredo em card tátil dourado */}
-            <div
-              className="relative rounded-2xl p-4 overflow-hidden"
-              style={{
-                background: "linear-gradient(145deg, rgba(245, 217, 147, 0.16) 0%, rgba(255, 253, 249, 0.9) 100%)",
-                border: "1px solid rgba(214, 155, 43, 0.34)"
-              }}
-            >
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5207]">
-                <KeyRound className="w-3.5 h-3.5" />
-                O Segredo Deste Ano
+              {/* O Segredo em card tátil dourado */}
+              <div
+                className="relative rounded-2xl p-4 lg:p-5 overflow-hidden"
+                style={{
+                  background: "linear-gradient(145deg, rgba(245, 217, 147, 0.16) 0%, rgba(255, 253, 249, 0.9) 100%)",
+                  border: "1px solid rgba(214, 155, 43, 0.34)"
+                }}
+              >
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5207]">
+                  <KeyRound className="w-3.5 h-3.5" />
+                  O Segredo Deste Ano
+                </div>
+                <p className="text-[14.5px] leading-[1.6] mt-1.5 text-[#0B1A33]">
+                  {dynamicSecret}
+                </p>
               </div>
-              <p className="text-[14.5px] leading-[1.6] mt-1.5 text-[#0B1A33]">
-                {dynamicSecret}
-              </p>
             </div>
 
             {definitiveGuide && (
@@ -570,7 +572,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       {/* =====================================================================
           ATO C · NARRATIVA BORDERLESS COREOGRAFADA (SOL · ASC · FASE)
           ===================================================================== */}
-      <div className="py-4 space-y-12">
+      <div className="py-4 grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-10 items-start">
         <ChoreoBeat
           eyebrow={`01 · Sua Essência · ${selectedAreaLabel}`}
           eyebrowColor={house.env}
@@ -585,7 +587,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           title={`Ascendente em ${ascendant}.`}
           body={narrative.metodo.body}
           accent={house.envDark}
-          align="right"
+          align="left"
         />
         <ChoreoBeat
           eyebrow={`03 · Fase Atual · ${realAge} Anos`}
@@ -593,7 +595,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           title={`${narrative.phase}.`}
           body={narrative.fase.body}
           accent="#D69B2B"
-          align="center"
+          align="left"
         />
       </div>
 
@@ -735,97 +737,96 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </RevealOnce>
 
       {/* =====================================================================
-          ATO D · O PONTO CEGO + PROTOCOLO DE DEFESA (PRINT 4 — QUEBRA DRAMÁTICA)
+          ATO D & E · O PONTO CEGO + O MANTRA DE ATIVAÇÃO (2 COLUNAS NO DESKTOP WEB!)
           ===================================================================== */}
-      {alertBody && (
-        <RevealOnce>
+      <RevealOnce>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          {alertBody && (
+            <div
+              className="rounded-[28px] px-6 py-8 text-center flex flex-col justify-between"
+              style={{
+                background: "linear-gradient(165deg, #0B1322 0%, #050811 100%)",
+                border: "1px solid rgba(255, 255, 255, 0.08)",
+                boxShadow: "0 24px 48px -20px rgba(5, 8, 17, 0.75)"
+              }}
+            >
+              <div>
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.18em]"
+                  style={{
+                    backgroundColor: "rgba(225, 29, 72, 0.14)",
+                    border: "1px solid rgba(225, 29, 72, 0.35)",
+                    color: "#FB7185"
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FB7185]" />
+                  Risco de Autossabotagem
+                </span>
+
+                <h3
+                  className="v2-serif text-[32px] leading-[1.1] text-white mt-4"
+                  style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                >
+                  O Ponto Cego.
+                </h3>
+
+                <p className="text-[14.5px] leading-[1.65] text-white/75 mt-3">
+                  {alertBody}
+                </p>
+              </div>
+
+              {definitiveGuide?.shieldProtocol?.[0] && (
+                <div
+                  className="mt-6 rounded-2xl p-4 text-left"
+                  style={{
+                    backgroundColor: "rgba(255, 255, 255, 0.03)",
+                    border: "1px solid rgba(251, 113, 133, 0.22)"
+                  }}
+                >
+                  <div className="flex items-center gap-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-[#FB7185] mb-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    Protocolo de Defesa
+                  </div>
+                  <p className="text-[13.5px] italic leading-[1.55] text-white/90">
+                    “{definitiveGuide.shieldProtocol[0].text}”
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           <div
-            className="rounded-[28px] px-6 py-8 text-center"
+            className="rounded-[28px] px-6 py-10 text-center flex flex-col items-center justify-center"
             style={{
-              background: "linear-gradient(165deg, #0B1322 0%, #050811 100%)",
+              background: "radial-gradient(ellipse at 50% 0%, #162942 0%, #0D1827 55%, #070E18 100%)",
               border: "1px solid rgba(255, 255, 255, 0.08)",
-              boxShadow: "0 24px 48px -20px rgba(5, 8, 17, 0.75)"
+              boxShadow: "0 24px 50px -20px rgba(7, 14, 24, 0.8)"
             }}
           >
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.18em]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[9.5px] font-bold uppercase tracking-[0.2em]"
               style={{
-                backgroundColor: "rgba(225, 29, 72, 0.14)",
-                border: "1px solid rgba(225, 29, 72, 0.35)",
-                color: "#FB7185"
+                backgroundColor: "rgba(255, 255, 255, 0.04)",
+                border: "1px solid rgba(125, 179, 255, 0.28)",
+                color: "#7EB2F8"
               }}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FB7185]" />
-              Risco de Autossabotagem
+              <Sparkles className="w-3 h-3" />
+              O Mantra de Ativação
             </span>
-
-            <h3
-              className="v2-serif text-[32px] leading-[1.1] text-white mt-4"
-              style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+            <blockquote
+              className="v2-serif mt-6 tracking-[-0.02em] leading-[1.16]"
+              style={{
+                fontFamily: "'Marcellus', Georgia, serif",
+                fontSize: "clamp(25px, 6.8vw, 32px)",
+                backgroundImage: "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 38%, #8FC0FF 72%, #5294FF 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent"
+              }}
             >
-              O Ponto Cego.
-            </h3>
-
-            <p className="text-[14.5px] leading-[1.65] text-white/75 mt-3">
-              {alertBody}
-            </p>
-
-            {definitiveGuide?.shieldProtocol?.[0] && (
-              <div
-                className="mt-6 rounded-2xl p-4 text-left"
-                style={{
-                  backgroundColor: "rgba(255, 255, 255, 0.03)",
-                  border: "1px solid rgba(251, 113, 133, 0.22)"
-                }}
-              >
-                <div className="flex items-center gap-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-[#FB7185] mb-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                  Protocolo de Defesa
-                </div>
-                <p className="text-[13.5px] italic leading-[1.55] text-white/90">
-                  “{definitiveGuide.shieldProtocol[0].text}”
-                </p>
-              </div>
-            )}
+              “{dynamicMantra}”
+            </blockquote>
           </div>
-        </RevealOnce>
-      )}
-
-      {/* =====================================================================
-          ATO E · O MANTRA DE ATIVAÇÃO (VISUAL ICÔNICO DO PRINT RESTAURADO!)
-          ===================================================================== */}
-      <RevealOnce>
-        <div
-          className="rounded-[28px] px-6 py-10 text-center"
-          style={{
-            background: "radial-gradient(ellipse at 50% 0%, #162942 0%, #0D1827 55%, #070E18 100%)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            boxShadow: "0 24px 50px -20px rgba(7, 14, 24, 0.8)"
-          }}
-        >
-          <span
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[9.5px] font-bold uppercase tracking-[0.2em]"
-            style={{
-              backgroundColor: "rgba(255, 255, 255, 0.04)",
-              border: "1px solid rgba(125, 179, 255, 0.28)",
-              color: "#7EB2F8"
-            }}
-          >
-            <Sparkles className="w-3 h-3" />
-            O Mantra de Ativação
-          </span>
-          <blockquote
-            className="v2-serif mt-6 tracking-[-0.02em] leading-[1.16]"
-            style={{
-              fontFamily: "'Marcellus', Georgia, serif",
-              fontSize: "clamp(25px, 6.8vw, 32px)",
-              backgroundImage: "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 38%, #8FC0FF 72%, #5294FF 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent"
-            }}
-          >
-            “{dynamicMantra}”
-          </blockquote>
         </div>
       </RevealOnce>
 
@@ -974,121 +975,149 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </div>
 
       {/* =====================================================================
-          ATO H · ROTAS ALTERNATIVAS COM CARDSWAP 3D INTERATIVO
+          ATO H · ROTAS ALTERNATIVAS COM CARDSWAP 3D INTERATIVO (2 COLUNAS DESKTOP!)
           ===================================================================== */}
       {cityOptions.length > 1 && (
         <RevealOnce>
-          <div>
-            <div className="px-1 mb-2">
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.18em]" style={{ color: house.envDark }}>
-                Outras Rotas · Casa {house.code}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            <div className="lg:col-span-5 px-1 space-y-4">
+              <div>
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.18em]" style={{ color: house.envDark }}>
+                  Outras Rotas · Casa {house.code}
+                </div>
+                <h2
+                  className="v2-serif text-[24px] lg:text-[32px] leading-[1.08] mt-1 text-[#0B1A33]"
+                  style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                >
+                  Outros Destinos no Seu Mapa
+                </h2>
+                <p className="hidden lg:block text-[14.5px] leading-[1.58] text-[#243A59] mt-2">
+                  Cada opção abaixo ativa a mesma Casa {house.code} em um raio de viagem diferente — perto de casa, regional ou global.
+                </p>
               </div>
-              <h2
-                className="v2-serif text-[24px] leading-[1.08] mt-0.5 text-[#0B1A33]"
-                style={{ fontFamily: "'Marcellus', Georgia, serif" }}
-              >
-                Outros Destinos no Seu Mapa
-              </h2>
-            </div>
 
-            <div className="h-[310px] w-full flex items-center justify-center overflow-visible">
-              <CardSwap
-                width={286}
-                height={210}
-                cardDistance={24}
-                verticalDistance={22}
-                depth={52}
-                skewAmount={3}
-                visibleCards={Math.min(3, cityOptions.length)}
-                autoplay={false}
-                theme="dark"
-                onCardClick={(idx) => onSelectCity(idx)}
-              >
+              <div className="hidden lg:flex items-center gap-2 flex-wrap">
                 {cityOptions.map((opt, idx) => {
                   const active = idx === Math.min(selectedCityIdx, cityOptions.length - 1);
                   return (
-                    <SwapCard key={`${opt.tier}-${opt.city}`}>
-                      <div className="relative w-full h-full overflow-hidden">
-                        <img
-                          src={opt.photoUrl || heroPhotoUrl}
-                          alt={opt.city}
-                          className="absolute inset-0 w-full h-full object-cover"
-                          draggable={false}
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0"
-                          style={{
-                            background: "linear-gradient(180deg, rgba(6,13,26,0.14) 0%, rgba(6,13,26,0.88) 100%)"
-                          }}
-                        />
-                        <div className="relative z-10 h-full p-4 flex flex-col justify-between text-left">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className="px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.14em]"
-                              style={{
-                                backgroundColor: active ? house.ticket : "rgba(255,253,249,0.22)",
-                                color: active ? "#0B1A33" : "#FFFDF9",
-                                backdropFilter: "blur(8px)"
-                              }}
-                            >
-                              {opt.tier}
-                            </span>
-                            <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-black/45 text-white">
-                              ★ {opt.score}%
-                            </span>
-                          </div>
-
-                          <div className="flex items-end justify-between gap-2">
-                            <div className="min-w-0">
-                              <div
-                                className="v2-serif text-[25px] leading-tight text-white truncate"
-                                style={{ fontFamily: "'Marcellus', Georgia, serif" }}
-                              >
-                                {opt.city}
-                              </div>
-                              <div className="text-[11.5px] text-white/80 truncate">
-                                {opt.country || opt.desc}
-                              </div>
-                            </div>
-                            <span
-                              className="px-3 py-1.5 rounded-full text-[10.5px] font-bold shrink-0"
-                              style={{
-                                backgroundColor: active ? house.ticket : "rgba(255,255,255,0.92)",
-                                color: "#0B1A33"
-                              }}
-                            >
-                              {active ? "Ativa ✓" : "Selecionar"}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </SwapCard>
+                    <button
+                      key={`desk-pill-${opt.city}`}
+                      type="button"
+                      onClick={() => onSelectCity(idx)}
+                      className="px-3.5 py-2 rounded-full text-[12px] font-bold transition-all cursor-pointer active:scale-[0.97]"
+                      style={{
+                        backgroundColor: active ? house.env : "rgba(255,253,249,0.92)",
+                        color: active ? "#FFFDF9" : "#0B1A33",
+                        border: active ? `1px solid ${house.env}` : "1px solid rgba(255,255,255,0.95)"
+                      }}
+                    >
+                      {opt.city} · {opt.score}%
+                    </button>
                   );
                 })}
-              </CardSwap>
+              </div>
             </div>
 
-            {/* Pílulas diretas de acesso rápido abaixo do deck */}
-            <div className="flex items-center justify-center gap-2 mt-1 flex-wrap">
-              {cityOptions.map((opt, idx) => {
-                const active = idx === Math.min(selectedCityIdx, cityOptions.length - 1);
-                return (
-                  <button
-                    key={`pill-${opt.city}`}
-                    type="button"
-                    onClick={() => onSelectCity(idx)}
-                    className="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer active:scale-[0.97]"
-                    style={{
-                      backgroundColor: active ? house.env : "rgba(255,253,249,0.85)",
-                      color: active ? "#FFFDF9" : "#0B1A33",
-                      border: active ? `1px solid ${house.env}` : "1px solid rgba(255,255,255,0.9)"
-                    }}
-                  >
-                    {opt.city} · {opt.score}%
-                  </button>
-                );
-              })}
+            <div className="lg:col-span-7">
+              <div className="h-[310px] w-full flex items-center justify-center overflow-visible">
+                <CardSwap
+                  width={286}
+                  height={210}
+                  cardDistance={24}
+                  verticalDistance={22}
+                  depth={52}
+                  skewAmount={3}
+                  visibleCards={Math.min(3, cityOptions.length)}
+                  autoplay={false}
+                  theme="dark"
+                  onCardClick={(idx) => onSelectCity(idx)}
+                >
+                  {cityOptions.map((opt, idx) => {
+                    const active = idx === Math.min(selectedCityIdx, cityOptions.length - 1);
+                    return (
+                      <SwapCard key={`${opt.tier}-${opt.city}`}>
+                        <div className="relative w-full h-full overflow-hidden">
+                          <img
+                            src={opt.photoUrl || heroPhotoUrl}
+                            alt={opt.city}
+                            className="absolute inset-0 w-full h-full object-cover"
+                            draggable={false}
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0"
+                            style={{
+                              background: "linear-gradient(180deg, rgba(6,13,26,0.14) 0%, rgba(6,13,26,0.88) 100%)"
+                            }}
+                          />
+                          <div className="relative z-10 h-full p-4 flex flex-col justify-between text-left">
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className="px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.14em]"
+                                style={{
+                                  backgroundColor: active ? house.ticket : "rgba(255,253,249,0.22)",
+                                  color: active ? "#0B1A33" : "#FFFDF9",
+                                  backdropFilter: "blur(8px)"
+                                }}
+                              >
+                                {opt.tier}
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-black/45 text-white">
+                                ★ {opt.score}%
+                              </span>
+                            </div>
+
+                            <div className="flex items-end justify-between gap-2">
+                              <div className="min-w-0">
+                                <div
+                                  className="v2-serif text-[25px] leading-tight text-white truncate"
+                                  style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                                >
+                                  {opt.city}
+                                </div>
+                                <div className="text-[11.5px] text-white/80 truncate">
+                                  {opt.country || opt.desc}
+                                </div>
+                              </div>
+                              <span
+                                className="px-3 py-1.5 rounded-full text-[10.5px] font-bold shrink-0"
+                                style={{
+                                  backgroundColor: active ? house.ticket : "rgba(255,255,255,0.92)",
+                                  color: "#0B1A33"
+                                }}
+                              >
+                                {active ? "Ativa ✓" : "Selecionar"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </SwapCard>
+                    );
+                  })}
+                </CardSwap>
+              </div>
+
+              {/* Pílulas diretas mobile abaixo do deck */}
+              <div className="flex lg:hidden items-center justify-center gap-2 mt-1 flex-wrap">
+                {cityOptions.map((opt, idx) => {
+                  const active = idx === Math.min(selectedCityIdx, cityOptions.length - 1);
+                  return (
+                    <button
+                      key={`pill-${opt.city}`}
+                      type="button"
+                      onClick={() => onSelectCity(idx)}
+                      className="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer active:scale-[0.97]"
+                      style={{
+                        backgroundColor: active ? house.env : "rgba(255,253,249,0.85)",
+                        color: active ? "#FFFDF9" : "#0B1A33",
+                        border: active ? `1px solid ${house.env}` : "1px solid rgba(255,255,255,0.9)"
+                      }}
+                    >
+                      {opt.city} · {opt.score}%
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </RevealOnce>

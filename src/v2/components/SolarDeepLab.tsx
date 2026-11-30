@@ -70,11 +70,11 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 items-start">
       {/* =====================================================================
           01 · ARQUIVO PROFUNDO (PASTA + GOOEYNAV + LEITURA)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-5" style={cardSurfaceStyle}>
+      <section className="rounded-[26px] p-5 space-y-5 lg:col-span-6 h-full" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             01 · Arquivo Profundo · Casa {houseCode}
@@ -179,7 +179,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       {/* =====================================================================
           02 · FORÇAS VIVAS (GRID 2×2 SIMÉTRICO DOS 4 ARQUÉTIPOS)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-4" style={cardSurfaceStyle}>
+      <section className="rounded-[26px] p-5 space-y-4 lg:col-span-6 h-full" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             02 · Forças Vivas · Escolha 1
@@ -266,7 +266,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       {/* =====================================================================
           03 · PLANO DE FUNDO NO CELULAR (STORY PLAYER 9:16 DEDICADO)
           ===================================================================== */}
-      <section className="rounded-[26px] p-5 space-y-4" style={cardSurfaceStyle}>
+      <section className="rounded-[26px] p-5 space-y-4 lg:col-span-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
             03 · Ancoragem Visual · 3 Modelos
@@ -282,6 +282,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
           </p>
         </header>
 
+        <div className="max-w-[330px] mx-auto w-full">
         <WallpaperStoryPlayer
           stories={wallpaperStories}
           activeIndex={storyIdx}
@@ -293,8 +294,10 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
           env={env}
           envDark={envDark}
         />
+        </div>
       </section>
 
+      <div className="space-y-5 lg:col-span-7">
       {/* =====================================================================
           04 · SINAIS NO CICLO (LISTA EDITORIAL LIMPA, ZERO BLOCOS PESADOS)
           ===================================================================== */}
@@ -420,6 +423,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
           </motion.div>
         </AnimatePresence>
       </section>
+      </div>
     </div>
   );
 };

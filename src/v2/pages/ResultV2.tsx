@@ -427,7 +427,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
 
   // GSAP ScrollTrigger — PALCO BORDERLESS DA ENERGIA (PARALLAX + TIPOGRAFIA CINÉTICA + EXPANSÃO DO VÍDEO NO SCROLL!)
   useEffect(() => {
-    if (!previewMode || typeof window === "undefined") return;
+    if (typeof window === "undefined") return;
     const stage = envelopeStageRef.current;
     if (!stage) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -490,7 +490,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     }, envelopeStageRef);
 
     return () => ctx.revert();
-  }, [previewMode, numericHouse]);
+  }, [numericHouse]);
 
   // GSAP ScrollTrigger no Ato 5 (Apple Borderless DNA Narrative — entrada limpa uma vez, sempre 100% nítida!)
   useEffect(() => {
@@ -961,6 +961,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     navigate(`/resultado/${targetHouseNum}?consultationId=${dbRow.id}`);
   };
 
+  const isDesktop = !isMob;
+
   return (
     <div
       ref={rootRef}
@@ -969,10 +971,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         {
           "--v2-house-bg": house.bg1,
           "--v2-house-accent": house.env,
-          background: previewMode
-            ? `linear-gradient(180deg, ${house.bg1} 0%, ${house.bg1} 45%, ${house.bg2} 100%)`
-            : undefined,
-          backgroundColor: previewMode ? house.bg1 : `color-mix(in srgb, ${activeAreaColor} 6%, #030A0F)`
+          background: `linear-gradient(180deg, ${house.bg1} 0%, ${house.bg1} 45%, ${house.bg2} 100%)`,
+          backgroundColor: house.bg1
         } as React.CSSProperties
       }
     >
@@ -982,76 +982,22 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       />
 
       {/* =====================================================================
-          PARTE 1 UNIFICADA (ATO 1 + ATO 2) — MOBILE-FIRST + DESKTOP WEB EM /previa-resultado/:houseId
-          UMA ÚNICA CARTA FÍSICA 3D QUE COMEÇA GRANDE NO HERO E DESCE GIRANDO 180° ATÉ O SLOT!
+          PARTE 1 UNIFICADA (ATO 1 + ATO 2) — MOBILE-FIRST + DESKTOP WEB EDITORIAL
           ===================================================================== */}
       <div
         ref={part1WrapRef}
-        className={`relative w-full overflow-x-clip ${previewMode ? "max-w-[430px] md:max-w-[780px] lg:max-w-[920px] mx-auto pb-4" : ""}`}
-        style={
-          previewMode
-            ? undefined
-            : { background: `linear-gradient(180deg, ${house.bg1} 0%, ${house.bg1} 45%, ${house.bg2} 100%)` }
-        }
+        className="relative w-full overflow-x-clip max-w-[430px] md:max-w-[780px] lg:max-w-[1180px] mx-auto pb-4"
       >
-        {/* CARTA 2D VIAJANTE (USADA APENAS FORA DO MODO PRÉVIA MOBILE-FIRST COM CRACHÁ 3D!) */}
-        {!previewMode && (
-          <div
-            className="pointer-events-none absolute inset-0 z-30"
-            style={{ perspective: "1400px" }}
-          >
-            <div
-              ref={travelingCardRef}
-              onClick={() => setCardFlipped((f) => !f)}
-              title={`Carta da Casa ${house.code} · Toque para girar Frente ↔ Verso`}
-              className="pointer-events-auto absolute top-0 left-0 cursor-pointer will-change-transform"
-              style={{ transformStyle: "preserve-3d", aspectRatio: "260 / 408" }}
-            >
-              <motion.div
-                animate={{ rotateY: cardFlipped ? 180 : 0 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformStyle: "preserve-3d", position: "relative", width: "100%", height: "100%" }}
-              >
-                {/* FRENTE DA CARTA */}
-                <img
-                  src={envUrl}
-                  alt={`Carta Oficial Casa ${house.code} — ${house.title}`}
-                  className="w-full h-full object-contain block select-none"
-                  style={{
-                    backfaceVisibility: "hidden",
-                    WebkitBackfaceVisibility: "hidden",
-                    filter: `drop-shadow(0 24px 36px ${house.envDark}58)`
-                  }}
-                  draggable={false}
-                />
-                {/* VERSO DA CARTA (RAIO-X DA CASA) */}
-                <img
-                  src={envBackUrl}
-                  alt={`Verso Raio-X da Carta Casa ${house.code}`}
-                  className="w-full h-full object-contain block select-none absolute inset-0"
-                  style={{
-                    backfaceVisibility: "hidden",
-                    WebkitBackfaceVisibility: "hidden",
-                    transform: "rotateY(180deg)",
-                    filter: `drop-shadow(0 24px 36px ${house.envDark}58)`
-                  }}
-                  draggable={false}
-                />
-              </motion.div>
-            </div>
-          </div>
-        )}
-
-        {/* ATO 1 · CARTÃO DE DESTINO + CRACHÁ 3D PENDURADO DESDE O TOPO DA TELA! */}
-        <header className={previewMode ? "relative z-20 w-full pt-[68px] md:pt-24 pb-5 px-5 md:px-8" : "relative w-full pt-24 md:pt-28 pb-20 md:pb-24 px-4 sm:px-6 md:px-10"}>
-          {/* O CRACHÁ 3D HOLOGRÁFICO CAINDO DESDE O TOPO (ATRAVESSA A FOTO E PARA ACIMA DO NOME GIGANTE!) */}
-          {previewMode && (
+        {/* ATO 1 · CARTÃO DE DESTINO + CRACHÁ 3D (MOBILE HANGING TOP-RIGHT | DESKTOP PEDESTAL DEDICADO) */}
+        <header className="relative z-20 w-full pt-[68px] lg:pt-24 pb-5 px-5 lg:px-8">
+          {/* CRACHÁ 3D FLUTUANTE NO TOPO (APENAS MOBILE / TABLET COMPACTO) */}
+          {!isDesktop && (
             <div
               className="absolute left-0 right-0 z-30"
               style={{ top: 0, height: 378 }}
             >
               <Lanyard3D
-                key={`hero-lanyard-${house.id}-${activeCityObj.city}`}
+                key={`hero-lanyard-mob-${house.id}-${activeCityObj.city}`}
                 frontImage={lanyardFrontUrl}
                 backImage={lanyardBackUrl}
                 cardColor={house.env}
@@ -1071,153 +1017,126 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
             </div>
           )}
 
-          <div className={previewMode ? "relative w-full" : "relative max-w-[1160px] mx-auto"}>
+          <div className="relative w-full">
             <motion.div
               key={`${numericHouse}-${activeCityObj.city}`}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className={`relative ${previewMode ? "rounded-[28px]" : "rounded-[32px] md:rounded-[38px]"} bg-[#FFFDF9] overflow-hidden flex flex-col`}
+              className="relative rounded-[28px] lg:rounded-[34px] bg-[#FFFDF9] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
               style={{
                 boxShadow: "0 24px 56px -28px rgba(11, 26, 51, 0.22)",
                 border: "1px solid rgba(255, 255, 255, 0.92)"
               }}
             >
-              {/* FOTO PANORÂMICA / ENERGIA EM VÍDEO ARREDONDADA EM CIMA */}
-              <div className={previewMode ? "p-3.5 pb-3" : "p-3.5 sm:p-5 md:p-6 pb-4"}>
-                <div
-                  className={`relative w-full overflow-hidden bg-[#0A1322] transition-shadow duration-700 ${
-                    previewMode ? "h-[180px] md:h-[290px] rounded-[18px] md:rounded-[24px]" : "h-[250px] sm:h-[360px] md:h-[455px] rounded-[24px] md:rounded-[28px]"
-                  }`}
-                  style={
-                    playingHouseFilm
-                      ? { boxShadow: `0 0 0 2px ${house.env}55, 0 18px 36px -12px ${house.env}88` }
-                      : undefined
-                  }
-                >
-                  <AnimatePresence mode="wait">
-                    {playingHouseFilm ? (
-                      <motion.video
-                        key={`vid-${house.id}`}
-                        initial={{ opacity: 0, scale: 1.05 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                        src={house.video}
-                        poster={house.poster}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        className="w-full h-full object-cover block"
-                      />
-                    ) : previewMode && heroCityVideoUrl ? (
-                      <motion.video
-                        key={`city-vid-${heroCityVideoUrl}`}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5 }}
-                        src={heroCityVideoUrl}
-                        poster={heroPhotoUrl}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        className="w-full h-full object-cover block"
-                      />
-                    ) : (
-                      <motion.img
-                        key={`img-${heroPhotoUrl}`}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.45 }}
-                        src={heroPhotoUrl}
-                        alt={activeCityObj.city}
-                        className="w-full h-full object-cover block"
-                      />
+              {/* COLUNA ESQUERDA (DESKTOP 7/12 · MOBILE FULL): FOTO/VÍDEO + CIDADE MONUMENTAL */}
+              <div className="lg:col-span-7 flex flex-col">
+                <div className="p-3.5 lg:p-5 pb-3">
+                  <div
+                    className="relative w-full overflow-hidden bg-[#0A1322] transition-shadow duration-700 h-[180px] sm:h-[220px] lg:h-[310px] rounded-[18px] lg:rounded-[24px]"
+                    style={
+                      playingHouseFilm
+                        ? { boxShadow: `0 0 0 2px ${house.env}55, 0 18px 36px -12px ${house.env}88` }
+                        : undefined
+                    }
+                  >
+                    <AnimatePresence mode="wait">
+                      {playingHouseFilm ? (
+                        <motion.video
+                          key={`vid-${house.id}`}
+                          initial={{ opacity: 0, scale: 1.05 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                          src={house.video}
+                          poster={house.poster}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="w-full h-full object-cover block"
+                        />
+                      ) : heroCityVideoUrl ? (
+                        <motion.video
+                          key={`city-vid-${heroCityVideoUrl}`}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.5 }}
+                          src={heroCityVideoUrl}
+                          poster={heroPhotoUrl}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="w-full h-full object-cover block"
+                        />
+                      ) : (
+                        <motion.img
+                          key={`img-${heroPhotoUrl}`}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.45 }}
+                          src={heroPhotoUrl}
+                          alt={activeCityObj.city}
+                          className="w-full h-full object-cover block"
+                        />
+                      )}
+                    </AnimatePresence>
+
+                    {playingHouseFilm && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="pointer-events-none absolute inset-x-0 bottom-0 pt-8 pb-2.5 px-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent"
+                      >
+                        <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/95">
+                          <span className="inline-flex items-end gap-[2px] h-2.5">
+                            <span className="w-[2px] h-2 rounded-full animate-pulse" style={{ backgroundColor: house.ticket }} />
+                            <span className="w-[2px] h-2.5 rounded-full animate-pulse [animation-delay:150ms]" style={{ backgroundColor: house.ticket }} />
+                            <span className="w-[2px] h-1.5 rounded-full animate-pulse [animation-delay:300ms]" style={{ backgroundColor: house.ticket }} />
+                          </span>
+                          <span>Clima da Casa {house.code} · {activeCityObj.city}</span>
+                        </div>
+                      </motion.div>
                     )}
-                  </AnimatePresence>
 
-                  {/* Vinheta + legenda viva quando o vídeo da Energia estiver ativo no card */}
-                  {playingHouseFilm && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="pointer-events-none absolute inset-x-0 bottom-0 pt-8 pb-2.5 px-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent"
-                    >
-                      <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/95">
-                        <span className="inline-flex items-end gap-[2px] h-2.5">
-                          <span className="w-[2px] h-2 rounded-full animate-pulse" style={{ backgroundColor: house.ticket }} />
-                          <span className="w-[2px] h-2.5 rounded-full animate-pulse [animation-delay:150ms]" style={{ backgroundColor: house.ticket }} />
-                          <span className="w-[2px] h-1.5 rounded-full animate-pulse [animation-delay:300ms]" style={{ backgroundColor: house.ticket }} />
-                        </span>
-                        <span>Clima da Casa {house.code} · {activeCityObj.city}</span>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {previewMode ? (
-                    /* Pilha limpa à esquerda (Casa + País!) — lado direito 100% livre para a fita do Crachá! */
-                    <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5">
+                    <div className="absolute top-2.5 left-2.5 lg:top-4 lg:left-4 flex flex-col lg:flex-row items-start lg:items-center gap-1.5 lg:gap-2">
                       <span
-                        className="inline-flex items-center px-2.5 py-1 rounded-full text-[8.5px] font-extrabold uppercase tracking-[0.12em] shadow-sm whitespace-nowrap"
+                        className="inline-flex items-center px-2.5 lg:px-3.5 py-1 rounded-full text-[8.5px] lg:text-[10px] font-extrabold uppercase tracking-[0.12em] shadow-sm whitespace-nowrap"
                         style={{ backgroundColor: house.env, color: "#FFFDF9" }}
                       >
                         Casa {house.code} · {house.cover}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 h-6 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[8.5px] font-bold uppercase tracking-[0.11em] text-white whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 px-2.5 lg:px-3 h-6 lg:h-7 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[8.5px] lg:text-[10px] font-bold uppercase tracking-[0.11em] text-white whitespace-nowrap">
                         <MapPin className="w-3 h-3 shrink-0" style={{ color: house.ticket }} />
                         <span>{activeCityObj.country || houseResultRich.country || activeCityObj.city}</span>
                       </span>
                     </div>
-                  ) : (
-                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                      <span
-                        className="inline-flex items-center px-3 sm:px-4 py-1.5 rounded-full text-[9.5px] sm:text-[10.5px] font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.18em] shadow-sm whitespace-nowrap"
-                        style={{ backgroundColor: house.env, color: "#FFFDF9" }}
-                      >
-                        Casa {house.code} · {house.cover}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 h-7 sm:h-8 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-white whitespace-nowrap">
-                        <MapPin className="w-3 h-3 shrink-0" style={{ color: house.ticket }} />
-                        <span>{activeCityObj.country || houseResultRich.country || activeCityObj.city}</span>
-                      </span>
-                    </div>
-                  )}
+                  </div>
                 </div>
-              </div>
 
-              {/* PICOTE + CONVITE À ESQUERDA DO CRACHÁ + CIDADE GIGANTE EM LARGURA TOTAL EMBAIXO! */}
-              <div
-                className={
-                  previewMode
-                    ? "relative border-t border-dashed border-[#0B1A33]/18 px-5 pt-3.5 pb-5"
-                    : "border-t border-dashed border-[#0B1A33]/14 px-6 sm:px-10 md:px-12 py-6 sm:py-8 md:pr-[340px] lg:pr-[380px]"
-                }
-              >
-                {previewMode ? (
-                  <>
-                    {/* Frase-convite limpa à esquerda do Crachá (sem legenda tutorial!) */}
-                    <div className="pr-[138px] min-h-[70px] flex items-center relative z-0 pointer-events-none select-none mb-2">
+                {/* PICOTE + CONVITE + CIDADE MONUMENTAL */}
+                <div className="relative border-t border-dashed border-[#0B1A33]/18 px-5 lg:px-8 pt-3.5 lg:pt-5 pb-5 lg:pb-7 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="pr-[138px] lg:pr-0 min-h-[70px] lg:min-h-0 flex items-center relative z-0 pointer-events-none select-none mb-2 lg:mb-1.5">
                       <div
-                        className="text-[14.5px] font-normal leading-[1.35] tracking-[-0.01em]"
+                        className="text-[14.5px] lg:text-[12.5px] lg:uppercase lg:tracking-[0.16em] lg:font-extrabold font-normal leading-[1.35]"
                         style={{ color: house.envDark }}
                       >
-                        <span style={{ color: house.env }}>✦</span> {firstName}, o seu próximo
-                        <br />
+                        <span style={{ color: house.env }}>✦</span> {firstName}, o seu próximo{" "}
+                        <br className="lg:hidden" />
                         aniversário pode ser em...
                       </div>
                     </div>
 
-                    {/* NOME DA CIDADE MONUMENTAL EM LARGURA TOTAL (CAPA DE REVISTA!) */}
                     <h1
-                      className="relative z-20 v2-serif text-center tracking-[-0.025em] leading-[0.95] mb-3.5"
+                      className="relative z-20 v2-serif text-center lg:text-left tracking-[-0.025em] leading-[0.95] mb-3.5 lg:mb-3"
                       style={{
                         fontFamily: "'Marcellus', Georgia, serif",
                         fontWeight: 400,
-                        fontSize: "clamp(46px, 16vw, 66px)"
+                        fontSize: isDesktop ? "clamp(48px, 4.6vw, 68px)" : "clamp(46px, 16vw, 66px)"
                       }}
                     >
                       <GradientText
@@ -1228,151 +1147,127 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                         {activeCityObj.city}
                       </GradientText>
                     </h1>
-                  </>
-                ) : (
-                  <>
-                    <div
-                      className="text-[11px] font-extrabold uppercase tracking-[0.2em] mb-2"
-                      style={{ color: house.env }}
+
+                    <p
+                      className="relative z-20 text-[13.5px] lg:text-[15.5px] leading-[1.52] text-center lg:text-left mb-4 lg:mb-5 lg:max-w-[54ch]"
+                      style={{ color: `${house.envDark}CC` }}
                     >
-                      ✦ {firstName}, o seu próximo aniversário pode ser em...
-                    </div>
+                      O destino exato para{" "}
+                      <strong className="font-semibold" style={{ color: house.envDark }}>
+                        {HOUSE_CINEMATIC_TEXTS[numericHouse]}
+                      </strong>
+                    </p>
+                  </div>
 
-                    <h1
-                      className="v2-serif text-[48px] sm:text-[66px] md:text-[78px] tracking-[-0.02em] leading-[0.94] mb-4"
-                      style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
-                    >
-                      <GradientText
-                        colors={[house.envDark, house.env, house.ticket]}
-                        variant="flow"
-                        animationSpeed={9}
-                      >
-                        {activeCityObj.city}
-                      </GradientText>
-                    </h1>
-                  </>
-                )}
-
-                <p
-                  className={
-                    previewMode
-                      ? "relative z-20 text-[13.5px] leading-[1.52] text-center mb-4"
-                      : "text-base sm:text-[17px] leading-[1.56] max-w-xl mb-6"
-                  }
-                  style={{ color: previewMode ? `${house.envDark}CC` : "#324158" }}
-                >
-                  O destino exato para{" "}
-                  <strong className="font-semibold" style={{ color: house.envDark }}>
-                    {HOUSE_CINEMATIC_TEXTS[numericHouse]}
-                  </strong>
-                </p>
-
-                <div className={`relative z-20 flex items-center gap-2.5 ${previewMode ? "w-full" : "flex-wrap gap-3"}`}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      isUnlocked
-                        ? envelopeStageRef.current?.scrollIntoView({ behavior: "smooth" })
-                        : handleHouseTileClick(numericHouse)
-                    }
-                    className={`v2-specular-btn whitespace-nowrap ${previewMode ? "w-full justify-center" : ""}`}
-                    style={{ height: previewMode ? 50 : 46, padding: "0 22px", fontSize: previewMode ? 13.5 : 13 }}
-                  >
-                    {previewMode
-                      ? isUnlocked
-                        ? `Sentir a Energia da Casa ${house.code} ↓`
-                        : `Liberar Casa ${house.code} →`
-                      : isUnlocked
-                        ? "Ver meu Dossiê ↓"
-                        : `Liberar Casa ${house.code} →`}
-                  </button>
-                  {!previewMode && (
+                  <div className="relative z-20 flex flex-wrap items-center gap-2.5 lg:gap-3 w-full">
                     <button
                       type="button"
-                      onClick={() => setPlayingHouseFilm((v) => !v)}
-                      className="h-[46px] px-5 rounded-full border border-[#0B1A33]/16 bg-white text-[#0B1A33] text-[13px] font-bold hover:bg-[#0B1A33]/[0.03] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                      onClick={() =>
+                        isUnlocked
+                          ? envelopeStageRef.current?.scrollIntoView({ behavior: "smooth" })
+                          : handleHouseTileClick(numericHouse)
+                      }
+                      className="v2-specular-btn whitespace-nowrap w-full lg:w-auto justify-center"
+                      style={{ height: 50, padding: "0 24px", fontSize: 13.5 }}
                     >
-                      {playingHouseFilm ? "← Foto" : `▶ Ver Clima da Casa ${house.code}`}
+                      {isUnlocked
+                        ? `Sentir a Energia da Casa ${house.code} ↓`
+                        : `Liberar Casa ${house.code} →`}
                     </button>
-                  )}
+                    {isDesktop && (
+                      <button
+                        type="button"
+                        onClick={() => setPlayingHouseFilm((v) => !v)}
+                        className="h-[50px] px-5 rounded-full border border-[#0B1A33]/16 bg-white text-[#0B1A33] text-[13px] font-bold hover:bg-[#0B1A33]/[0.03] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                      >
+                        {playingHouseFilm ? "← Ver Foto" : `▶ Clima da Casa ${house.code}`}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </motion.div>
 
-            {!previewMode && (
-              <div
-                ref={heroAnchorRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute right-4 sm:right-8 lg:right-12 -bottom-14 md:-bottom-16 w-[110px] sm:w-[190px] md:w-[272px] lg:w-[298px]"
-                style={{ aspectRatio: "260 / 408" }}
-              />
-            )}
+              {/* COLUNA DIREITA (DESKTOP ONLY): PEDESTAL OFICIAL DO CRACHÁ 3D VIP */}
+              {isDesktop && (
+                <div
+                  className="lg:col-span-5 flex flex-col justify-between p-6 relative overflow-hidden"
+                  style={{
+                    background: `radial-gradient(circle at 50% 35%, ${house.env}55 0%, #070C18 72%)`,
+                    borderLeft: "1px dashed rgba(11,26,51,0.14)"
+                  }}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F5D993]">
+                    <span>✦ Passaporte 3D · Interativo</span>
+                    <span className="font-mono text-white/65">{solarHash}</span>
+                  </div>
+
+                  <div className="relative h-[430px] w-full">
+                    <Lanyard3D
+                      key={`hero-lanyard-desk-${house.id}-${activeCityObj.city}`}
+                      frontImage={lanyardFrontUrl}
+                      backImage={lanyardBackUrl}
+                      cardColor={house.env}
+                      strapColor={house.envDark}
+                      metal="gold"
+                      finish="holographic"
+                      anchor="center"
+                      cornerRadius={0.28}
+                      size={0.54}
+                      strapLength={0.34}
+                      strapWidth={0.56}
+                      damping={0.74}
+                      breeze={0.42}
+                      interactive
+                      intro={false}
+                    />
+                  </div>
+
+                  <div className="pt-3 border-t border-white/12 flex items-center justify-between text-[11px] text-white/75">
+                    <span>Sol em <strong className="text-white">{sunSign}</strong> · Asc. <strong className="text-white">{ascendant}</strong></span>
+                    <span className="text-[#F5D993] font-bold">Arraste ou clique ↔</span>
+                  </div>
+                </div>
+              )}
+            </motion.div>
           </div>
         </header>
 
-        {/* ATO 2 · PALCO BORDERLESS DA ENERGIA (MAGIA APPLE DE SCROLL — ZERO CAIXINHAS, ZERO POPUP INÚTIL!) */}
+        {/* ATO 2 · PALCO BORDERLESS DA ENERGIA (DESKTOP 2 COLUNAS | MOBILE VERTICAL) */}
         <section
           ref={envelopeStageRef}
-          className={previewMode ? "relative z-10 w-full pt-10 pb-2 px-5" : "relative w-full py-16 md:py-24 px-5 md:px-10"}
+          className="relative z-10 w-full pt-10 lg:pt-16 pb-2 px-5 lg:px-8"
           style={{ color: "#0B1A33" }}
         >
-          {/* Número gigante vazado ao fundo apenas no modo não-prévia (no previewMode ele vai atrás do VÍDEO!) */}
-          {!previewMode && (
-            <div
-              ref={energyHollowRef}
-              aria-hidden="true"
-              className="pointer-events-none select-none absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 will-change-transform"
-              style={{
-                fontFamily: "'DM Sans', sans-serif",
-                fontWeight: 900,
-                letterSpacing: "-0.04em",
-                fontSize: "clamp(240px, 34vw, 420px)",
-                lineHeight: 0.9,
-                color: "transparent",
-                WebkitTextStroke: "2px rgba(255, 255, 255, 0.56)"
-              }}
-            >
-              {house.code}
-            </div>
-          )}
-
           {loadingDb && (
             <p className="relative z-20 text-center py-4 text-[#0B1A33]/70 text-sm">Reabrindo sua consulta salva...</p>
           )}
 
-          <div
-            className={
-              previewMode
-                ? "relative z-10 w-full flex flex-col items-center gap-7"
-                : "relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-            }
-          >
-            {previewMode && (
-              <div className="w-full flex flex-col items-center text-center">
-                {/* 1. TIPOGRAFIA CINÉTICA BORDERLESS LIMPA (ZERO TEXTO EM CIMA DE NÚMERO!) */}
-                <div className="mb-14 px-1 relative z-20">
+          <div className="relative z-10 w-full flex flex-col items-center gap-7 lg:gap-16">
+            <div className="w-full flex flex-col items-center text-center lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:text-left">
+                {/* 1. TIPOGRAFIA CINÉTICA BORDERLESS LIMPA (ESQUERDA NO DESKTOP · TOPO NO MOBILE) */}
+                <div className="mb-14 lg:mb-0 px-1 relative z-20 lg:col-span-5 flex flex-col items-center lg:items-start">
                   <div
-                    className="ps-energy-line text-[10px] font-extrabold uppercase tracking-[0.22em] mb-3"
+                    className="ps-energy-line text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.22em] mb-3"
                     style={{ color: house.env }}
                   >
                     ✦ 01 · A frequência da Casa {house.code}
                   </div>
 
                   <h2
-                    className="v2-serif text-[34px] leading-[1.06] tracking-[-0.025em]"
+                    className="v2-serif text-[34px] lg:text-[42px] leading-[1.06] tracking-[-0.025em]"
                     style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
                   >
                     <span className="ps-energy-line block" style={{ color: "#0B1A33" }}>
                       Você não muda de cidade.
                     </span>
                   </h2>
-                  <div className="ps-energy-line w-full max-w-[340px] mx-auto -mt-1">
+                  <div className="ps-energy-line w-full max-w-[340px] lg:max-w-[380px] mx-auto lg:mx-0 -mt-1">
                     <WarpText
                       text={"Você muda de\nfrequência."}
                       color={house.env}
                       fontFamily="'Marcellus', Georgia, serif"
                       fontWeight={400}
-                      fontSize="34px"
+                      fontSize={isDesktop ? "42px" : "34px"}
                       letterSpacing="-0.025em"
                       lineHeight={1.06}
                       warpStrength={0.07}
@@ -1387,23 +1282,31 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                       ripple
                       clickRipple
                       intro
-                      style={{ height: "94px" }}
+                      style={{ height: isDesktop ? "108px" : "94px" }}
                     />
                   </div>
+                  <p
+                    className="hidden lg:block mt-4 text-[15px] leading-[1.68] max-w-[44ch]"
+                    style={{ color: "#1E3250" }}
+                  >
+                    Ao passar a virada do seu aniversário sob o meridiano de{" "}
+                    <strong className="font-semibold text-[#0B1A33]">{activeCityObj.city}</strong>, a{" "}
+                    <strong className="font-semibold" style={{ color: house.envDark }}>Casa {house.code}</strong>{" "}
+                    passa a reger suas oportunidades, decisões e encontros ao longo de todo o novo ciclo solar.
+                  </p>
                 </div>
 
-                {/* 2. CINEMA DA ENERGIA BORDERLESS + NÚMERO GIGANTE 11 EM DESTAQUE ATRÁS DO VÍDEO! */}
-                <div className="relative w-full flex flex-col items-center">
-                  {/* Número gigante vazado em destaque ATRÁS DO VÍDEO (ZERO conflito com o título!) */}
+                {/* 2. CINEMA DA ENERGIA BORDERLESS (4:5 VERTICAL NO MOBILE | WIDESCREEN 16:10 PROPORCIONAL NO DESKTOP) */}
+                <div className="relative w-full lg:col-span-7 flex flex-col items-center lg:items-end">
+                  {/* Número gigante vazado em destaque ATRÁS DO VÍDEO */}
                   <div
                     ref={energyHollowRef}
                     aria-hidden="true"
-                    className="pointer-events-none select-none absolute -top-[52px] left-1/2 -translate-x-1/2 z-0 will-change-transform"
+                    className="pointer-events-none select-none absolute -top-[52px] lg:-top-[68px] left-1/2 lg:left-auto lg:right-8 -translate-x-1/2 lg:translate-x-0 z-0 will-change-transform text-[256px] lg:text-[210px]"
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
                       fontWeight: 900,
                       letterSpacing: "-0.06em",
-                      fontSize: "256px",
                       lineHeight: 0.85,
                       color: "rgba(255, 255, 255, 0.14)",
                       WebkitTextStroke: "2.2px rgba(255, 255, 255, 0.65)"
@@ -1414,7 +1317,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
 
                   <div
                     ref={energyReelRef}
-                    className="relative z-10 w-full aspect-[4/5] overflow-hidden bg-[#060D1A] will-change-transform"
+                    className="relative z-10 w-full lg:max-w-[580px] aspect-[4/5] lg:aspect-[16/10] overflow-hidden bg-[#060D1A] will-change-transform"
                     style={{
                       borderRadius: 26,
                       boxShadow: `0 32px 68px -22px ${house.envDark}B8, 0 0 0 1px rgba(255,255,255,0.48)`
@@ -1441,7 +1344,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                       style={{ background: "linear-gradient(0deg, rgba(6,13,26,0.58) 0%, transparent 100%)" }}
                     />
 
-                    <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
+                    <div className="absolute top-3.5 left-3.5 lg:top-4 lg:left-4 flex items-center gap-2">
                       <span
                         className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-white backdrop-blur-md"
                         style={{ backgroundColor: `${house.env}D9`, border: "1px solid rgba(255,255,255,0.22)" }}
@@ -1455,359 +1358,157 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                       </span>
                     </div>
 
-                    {/* Legenda cinematográfica curta na base do vídeo (sem popup redundante!) */}
+                    {/* Legenda cinematográfica curta na base do vídeo */}
                     <div className="absolute bottom-4 left-4 right-4 text-left">
-                      <p className="text-[12.5px] leading-[1.45] font-medium" style={{ color: "rgba(255,255,255,0.92)" }}>
+                      <p className="text-[12.5px] lg:text-[13.5px] leading-[1.45] font-medium" style={{ color: "rgba(255,255,255,0.92)" }}>
                         A atmosfera que a Revolução Solar acende em <strong className="text-white">{activeCityObj.city}</strong> nos seus próximos 365 dias.
                       </p>
                     </div>
                   </div>
                 </div>
+            </div>
 
-                {/* =====================================================================
-                    CAPÍTULO 02 · PRISMA 3D SOLAR (OURO 24K BRILHANTE + AUTO-GIRO)
-                    ===================================================================== */}
-                <div id="solar-prism-stage" className="w-full flex flex-col items-center text-center mt-14 pt-6 border-t border-[#0B1A33]/10">
+            {/* =====================================================================
+                CAPÍTULO 02 · ARCO SOLAR 8 ÁREAS (MOBILE VERTICAL | DESKTOP 2 COLUNAS)
+                ===================================================================== */}
+            <div id="solar-prism-stage" className="w-full flex flex-col items-center lg:items-stretch text-center lg:text-left mt-7 lg:mt-6 pt-6 lg:pt-12 border-t border-[#0B1A33]/10">
+              <div className="w-full flex flex-col items-center lg:flex-row lg:items-end lg:justify-between lg:gap-8 mb-1 lg:mb-6 px-1">
+                <div>
                   <div
-                    className="text-[10px] font-extrabold uppercase tracking-[0.22em] mb-2.5"
+                    className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.22em] mb-2"
                     style={{ color: house.env }}
                   >
                     ✦ 02 · Foco do Ciclo · 8 Áreas da Vida
                   </div>
 
                   <h2
-                    className="v2-serif text-[31px] leading-[1.07] tracking-[-0.024em] mb-1 px-1"
+                    className="v2-serif text-[31px] lg:text-[38px] leading-[1.07] tracking-[-0.024em]"
                     style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
                   >
-                    <span className="block" style={{ color: "#0B1A33" }}>
-                      Onde a Casa {house.code}
+                    <span className="block lg:inline" style={{ color: "#0B1A33" }}>
+                      Onde a Casa {house.code}{" "}
                     </span>
-                    <span className="block" style={{ color: house.env }}>
+                    <span className="block lg:inline" style={{ color: house.env }}>
                       brilha mais forte.
                     </span>
                   </h2>
-
-                  <div className="w-[calc(100%+2.5rem)] -mx-5 mt-3">
-                    <SolarFocusArc
-                      items={prismItems}
-                      selectedId={selectedAreaId}
-                      onSelect={setSelectedAreaId}
-                      accent={house.env}
-                      accentDark={house.envDark}
-                      ticket={house.ticket}
-                      houseCode={house.code}
-                      city={activeCityObj.city}
-                      cityPhotoUrl={heroPhotoUrl}
-                    />
-                  </div>
-
-                  {/* LEITURA BORDERLESS COM SINAL DE ENERGIA WI-FI (ZERO CAIXINHA FEIA!) */}
-                  <div className="w-full mt-6 px-1">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={`prism-stage-${selectedAreaMeta.id}`}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-full text-left"
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-2.5">
-                          <div className="flex items-center gap-2">
-                            {/* Medidor estilo Sinal de Wi-Fi / Frequência */}
-                            <div
-                              className="inline-flex items-end gap-[3px] h-4 px-2 py-1 rounded-full"
-                              style={{ backgroundColor: "rgba(255,253,249,0.75)" }}
-                              aria-hidden="true"
-                            >
-                              {[1, 2, 3, 4, 5].map((lvl) => {
-                                const threshold = 58 + lvl * 8;
-                                const lit = selectedScore >= threshold;
-                                const isTop = selectedAreaMeta.id === topFocusArea?.id;
-                                return (
-                                  <span
-                                    key={lvl}
-                                    className="w-[3px] rounded-full transition-colors duration-300"
-                                    style={{
-                                      height: `${35 + lvl * 13}%`,
-                                      backgroundColor: lit
-                                        ? isTop
-                                          ? "#C98C1A"
-                                          : house.env
-                                        : "rgba(11,26,51,0.18)"
-                                    }}
-                                  />
-                                );
-                              })}
-                            </div>
-
-                            {selectedAreaMeta.id === topFocusArea?.id && (
-                              <span
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.15em]"
-                                style={{
-                                  background: "linear-gradient(135deg, #FFF3CC 0%, #F2CA68 100%)",
-                                  color: "#4A3104"
-                                }}
-                              >
-                                ★ Área mais forte
-                              </span>
-                            )}
-                          </div>
-
-                          <span className="text-[10px] font-mono uppercase tracking-[0.16em]" style={{ color: "rgba(11,26,51,0.52)" }}>
-                            {activeCityObj.city}
-                          </span>
-                        </div>
-
-                        <h3
-                          className="v2-serif text-[30px] leading-[1.08] tracking-[-0.02em] mb-2"
-                          style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400, color: "#0B1A33" }}
-                        >
-                          {selectedAreaMeta.label}
-                        </h3>
-
-                        <p
-                          className="text-[15px] leading-[1.64] font-normal"
-                          style={{ color: "#1E3250" }}
-                        >
-                          {dynamicHeadline}
-                        </p>
-
-                        <div
-                          aria-hidden="true"
-                          className="mt-5 h-px w-full"
-                          style={{ background: `linear-gradient(90deg, ${house.env}35, transparent)` }}
-                        />
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
                 </div>
+
+                <p className="hidden lg:block text-[14px] text-[#0B1A33]/72 max-w-[40ch] text-right leading-[1.55]">
+                  Navegue pelas 8 cartas para calibrar o dossiê de <strong className="text-[#0B1A33]">{activeCityObj.city}</strong> de acordo com a sua intenção principal.
+                </p>
               </div>
-            )}
 
-            {!previewMode && (
-              /* SLOT FÍSICO (ÂNCORA 2) QUE RECEBE A ÚNICA CARTA VINDA DO HERO NO MODO NÃO-PRÉVIA */
-              <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                <div
-                  className="relative p-5 sm:p-6 rounded-[34px] flex flex-col items-center justify-center"
-                  style={{
-                    background: "rgba(255,255,255,0.28)",
-                    border: `1.5px dashed ${house.env}55`,
-                    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45)"
-                  }}
-                >
-                  <span
-                    className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-[0.2em] whitespace-nowrap shadow-sm"
-                    style={{ backgroundColor: house.env, color: "#FFFDF9" }}
-                  >
-                    Casa {house.code} · {house.cover}
-                  </span>
-
-                  <div
-                    ref={slotAnchorRef}
-                    className="w-[220px] sm:w-[252px] md:w-[272px] rounded-2xl flex items-center justify-center"
-                    style={{ aspectRatio: "260 / 408" }}
+              <div className="w-full grid grid-cols-1 lg:grid-cols-12 lg:items-center lg:gap-10">
+                <div className="w-[calc(100%+2.5rem)] -mx-5 lg:w-full lg:mx-0 mt-3 lg:mt-0 lg:col-span-7">
+                  <SolarFocusArc
+                    items={prismItems}
+                    selectedId={selectedAreaId}
+                    onSelect={setSelectedAreaId}
+                    accent={house.env}
+                    accentDark={house.envDark}
+                    ticket={house.ticket}
+                    houseCode={house.code}
+                    city={activeCityObj.city}
+                    cityPhotoUrl={heroPhotoUrl}
                   />
-
-                  <button
-                    type="button"
-                    onClick={() => setCardFlipped((f) => !f)}
-                    className="mt-4 px-4 py-2 rounded-full bg-white/80 border border-[#0B1A33]/12 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#0B1A33] active:scale-[0.98] hover:bg-white transition-all cursor-pointer relative z-40"
-                  >
-                    ↻ Girar Carta (Frente ↔ Verso)
-                  </button>
                 </div>
-              </div>
-            )}
 
-            {/* RESULTADO PERSONALIZADO + BOARDING PASS NA COR DA CARTA (FORA DO MODO PRÉVIA ATÉ APROVAR ETAPA 2!) */}
-            {!previewMode && (
-            <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
-              <div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-[10px] uppercase font-extrabold tracking-[0.18em] mb-4"
-                style={{
-                  backgroundColor: "rgba(255,255,255,0.62)",
-                  border: `1px solid ${house.env}33`,
-                  color: house.env
-                }}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Seu Resultado Personalizado · Casa {house.code}</span>
-              </div>
-
-              <h2
-                className={`v2-serif tracking-[-0.02em] leading-[1.08] mb-3.5 ${
-                  previewMode ? "text-[34px]" : "text-4xl sm:text-5xl md:text-[56px] mb-4"
-                }`}
-                style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400, color: "#0B1A33" }}
-              >
-                O foco é{" "}
-                <span style={{ color: house.env }}>{selectedAreaMeta.label}.</span>
-              </h2>
-
-              <p
-                className={
-                  previewMode
-                    ? "text-[15.5px] mb-7 leading-relaxed font-normal px-1"
-                    : "text-base md:text-lg max-w-2xl mb-8 leading-relaxed font-normal"
-                }
-                style={{ color: "#1D314F" }}
-              >
-                {dynamicHeadline}
-              </p>
-
-              {/* BOARDING PASS SOLAR — PUXADO DIRETAMENTE DE DENTRO DA CARTA DA CASA! */}
-              <div className="w-full text-left">
-                <div
-                  className="rounded-[26px] overflow-hidden transition-all duration-500"
-                  style={{
-                    background: `linear-gradient(145deg, ${house.env} 0%, ${house.envDark} 100%)`,
-                    border: "1px solid rgba(255,255,255,0.22)",
-                    boxShadow: `0 24px 54px -20px ${house.envDark}88`
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setIsBoardingPassOpen((v) => !v)}
-                    className={`w-full flex items-center justify-between gap-2 cursor-pointer ${
-                      previewMode ? "px-4 py-4" : "px-6 md:px-7 py-4 flex-wrap gap-3"
-                    }`}
-                    style={{ borderBottom: "1px solid rgba(255,255,255,0.14)" }}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Plane className="w-4 h-4 shrink-0" style={{ color: house.ticket }} />
-                      <span className="font-ps-display font-bold uppercase tracking-[0.16em] text-[11px] text-white truncate">
-                        Boarding Pass Solar
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {!previewMode && (
-                        <span className="hidden sm:inline-flex items-center gap-2 text-xs font-mono tracking-widest" style={{ color: house.bg1 }}>
-                          <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: house.ticket }} />
-                          <DecryptedText text={`${solarHash} • ATIVO`} animateOn="view" effect="flip" speed={35} sequential />
-                        </span>
-                      )}
-                      <span
-                        className="text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full"
-                        style={{ backgroundColor: "rgba(255,255,255,0.14)", color: "#FFFDF9" }}
-                      >
-                        {isBoardingPassOpen ? "Recolher" : "Passaporte"}
-                      </span>
-                      <ChevronDown className={`w-4 h-4 text-white transition-transform duration-300 ${isBoardingPassOpen ? "rotate-180" : ""}`} />
-                    </div>
-                  </button>
-
-                  {/* Resumo fechado */}
-                  {!isBoardingPassOpen && (
-                    <div
-                      onClick={() => setIsBoardingPassOpen(true)}
-                      className={`flex flex-wrap items-center justify-between gap-2.5 text-sm cursor-pointer hover:bg-white/[0.04] transition-colors ${
-                        previewMode ? "px-4 py-4" : "px-6 md:px-7 py-4 gap-3"
-                      }`}
+                {/* LEITURA BORDERLESS (MOBILE) | CARTÃO EDITORIAL CALMO (DESKTOP) */}
+                <div className="w-full mt-6 lg:mt-0 px-1 lg:px-0 lg:col-span-5">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`prism-stage-${selectedAreaMeta.id}`}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative w-full text-left lg:rounded-[28px] lg:p-7 lg:bg-[#FFFDF9]/88 lg:border lg:border-[#0B1A33]/10 lg:shadow-[0_24px_56px_-32px_rgba(11,26,51,0.18)]"
                     >
-                      <div className="flex flex-col gap-1 text-white/85">
-                        <div className="flex items-center gap-2 text-[13px]">
-                          <span className="font-bold text-white">{firstName}</span>
-                          <span className="text-white/30">·</span>
-                          <span>{returnDate}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[11.5px] font-mono tracking-wider" style={{ color: house.bg1 }}>
-                          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: house.ticket }} />
-                          <DecryptedText text={`${solarHash} • ATIVO`} animateOn="view" effect="flip" speed={35} sequential />
-                        </div>
-                      </div>
-                      <span className="font-bold text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/20" style={{ color: house.ticket }}>
-                        <Star className="w-3.5 h-3.5" />
-                        {selectedScore}% MATCH
-                      </span>
-                    </div>
-                  )}
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2">
+                          {/* Medidor estilo Sinal de Wi-Fi / Frequência */}
+                          <div
+                            className="inline-flex items-end gap-[3px] h-4 px-2 py-1 rounded-full"
+                            style={{ backgroundColor: "rgba(255,253,249,0.75)", border: "1px solid rgba(11,26,51,0.08)" }}
+                            aria-hidden="true"
+                          >
+                            {[1, 2, 3, 4, 5].map((lvl) => {
+                              const threshold = 58 + lvl * 8;
+                              const lit = selectedScore >= threshold;
+                              const isTop = selectedAreaMeta.id === topFocusArea?.id;
+                              return (
+                                <span
+                                  key={lvl}
+                                  className="w-[3px] rounded-full transition-colors duration-300"
+                                  style={{
+                                    height: `${35 + lvl * 13}%`,
+                                    backgroundColor: lit
+                                      ? isTop
+                                        ? "#C98C1A"
+                                        : house.env
+                                      : "rgba(11,26,51,0.18)"
+                                  }}
+                                />
+                              );
+                            })}
+                          </div>
 
-                  {/* Corpo expandido */}
-                  <AnimatePresence initial={false}>
-                    {isBoardingPassOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <div className={previewMode ? "p-5 flex flex-col gap-4 text-white" : "p-6 md:p-8 flex flex-col gap-6 text-white"}>
-                          <div className="flex flex-wrap items-end justify-between gap-3">
-                            <div>
-                              <p className="text-white/55 text-[10px] uppercase font-bold tracking-[0.22em] mb-1">Viajante</p>
-                              <p className="text-white font-serif text-2xl">{userName}</p>
-                            </div>
+                          {selectedAreaMeta.id === topFocusArea?.id && (
                             <span
-                              className="px-3 py-1 rounded-full text-[11px] font-bold tracking-widest"
-                              style={{ backgroundColor: house.ticket, color: "#061529" }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.15em]"
+                              style={{
+                                background: "linear-gradient(135deg, #FFF3CC 0%, #F2CA68 100%)",
+                                color: "#4A3104"
+                              }}
                             >
-                              {selectedScore}% MATCH · CASA {house.code}
+                              ★ Área mais forte
                             </span>
-                          </div>
-
-                          <div className="bg-black/20 rounded-2xl p-4 border border-white/15 flex flex-col gap-3">
-                            <div>
-                              <p className="text-white/55 text-[10px] uppercase tracking-widest mb-1">Origem Natal</p>
-                              <p className="text-white text-sm font-medium flex items-center gap-2">
-                                <MapPin className="w-4 h-4 text-white/60" /> {birthPlace}
-                              </p>
-                            </div>
-                            <div className="border-t border-dashed border-white/15 pt-3">
-                              <p className="text-white/55 text-[10px] uppercase tracking-widest mb-1">Destino do Aniversário</p>
-                              <p className="text-lg font-bold uppercase tracking-tight" style={{ color: house.ticket }}>
-                                {activeCityObj.city}{activeCityObj.country ? `, ${activeCityObj.country}` : ""}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className={previewMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 sm:grid-cols-2 gap-4"}>
-                            <div className="rounded-2xl p-4 bg-black/20 border border-white/15 space-y-2">
-                              <p className="text-white/55 text-[10px] uppercase font-bold tracking-widest">Retorno Solar</p>
-                              <p className="text-white text-sm flex items-center gap-2">
-                                <Calendar className="w-4 h-4" style={{ color: house.ticket }} /> {returnDate}
-                              </p>
-                              <p className="text-white/85 text-xs font-mono flex items-center gap-2">
-                                <Clock className="w-4 h-4 shrink-0" style={{ color: house.ticket }} />
-                                <DecryptedText text={`${returnTimeUtc}${activeCityObj.coords ? ` · ${activeCityObj.coords}` : ""}`} animateOn="view" effect="scramble" speed={30} sequential />
-                              </p>
-                            </div>
-
-                            <div className="rounded-2xl p-4 bg-black/20 border border-white/15 space-y-2">
-                              <p className="text-[10px] uppercase font-bold tracking-widest" style={{ color: house.ticket }}>Assinatura Astral</p>
-                              <p className="text-white text-sm flex items-center gap-2">
-                                <Sun className="w-4 h-4 text-amber-300" /> Sol em {sunSign}
-                              </p>
-                              <p className="text-white/85 text-sm flex items-center gap-2">
-                                <ArrowUpCircle className="w-4 h-4" style={{ color: house.bg1 }} /> Ascendente em {ascendant}
-                              </p>
-                            </div>
-                          </div>
+                          )}
                         </div>
 
-                        <div className="bg-black/30 px-5 py-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[10px] text-white/70 tracking-widest uppercase">
-                          <span>Protocolo Solar · 24h de Imantação</span>
-                          <span className="font-bold" style={{ color: house.ticket }}>{isUnlocked ? "Acesso Liberado" : "Prévia"}</span>
-                        </div>
-                      </motion.div>
-                    )}
+                        <span className="text-[10px] font-mono uppercase tracking-[0.16em]" style={{ color: "rgba(11,26,51,0.52)" }}>
+                          {activeCityObj.city}
+                        </span>
+                      </div>
+
+                      <h3
+                        className="v2-serif text-[30px] lg:text-[34px] leading-[1.08] tracking-[-0.02em] mb-2.5"
+                        style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400, color: "#0B1A33" }}
+                      >
+                        {selectedAreaMeta.label}
+                      </h3>
+
+                      <p
+                        className="text-[15px] lg:text-[15.5px] leading-[1.64] font-normal"
+                        style={{ color: "#1E3250" }}
+                      >
+                        {dynamicHeadline}
+                      </p>
+
+                      <div
+                        aria-hidden="true"
+                        className="mt-5 h-px w-full"
+                        style={{ background: `linear-gradient(90deg, ${house.env}35, transparent)` }}
+                      />
+
+                      <div className="hidden lg:flex items-center justify-between pt-4 text-[11px] font-mono uppercase tracking-[0.14em] text-[#0B1A33]/62">
+                        <span>Sintonia na Casa {house.code}</span>
+                        <span className="font-bold text-[#0B1A33]">{selectedScore}%</span>
+                      </div>
+                    </motion.div>
                   </AnimatePresence>
                 </div>
               </div>
             </div>
-            )}
           </div>
         </section>
       </div>
 
       {/* =========================================================================
-          DOSSIÊ iOS NATIVO (3 ABAS CALMAS: RESUMO · 12 MESES · PASSAPORTE)
-          UMA ÚNICA LINGUAGEM VISUAL — ZERO SALADA DE FRUTAS!
+          DOSSIÊ SOLAR UNIFICADO (MOBILE iOS + DESKTOP WEB RESPONSIVO)
           ========================================================================= */}
-      {previewMode && (
-        <SolarDossierIos
+      <SolarDossierIos
           house={house}
           allHouses={HOUSES_V2}
           numericHouse={numericHouse}
@@ -1862,766 +1563,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           houseCities={houseCitiesMap}
           onSelectHouse={handleHouseTileClick}
         />
-      )}
 
-      {!previewMode && (
-      <main className="max-w-[1200px] mx-auto px-5 md:px-8 pb-24">
-
-        {/* =====================================================================
-            ATO 3 · AS 8 ÁREAS DA VIDA (Perspectivas da Casa — ZERO UNDEFINED!)
-            Escolher qualquer área recalibra TODO o dossiê com FOCUS_MATRIX real!
-            ===================================================================== */}
-        <section className="py-12 md:py-16">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <span className="text-[11px] font-bold uppercase tracking-[0.24em] block mb-3" style={{ color: activeAreaColor }}>
-              Visão 360º da Casa {house.code}
-            </span>
-            <h2 className="font-ps-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
-              Explore pelas 8 áreas da sua vida
-            </h2>
-            <p className="text-white/60 text-base md:text-lg font-light">
-              Já abrimos o seu melhor foco nesta Casa. Toque em outra área para recalibrar Pilares, DNA, Ritual e Mantra para essa lente.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-            {FOCUS_AREA_METADATA.map((area) => {
-              const IconComp = AREA_ICONS[area.id] || Sparkles;
-              const areaColor = AREA_COLORS[area.id] || themeColor;
-              const sc = focusByHouse?.[area.id]?.match ?? scoreMap[area.id] ?? 80;
-              const active = area.id === selectedAreaMeta.id;
-
-              return (
-                <button
-                  key={area.id}
-                  type="button"
-                  onClick={() => setSelectedAreaId(area.id)}
-                  className="text-left p-4 rounded-2xl border transition-all duration-300 cursor-pointer relative overflow-hidden"
-                  style={{
-                    backgroundColor: active ? `${areaColor}20` : "rgba(255,255,255,0.03)",
-                    borderColor: active ? `${areaColor}88` : "rgba(255,255,255,0.08)",
-                    boxShadow: active ? `0 12px 32px -12px ${areaColor}55` : "none"
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span
-                      className="w-9 h-9 rounded-xl flex items-center justify-center border"
-                      style={{ backgroundColor: `${areaColor}1C`, borderColor: `${areaColor}44` }}
-                    >
-                      <IconComp className="w-4 h-4" style={{ color: areaColor }} />
-                    </span>
-                    <span className="text-xs font-extrabold tracking-wider" style={{ color: active ? "#FFFFFF" : areaColor }}>
-                      {sc}%
-                    </span>
-                  </div>
-                  <div className="font-ps-display text-sm md:text-base font-bold text-white leading-snug">
-                    {area.label}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* =====================================================================
-              ATO 4 · OS 3 PILARES DA ATIVAÇÃO (MagicBento com spotlight & glow!)
-              ===================================================================== */}
-          <div className="mt-14">
-            <div className="flex items-center gap-3.5 mb-7">
-              <div
-                className="w-11 h-11 rounded-full flex items-center justify-center border"
-                style={{ backgroundColor: `${activeAreaColor}18`, borderColor: `${activeAreaColor}44` }}
-              >
-                <ActiveAreaIcon className="w-5 h-5" style={{ color: activeAreaColor }} />
-              </div>
-              <div>
-                <div className="text-[10.5px] uppercase tracking-[0.22em] font-bold" style={{ color: activeAreaColor }}>
-                  {selectedAreaMeta.label} · {selectedScore}% Sintonia
-                </div>
-                <h3 className="font-ps-display text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
-                  Os 3 Pilares da Ativação
-                </h3>
-              </div>
-            </div>
-
-            <MagicBento
-              items={pillarBentoItems}
-              columns={3}
-              rowHeight={isMob ? 210 : 230}
-              gap={16}
-              radius={26}
-              theme="dark"
-              glowColor={activeAreaColor}
-              enableBorderGlow
-              enableSpotlight
-              spotlightRadius={280}
-              textAutoHide={false}
-              clickEffect
-            />
-          </div>
-        </section>
-
-        {/* =====================================================================
-            ATO 5 · O SEU DNA DE ATIVAÇÃO (Apple Borderless Scrollytelling · GSAP)
-            ===================================================================== */}
-        <section ref={dnaSectionRef} className="py-20 md:py-28 relative">
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[70%] opacity-10 pointer-events-none blur-[140px]"
-            style={{ backgroundColor: activeAreaColor }}
-          />
-          <div className="flex flex-col gap-20 md:gap-28 relative z-10">
-            {/* 01. Essência (Esquerda) */}
-            <div className="ps-dna-beat flex flex-col items-start text-left max-w-3xl">
-              <span className="uppercase tracking-[0.28em] text-xs font-bold mb-4" style={{ color: activeAreaColor }}>
-                01. Sua Essência
-              </span>
-              <h3 className="font-ps-display text-4xl sm:text-6xl md:text-7xl font-bold text-white mb-6 tracking-tighter leading-none">
-                Sol em {sunSign}.
-              </h3>
-              <p className="text-white/70 text-lg sm:text-2xl font-light leading-relaxed">
-                {selectedDna.essencia}
-              </p>
-            </div>
-
-            {/* 02. Método (Direita) */}
-            <div className="ps-dna-beat flex flex-col items-start md:items-end text-left md:text-right max-w-3xl self-end">
-              <span className="uppercase tracking-[0.28em] text-xs font-bold mb-4" style={{ color: activeAreaColor }}>
-                02. Seu Método
-              </span>
-              <h3 className="font-ps-display text-4xl sm:text-6xl md:text-7xl font-bold text-white mb-6 tracking-tighter leading-none">
-                Ascendente em {ascendant}.
-              </h3>
-              <p className="text-white/70 text-lg sm:text-2xl font-light leading-relaxed">
-                {selectedDna.metodo}
-              </p>
-            </div>
-
-            {/* 03. Fase Atual (Centro) */}
-            <div className="ps-dna-beat flex flex-col items-start md:items-center text-left md:text-center max-w-3xl self-center">
-              <span className="uppercase tracking-[0.28em] text-xs font-bold mb-4" style={{ color: activeAreaColor }}>
-                03. Fase Atual
-              </span>
-              <h3 className="font-ps-display text-4xl sm:text-6xl md:text-7xl font-bold text-white mb-6 tracking-tighter leading-none">
-                Maturidade.
-              </h3>
-              <p className="text-white/70 text-lg sm:text-2xl font-light leading-relaxed">
-                {selectedDna.fase}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================================
-            ATO 6 · A CIDADE + DOSSIÊ & RITUAL 24H + SLIDECOMMIT FÍSICO
-            ===================================================================== */}
-        <section className="py-12 md:py-16 flex flex-col gap-10">
-          {/* Painel Split Apple da Cidade */}
-          <div className="relative rounded-[34px] overflow-hidden border border-white/10 min-h-[460px] md:min-h-[540px] flex flex-col md:flex-row justify-end shadow-2xl">
-            <img
-              src={heroPhotoUrl}
-              alt={activeCityObj.city}
-              className="absolute inset-0 w-full h-full object-cover opacity-85"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/25 via-black/75 to-black/92" />
-
-            <div className="relative z-10 w-full md:w-[48%] p-7 md:p-12 flex flex-col justify-center backdrop-blur-xl bg-black/25 md:border-l border-white/10">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-black/45 rounded-full border border-white/15 w-fit mb-6">
-                <MapPin className="w-4 h-4" style={{ color: activeAreaColor }} />
-                <span className="text-xs tracking-[0.22em] uppercase text-white font-bold">{activeCityObj.city}</span>
-              </div>
-              <h3 className="font-ps-display text-2xl md:text-3xl font-bold text-white mb-4 leading-tight">
-                Por que {activeCityObj.city} ativa sua Casa {house.code}
-              </h3>
-              <p className="text-white/80 text-base md:text-lg font-light leading-relaxed">
-                A frequência magnética de {activeCityObj.city} entra em ressonância exata com{" "}
-                <strong className="text-white font-semibold">{selectedAreaMeta.label}</strong> no seu mapa de {targetYear}.
-                Passar as 24 horas do seu aniversário neste ponto do globo sintoniza o seu novo ciclo com clareza e direção.
-              </p>
-            </div>
-          </div>
-
-          {/* Dossiê Astrológico & Ritual 24h com SlideCommit */}
-          <div className="max-w-4xl mx-auto w-full bg-[#06090F] rounded-[32px] p-7 sm:p-10 md:p-14 border border-white/10 relative overflow-hidden shadow-2xl">
-            <div
-              className="absolute top-0 right-0 w-[420px] h-[420px] blur-[120px] opacity-12 pointer-events-none"
-              style={{ backgroundColor: activeAreaColor }}
-            />
-
-            <div className="relative z-10 space-y-10">
-              <div>
-                <span className="text-xs tracking-[0.22em] uppercase font-bold block mb-3" style={{ color: activeAreaColor }}>
-                  O Tema do Seu Ano
-                </span>
-                <p className="text-white text-xl md:text-2xl font-ps-display font-medium leading-snug">
-                  {dynamicTheme}
-                </p>
-              </div>
-
-              <div className="w-full h-px bg-white/10" />
-
-              <div>
-                <span className="text-xs tracking-[0.22em] uppercase font-bold block mb-3" style={{ color: activeAreaColor }}>
-                  O Segredo Deste Ano
-                </span>
-                <p className="text-white/75 text-base md:text-lg font-light leading-relaxed">
-                  {dynamicSecret}
-                </p>
-              </div>
-
-              <div className="w-full h-px bg-white/10" />
-
-              <div>
-                <span className="text-xs tracking-[0.22em] uppercase font-bold block mb-6" style={{ color: activeAreaColor }}>
-                  Os Gestos que Ancoram (Ritual 24h em {activeCityObj.city})
-                </span>
-                <div className="space-y-5">
-                  {dynamicRitualSteps.map((step, i) => (
-                    <div key={i} className="flex items-start gap-4">
-                      <span
-                        className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-extrabold border mt-0.5"
-                        style={{ backgroundColor: `${activeAreaColor}18`, borderColor: `${activeAreaColor}44`, color: activeAreaColor }}
-                      >
-                        0{i + 1}
-                      </span>
-                      <p className="text-white/85 text-base md:text-lg font-light leading-relaxed">{step}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* SlideCommit físico para selar o pacto do aniversário! */}
-                <div className="mt-9 pt-7 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-semibold text-white">
-                      {ritualSealed ? "Pacto de 24h selado para o seu novo ciclo." : "Pronto para ancorar esse ciclo?"}
-                    </div>
-                    <div className="text-xs text-white/50">
-                      Deslize para confirmar sua intenção para {activeCityObj.city} em {targetYear}.
-                    </div>
-                  </div>
-                  <SlideCommit
-                    label="Deslize para selar"
-                    doneLabel="Ciclo Selado"
-                    handleColor={activeAreaColor}
-                    successColor="#10b981"
-                    width={isMob ? 270 : 280}
-                    height={52}
-                    onConfirm={() => {
-                      setRitualSealed(true);
-                      toast.success(`Ritual 24h em ${activeCityObj.city} selado!`);
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================================
-            ATO 7 · O MANTRA DE ATIVAÇÃO (GradientText vivo fluindo!)
-            ===================================================================== */}
-        <section className="py-20 md:py-28 text-center relative flex flex-col items-center">
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[65%] h-[65%] blur-[120px] opacity-18 pointer-events-none"
-            style={{ backgroundColor: activeAreaColor }}
-          />
-          <div className="relative z-10 flex flex-col items-center max-w-4xl mx-auto">
-            <div className="flex items-center gap-2.5 mb-8 px-5 py-2 bg-white/5 rounded-full border border-white/10 backdrop-blur-md">
-              <Sparkles className="w-4 h-4" style={{ color: activeAreaColor }} />
-              <span className="text-xs tracking-[0.22em] uppercase font-bold" style={{ color: activeAreaColor }}>
-                O Mantra de Ativação
-              </span>
-            </div>
-            <blockquote className="text-3xl sm:text-5xl md:text-6xl font-ps-display font-bold tracking-tight leading-[1.14]">
-              <GradientText
-                colors={["#FFFFFF", "#FFF4D6", activeAreaColor]}
-                variant="flow"
-                animationSpeed={8}
-                glow={0.28}
-              >
-                “{dynamicMantra}”
-              </GradientText>
-            </blockquote>
-          </div>
-        </section>
-
-        {/* =====================================================================
-            ATO 8 · A LINHA DO TEMPO (Acordeão 3 Fases V1 + StoryPlayer 12 Meses)
-            ===================================================================== */}
-        <section className="py-12 md:py-20 max-w-4xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 className="font-ps-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-4">
-              O Seu Ano em 3 Fases.
-            </h2>
-            <p className="text-white/60 text-base md:text-xl font-light max-w-2xl mx-auto">
-              Como <strong className="text-white font-medium">{selectedAreaMeta.label}</strong> se desdobra ao longo dos próximos 12 meses em {activeCityObj.city}.
-            </p>
-          </div>
-
-          <div className="flex flex-col border-t border-white/10">
-            {dynamicPhases.map((phase, index) => {
-              const isOpen = openTimelinePhase === index;
-              return (
-                <div key={index} className="border-b border-white/10">
-                  <button
-                    type="button"
-                    onClick={() => setOpenTimelinePhase(isOpen ? null : index)}
-                    className="w-full py-7 md:py-9 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] transition-colors cursor-pointer px-2 md:px-4"
-                  >
-                    <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-10">
-                      <span
-                        className="text-xs tracking-[0.22em] uppercase font-bold w-36 shrink-0"
-                        style={{ color: isOpen ? activeAreaColor : "rgba(255,255,255,0.45)" }}
-                      >
-                        {phase.period}
-                      </span>
-                      <h3 className={`font-ps-display text-2xl md:text-4xl font-bold tracking-tight transition-colors ${isOpen ? "text-white" : "text-white/50"}`}>
-                        {phase.title}
-                      </h3>
-                    </div>
-                    <div
-                      className="w-10 h-10 rounded-full border flex items-center justify-center shrink-0"
-                      style={{
-                        borderColor: isOpen ? activeAreaColor : "rgba(255,255,255,0.14)",
-                        backgroundColor: isOpen ? `${activeAreaColor}18` : "transparent"
-                      }}
-                    >
-                      <Plus className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`} style={{ color: isOpen ? activeAreaColor : "rgba(255,255,255,0.5)" }} />
-                    </div>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pb-8 px-2 md:pl-48 md:pr-10">
-                          <p className="text-white/75 text-base md:text-xl leading-relaxed font-light">{phase.description}</p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* StoryPlayer interativo dos 12 Meses (Guia Definitivo — ZERO tabela de PDF!) */}
-          {monthStorySlides.length > 0 && (
-            <div className="mt-16">
-              <div className="text-center mb-8">
-                <span className="text-[11px] font-bold uppercase tracking-[0.24em] block mb-2" style={{ color: themeColor }}>
-                  Bússola Mês a Mês · Guia Definitivo da Casa {house.code}
-                </span>
-                <h3 className="font-ps-display text-2xl sm:text-3xl font-bold text-white">
-                  Deslize pelos seus 12 meses em formato Stories
-                </h3>
-              </div>
-              <StoryPlayer slides={monthStorySlides} accentColor={themeColor} />
-            </div>
-          )}
-        </section>
-
-        {/* =====================================================================
-            ATO 9 · PASTA INTERATIVA DO GUIA DEFINITIVO (<Folder />) + PONTO CEGO
-            ===================================================================== */}
-        {definitiveGuide && (
-          <section className="py-16 md:py-24 max-w-4xl mx-auto">
-            <div className="text-center mb-10">
-              <span className="text-[11px] font-bold uppercase tracking-[0.24em] block mb-2" style={{ color: themeColor }}>
-                Acervo Colecionável · Casa {house.code}
-              </span>
-              <h2 className="font-ps-display text-3xl sm:text-5xl font-bold text-white tracking-tight mb-3">
-                Abra a Pasta do Guia Definitivo
-              </h2>
-              <p className="text-white/60 text-base md:text-lg font-light max-w-xl mx-auto">
-                Em vez de um texto longo cansativo, escolha qualquer folha do dossiê abaixo para ler apenas o que você precisa agora.
-              </p>
-            </div>
-
-            <Folder
-              label={`Dossiê Casa ${house.code}`}
-              color={themeColor}
-              items={folderSheets}
-              activeId={activeFolderSheet}
-              onSelect={(item) => setActiveFolderSheet(item.id)}
-              defaultOpen
-            />
-
-            {/* Leitor limpo da folha escolhida na Pasta */}
-            <AnimatePresence mode="wait">
-              <motion.article
-                key={activeFolderSheet}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-8 rounded-[30px] bg-[#090E17] border border-white/12 p-6 sm:p-9 md:p-11 shadow-2xl"
-              >
-                {activeFolderSheet === "origem" && (
-                  <div className="space-y-5">
-                    <div className="text-xs font-bold uppercase tracking-[0.22em]" style={{ color: themeColor }}>
-                      {definitiveGuide.latinTitle} · {definitiveGuide.vedicTitle}
-                    </div>
-                    <h3 className="font-ps-display text-2xl md:text-3xl font-bold text-white">
-                      O Código Secreto da Casa {house.code}
-                    </h3>
-                    {definitiveGuide.codeSummary.map((p, i) => (
-                      <p key={i} className="text-white/80 text-base md:text-lg font-light leading-relaxed">
-                        {p}
-                      </p>
-                    ))}
-                  </div>
-                )}
-
-                {activeFolderSheet === "perfil" && (
-                  <div className="space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="font-ps-display text-2xl md:text-3xl font-bold text-white">
-                        Leitura para o Seu Perfil
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {definitiveGuide.genderProfiles.map((g) => (
-                          <button
-                            key={g.id}
-                            type="button"
-                            onClick={() => setGenderId(g.id)}
-                            className="px-3.5 h-9 rounded-full text-xs font-bold border transition-colors cursor-pointer"
-                            style={{
-                              backgroundColor: genderId === g.id ? themeColor : "rgba(255,255,255,0.06)",
-                              borderColor: genderId === g.id ? themeColor : "rgba(255,255,255,0.14)",
-                              color: genderId === g.id ? "#05070B" : "#FFFFFF"
-                            }}
-                          >
-                            {g.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    {activeGenderObj && (
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-                        <div className="rounded-2xl p-5 bg-white/[0.03] border border-white/10">
-                          <div className="text-[11px] font-bold uppercase tracking-[0.18em] mb-2" style={{ color: themeColor }}>Amor</div>
-                          <p className="text-white/80 text-sm md:text-base font-light leading-relaxed">{activeGenderObj.love}</p>
-                        </div>
-                        <div className="rounded-2xl p-5 bg-white/[0.03] border border-white/10">
-                          <div className="text-[11px] font-bold uppercase tracking-[0.18em] mb-2" style={{ color: themeColor }}>Carreira & Rede</div>
-                          <p className="text-white/80 text-sm md:text-base font-light leading-relaxed">{activeGenderObj.work}</p>
-                        </div>
-                        <div className="rounded-2xl p-5 bg-white/[0.03] border border-amber-400/25">
-                          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300 mb-2">Ponto de Cuidado</div>
-                          <p className="text-white/80 text-sm md:text-base font-light leading-relaxed">{activeGenderObj.alert}</p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {activeFolderSheet === "arquetipos" && (
-                  <div className="space-y-6">
-                    <h3 className="font-ps-display text-2xl md:text-3xl font-bold text-white">
-                      4 Arquétipos que Guiam Este Ciclo
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {definitiveGuide.archetypes.map((a, i) => (
-                        <div key={i} className="rounded-2xl p-5 bg-white/[0.03] border border-white/10">
-                          <div className="text-[10px] font-bold uppercase tracking-[0.2em] mb-1" style={{ color: themeColor }}>
-                            Arquétipo 0{i + 1} · {a.subtitle}
-                          </div>
-                          <div className="font-ps-display text-xl font-bold text-white mb-2">{a.name}</div>
-                          <p className="text-white/75 text-sm md:text-base font-light leading-relaxed">{a.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeFolderSheet === "mapa" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div>
-                      <h3 className="font-ps-display text-xl md:text-2xl font-bold text-white mb-4">Bússola dos 4 Elementos</h3>
-                      <div className="flex flex-wrap gap-2 mb-5">
-                        {definitiveGuide.elementsCompass.map((el) => (
-                          <button
-                            key={el.element}
-                            type="button"
-                            onClick={() => setActiveElement(el.element)}
-                            className="px-3.5 h-9 rounded-full text-xs font-bold border cursor-pointer"
-                            style={{
-                              backgroundColor: activeElement === el.element ? themeColor : "rgba(255,255,255,0.06)",
-                              borderColor: activeElement === el.element ? themeColor : "rgba(255,255,255,0.14)",
-                              color: activeElement === el.element ? "#05070B" : "#FFFFFF"
-                            }}
-                          >
-                            {el.element}
-                          </button>
-                        ))}
-                      </div>
-                      {activeElementObj && (
-                        <div className="rounded-2xl p-5 bg-white/[0.03] border border-white/10">
-                          <div className="text-xs font-bold mb-1" style={{ color: themeColor }}>{activeElementObj.signs}</div>
-                          <div className="text-white font-semibold mb-2">{activeElementObj.style}</div>
-                          <p className="text-white/75 text-sm leading-relaxed">{activeElementObj.opportunity}</p>
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="font-ps-display text-xl md:text-2xl font-bold text-white mb-4">Superposições no Mapa Natal</h3>
-                      <div className="divide-y divide-white/10 border-t border-b border-white/10">
-                        {definitiveGuide.superpositions.map((sp, i) => {
-                          const open = openSupIdx === i;
-                          return (
-                            <div key={i}>
-                              <button
-                                type="button"
-                                onClick={() => setOpenSupIdx(open ? -1 : i)}
-                                className="w-full py-3 flex items-center justify-between text-left text-sm font-semibold text-white cursor-pointer"
-                              >
-                                <span>{sp.natalHouse}</span>
-                                <span style={{ color: themeColor }}>{open ? "−" : "+"}</span>
-                              </button>
-                              {open && <p className="pb-3 text-sm text-white/70 font-light leading-relaxed">{sp.effect}</p>}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeFolderSheet === "blindagem" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <h3 className="font-ps-display text-2xl font-bold text-red-400">4 Armadilhas para Evitar</h3>
-                      {definitiveGuide.blindSpots.map((b, i) => (
-                        <div key={i} className="pl-4 border-l-2 border-red-500/45">
-                          <div className="text-white font-semibold text-sm mb-1">{b.title}</div>
-                          <p className="text-white/70 text-sm font-light leading-relaxed">{b.text}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="space-y-4">
-                      <h3 className="font-ps-display text-2xl font-bold text-emerald-400">Protocolo de Blindagem</h3>
-                      {definitiveGuide.shieldProtocol.map((s, i) => (
-                        <div key={i} className="pl-4 border-l-2 border-emerald-400/60">
-                          <div className="text-white font-semibold text-sm mb-1">{s.title}</div>
-                          <p className="text-white/75 text-sm font-light leading-relaxed">{s.text}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </motion.article>
-            </AnimatePresence>
-          </section>
-        )}
-
-        {/* CARD DRAMÁTICO DA V1: O PONTO CEGO + PROTOCOLO DE DEFESA */}
-        <section className="max-w-4xl mx-auto py-12">
-          <div className="bg-[#040406] rounded-[32px] border border-red-900/35 p-1 relative overflow-hidden shadow-[0_0_60px_rgba(239,68,68,0.14)]">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-[2px] blur-[6px] bg-red-500" />
-            <div className="bg-[#07070A] rounded-[28px] p-7 sm:p-10 md:p-14 text-center flex flex-col items-center">
-              <div className="flex items-center gap-2.5 mb-6 px-4 py-1.5 bg-red-500/10 rounded-full border border-red-500/25">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                <span className="text-[10px] tracking-[0.22em] uppercase text-red-400 font-bold">Risco de Autossabotagem</span>
-              </div>
-
-              <h3 className="font-ps-display text-3xl sm:text-5xl font-bold text-white mb-6 tracking-tight">
-                O Ponto Cego.
-              </h3>
-
-              <p className="text-red-50/75 text-base sm:text-xl font-light leading-relaxed max-w-2xl mb-10">
-                {dynamicBlindSpot}
-              </p>
-
-              <div className="w-full max-w-2xl text-left bg-black/50 p-6 sm:p-8 rounded-2xl border border-red-900/25">
-                <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-red-900/30">
-                  <ShieldAlert className="w-4 h-4 text-red-400" />
-                  <span className="text-xs tracking-[0.2em] uppercase text-red-400 font-bold">Protocolo de Defesa</span>
-                </div>
-                <p className="text-white text-lg md:text-xl font-serif italic leading-relaxed">
-                  “{dynamicDefense}”
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================================
-            ATO 10 · ROTAS ALTERNATIVAS (NO LUGAR CERTO: APÓS A EMOÇÃO!)
-                     + EXPANDA O SEU MAPA (GRADE 12 CASAS REAL)
-            ===================================================================== */}
-        {isUnlocked && cityOptions.length > 1 && (
-          <section className="py-16 max-w-5xl mx-auto">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-10 pb-6 border-b border-white/10">
-              <div className="flex items-center gap-3.5">
-                <Compass className="w-7 h-7 text-white/60" />
-                <div>
-                  <h2 className="font-ps-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
-                    Rotas Alternativas
-                  </h2>
-                  <p className="text-white/55 text-sm md:text-base font-light">
-                    Se {activeCityObj.city} ficar longe este ano, toque em qualquer rota abaixo — todas ativam a mesma Casa {house.code}.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {cityOptions.map((opt, idx) => {
-                const isSelected = idx === selectedCityIdx;
-                const photo = CITY_PHOTOS[opt.city] || houseResultRich.img;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCityIdx(idx);
-                      setPlayingHouseFilm(false);
-                      toast.success(`Destino atualizado para ${opt.city}!`);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="text-left bg-black rounded-[28px] overflow-hidden relative h-60 flex flex-col justify-end p-6 cursor-pointer group border transition-all duration-300"
-                    style={{
-                      borderColor: isSelected ? activeAreaColor : "rgba(255,255,255,0.1)",
-                      boxShadow: isSelected ? `0 20px 50px -20px ${activeAreaColor}66` : "none"
-                    }}
-                  >
-                    <img
-                      src={photo}
-                      alt={opt.city}
-                      className="absolute inset-0 w-full h-full object-cover opacity-65 group-hover:scale-105 group-hover:opacity-85 transition-all duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-transparent" />
-
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: activeAreaColor }}>
-                          {opt.tier}
-                        </span>
-                        <span
-                          className="text-[10px] font-bold px-2.5 py-1 rounded-full border"
-                          style={{
-                            backgroundColor: isSelected ? activeAreaColor : "rgba(0,0,0,0.45)",
-                            borderColor: `${activeAreaColor}55`,
-                            color: isSelected ? "#05070B" : "#FFFFFF"
-                          }}
-                        >
-                          {isSelected ? "Ativa no dossiê ✓" : `${opt.score}% MATCH`}
-                        </span>
-                      </div>
-                      <h4 className="font-ps-display text-2xl font-bold text-white">{opt.city}</h4>
-                      <p className="text-white/60 text-xs mt-1">{opt.desc}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* GRADE VISÃO 360º: EXPANDA O SEU MAPA (12 CASAS) */}
-        <section className="py-16">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/5 rounded-full border border-white/10 mb-5">
-              <Sparkles className="w-3.5 h-3.5 text-white/60" />
-              <span className="text-[10px] tracking-[0.22em] uppercase text-white/75 font-bold">
-                Visão 360º · {unlockedHousesList.length} de 12 Casas liberadas
-              </span>
-            </div>
-            <h2 className="font-ps-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-4">
-              Expanda o Seu Mapa.
-            </h2>
-            <p className="text-white/60 text-base md:text-lg font-light">
-              Reabra suas Casas liberadas gratuitamente quando quiser ou desbloqueie novas dimensões do seu ano.
-            </p>
-            {unlockedHousesList.length < 12 && (
-              <button
-                type="button"
-                onClick={() =>
-                  setUnlockModalTarget({
-                    id: String(numericHouse),
-                    label: "Mapa Completo · Todas as 12 Casas",
-                    color: themeColor,
-                    type: "rota",
-                    houseNum: numericHouse
-                  })
-                }
-                className="mt-6 h-12 px-7 rounded-full font-bold text-xs uppercase tracking-[0.18em] cursor-pointer transition-transform active:scale-95"
-                style={{ backgroundColor: "#FFFFFF", color: "#070B12" }}
-              >
-                Completar as 12 Casas ({remainingFullMapCost} cr.) →
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {HOUSES_V2.map((h) => {
-              const isCurrent = h.id === numericHouse;
-              const tileUnlocked = activeRecord ? !isHouseLockedByConsultation(activeRecord, h.id) : isCurrent;
-              const hr = (HOUSE_RESULTS as Record<string, any>)[String(h.id)];
-              const hColor = houseThemes[h.id]?.themeColor || h.env;
-
-              return (
-                <button
-                  key={h.id}
-                  type="button"
-                  onClick={() => handleHouseTileClick(h.id)}
-                  className="text-left rounded-[26px] border overflow-hidden flex flex-col h-[230px] relative group cursor-pointer transition-all duration-300"
-                  style={{
-                    backgroundColor: "#06090F",
-                    borderColor: isCurrent ? "#FFFFFF" : tileUnlocked ? `${hColor}55` : "rgba(255,255,255,0.08)"
-                  }}
-                >
-                  {tileUnlocked ? (
-                    <>
-                      <div className="relative h-[112px] w-full shrink-0 overflow-hidden">
-                        <img
-                          src={hr?.img || heroPhotoUrl}
-                          alt={hr?.city || h.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#06090F] via-transparent to-transparent" />
-                      </div>
-                      <div className="flex flex-col flex-1 px-5 pb-5 pt-2 justify-end relative">
-                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest mb-1">
-                          <span style={{ color: hColor }}>Casa {h.code}</span>
-                          <span className="text-white/75">{hr?.city || "Liberada"}</span>
-                        </div>
-                        <div className="font-ps-display text-lg font-bold text-white leading-tight">{h.title}</div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="p-5 flex flex-col justify-between h-full">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1">Casa {h.code}</div>
-                          <div className="font-ps-display text-lg font-bold text-white/65 group-hover:text-white leading-tight">
-                            {h.title}
-                          </div>
-                        </div>
-                        <span className="w-9 h-9 rounded-full border border-white/10 bg-black/50 flex items-center justify-center shrink-0">
-                          <Lock className="w-4 h-4 text-white/40 group-hover:text-white/80" />
-                        </span>
-                      </div>
-                      <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] uppercase tracking-widest text-white/35">
-                        <span>Destino Restrito</span>
-                        <span className="font-bold">Bloqueado</span>
-                      </div>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      )}
-
-      {!previewMode ? <V2Footer /> : <div className="hidden md:block"><V2Footer /></div>}
+      <div className="hidden md:block"><V2Footer /></div>
       <V2IosTabBar activeTab="consult" />
 
       {/* CINEMA IMERSIVO DA ENERGIA DA CASA (VERTICAL MOBILE STORIES FEEL!) */}
@@ -2746,7 +1689,16 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         isOpen={Boolean(unlockModalTarget)}
         onClose={() => setUnlockModalTarget(null)}
         onSuccess={handleConfirmUnlock}
+        onBuyCredits={(_required, purchaseType) => {
+          const pkg = purchaseType === "full" ? "full" : "single";
+          navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(location.pathname + location.search)}`);
+        }}
         targetArea={unlockModalTarget}
+        userCredits={isUsingPreviewFixture ? undefined : (profile?.credits ?? 0)}
+        isAdmin={isUsingPreviewFixture ? false : isAdmin}
+        houseCost={houseCost}
+        fullMapCost={remainingFullMapCost}
+        remainingHousesCount={Math.max(1, 12 - unlockedHousesList.length)}
       />
     </div>
   );
