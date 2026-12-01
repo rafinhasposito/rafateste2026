@@ -331,20 +331,25 @@
 }
 
 .v2-odo-price {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  margin: 12px 0 14px;
-  font-weight: 900;
+  justify-content: center;
+  gap: 0;
+  margin: 10px 0 12px;
+  font-family: "Marcellus", Georgia, serif;
+  font-weight: 400;
   color: var(--v2-ink);
 }
 .v2-odo-win {
   display: inline-block;
+  width: 0.56em;
   height: 1.05em;
   overflow: hidden;
   line-height: 1.05;
-  font-size: 56px;
-  letter-spacing: -0.04em;
+  font-family: "Marcellus", Georgia, serif;
+  font-size: 62px;
+  font-weight: 400;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .v2-odo-col {
