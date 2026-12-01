@@ -9,7 +9,7 @@
     "Smoke test final em produção autenticado com usuário real (Login Google, Pix/Cartão, upload de foto em /perfil, desbloqueio atômico + Mapa Completo 12 Casas)"
   ],
   "blockers_fixed": [
-    "Harmonização Desktop (maxWidth 1120px) e paleta #F4EAE0 em FreeAuditV2, ConsultV2, CreditsV2, HowItWorksV2 e PartnersV2 + fix v2-pricing-card em /creditos e contraste em /resgatar",
+    "Harmonização Desktop (maxWidth 1120px), paleta #F4EAE0 e imagens oficiais do Theo em /resgatar (theo-ad-rafael.png) e /consulta-gratis (theo-studio.jpg)",
     "FreeAuditV2 (/consulta-gratis): hidratação de perfil + card compacto, remoção do crachá 3D, diagnóstico em 3 sinais + 8 áreas, CTA único para 2027 e remoção de DecryptedText duplicado",
     "AccountV2 (/perfil): integração do SolarIdentityPhotoCard (3 estilos + upload de foto em profiles.avatar_url) no lugar do crachá 3D",
     "CreditsV2 (/resgatar vs /creditos): separação total da tela de resgate de vale-presente e página de compra de créditos",

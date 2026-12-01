@@ -301,13 +301,65 @@ export default function CreditsV2() {
           style={{
             minHeight: "100svh",
             background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
-            padding: isMob ? "82px 20px 84px" : "104px min(4vw, 56px) 96px",
+            padding: isMob ? "82px 20px 96px" : "104px min(4vw, 56px) 96px",
             display: "flex",
             alignItems: "center"
           }}
         >
-          <div style={{ maxWidth: 740, width: "100%", margin: "0 auto" }}>
-            <div style={{ textAlign: "center", marginBottom: 24 }}>
+          <div
+            style={{
+              maxWidth: 1120,
+              width: "100%",
+              margin: "0 auto",
+              display: "grid",
+              gridTemplateColumns: isMob ? "1fr" : "0.86fr 1.14fr",
+              gap: isMob ? 20 : 36,
+              alignItems: "center"
+            }}
+          >
+            {/* FOTO DO THEO COM CELULAR "PRESENTE PRA VOCÊ" */}
+            <div
+              style={{
+                position: "relative",
+                borderRadius: isMob ? 24 : 28,
+                overflow: "hidden",
+                aspectRatio: isMob ? "1 / 1" : "3 / 3.8",
+                maxHeight: isMob ? 340 : undefined,
+                boxShadow: "0 28px 64px -22px rgba(16, 22, 34, 0.24)",
+                border: "1.5px solid rgba(255,255,255,0.9)"
+              }}
+            >
+              <img
+                src="/images/abertura/theo-ad-rafael.png"
+                alt="Theo — Presente pra você no Protocolo Solar"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: isMob ? "center 22%" : "center top",
+                  display: "block"
+                }}
+              />
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(180deg, transparent 68%, rgba(11,16,27,0.82) 100%)"
+                }}
+              />
+              <div style={{ position: "absolute", left: 18, right: 18, bottom: 14, color: "#FFFDF9" }}>
+                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993" }}>
+                  ✦ Convite Pessoal · Theo
+                </div>
+                <div style={{ fontSize: 13, lineHeight: 1.38, color: "rgba(255,253,249,0.92)", marginTop: 2 }}>
+                  Ative seu código para liberar sua consulta completa de aniversário.
+                </div>
+              </div>
+            </div>
+
+            <div style={{ width: "100%" }}>
+            <div style={{ textAlign: isMob ? "center" : "left", marginBottom: 22 }}>
               <span
                 style={{
                   display: "inline-flex",
@@ -328,11 +380,11 @@ export default function CreditsV2() {
               </span>
               <h1
                 className="v2-serif"
-                style={{ fontSize: "clamp(32px, 5vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 10 }}
+                style={{ fontSize: "clamp(32px, 4.4vw, 48px)", lineHeight: 1.04, color: "#101622", marginBottom: 10 }}
               >
                 {couponCode ? "Seu Presente Solar está pronto." : "Resgate seu Vale-Presente."}
               </h1>
-              <p style={{ fontSize: 15.5, lineHeight: 1.55, color: "#384357", maxWidth: "48ch", margin: "0 auto" }}>
+              <p style={{ fontSize: 15.5, lineHeight: 1.55, color: "#384357", maxWidth: "48ch", margin: isMob ? "0 auto" : 0 }}>
                 Digite o código do seu voucher para liberar seus créditos imediatamente — sem custo e sem cartão.
               </p>
             </div>
@@ -357,7 +409,7 @@ export default function CreditsV2() {
                   </div>
                 </div>
                 <img
-                  src={envUrls[10] || envUrls[0]}
+                  src={envUrls[9] || envUrls[0]}
                   alt="Envelope Presente Protocolo Solar"
                   style={{ height: 54, width: "auto", filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.45))" }}
                 />
@@ -436,11 +488,12 @@ export default function CreditsV2() {
               )}
             </section>
 
-            <div style={{ marginTop: 22, textAlign: "center", fontSize: 13.5, color: "#384357" }}>
+            <div style={{ marginTop: 22, textAlign: isMob ? "center" : "left", fontSize: 13.5, color: "#384357" }}>
               Não recebeu um código de presente?{" "}
               <Link to="/creditos" style={{ color: "#101622", fontWeight: 800, textDecoration: "underline" }}>
                 Ver pacotes de Créditos Solares →
               </Link>
+            </div>
             </div>
           </div>
         </main>

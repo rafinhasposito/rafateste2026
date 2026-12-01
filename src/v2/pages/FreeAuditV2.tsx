@@ -384,18 +384,76 @@ export default function FreeAuditV2() {
           </div>
 
           {!loading && !result && (
-            <form
-              onSubmit={handleSubmit}
+            <div
               style={{
-                maxWidth: 740,
-                margin: "0 auto",
-                background: "rgba(255,255,255,0.94)",
-                border: "1.5px solid rgba(255,255,255,0.98)",
-                borderRadius: isMob ? 24 : 28,
-                padding: isMob ? "24px 20px" : "32px 30px",
-                boxShadow: "0 32px 72px -24px rgba(16,22,34,0.22)"
+                display: "grid",
+                gridTemplateColumns: isMob ? "1fr" : "0.86fr 1.14fr",
+                gap: isMob ? 18 : 28,
+                alignItems: "stretch"
               }}
             >
+              {/* PAINEL EDITORIAL DO THEO NO ESTÚDIO COM MAPA ORBITAL */}
+              <div
+                style={{
+                  position: "relative",
+                  borderRadius: isMob ? 24 : 28,
+                  overflow: "hidden",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "flex-end",
+                  minHeight: isMob ? undefined : 460,
+                  background: "#0B101B",
+                  border: "1.5px solid rgba(255,255,255,0.85)",
+                  boxShadow: "0 28px 64px -22px rgba(16,22,34,0.2)"
+                }}
+              >
+                <div style={{ position: isMob ? "relative" : "absolute", inset: isMob ? undefined : 0, aspectRatio: isMob ? "16 / 9" : undefined, width: "100%" }}>
+                  <img
+                    src="/images/abertura/theo-studio.jpg"
+                    alt="Theo no estúdio analisando a órbita solar"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: "52% 16%",
+                      display: "block"
+                    }}
+                  />
+                  {!isMob && (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        background: "linear-gradient(180deg, rgba(11,16,27,0.05) 38%, rgba(11,16,27,0.9) 100%)"
+                      }}
+                    />
+                  )}
+                </div>
+                <div style={{ position: "relative", zIndex: 2, padding: isMob ? "16px 18px 18px" : "20px 22px", color: "#FFFDF9" }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
+                    ✦ Guia Theo · Prova Real
+                  </div>
+                  <div className="v2-serif" style={{ fontSize: isMob ? 20 : 24, lineHeight: 1.15, marginBottom: 6 }}>
+                    O seu último aniversário explica o ano que você está vivendo.
+                  </div>
+                  <p style={{ fontSize: 13, lineHeight: 1.45, color: "rgba(255,253,249,0.82)", margin: 0 }}>
+                    Calculamos a coordenada exata onde você celebrou para mostrar qual Casa foi ativada — antes de você planejar o próximo ciclo.
+                  </p>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleSubmit}
+                style={{
+                  width: "100%",
+                  background: "rgba(255,255,255,0.94)",
+                  border: "1.5px solid rgba(255,255,255,0.98)",
+                  borderRadius: isMob ? 24 : 28,
+                  padding: isMob ? "24px 20px" : "32px 30px",
+                  boxShadow: "0 32px 72px -24px rgba(16,22,34,0.22)"
+                }}
+              >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 16 }}>
                 <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: deep, opacity: 0.7 }}>
                   {birthDate && birthCity.trim() && !editingNatal ? "Seus dados natais salvos" : "Seus dados natais"}
@@ -575,6 +633,7 @@ export default function FreeAuditV2() {
                 Cálculo astronômico real (Swiss Ephemeris) · 100% gratuito · Sem cadastro obrigatório.
               </p>
             </form>
+            </div>
           )}
 
           {loading && (
