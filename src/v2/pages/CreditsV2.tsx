@@ -317,45 +317,43 @@ export default function CreditsV2() {
               alignItems: "center"
             }}
           >
-            {/* FOTO DO THEO COM CELULAR "PRESENTE PRA VOCÊ" */}
+            {/* THEO TRANSPARENTE INTEGRADO DIRETO NO FUNDO #F4EAE0 DO SITE */}
             <div
               style={{
                 position: "relative",
-                borderRadius: isMob ? 24 : 28,
-                overflow: "hidden",
-                aspectRatio: isMob ? "1 / 1" : "3 / 3.8",
-                maxHeight: isMob ? 340 : undefined,
-                boxShadow: "0 28px 64px -22px rgba(16, 22, 34, 0.24)",
-                border: "1.5px solid rgba(255,255,255,0.9)"
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                marginBottom: isMob ? -8 : 0
               }}
             >
-              <img
-                src="/images/abertura/theo-ad-rafael.png"
-                alt="Theo — Presente pra você no Protocolo Solar"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  objectPosition: isMob ? "center 22%" : "center top",
-                  display: "block"
-                }}
-              />
               <div
                 aria-hidden="true"
                 style={{
                   position: "absolute",
-                  inset: 0,
-                  background: "linear-gradient(180deg, transparent 68%, rgba(11,16,27,0.82) 100%)"
+                  width: isMob ? 260 : 380,
+                  height: isMob ? 260 : 380,
+                  borderRadius: "50%",
+                  background: "radial-gradient(circle, rgba(245,217,147,0.42) 0%, rgba(245,217,147,0) 70%)",
+                  top: "12%",
+                  pointerEvents: "none"
                 }}
               />
-              <div style={{ position: "absolute", left: 18, right: 18, bottom: 14, color: "#FFFDF9" }}>
-                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993" }}>
-                  ✦ Convite Pessoal · Theo
-                </div>
-                <div style={{ fontSize: 13, lineHeight: 1.38, color: "rgba(255,253,249,0.92)", marginTop: 2 }}>
-                  Ative seu código para liberar sua consulta completa de aniversário.
-                </div>
-              </div>
+              <img
+                src="/images/abertura/theo-kraft-cutout.png"
+                alt="Theo segurando seu presente do Protocolo Solar"
+                style={{
+                  position: "relative",
+                  zIndex: 1,
+                  width: isMob ? "min(76vw, 290px)" : "min(100%, 440px)",
+                  height: "auto",
+                  display: "block",
+                  filter: "drop-shadow(0 24px 36px rgba(16, 22, 34, 0.14))",
+                  WebkitMaskImage: "linear-gradient(180deg, #000 82%, transparent 100%)",
+                  maskImage: "linear-gradient(180deg, #000 82%, transparent 100%)"
+                }}
+              />
             </div>
 
             <div style={{ width: "100%" }}>
