@@ -77,7 +77,7 @@ const TIERS: Record<
     save: "Todas as 12 Casas",
     title: "Mapa Completo · 12 Casas",
     price: "99,90",
-    cta: "Liberar mapa completo →",
+    cta: "Gerar Pix agora →",
     bullets: [
       "Todas as 12 Casas do seu próximo ano liberadas de uma vez",
       "Explore qualquer cidade perto de casa, no Brasil e no mundo"
