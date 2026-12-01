@@ -22,6 +22,7 @@ import { useV2Ui } from "../i18n/useV2Ui";
 import type { SupportedLocale } from "@/lib/i18n";
 import { translateElement, translateSign } from "@/lib/astroI18n";
 import CardSwap, { SwapCard } from "./CardSwap";
+import SolarExpandingDestinations from "./SolarExpandingDestinations";
 import SolarPassportCard from "./SolarPassportCard";
 import SolarProjectRoadmap from "./SolarProjectRoadmap";
 import SolarDeepLab from "./SolarDeepLab";
@@ -1164,50 +1165,41 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
       </div>
 
       {/* =====================================================================
-          ATO H · ROTAS ALTERNATIVAS COM CARDSWAP 3D INTERATIVO (2 COLUNAS DESKTOP!)
+          ATO H · ROTAS ALTERNATIVAS: EXPANDING GRID NO DESKTOP + CARDSWAP NO MOBILE
           ===================================================================== */}
       {cityOptions.length > 1 && (
         <RevealOnce>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <div className="lg:col-span-5 px-1 space-y-4">
+          {/* DESKTOP: Expanding Grid panorâmico com todas as cidades lado a lado */}
+          <SolarExpandingDestinations
+            house={house}
+            eyebrow={fmt(ds.otherRoutesEyebrow, { code: house.code })}
+            title={ds.otherRoutesTitle}
+            subtitle={fmt(ds.otherRoutesSub, { code: house.code })}
+            cityOptions={cityOptions}
+            selectedCityIdx={selectedCityIdx}
+            heroPhotoUrl={heroPhotoUrl}
+            activeLabel={dx.activeCheck}
+            selectLabel={dx.selectBtn}
+            onSelectCity={onSelectCity}
+          />
+
+          {/* MOBILE (preservado): CardSwap 3D + pílulas diretas */}
+          <div className="grid grid-cols-1 gap-6 items-center lg:hidden">
+            <div className="px-1 space-y-4">
               <div>
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.18em]" style={{ color: house.envDark }}>
                   {fmt(ds.otherRoutesEyebrow, { code: house.code })}
                 </div>
                 <h2
-                  className="v2-serif text-[24px] lg:text-[32px] leading-[1.08] mt-1 text-[#0B1A33]"
+                  className="v2-serif text-[24px] leading-[1.08] mt-1 text-[#0B1A33]"
                   style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                 >
                   {ds.otherRoutesTitle}
                 </h2>
-                <p className="hidden lg:block text-[14.5px] leading-[1.58] text-[#243A59] mt-2">
-                  {fmt(ds.otherRoutesSub, { code: house.code })}
-                </p>
-              </div>
-
-              <div className="hidden lg:flex items-center gap-2 flex-wrap">
-                {cityOptions.map((opt, idx) => {
-                  const active = idx === Math.min(selectedCityIdx, cityOptions.length - 1);
-                  return (
-                    <button
-                      key={`desk-pill-${opt.city}`}
-                      type="button"
-                      onClick={() => onSelectCity(idx)}
-                      className="px-3.5 py-2 rounded-full text-[12px] font-bold transition-all cursor-pointer active:scale-[0.97]"
-                      style={{
-                        backgroundColor: active ? house.env : "rgba(255,253,249,0.92)",
-                        color: active ? "#FFFDF9" : "#0B1A33",
-                        border: active ? `1px solid ${house.env}` : "1px solid rgba(255,255,255,0.95)"
-                      }}
-                    >
-                      {opt.city} · {opt.score}%
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div>
               <div className="h-[310px] w-full flex items-center justify-center overflow-visible">
                 <CardSwap
                   width={286}
