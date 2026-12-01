@@ -482,7 +482,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
 
   const current = TIERS[tier];
 
-  // ROTA DEDICADA DE VALE-PRESENTE / VOUCHER (/resgatar) — ZERO CLONE DE VENDAS!
+  // ROTA DEDICADA DE VALE-PRESENTE / VOUCHER (/resgatar) — VÍDEO FULL-BLEED CINEMA (ZERO MÁSCARA/SOMBRA OVAL!)
   if (isRedeem) {
     return (
       <div className="v2-root" ref={rootRef}>
@@ -490,131 +490,147 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
 
         <main
           style={{
+            position: "relative",
             minHeight: "100svh",
-            background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
-            padding: isMob ? "78px 20px 104px" : "96px min(4vw, 56px) 96px"
+            width: "100%",
+            overflow: "hidden",
+            background: "#E8E1D3",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: isMob ? "space-between" : "center",
+            padding: isMob
+              ? "68px 16px calc(76px + env(safe-area-inset-bottom, 0px))"
+              : "96px min(5vw, 72px) 48px"
           }}
         >
-          <div style={{ maxWidth: 1120, width: "100%", margin: "0 auto" }}>
-            <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto 14px" }}>
-              <span
+          {/* VÍDEO DO THEO EM TELA CHEIA REAL (1280×720, SEM MÁSCARA RADIAL, SEM SOMBRA OVAL!) */}
+          <video
+            ref={giftVideoRef}
+            src="/images/abertura/theo-gift.mp4"
+            poster="/images/abertura/theo-kraft-cutout.png"
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (!redeemSuccess && v.currentTime >= 4.75) {
+                v.currentTime = 0.05;
+              } else if (redeemSuccess && v.currentTime >= 12.4) {
+                v.pause();
+              }
+            }}
+            style={{
+              position: "absolute",
+              inset: isMob ? "118px 0 auto 0" : 0,
+              width: "100%",
+              height: isMob ? "56svh" : "100%",
+              objectFit: "cover",
+              objectPosition: isMob ? "50% 24%" : "50% 20%",
+              transform: isMob
+                ? (redeemSuccess ? "scale(1.04)" : "scale(1)")
+                : (redeemSuccess ? "translateX(14%) scale(1.05)" : "translateX(14%) scale(1.01)"),
+              transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
+              pointerEvents: "none",
+              zIndex: 0
+            }}
+          />
+
+          {/* Gradiente direcional limpo: no desktop protege a coluna esquerda sem encostar no Theo; no mobile funde topo e base sem cortar a caixa kraft */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: isMob
+                ? "linear-gradient(180deg, #E8E1D3 0%, #E8E1D3 15%, rgba(232,225,211,0) 24%, rgba(232,225,211,0) 60%, #E8E1D3 74%, #E8E1D3 100%)"
+                : "linear-gradient(90deg, rgba(235,228,215,0.96) 0%, rgba(235,228,215,0.88) 36%, rgba(235,228,215,0.22) 52%, transparent 64%)",
+              pointerEvents: "none",
+              zIndex: 1
+            }}
+          />
+
+          {/* DESKTOP: COLUNA EDITORIAL À ESQUERDA (THEO + CAIXA KRAFT 100% LIVRES À DIREITA) | MOBILE: TOPO + DOCK */}
+          <div
+            style={{
+              position: "relative",
+              zIndex: 2,
+              width: "100%",
+              maxWidth: 1200,
+              margin: "0 auto",
+              flex: isMob ? 1 : undefined,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: isMob ? "space-between" : "center",
+              alignItems: isMob ? "center" : "flex-start",
+              gap: isMob ? 12 : 24
+            }}
+          >
+            <header
+              style={{
+                textAlign: isMob ? "center" : "left",
+                maxWidth: isMob ? 340 : 490
+              }}
+            >
+              <div
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "6px 14px",
-                  borderRadius: 999,
-                  background: "#101622",
-                  color: "#F5D993",
                   fontSize: 10.5,
                   fontWeight: 800,
-                  letterSpacing: "0.16em",
+                  letterSpacing: "0.18em",
                   textTransform: "uppercase",
-                  marginBottom: 14
+                  color: "#8D6412",
+                  marginBottom: isMob ? 6 : 12
                 }}
               >
                 {cp.redeem.eyebrow}
-              </span>
+              </div>
               <h1
                 className="v2-serif"
-                style={{ fontSize: "clamp(32px, 4.6vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 10 }}
+                style={{
+                  fontSize: isMob ? "clamp(25px, 6.8vw, 30px)" : "clamp(42px, 4.4vw, 58px)",
+                  lineHeight: 1.03,
+                  letterSpacing: "-0.02em",
+                  color: "#101622",
+                  marginBottom: isMob ? 4 : 12
+                }}
               >
                 {couponCode ? cp.redeem.heroTitleReady : cp.redeem.heroTitleDefault}
               </h1>
-              <p style={{ fontSize: 15.5, lineHeight: 1.55, color: "#384357", maxWidth: "48ch", margin: "0 auto" }}>
+              <p
+                style={{
+                  fontSize: isMob ? 13 : 15.5,
+                  lineHeight: 1.48,
+                  color: "rgba(16,22,34,0.76)",
+                  maxWidth: "42ch",
+                  margin: isMob ? "0 auto" : 0
+                }}
+              >
                 {cp.redeem.heroSub}
               </p>
-            </div>
+            </header>
 
-            <div style={{ maxWidth: 620, width: "100%", margin: "0 auto", position: "relative" }}>
-              {/* VÍDEO DO THEO INTEGRADO AO FUNDO #F4EAE0 (0-4.8s ESPERA · 5.6-12.4s ENTREGA DO PRESENTE) */}
-              <div
-                style={{
-                  position: "relative",
-                  display: "flex",
-                  justifyContent: "center",
-                  marginBottom: -26,
-                  zIndex: 1,
-                  pointerEvents: "none"
-                }}
-              >
-                <div
-                  style={{
-                    position: "relative",
-                    width: isMob ? "100%" : 560,
-                    maxWidth: 560,
-                    aspectRatio: "16 / 10",
-                    overflow: "hidden",
-                    WebkitMaskImage: "radial-gradient(ellipse 44% 48% at 50% 46%, #000 52%, rgba(0,0,0,0.45) 72%, transparent 94%)",
-                    maskImage: "radial-gradient(ellipse 44% 48% at 50% 46%, #000 52%, rgba(0,0,0,0.45) 72%, transparent 94%)"
-                  }}
-                >
-                  <video
-                    ref={giftVideoRef}
-                    src="/images/abertura/theo-gift.mp4"
-                    poster="/images/abertura/theo-kraft-cutout.png"
-                    autoPlay
-                    muted
-                    playsInline
-                    preload="auto"
-                    onTimeUpdate={(e) => {
-                      const v = e.currentTarget;
-                      if (!redeemSuccess && v.currentTime >= 4.75) {
-                        v.currentTime = 0.05;
-                      } else if (redeemSuccess && v.currentTime >= 12.4) {
-                        v.pause();
-                      }
-                    }}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      objectPosition: "50% 0%",
-                      transform: redeemSuccess ? "scale(1.06)" : "scale(1)",
-                      transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
-                      display: "block"
-                    }}
-                  />
-                </div>
-              </div>
-
-              <section
-                style={{
-                  position: "relative",
-                  zIndex: 2,
-                  background: "#0B101B",
-                  borderRadius: 28,
-                  padding: isMob ? "24px 20px" : "30px 34px",
-                  border: "1.5px solid rgba(245, 217, 147, 0.42)",
-                  boxShadow: "0 28px 64px -20px rgba(11, 16, 27, 0.48)",
-                  color: "#FFFFFF"
-                }}
-              >
-                <div style={{ textAlign: "center", marginBottom: 18 }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
-                    {cp.redeem.cardEyebrow}
-                  </div>
-                  <div className="v2-serif" style={{ fontSize: 23, color: "#FFFFFF", marginTop: 4 }}>
-                    {cp.redeem.cardTitle}
-                  </div>
-                </div>
-
+            <section
+              style={{
+                width: "100%",
+                maxWidth: isMob ? 390 : 480,
+                background: "rgba(11, 16, 27, 0.88)",
+                backdropFilter: "blur(24px) saturate(160%)",
+                WebkitBackdropFilter: "blur(24px) saturate(160%)",
+                borderRadius: isMob ? 22 : 26,
+                padding: isMob ? "16px 14px" : "24px 24px",
+                border: "1px solid rgba(245, 217, 147, 0.36)",
+                boxShadow: "0 28px 64px -18px rgba(11, 16, 27, 0.52)",
+                color: "#FFFFFF"
+              }}
+            >
               {redeemSuccess ? (
-                <div
-                  style={{
-                    padding: "20px 18px",
-                    borderRadius: 20,
-                    background: "rgba(16, 185, 129, 0.14)",
-                    border: "1px solid rgba(110, 231, 183, 0.4)",
-                    textAlign: "center"
-                  }}
-                >
+                <div style={{ textAlign: "center", padding: "4px 2px" }}>
                   <SolarSuccessCheck title={cp.redeem.successTitle} subtitle={redeemSuccess} />
-                  <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
+                  <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
                     <button
                       type="button"
                       className="v2-specular-btn v2-specular-gold"
-                      style={{ height: 50, padding: "0 26px" }}
+                      style={{ height: 48, padding: "0 22px", fontSize: 14 }}
                       onClick={() => navigate("/consultar")}
                     >
                       {cp.redeem.chooseNextBtn}
@@ -622,14 +638,21 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                     <Link
                       to="/perfil"
                       className="v2-pill-btn"
-                      style={{ height: 50, padding: "0 18px", background: "rgba(255,255,255,0.1)", color: "#FFFDF9", border: "1px solid rgba(255,255,255,0.2)" }}
+                      style={{ height: 48, padding: "0 16px", background: "rgba(255,255,255,0.12)", color: "#FFFDF9", border: "1px solid rgba(255,255,255,0.22)" }}
                     >
                       {cp.redeem.viewAccountBtn}
                     </Link>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleRedeemCoupon} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <form
+                  onSubmit={handleRedeemCoupon}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 10
+                  }}
+                >
                   <input
                     type="text"
                     value={couponCode}
@@ -638,13 +661,13 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                     autoComplete="off"
                     style={{
                       width: "100%",
-                      height: 56,
-                      padding: "0 18px",
-                      borderRadius: 16,
-                      border: "1.5px solid rgba(245, 217, 147, 0.65)",
-                      background: "#FFFFFF",
+                      height: isMob ? 48 : 54,
+                      padding: "0 16px",
+                      borderRadius: 14,
+                      border: "1.5px solid rgba(245, 217, 147, 0.58)",
+                      background: "rgba(255, 253, 249, 0.98)",
                       color: "#101622",
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: 800,
                       letterSpacing: "0.12em",
                       textAlign: "center",
@@ -657,10 +680,12 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                     className="v2-specular-btn v2-specular-gold"
                     style={{
                       width: "100%",
-                      height: 54,
+                      height: isMob ? 48 : 54,
+                      padding: "0 20px",
                       justifyContent: "center",
-                      fontSize: 15,
-                      opacity: redeeming ? 0.72 : 1
+                      fontSize: isMob ? 13.5 : 14.5,
+                      whiteSpace: "nowrap",
+                      opacity: redeeming ? 0.72 : !couponCode.trim() ? 0.85 : 1
                     }}
                   >
                     {redeeming
@@ -669,22 +694,28 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                         ? cp.redeem.submitAuth
                         : cp.redeem.submitGuest}
                   </button>
-                  {!user && (
-                    <p style={{ margin: "2px 0 0", textAlign: "center", fontSize: 12.5, color: "rgba(255,255,255,0.72)" }}>
-                      {cp.redeem.guestHint}
-                    </p>
-                  )}
                 </form>
               )}
-            </section>
 
-            <div style={{ marginTop: 22, textAlign: "center", fontSize: 13.5, color: "#384357" }}>
-              {cp.redeem.noCodePrefix}{" "}
-              <Link to="/creditos" style={{ color: "#101622", fontWeight: 800, textDecoration: "underline" }}>
-                {cp.redeem.seePackagesLink}
-              </Link>
-            </div>
-            </div>
+              {!redeemSuccess && (
+                <div
+                  style={{
+                    marginTop: 10,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 4,
+                    textAlign: "center",
+                    fontSize: 11.5,
+                    color: "rgba(255,248,230,0.72)"
+                  }}
+                >
+                  {!user && <span>{cp.redeem.guestHint}</span>}
+                  <Link to="/creditos" style={{ color: "#F5D993", fontWeight: 700, textDecoration: "underline" }}>
+                    {cp.redeem.seePackagesLink}
+                  </Link>
+                </div>
+              )}
+            </section>
           </div>
         </main>
 
@@ -711,22 +742,18 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
           </div>
 
           <div className="solar-hero-in" style={{ textAlign: "center", maxWidth: 720, margin: "0 auto 22px" }}>
-            <span
+            <div
               style={{
-                display: "inline-flex",
-                padding: "6px 14px",
-                borderRadius: 999,
-                background: "rgba(255,255,255,0.88)",
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: 800,
-                letterSpacing: "0.14em",
+                letterSpacing: "0.18em",
                 textTransform: "uppercase",
-                color: "#101622",
-                marginBottom: 12
+                color: "#9A6E14",
+                marginBottom: 10
               }}
             >
               {ft(cp.buy.eyebrow, { status: cp.buy.pixOrCard })}
-            </span>
+            </div>
             <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.4vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 8 }}>
               {cp.buy.title}
             </h1>
@@ -795,16 +822,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
             </div>
 
             <div style={{ textAlign: "center" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginBottom: 12 }}>
-                <span style={{ padding: "6px 12px", borderRadius: 999, background: "#101622", color: "#F5D993", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.1em" }}>
-                  {current.pill}
-                </span>
-                <span style={{ padding: "6px 12px", borderRadius: 999, background: "rgba(16,22,34,0.08)", color: "#101622", fontSize: 10.5, fontWeight: 800 }}>
-                  {current.save}
-                </span>
-              </div>
-
-              <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 34px)", color: "#101622", marginBottom: 6 }}>
+              <h2 className="v2-serif" style={{ fontSize: "clamp(28px, 3.2vw, 38px)", color: "#101622", marginBottom: 8, letterSpacing: "-0.015em" }}>
                 {current.title}
               </h2>
 
@@ -902,14 +920,6 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <button type="button" disabled={loadingPix} className="v2-specular-btn" style={{ width: "100%" }} onClick={handleGeneratePix}>
                     {loadingPix ? <SolarLoadingOrb label={cp.buy.generatingPix} /> : user ? current.cta : cp.buy.loginAndPayPix}
-                  </button>
-                  <button
-                    type="button"
-                    className="v2-pill-btn"
-                    style={{ width: "100%", height: 48, justifyContent: "center" }}
-                    onClick={() => setPayMethod("card")}
-                  >
-                    {cp.buy.preferCreditCard}
                   </button>
                 </div>
               )}

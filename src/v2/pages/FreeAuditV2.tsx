@@ -377,20 +377,20 @@ export default function FreeAuditV2() {
       <main
         style={{
           minHeight: "100svh",
-          padding: isMob ? "78px 20px calc(108px + env(safe-area-inset-bottom, 0px))" : "96px min(4vw, 56px) 84px",
+          padding: isMob ? "74px 16px calc(104px + env(safe-area-inset-bottom, 0px))" : "94px min(4vw, 56px) 84px",
           background: `linear-gradient(155deg, ${bg1} 0%, ${bg2} 100%)`,
           transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)"
         }}
       >
-        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 28px" }}>
-            <span style={{ display: "inline-flex", padding: "6px 14px", borderRadius: 999, background: "rgba(255,255,255,0.84)", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: deep, marginBottom: 14 }}>
+        <div style={{ maxWidth: 1140, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 26px" }}>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 10 }}>
               {fa.heroEyebrow}
-            </span>
-            <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.8vw, 56px)", lineHeight: 1.03, color: deep, marginBottom: 12 }}>
+            </div>
+            <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.8vw, 56px)", lineHeight: 1.02, letterSpacing: "-0.02em", color: deep, marginBottom: 12 }}>
               {fa.heroTitle}
             </h1>
-            <p style={{ fontSize: "clamp(15px, 1.5vw, 17px)", lineHeight: 1.48, color: "rgba(16,22,34,0.78)" }}>
+            <p style={{ fontSize: "clamp(14.5px, 1.4vw, 16.5px)", lineHeight: 1.5, color: "rgba(16,22,34,0.74)", margin: 0 }}>
               {fa.heroSub}
             </p>
           </div>
@@ -398,72 +398,170 @@ export default function FreeAuditV2() {
           {!loading && !result && (
             <div
               style={{
+                borderRadius: isMob ? 26 : 34,
+                overflow: "hidden",
+                background: "#FFFDF9",
+                border: "1px solid rgba(16,22,34,0.08)",
+                boxShadow: "0 36px 84px -30px rgba(16,22,34,0.28)",
                 display: "grid",
-                gridTemplateColumns: isMob ? "1fr" : "0.86fr 1.14fr",
-                gap: isMob ? 18 : 28,
+                gridTemplateColumns: isMob ? "1fr" : "0.94fr 1.06fr",
                 alignItems: "stretch"
               }}
             >
-              {/* PAINEL EDITORIAL DO THEO NO ESTÚDIO COM MAPA ORBITAL */}
+              {/* PALCO CINEMA EDITORIAL ESQUERDO: VÍDEO ORBITAL + THEO + PASSAPORTE AO VIVO REAGINDO AOS DADOS */}
               <div
                 style={{
                   position: "relative",
-                  borderRadius: isMob ? 24 : 28,
-                  overflow: "hidden",
+                  background: "#0B101B",
+                  color: "#FFFDF9",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "flex-end",
-                  minHeight: isMob ? undefined : 460,
-                  background: "#0B101B",
-                  border: "1.5px solid rgba(255,255,255,0.85)",
-                  boxShadow: "0 28px 64px -22px rgba(16,22,34,0.2)"
+                  justifyContent: "space-between",
+                  padding: isMob ? "20px 18px 22px" : "34px 32px",
+                  minHeight: isMob ? undefined : 540,
+                  overflow: "hidden"
                 }}
               >
-                <div style={{ position: isMob ? "relative" : "absolute", inset: isMob ? undefined : 0, aspectRatio: isMob ? "16 / 9" : undefined, width: "100%" }}>
+                {/* Vídeo ambiente orbital suave atrás do palco */}
+                <video
+                  src="/bg-earth-web.mp4"
+                  poster="/assets/earth-blue.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    opacity: 0.24,
+                    mixBlendMode: "screen",
+                    pointerEvents: "none"
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: "radial-gradient(circle at 80% 18%, rgba(245,217,147,0.16) 0%, rgba(11,16,27,0.76) 56%, #0B101B 100%)",
+                    pointerEvents: "none"
+                  }}
+                />
+
+                {/* Retrato editorial do Theo em janela limpa (zero texto tampando o rosto!) */}
+                <div style={{ position: "relative", zIndex: 2, display: "flex", alignItems: "center", gap: 14 }}>
                   <img
                     src="/images/abertura/theo-studio.jpg"
                     alt={fa.studioImgAlt}
                     style={{
-                      width: "100%",
-                      height: "100%",
+                      width: isMob ? 56 : 68,
+                      height: isMob ? 56 : 68,
+                      borderRadius: "50%",
                       objectFit: "cover",
-                      objectPosition: "50% 12%",
-                      display: "block"
+                      objectPosition: "50% 18%",
+                      border: "2px solid rgba(245,217,147,0.65)",
+                      boxShadow: "0 10px 24px rgba(0,0,0,0.45)",
+                      flexShrink: 0
                     }}
                   />
-                  {!isMob && (
-                    <div
-                      aria-hidden="true"
+                  <div>
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: 3 }}>
+                      {fa.studioEyebrow}
+                    </div>
+                    <div className="v2-serif" style={{ fontSize: isMob ? 19 : 22, lineHeight: 1.15, color: "#FFFFFF" }}>
+                      {fa.studioTitle}
+                    </div>
+                  </div>
+                </div>
+
+                {/* CARTÃO PASSAPORTE DE PROVA REAL AO VIVO — ATUALIZA EM TEMPO REAL ENQUANTO A PESSOA DIGITA! */}
+                <div
+                  style={{
+                    position: "relative",
+                    zIndex: 2,
+                    marginTop: isMob ? 16 : 24,
+                    marginBottom: isMob ? 14 : 20,
+                    borderRadius: 22,
+                    padding: isMob ? "18px 16px" : "22px 22px",
+                    background: "linear-gradient(145deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 100%)",
+                    border: "1px solid rgba(245,217,147,0.28)",
+                    backdropFilter: "blur(16px)",
+                    WebkitBackdropFilter: "blur(16px)",
+                    boxShadow: "0 20px 44px -18px rgba(0,0,0,0.65)"
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
+                      ✦ {ui.common.brand.toUpperCase()}
+                    </span>
+                    <span
                       style={{
-                        position: "absolute",
-                        inset: 0,
-                        background: "linear-gradient(180deg, rgba(11,16,27,0) 48%, rgba(11,16,27,0.82) 78%, rgba(11,16,27,0.97) 100%)"
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        background: sign ? "rgba(245,217,147,0.18)" : "rgba(255,255,255,0.08)",
+                        border: "1px solid rgba(245,217,147,0.34)",
+                        color: "#FFF4CC",
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase"
                       }}
-                    />
-                  )}
-                </div>
-                <div style={{ position: "relative", zIndex: 2, padding: isMob ? "16px 18px 18px" : "20px 22px", color: "#FFFDF9" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
-                    {fa.studioEyebrow}
+                    >
+                      {sign ? formatUiTemplate(ui.storyShare.sunIn, { sun: translateSign(sign, locale) }) : "SWISS EPHEMERIS"}
+                    </span>
                   </div>
-                  <div className="v2-serif" style={{ fontSize: isMob ? 20 : 24, lineHeight: 1.15, marginBottom: 6 }}>
-                    {fa.studioTitle}
+
+                  <div className="v2-serif" style={{ fontSize: isMob ? 24 : 30, lineHeight: 1.06, color: "#FFFFFF", marginBottom: 12, wordBreak: "break-word" }}>
+                    {name.trim() || fa.travelerDefault}
                   </div>
-                  <p style={{ fontSize: 13, lineHeight: 1.45, color: "rgba(255,253,249,0.82)", margin: 0 }}>
-                    {fa.studioSub}
-                  </p>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: 10,
+                      paddingTop: 12,
+                      borderTop: "1px dashed rgba(245,217,147,0.24)",
+                      fontSize: 12
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,248,230,0.52)", marginBottom: 3 }}>
+                        {fa.labelBirthDate}
+                      </div>
+                      <div style={{ fontWeight: 700, color: "#FFF8E6" }}>
+                        {birthDate ? formatLocalizedDate(birthDate, dateTag) : "—"}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,248,230,0.52)", marginBottom: 3 }}>
+                        {fa.labelPastCity.split("?")[0]}
+                      </div>
+                      <div style={{ fontWeight: 700, color: "#F5D993", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {(sameCity ? birthCity : pastCity).split(",")[0].trim() || "—"}
+                      </div>
+                    </div>
+                  </div>
                 </div>
+
+                <p style={{ position: "relative", zIndex: 2, fontSize: 13.5, lineHeight: 1.52, color: "rgba(255,253,249,0.74)", margin: 0 }}>
+                  {fa.studioSub}
+                </p>
               </div>
 
               <form
                 onSubmit={handleSubmit}
                 style={{
                   width: "100%",
-                  background: "rgba(255,255,255,0.94)",
-                  border: "1.5px solid rgba(255,255,255,0.98)",
-                  borderRadius: isMob ? 24 : 28,
-                  padding: isMob ? "24px 20px" : "32px 30px",
-                  boxShadow: "0 32px 72px -24px rgba(16,22,34,0.22)"
+                  background: "#FFFDF9",
+                  padding: isMob ? "24px 20px" : "36px 36px",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center"
                 }}
               >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 16 }}>
