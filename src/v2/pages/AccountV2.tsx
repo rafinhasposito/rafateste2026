@@ -10,12 +10,65 @@ import { normalizeBirthTime } from "@/lib/astro";
 import { getUnlockedHousesList } from "@/lib/consultationUnlocks";
 import { getDateLocaleTag } from "@/lib/astroI18n";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import type { SupportedLocale } from "@/lib/i18n";
 import type { V2UiMessages } from "../i18n/v2UiPt";
 import type { HouseV2 } from "../data/housesV2";
-import { SolarIdentityPhotoCard, type SolarCardStyleId } from "../components/SolarIdentityPhotoCard";
+import { SolarIdentityPhotoCard } from "../components/SolarIdentityPhotoCard";
+import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import "../v2.css";
+
+const FOCUS_PREF_COPY: Record<
+  SupportedLocale,
+  {
+    header: string;
+    helper: string;
+    savedToast: string;
+    defaultBadge: string;
+  }
+> = {
+  pt: {
+    header: "✦ SEU FOCO SOLAR PADRÃO",
+    helper: "Já fica pré-selecionado nas suas próximas consultas.",
+    savedToast: "Foco padrão salvo: Casa {code} ({cover})",
+    defaultBadge: "FOCO PADRÃO"
+  },
+  es: {
+    header: "✦ TU ENFOQUE SOLAR PREDETERMINADO",
+    helper: "Queda preseleccionado en tus próximas consultas.",
+    savedToast: "Enfoque guardado: Casa {code} ({cover})",
+    defaultBadge: "ENFOQUE"
+  },
+  en: {
+    header: "✦ YOUR DEFAULT SOLAR FOCUS",
+    helper: "Pre-selected automatically in your upcoming consultations.",
+    savedToast: "Default focus saved: House {code} ({cover})",
+    defaultBadge: "DEFAULT FOCUS"
+  },
+  fr: {
+    header: "✦ VOTRE OBJECTIF SOLAIRE PAR DÉFAUT",
+    helper: "Pré-sélectionné automatiquement lors de vos prochaines consultations.",
+    savedToast: "Objectif enregistré : Maison {code} ({cover})",
+    defaultBadge: "OBJECTIF"
+  },
+  it: {
+    header: "✦ IL TUO FOCUS SOLARE PREDEFINITO",
+    helper: "Preselezionato automaticamente nelle tue prossime consulenze.",
+    savedToast: "Focus salvato: Casa {code} ({cover})",
+    defaultBadge: "FOCUS"
+  }
+};
+
+function readInitialPreferredHouse(userMetaHouse: unknown): number {
+  const fromMeta = Number(userMetaHouse);
+  if (Number.isFinite(fromMeta) && fromMeta >= 1 && fromMeta <= 12) return fromMeta;
+  try {
+    const fromLs = Number(localStorage.getItem("ps_preferred_house"));
+    if (Number.isFinite(fromLs) && fromLs >= 1 && fromLs <= 12) return fromLs;
+  } catch { /* ignore */ }
+  return 2;
+}
 
 interface ConsultRow {
   id: string;
@@ -110,8 +163,9 @@ export default function AccountV2() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { isAffiliate } = useIsAffiliate();
-  const { locale, ui, getHouseV2 } = useLocalizedData();
+  const { locale, ui, housesV2, getHouseV2 } = useLocalizedData();
   const ac = ui.account;
+  const focusCopy = FOCUS_PREF_COPY[locale] || FOCUS_PREF_COPY.pt;
   const fmt = formatUiTemplate;
   const navigate = useNavigate();
 
@@ -120,18 +174,17 @@ export default function AccountV2() {
   const [birthTime, setBirthTime] = useState("");
   const [birthCity, setBirthCity] = useState("");
   const [birthCoords, setBirthCoords] = useState<{ lat: number; lon: number } | undefined>();
+  const [preferredHouse, setPreferredHouse] = useState<number>(() =>
+    readInitialPreferredHouse(user?.user_metadata?.preferred_house)
+  );
   const [saving, setSaving] = useState(false);
+  const [savingFocus, setSavingFocus] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [cardStyleId, setCardStyleId] = useState<SolarCardStyleId>(() => {
-    try {
-      const saved = localStorage.getItem("ps_solar_card_style") as SolarCardStyleId | null;
-      if (saved === "escultural" || saved === "talisma" || saved === "prisma") return saved;
-    } catch { /* ignore */ }
-    return "escultural";
-  });
   const [consultations, setConsultations] = useState<ConsultRow[]>([]);
   const [yearFilter, setYearFilter] = useState<string>("all");
+  const [editingBirth, setEditingBirth] = useState(false);
+  const [editingFocus, setEditingFocus] = useState(false);
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
   useEffect(() => {
@@ -176,28 +229,50 @@ export default function AccountV2() {
     return () => { alive = false; };
   }, [user, profile?.display_name]);
 
+  useEffect(() => {
+    const metaHouse = Number(user?.user_metadata?.preferred_house);
+    if (Number.isFinite(metaHouse) && metaHouse >= 1 && metaHouse <= 12) {
+      setPreferredHouse(metaHouse);
+      try { localStorage.setItem("ps_preferred_house", String(metaHouse)); } catch { /* ignore */ }
+    }
+  }, [user?.user_metadata?.preferred_house]);
+
+  const preferredHouseObj = getHouseV2(preferredHouse);
+
   const cardMeta = useMemo(() => {
     const latest = consultations[0];
+    const focusHeadline =
+      preferredHouseObj.cover.charAt(0) + preferredHouseObj.cover.slice(1).toLowerCase();
     if (!latest) {
       return {
-        topBadge: ui.common.brand.toUpperCase(),
-        scoreBadge: "✦",
-        headline: ui.envelope.travelerTitle,
-        subtitle: ac.cardFallbackSub
+        topBadge: `${ui.common.houseUpper} ${preferredHouseObj.code}`,
+        scoreBadge: String(new Date().getFullYear() + 1),
+        headline: focusHeadline,
+        subtitle: `${focusCopy.defaultBadge} · ${preferredHouseObj.element.toUpperCase()}`
       };
     }
-    const meta = getConsultCardMeta(latest, getHouseV2, ui);
+    const latestMeta = getConsultCardMeta(latest, getHouseV2, ui);
     return {
-      topBadge: `${ui.common.houseUpper} ${meta.house.code}`,
+      topBadge: `${ui.common.houseUpper} ${preferredHouseObj.code}`,
       scoreBadge: latest.year || "✦",
-      headline: meta.house.cover.charAt(0) + meta.house.cover.slice(1).toLowerCase(),
-      subtitle: `${meta.cityTitle.split(",")[0]} · ${meta.house.element.toUpperCase()}`
+      headline: focusHeadline,
+      subtitle: `${latestMeta.cityTitle.split(",")[0]} · ${preferredHouseObj.element.toUpperCase()}`
     };
-  }, [consultations, getHouseV2, ui, ac.cardFallbackSub]);
+  }, [consultations, getHouseV2, ui, preferredHouseObj, focusCopy.defaultBadge]);
 
-  const handleChangeCardStyle = (id: SolarCardStyleId) => {
-    setCardStyleId(id);
-    try { localStorage.setItem("ps_solar_card_style", id); } catch { /* ignore */ }
+  const handleSelectPreferredHouse = async (houseId: number) => {
+    setPreferredHouse(houseId);
+    setEditingFocus(false);
+    try { localStorage.setItem("ps_preferred_house", String(houseId)); } catch { /* ignore */ }
+    const chosen = getHouseV2(houseId);
+    const chosenCover = chosen.cover.charAt(0) + chosen.cover.slice(1).toLowerCase();
+    setSavingFocus(true);
+    try {
+      await supabase.auth.updateUser({ data: { preferred_house: houseId } });
+    } catch { /* fallback localStorage já salvo */ } finally {
+      setSavingFocus(false);
+      toast.success(fmt(focusCopy.savedToast, { code: chosen.code, cover: chosenCover }));
+    }
   };
 
   const handleUploadPhoto = async (dataUrl: string) => {
@@ -243,6 +318,7 @@ export default function AccountV2() {
       if (birthCity) sessionStorage.setItem("ps_natal_place", birthCity.trim());
       await refreshProfile();
       toast.success(ac.toastProfileSaved);
+      setEditingBirth(false);
     } catch (err: any) {
       toast.error(err?.message || ac.toastProfileErr);
     } finally {
@@ -252,6 +328,10 @@ export default function AccountV2() {
 
   if (loading || !user) return null;
 
+  const creditsCount = profile?.credits ?? 0;
+  const displayTitleName = fullName || profile?.display_name || user.email?.split("@")[0] || ui.envelope.travelerTitle;
+  const hasSavedNatal = Boolean(birthDate || birthCity.trim());
+
   return (
     <div className="v2-root">
       <V2TopNav activeTab="account" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
@@ -260,154 +340,369 @@ export default function AccountV2() {
         style={{
           minHeight: "100svh",
           background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
-          padding: isMob ? "78px 20px 64px" : "96px min(4vw, 56px) 84px"
+          padding: isMob ? "78px 18px 96px" : "96px min(4vw, 56px) 84px"
         }}
       >
-        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 28 }}>
-          <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "0.85fr 1.15fr", gap: 24, alignItems: "center" }}>
-            {/* CARTÃO SOLAR COM FOTO DO USUÁRIO (3 ESTILOS) */}
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 30 }}>
+          {/* TOPO INTEGRADO: CARTÃO SOLAR + PAINEL DA CONTA EM UM ÚNICO SHELL EDITORIAL */}
+          <div
+            style={{
+              background: "#FFFDF9",
+              borderRadius: 32,
+              border: "1px solid rgba(16,22,34,0.08)",
+              padding: isMob ? "18px 16px 22px" : "26px 32px 26px 26px",
+              boxShadow: "0 28px 68px -28px rgba(16,22,34,0.2)",
+              display: "grid",
+              gridTemplateColumns: isMob ? "1fr" : "318px 1fr",
+              gap: isMob ? 22 : 34,
+              alignItems: "center"
+            }}
+          >
             <SolarIdentityPhotoCard
               photoUrl={photoPreview || profile?.avatar_url}
-              name={fullName || profile?.display_name || ui.envelope.travelerTitle}
+              name={displayTitleName}
               headline={cardMeta.headline}
               subtitle={cardMeta.subtitle}
               topBadge={cardMeta.topBadge}
               scoreBadge={cardMeta.scoreBadge}
-              credits={profile?.credits ?? 0}
-              styleId={cardStyleId}
-              onChangeStyle={handleChangeCardStyle}
+              credits={creditsCount}
+              styleId="escultural"
               onUploadPhoto={handleUploadPhoto}
               uploading={uploadingPhoto}
+              hideExternalControls
             />
 
-            {/* NATAL DATA + QUICK ACTIONS */}
             <div
               style={{
-                background: "rgba(255,255,255,0.95)",
-                borderRadius: 28,
-                padding: isMob ? "22px 18px" : "30px 30px",
-                boxShadow: "0 24px 60px -24px rgba(16,22,34,0.16)",
                 display: "flex",
                 flexDirection: "column",
-                justifyContent: "space-between",
-                gap: 20
+                gap: 18,
+                minWidth: 0
               }}
             >
-              <div>
-                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227" }}>
-                      {ac.eyebrow}
+              {/* Cabeçalho + Identificação */}
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 6 }}>
+                    {ac.eyebrow}
+                  </div>
+                  <h1 className="v2-serif" style={{ fontSize: "clamp(28px, 3.4vw, 40px)", lineHeight: 1.04, color: "#101622", margin: 0 }}>
+                    {displayTitleName}
+                  </h1>
+                  {user.email && (
+                    <div style={{ fontSize: 13, color: "#54637F", marginTop: 4 }}>
+                      {user.email}
                     </div>
-                    <h1 className="v2-serif" style={{ fontSize: "clamp(26px, 3.2vw, 36px)", color: "#101622" }}>
-                      {fullName || profile?.display_name || user.email}
-                    </h1>
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {(profile?.credits ?? 0) > 0 && (
-                      <Link to="/consultar" className="v2-specular-btn" style={{ height: 42, padding: "0 18px", fontSize: 13 }}>
-                        {ac.newConsultBtn}
-                      </Link>
-                    )}
-                    <Link to="/creditos" className={(profile?.credits ?? 0) > 0 ? "v2-pill-btn" : "v2-specular-btn"} style={{ height: 42, padding: "0 16px", fontSize: 13 }}>
-                      {ac.buyCreditsBtn}
+                  )}
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {isAffiliate && (
+                    <Link to="/afiliado" className="v2-pill-btn" style={{ height: 36, padding: "0 14px", fontSize: 12 }}>
+                      {ac.partnerBtn}
                     </Link>
+                  )}
+                  {isAdmin && (
+                    <Link to="/admin" className="v2-pill-btn" style={{ height: 36, padding: "0 14px", fontSize: 12 }}>
+                      {ac.adminBtn}
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    className="v2-pill-btn"
+                    style={{ height: 36, padding: "0 14px", fontSize: 12 }}
+                    onClick={async () => {
+                      await signOut();
+                      navigate("/");
+                    }}
+                  >
+                    {ac.signOutBtn}
+                  </button>
+                </div>
+              </div>
+
+              {/* Cartão Obsidian de Saldo & Ação Imediata */}
+              <div
+                style={{
+                  borderRadius: 22,
+                  padding: isMob ? "18px 16px" : "20px 24px",
+                  background: "linear-gradient(135deg, #0B101B 0%, #162238 100%)",
+                  color: "#FFF8E6",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 14,
+                  boxShadow: "0 18px 40px -18px rgba(11,16,27,0.55)"
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                  <div
+                    style={{
+                      width: 46,
+                      height: 46,
+                      borderRadius: 14,
+                      background: "rgba(245,217,147,0.12)",
+                      border: "1px solid rgba(245,217,147,0.34)",
+                      display: "grid",
+                      placeItems: "center",
+                      flexShrink: 0
+                    }}
+                  >
+                    <SolarCoin size={24} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993" }}>
+                      {ui.common.brand}
+                    </div>
+                    <div className="v2-serif" style={{ fontSize: isMob ? 22 : 26, lineHeight: 1.1, color: "#FFFFFF" }}>
+                      {formatCredits(creditsCount, locale)}
+                    </div>
                   </div>
                 </div>
 
-                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#384357", marginBottom: 12, paddingTop: 12, borderTop: "1px solid rgba(16,22,34,0.08)" }}>
-                  {ac.updateBirthHeader}
-                </div>
-
-                <form onSubmit={handleSaveProfile} style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 12 }}>
-                  <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 5 }}>
-                    <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      {ac.labelFullName}
-                    </label>
-                    <input
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      style={{ height: 48, padding: "0 14px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 15 }}
-                    />
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                    <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      {ac.labelBirthDate}
-                    </label>
-                    <input
-                      type="date"
-                      value={birthDate}
-                      onChange={(e) => setBirthDate(e.target.value)}
-                      style={{ height: 48, padding: "0 14px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 15 }}
-                    />
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                    <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      {ac.labelBirthTime}
-                    </label>
-                    <input
-                      type="time"
-                      value={birthTime}
-                      onChange={(e) => setBirthTime(e.target.value)}
-                      style={{ height: 48, padding: "0 14px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 15 }}
-                    />
-                  </div>
-                  <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 5 }}>
-                    <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      {ac.labelBirthCity}
-                    </label>
-                    <CityAutocomplete
-                      value={birthCity}
-                      onChange={(val, _valid, coords) => {
-                        setBirthCity(val);
-                        if (coords) setBirthCoords(coords);
-                      }}
-                      placeholder={ac.placeholderBirthCity}
-                      variant="light"
-                    />
-                  </div>
-                  <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", gap: 10, marginTop: 6 }}>
-                    <button type="submit" disabled={saving} className="v2-specular-btn" style={{ height: 48, padding: "0 22px" }}>
-                      {saving ? ui.common.saving : ac.saveBirthBtn}
-                    </button>
-                    <Link to="/consultar" className="v2-pill-btn" style={{ height: 48, padding: "0 18px" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {(creditsCount > 0 || isAdmin) && (
+                    <Link to={`/consultar?house=${preferredHouse}`} className="v2-specular-btn v2-specular-gold" style={{ height: 42, padding: "0 18px", fontSize: 13 }}>
                       {ac.newConsultBtn}
                     </Link>
-                    {isAffiliate && (
-                      <Link to="/afiliado" className="v2-pill-btn" style={{ height: 48, padding: "0 18px" }}>
-                        {ac.partnerBtn}
-                      </Link>
-                    )}
-                    {isAdmin && (
-                      <Link to="/admin" className="v2-pill-btn" style={{ height: 48, padding: "0 18px" }}>
-                        {ac.adminBtn}
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      className="v2-pill-btn"
-                      style={{ height: 48, padding: "0 18px" }}
-                      onClick={async () => {
-                        await signOut();
-                        navigate("/");
+                  )}
+                  <Link
+                    to="/creditos"
+                    className={creditsCount > 0 || isAdmin ? "v2-pill-btn" : "v2-specular-btn v2-specular-gold"}
+                    style={{
+                      height: 42,
+                      padding: "0 18px",
+                      fontSize: 13,
+                      ...(creditsCount > 0 || isAdmin
+                        ? { background: "rgba(255,255,255,0.12)", color: "#FFFDF9", border: "1px solid rgba(255,255,255,0.22)" }
+                        : {})
+                    }}
+                  >
+                    {ac.buyCreditsBtn}
+                  </Link>
+                </div>
+              </div>
+
+              {/* Faixa compacta de Dados Natais — recolhida por padrão (abre ao clicar) */}
+              <div
+                style={{
+                  borderRadius: 18,
+                  background: "#FAF6F0",
+                  border: "1px solid rgba(16,22,34,0.08)",
+                  padding: "14px 16px"
+                }}
+              >
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 3 }}>
+                      {ui.freeAudit.savedDataHeader}
+                    </div>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, color: "#101622", lineHeight: 1.4 }}>
+                      {hasSavedNatal
+                        ? [
+                            birthDate ? new Date(`${birthDate}T12:00:00`).toLocaleDateString(getDateLocaleTag(locale)) : null,
+                            birthTime || null,
+                            birthCity || null
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : ac.updateBirthHeader}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditingBirth((v) => !v)}
+                    className="v2-pill-btn"
+                    style={{ height: 34, padding: "0 14px", fontSize: 12, background: "#FFFFFF" }}
+                  >
+                    {editingBirth ? ui.common.close : ui.freeAudit.changeBtn}
+                  </button>
+                </div>
+
+                {editingBirth && (
+                  <form
+                    onSubmit={handleSaveProfile}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: isMob ? "1fr" : "1fr 1fr",
+                      gap: 12,
+                      marginTop: 14,
+                      paddingTop: 14,
+                      borderTop: "1px dashed rgba(16,22,34,0.12)"
+                    }}
+                  >
+                    <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 5 }}>
+                      <label style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
+                        {ac.labelFullName}
+                      </label>
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        style={{ height: 46, padding: "0 14px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 15 }}
+                      />
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                      <label style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
+                        {ac.labelBirthDate}
+                      </label>
+                      <input
+                        type="date"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        style={{ height: 46, padding: "0 14px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 15 }}
+                      />
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                      <label style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
+                        {ac.labelBirthTime}
+                      </label>
+                      <input
+                        type="time"
+                        value={birthTime}
+                        onChange={(e) => setBirthTime(e.target.value)}
+                        style={{ height: 46, padding: "0 14px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 15 }}
+                      />
+                    </div>
+                    <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 5 }}>
+                      <label style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
+                        {ac.labelBirthCity}
+                      </label>
+                      <CityAutocomplete
+                        value={birthCity}
+                        onChange={(val, _valid, coords) => {
+                          setBirthCity(val);
+                          if (coords) setBirthCoords(coords);
+                        }}
+                        placeholder={ac.placeholderBirthCity}
+                        variant="light"
+                      />
+                    </div>
+                    <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", marginTop: 4 }}>
+                      <button type="submit" disabled={saving} className="v2-specular-btn" style={{ height: 44, padding: "0 22px", fontSize: 13.5 }}>
+                        {saving ? ui.common.saving : ac.saveBirthBtn}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              {/* Faixa compacta de Foco Solar Padrão (pré-cadastrado igual aos dados natais) */}
+              <div
+                style={{
+                  borderRadius: 18,
+                  background: "#FAF6F0",
+                  border: "1px solid rgba(16,22,34,0.08)",
+                  padding: "14px 16px"
+                }}
+              >
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 3 }}>
+                      {focusCopy.header}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 600, color: "#101622", lineHeight: 1.4 }}>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          width: 9,
+                          height: 9,
+                          borderRadius: "50%",
+                          background: preferredHouseObj.env,
+                          flexShrink: 0,
+                          boxShadow: `0 0 0 3px ${preferredHouseObj.env}26`
+                        }}
+                      />
+                      <span>
+                        {ui.common.houseWord} {preferredHouseObj.code} · {preferredHouseObj.title}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={savingFocus}
+                    onClick={() => setEditingFocus((v) => !v)}
+                    className="v2-pill-btn"
+                    style={{ height: 34, padding: "0 14px", fontSize: 12, background: "#FFFFFF" }}
+                  >
+                    {editingFocus ? ui.common.close : ui.freeAudit.changeBtn}
+                  </button>
+                </div>
+
+                {editingFocus && (
+                  <div
+                    style={{
+                      marginTop: 14,
+                      paddingTop: 14,
+                      borderTop: "1px dashed rgba(16,22,34,0.12)"
+                    }}
+                  >
+                    <div style={{ fontSize: 12, color: "#54637F", marginBottom: 10 }}>
+                      {focusCopy.helper}
+                    </div>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: isMob ? "repeat(2, minmax(0, 1fr))" : "repeat(3, minmax(0, 1fr))",
+                        gap: 8
                       }}
                     >
-                      {ac.signOutBtn}
-                    </button>
+                      {housesV2.map((h) => {
+                        const active = h.id === preferredHouse;
+                        const label = h.cover.charAt(0) + h.cover.slice(1).toLowerCase();
+                        return (
+                          <button
+                            key={h.id}
+                            type="button"
+                            onClick={() => void handleSelectPreferredHouse(h.id)}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 8,
+                              padding: "9px 11px",
+                              borderRadius: 12,
+                              border: active ? `1.5px solid #101622` : "1px solid rgba(16,22,34,0.12)",
+                              background: active ? "#101622" : "#FFFFFF",
+                              color: active ? "#FFF8E6" : "#101622",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: "pointer",
+                              textAlign: "left",
+                              transition: "all 150ms ease"
+                            }}
+                          >
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                width: 8,
+                                height: 8,
+                                borderRadius: "50%",
+                                background: active ? "#F5D993" : h.env,
+                                flexShrink: 0
+                              }}
+                            />
+                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {h.code} · {label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </form>
+                )}
               </div>
             </div>
           </div>
 
-          {/* HISTÓRICO DE CONSULTAS */}
+          {/* HISTÓRICO DE CONSULTAS — PADRÃO BOARDING PASS COM ENVELOPE LATERAL */}
           <section
             style={{
-              background: "rgba(255,255,255,0.95)",
-              borderRadius: 28,
-              padding: isMob ? "22px 18px" : "30px 30px",
-              boxShadow: "0 20px 54px -24px rgba(16,22,34,0.14)"
+              background: "rgba(255,253,249,0.72)",
+              borderRadius: 30,
+              border: "1px solid rgba(16,22,34,0.06)",
+              padding: isMob ? "22px 16px" : "30px 30px",
+              boxShadow: "0 20px 54px -26px rgba(16,22,34,0.14)"
             }}
           >
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14, marginBottom: 18 }}>
@@ -466,121 +761,161 @@ export default function AccountV2() {
                 </Link>
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(2, 1fr)", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(2, minmax(0, 1fr))", gap: 16 }}>
                 {consultations
                   .filter((row) => yearFilter === "all" || String(row.year) === yearFilter)
                   .map((row) => {
                     const meta = getConsultCardMeta(row, getHouseV2, ui);
-                    const emitDate = new Date(row.created_at).toLocaleDateString(getDateLocaleTag(locale));
-                    const shortCode = row.id.slice(0, 6).toUpperCase();
+                    const travelerFirst = (row.name || fullName || ui.envelope.travelerTitle).trim().split(" ")[0];
                     return (
                       <Link
                         key={row.id}
                         to={`/resultado/${meta.targetHouse}?consultationId=${row.id}`}
                         style={{
+                          position: "relative",
+                          overflow: "hidden",
                           display: "grid",
-                          gridTemplateColumns: "60px 1fr",
-                          gap: 14,
+                          gridTemplateColumns: isMob ? "64px 1fr" : "92px 1fr",
+                          gap: isMob ? 12 : 18,
                           alignItems: "center",
-                          padding: "16px 18px",
-                          borderRadius: 22,
+                          padding: isMob ? "14px 14px 14px 18px" : "18px 22px 18px 24px",
+                          borderRadius: 24,
                           background: "#FFFDF9",
-                          border: "1px solid rgba(16,22,34,0.09)",
-                          borderLeft: `4px solid ${meta.house.env}`,
-                          boxShadow: "0 14px 32px -22px rgba(16,22,34,0.22)",
+                          border: "1px solid rgba(16,22,34,0.1)",
+                          boxShadow: "0 16px 36px -24px rgba(16,22,34,0.22)",
                           textDecoration: "none",
                           color: "#101622",
                           transition: "transform 180ms ease, box-shadow 180ms ease"
                         }}
                       >
+                        {/* Barra lateral na cor da Casa acompanhando o raio do card */}
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            position: "absolute",
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: 6,
+                            background: meta.house.env
+                          }}
+                        />
+
+                        {/* Envelope vertical à esquerda */}
                         <img
                           src={getEnvelopeDataUrl(meta.house, locale)}
                           alt={`${ui.common.houseWord} ${meta.house.code}`}
                           style={{
-                            width: 56,
+                            width: "100%",
                             height: "auto",
-                            borderRadius: 8,
-                            filter: "drop-shadow(0 8px 14px rgba(16,22,34,0.18))"
+                            display: "block",
+                            filter: "drop-shadow(0 10px 16px rgba(16,22,34,0.16))"
                           }}
                         />
-                        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                          <span
-                            style={{
-                              fontSize: 10.5,
-                              fontWeight: 800,
-                              letterSpacing: "0.12em",
-                              textTransform: "uppercase",
-                              color: meta.house.envDark
-                            }}
-                          >
-                            {fmt(ac.rowTitleLine, { year: row.year, code: meta.house.code, cover: meta.house.cover })}
-                          </span>
-                          <span
-                            style={{
-                              padding: "3px 9px",
-                              borderRadius: 999,
-                              fontSize: 10,
-                              fontWeight: 800,
-                              letterSpacing: "0.06em",
-                              textTransform: "uppercase",
-                              background: meta.unlockedCount >= 12 ? "#101622" : "rgba(16,22,34,0.08)",
-                              color: meta.unlockedCount >= 12 ? "#F5D993" : "#101622"
-                            }}
-                          >
-                            {meta.scopeLabel}
-                          </span>
-                        </div>
 
-                        <div>
-                          <div className="v2-serif" style={{ fontSize: 21, lineHeight: 1.15, color: "#101622", marginBottom: 4 }}>
-                            {meta.cityTitle}
-                          </div>
-                          <div style={{ fontSize: 13, fontWeight: 600, color: "#384357" }}>
-                            {meta.house.title}
-                          </div>
-                        </div>
+                        {/* Coluna direita fiel ao card de referência: Ano + Pílula/Casa -> Cidade + Subtítulo -> Tracejado -> Nome + Abrir Consulta */}
+                        <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
+                          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 6 }}>
+                            <span
+                              className="v2-serif"
+                              style={{
+                                fontSize: isMob ? 24 : 32,
+                                lineHeight: 0.95,
+                                color: "#101622",
+                                letterSpacing: "-0.02em"
+                              }}
+                            >
+                              {row.year}
+                            </span>
 
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            gap: 10,
-                            paddingTop: 10,
-                            borderTop: "1px dashed rgba(16,22,34,0.14)",
-                            fontSize: 12,
-                            color: "rgba(16,22,34,0.68)"
-                          }}
-                        >
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px" }}>
-                            <span><strong style={{ color: "#101622" }}>{row.name || fullName || ui.envelope.travelerTitle}</strong></span>
-                            {meta.distinctOrigin && (
-                              <>
-                                <span>•</span>
-                                <span><strong style={{ color: "#101622" }}>{meta.distinctOrigin}</strong></span>
-                              </>
-                            )}
-                            <span>•</span>
-                            <span>{meta.returnDate ? fmt(ac.rowMetaCycle, { date: meta.returnDate }) : fmt(ac.rowMetaIssued, { date: emitDate })}</span>
-                            <span>•</span>
-                            <span style={{ fontFamily: "monospace" }}>#{shortCode}</span>
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, maxWidth: "100%" }}>
+                              <span
+                                style={{
+                                  padding: isMob ? "3px 8px" : "4px 10px",
+                                  borderRadius: 999,
+                                  fontSize: isMob ? 8.5 : 9.5,
+                                  fontWeight: 800,
+                                  letterSpacing: isMob ? "0.04em" : "0.08em",
+                                  textTransform: "uppercase",
+                                  background: meta.unlockedCount >= 12 ? "#0D1A12" : "#101622",
+                                  color: "#F5D993",
+                                  whiteSpace: isMob ? "normal" : "nowrap",
+                                  textAlign: "right",
+                                  lineHeight: 1.25
+                                }}
+                              >
+                                {meta.scopeLabel}
+                              </span>
+                              <span
+                                className="v2-serif"
+                                style={{
+                                  fontSize: isMob ? 14 : 17,
+                                  lineHeight: 1,
+                                  color: "#101622"
+                                }}
+                              >
+                                {ui.common.houseWord} {meta.house.code}
+                              </span>
+                            </div>
                           </div>
-                          <span
+
+                          <div style={{ minWidth: 0 }}>
+                            <div
+                              className="v2-serif"
+                              style={{
+                                fontSize: isMob ? 18 : 21,
+                                lineHeight: 1.12,
+                                color: "#101622",
+                                marginBottom: 3,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap"
+                              }}
+                            >
+                              {meta.cityTitle}
+                            </div>
+                            <div
+                              style={{
+                                fontSize: 12.5,
+                                fontWeight: 700,
+                                color: "#384357",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap"
+                              }}
+                            >
+                              {meta.house.title}
+                            </div>
+                          </div>
+
+                          <div
                             style={{
-                              padding: "6px 12px",
-                              borderRadius: 999,
-                              background: "#101622",
-                              color: "#FFF8E6",
-                              fontSize: 11.5,
-                              fontWeight: 800,
-                              whiteSpace: "nowrap",
-                              flexShrink: 0
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              gap: 10,
+                              paddingTop: 10,
+                              borderTop: "1px dashed rgba(16,22,34,0.16)"
                             }}
                           >
-                            {ac.openDossierBtn}
-                          </span>
-                        </div>
+                            <span style={{ fontSize: 14.5, fontWeight: 800, color: "#101622", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {travelerFirst}
+                            </span>
+                            <span
+                              style={{
+                                padding: "7px 14px",
+                                borderRadius: 999,
+                                background: "#101622",
+                                color: "#FFFDF9",
+                                fontSize: 12,
+                                fontWeight: 800,
+                                whiteSpace: "nowrap",
+                                flexShrink: 0
+                              }}
+                            >
+                              {ac.openDossierBtn}
+                            </span>
+                          </div>
                         </div>
                       </Link>
                     );

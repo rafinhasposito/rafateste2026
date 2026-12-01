@@ -16,6 +16,7 @@ import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarLoadingOrb, SolarSuccessCheck, useSolarScrollReveal } from "../components/SolarMotion";
+import SolarAnimatedCardCheckout from "../components/SolarAnimatedCardCheckout";
 import "../v2.css";
 
 interface PixState {
@@ -173,8 +174,6 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
   const [copied, setCopied] = useState(false);
   const [checking, setChecking] = useState(false);
   const [approved, setApproved] = useState(false);
-  const [cardReady, setCardReady] = useState(false);
-  const cardBrickRef = useRef<any>(null);
 
   const isRedeem = location.pathname.includes("resgatar") || Boolean(searchParams.get("code") || searchParams.get("redeem"));
   const [couponCode, setCouponCode] = useState(() =>
@@ -186,25 +185,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
   const envUrls = useMemo(() => housesV2.map((h) => getEnvelopeDataUrl(h, locale)), [housesV2, locale]);
   const rootRef = useRef<HTMLDivElement>(null);
-  const giftVideoRef = useRef<HTMLVideoElement>(null);
   useSolarScrollReveal(rootRef);
-
-  useEffect(() => {
-    if (!isRedeem) return;
-    const vid = giftVideoRef.current;
-    if (!vid) return;
-    if (redeemSuccess) {
-      try {
-        vid.currentTime = 5.6;
-        void vid.play();
-      } catch { /* ignore */ }
-    } else {
-      try {
-        if (vid.currentTime > 5) vid.currentTime = 0;
-        void vid.play();
-      } catch { /* ignore */ }
-    }
-  }, [isRedeem, redeemSuccess]);
 
   const rawReturnTo = searchParams.get("returnTo");
   const safeReturnTo = rawReturnTo && rawReturnTo.startsWith("/") && !rawReturnTo.startsWith("//") ? rawReturnTo : "/consultar";
@@ -242,111 +223,6 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
     const { data } = await supabase.auth.getSession();
     return data?.session?.access_token ?? null;
   }, [session?.access_token]);
-
-  // Monta o Mercado Pago Card Brick diretamente no shell V2 quando aba "Cartão" estiver ativa e usuário logado
-  useEffect(() => {
-    if (isRedeem || payMethod !== "card" || !user || approved || !activePricingItem) {
-      setCardReady(false);
-      return;
-    }
-
-    let cancelled = false;
-    setCardReady(false);
-
-    const mountBrick = async () => {
-      const MP =
-        (window as any).MercadoPago ||
-        (await new Promise<any>((resolve) => {
-          const script = document.createElement("script");
-          script.src = "https://sdk.mercadopago.com/js/v2";
-          script.onload = () => resolve((window as any).MercadoPago);
-          script.onerror = () => resolve(null);
-          document.body.appendChild(script);
-        }));
-
-      if (!MP || cancelled) return;
-
-      const publicKey = "APP_USR-696a532b-8901-4941-9361-8ce2722c133b";
-      const mpLocale =
-        locale === "es" ? "es-AR" : locale === "en" ? "en-US" : "pt-BR";
-      const mp = new MP(publicKey, { locale: mpLocale });
-      const bricksBuilder = mp.bricks();
-      const container = document.getElementById("v2-mp-card-brick");
-      if (!container || cancelled) return;
-      container.innerHTML = "";
-
-      try {
-        cardBrickRef.current = await bricksBuilder.create("cardPayment", "v2-mp-card-brick", {
-          initialization: {
-            amount: Number(activePricingItem.price_brl || TIER_META[tier].amountBrl),
-            payer: { email: session?.user?.email || "" }
-          },
-          customization: {
-            visual: {
-              style: { theme: "default" },
-              hidePaymentButton: false
-            },
-            paymentMethods: { maxInstallments: 12 }
-          },
-          callbacks: {
-            onReady: () => {
-              if (!cancelled) setCardReady(true);
-            },
-            onSubmit: async (cardFormData: any) => {
-              try {
-                const token = await resolveToken();
-                if (!token) throw new Error(cp.buy.errPixCreate);
-                await syncAffiliateRefForUser();
-                const affiliateCode = getStoredAffiliateRef();
-                const { data, error } = await supabase.functions.invoke("create-mercadopago-checkout", {
-                  body: {
-                    action: "process_card",
-                    pricing_config_id: activePricingItem.key,
-                    card_data: cardFormData,
-                    ...(affiliateCode ? { affiliate_code: affiliateCode } : {})
-                  },
-                  headers: { Authorization: `Bearer ${token}` }
-                });
-                if (error) throw new Error(error.message || cardCopy.cardErr);
-                if (data?.error) throw new Error(data.error);
-                if (data?.status === "approved") {
-                  setApproved(true);
-                  await refreshProfile();
-                  toast.success(cardCopy.cardApproved);
-                } else if (data?.status === "in_process" || data?.status === "pending") {
-                  toast.info(cardCopy.cardPending);
-                } else {
-                  toast.error(cardCopy.cardRefused);
-                }
-              } catch (err: any) {
-                toast.error(err?.message || cardCopy.cardErr);
-                throw err;
-              }
-            },
-            onError: (err: any) => {
-              console.error("[V2 Card Brick] Error:", err);
-            }
-          }
-        });
-      } catch (err) {
-        console.error("[V2 Card Brick] Mount error:", err);
-      }
-    };
-
-    void mountBrick();
-
-    return () => {
-      cancelled = true;
-      if (cardBrickRef.current) {
-        try {
-          cardBrickRef.current.unmount();
-        } catch {
-          // ignore unmount error
-        }
-        cardBrickRef.current = null;
-      }
-    };
-  }, [isRedeem, payMethod, user, approved, activePricingItem, tier, locale, session?.user?.email, resolveToken, refreshProfile, cardCopy, cp.buy.errPixCreate]);
 
   const handleGeneratePix = async () => {
     const t = TIERS[tier];
@@ -503,40 +379,30 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
               : "96px min(5vw, 72px) 48px"
           }}
         >
-          {/* VÍDEO DO THEO EM TELA CHEIA REAL (1280×720, SEM MÁSCARA RADIAL, SEM SOMBRA OVAL!) */}
+          {/* VÍDEO NOVO DO THEO (COMPOSIÇÃO LATERAL NATIVA 1280×720 EM LOOP CONTÍNUO DE 7s) */}
           <video
-            ref={giftVideoRef}
-            src="/images/abertura/theo-gift.mp4"
-            poster="/images/abertura/theo-kraft-cutout.png"
+            src="/images/abertura/theo-gift-v2.mp4"
+            poster="/images/abertura/theo-gift-v2.jpg"
             autoPlay
             muted
+            loop
             playsInline
             preload="auto"
-            onTimeUpdate={(e) => {
-              const v = e.currentTarget;
-              if (!redeemSuccess && v.currentTime >= 4.75) {
-                v.currentTime = 0.05;
-              } else if (redeemSuccess && v.currentTime >= 12.4) {
-                v.pause();
-              }
-            }}
             style={{
               position: "absolute",
               inset: isMob ? "118px 0 auto 0" : 0,
               width: "100%",
               height: isMob ? "56svh" : "100%",
               objectFit: "cover",
-              objectPosition: isMob ? "50% 24%" : "50% 20%",
-              transform: isMob
-                ? (redeemSuccess ? "scale(1.04)" : "scale(1)")
-                : (redeemSuccess ? "translateX(14%) scale(1.05)" : "translateX(14%) scale(1.01)"),
+              objectPosition: isMob ? "38% 22%" : "18% 16%",
+              transform: redeemSuccess ? "scale(1.03)" : "scale(1)",
               transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
               pointerEvents: "none",
               zIndex: 0
             }}
           />
 
-          {/* Gradiente direcional limpo: no desktop protege a coluna esquerda sem encostar no Theo; no mobile funde topo e base sem cortar a caixa kraft */}
+          {/* Gradiente direcional limpo: no desktop começa só após 56% para nunca apagar o braço nem a caixa kraft */}
           <div
             aria-hidden="true"
             style={{
@@ -544,32 +410,33 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
               inset: 0,
               background: isMob
                 ? "linear-gradient(180deg, #E8E1D3 0%, #E8E1D3 15%, rgba(232,225,211,0) 24%, rgba(232,225,211,0) 60%, #E8E1D3 74%, #E8E1D3 100%)"
-                : "linear-gradient(90deg, rgba(235,228,215,0.96) 0%, rgba(235,228,215,0.88) 36%, rgba(235,228,215,0.22) 52%, transparent 64%)",
+                : "linear-gradient(270deg, rgba(235,228,215,0.96) 0%, rgba(235,228,215,0.88) 30%, rgba(235,228,215,0.08) 44%, transparent 52%)",
               pointerEvents: "none",
               zIndex: 1
             }}
           />
 
-          {/* DESKTOP: COLUNA EDITORIAL À ESQUERDA (THEO + CAIXA KRAFT 100% LIVRES À DIREITA) | MOBILE: TOPO + DOCK */}
+          {/* DESKTOP: COLUNA EDITORIAL À DIREITA (THEO + CAIXA KRAFT 100% LIVRES À ESQUERDA) | MOBILE: TOPO + DOCK */}
           <div
             style={{
               position: "relative",
               zIndex: 2,
               width: "100%",
-              maxWidth: 1200,
+              maxWidth: 1220,
               margin: "0 auto",
               flex: isMob ? 1 : undefined,
               display: "flex",
               flexDirection: "column",
               justifyContent: isMob ? "space-between" : "center",
-              alignItems: isMob ? "center" : "flex-start",
-              gap: isMob ? 12 : 24
+              alignItems: isMob ? "center" : "flex-end",
+              gap: isMob ? 12 : 22
             }}
           >
             <header
               style={{
                 textAlign: isMob ? "center" : "left",
-                maxWidth: isMob ? 340 : 490
+                width: isMob ? undefined : 440,
+                maxWidth: isMob ? 340 : 440
               }}
             >
               <div
@@ -612,8 +479,8 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
             <section
               style={{
                 width: "100%",
-                maxWidth: isMob ? 390 : 480,
-                background: "rgba(11, 16, 27, 0.88)",
+                maxWidth: isMob ? 390 : 440,
+                background: "rgba(11, 16, 27, 0.90)",
                 backdropFilter: "blur(24px) saturate(160%)",
                 WebkitBackdropFilter: "blur(24px) saturate(160%)",
                 borderRadius: isMob ? 22 : 26,
@@ -942,24 +809,21 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                       {cardCopy.cardLoginCta}
                     </button>
                   ) : (
-                    <div
-                      style={{
-                        padding: 16,
-                        borderRadius: 20,
-                        background: "#FAF6F0",
-                        border: "1px solid rgba(16,22,34,0.1)"
+                    <SolarAnimatedCardCheckout
+                      locale={locale}
+                      amountBrl={Number(activePricingItem?.price_brl || TIER_META[tier].amountBrl)}
+                      pricingConfigId={
+                        activePricingItem?.key ||
+                        (tier === "single" ? "pkg_1" : tier === "combo3" ? "pkg_3" : "pkg_full")
+                      }
+                      payerEmail={session?.user?.email || user?.email || ""}
+                      defaultHolderName={profile?.full_name || profile?.display_name || ""}
+                      resolveToken={resolveToken}
+                      onApproved={async () => {
+                        setApproved(true);
+                        await refreshProfile();
                       }}
-                    >
-                      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#54637F", marginBottom: 10, textAlign: "center" }}>
-                        {cardCopy.cardTitle}
-                      </div>
-                      {!cardReady && (
-                        <div style={{ padding: "20px 0", display: "flex", justifyContent: "center" }}>
-                          <SolarLoadingOrb label={cardCopy.cardLoading} />
-                        </div>
-                      )}
-                      <div id="v2-mp-card-brick" />
-                    </div>
+                    />
                   )}
                 </div>
               )}

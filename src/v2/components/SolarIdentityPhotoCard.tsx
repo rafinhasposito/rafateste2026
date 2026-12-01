@@ -14,10 +14,11 @@ interface SolarIdentityPhotoCardProps {
   topBadge: string;
   scoreBadge: string;
   credits: number;
-  styleId: SolarCardStyleId;
-  onChangeStyle: (id: SolarCardStyleId) => void;
+  styleId?: SolarCardStyleId;
+  onChangeStyle?: (id: SolarCardStyleId) => void;
   onUploadPhoto: (dataUrl: string) => void;
   uploading?: boolean;
+  hideExternalControls?: boolean;
 }
 
 const STYLE_CONFIG: Record<
@@ -177,10 +178,11 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
   topBadge,
   scoreBadge,
   credits,
-  styleId,
+  styleId = "escultural",
   onChangeStyle,
   onUploadPhoto,
-  uploading = false
+  uploading = false,
+  hideExternalControls = true
 }) => {
   const { locale, ui } = useV2Ui();
   const cfg = STYLE_CONFIG[styleId];
@@ -229,8 +231,16 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, width: "100%" }}>
-      {/* Cartão Solar Pessoal (Fiel aos 3 estilos da referência) */}
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        style={{ display: "none" }}
+      />
+
+      {/* Cartão Solar Pessoal integrado */}
       <div
         ref={cardRef}
         onPointerMove={onPointerMove}
@@ -238,9 +248,9 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
         style={{
           position: "relative",
           width: "100%",
-          maxWidth: 340,
-          aspectRatio: "3 / 4.35",
-          borderRadius: 28,
+          maxWidth: hideExternalControls ? "100%" : 340,
+          aspectRatio: "3 / 4.25",
+          borderRadius: 24,
           overflow: "hidden",
           background: cfg.bg,
           border: cfg.border,
@@ -414,89 +424,93 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
                   fontSize: 11.5,
                   fontWeight: 600,
                   color: styleId === "prisma" ? "rgba(14,29,59,0.72)" : "rgba(255,255,255,0.72)",
-                  marginTop: 8
+                  marginTop: 7
                 }}
               >
                 {name} · {credits} {credits === 1 ? ui.common.creditSingular : ui.common.creditPlural}
               </div>
+
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+                style={{
+                  marginTop: 12,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  height: 32,
+                  padding: "0 14px",
+                  borderRadius: 999,
+                  background: "rgba(255, 255, 255, 0.09)",
+                  border: "1px solid rgba(245, 217, 147, 0.32)",
+                  color: "#F5D993",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: uploading ? "wait" : "pointer",
+                  backdropFilter: "blur(8px)",
+                  transition: "background 180ms ease, border-color 180ms ease"
+                }}
+              >
+                {hasPhoto ? <Camera className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />}
+                <span>
+                  {uploading
+                    ? ui.dossierCards.identityCard.savingPhoto
+                    : hasPhoto
+                      ? ui.dossierCards.identityCard.changePhoto
+                      : ui.dossierCards.identityCard.uploadPhoto}
+                </span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Controles abaixo do cartão */}
-      <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 10 }}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 6,
-            padding: 4,
-            borderRadius: 999,
-            background: "rgba(16, 22, 34, 0.08)"
-          }}
-        >
-          {(["escultural", "talisma", "prisma"] as SolarCardStyleId[]).map((id) => {
-            const active = styleId === id;
-            const styleLabel =
-              id === "escultural"
-                ? ui.dossierCards.identityCard.styleEscultural
-                : id === "talisma"
-                  ? ui.dossierCards.identityCard.styleTalisma
-                  : ui.dossierCards.identityCard.stylePrisma;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onChangeStyle(id)}
-                style={{
-                  height: 34,
-                  borderRadius: 999,
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: 11.5,
-                  fontWeight: 800,
-                  background: active ? "#101622" : "transparent",
-                  color: active ? "#F5D993" : "#384357",
-                  transition: "all 180ms ease"
-                }}
-              >
-                {styleLabel}
-              </button>
-            );
-          })}
+      {!hideExternalControls && onChangeStyle && (
+        <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 10 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: 6,
+              padding: 4,
+              borderRadius: 999,
+              background: "rgba(16, 22, 34, 0.08)"
+            }}
+          >
+            {(["escultural", "talisma", "prisma"] as SolarCardStyleId[]).map((id) => {
+              const active = styleId === id;
+              const styleLabel =
+                id === "escultural"
+                  ? ui.dossierCards.identityCard.styleEscultural
+                  : id === "talisma"
+                    ? ui.dossierCards.identityCard.styleTalisma
+                    : ui.dossierCards.identityCard.stylePrisma;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onChangeStyle(id)}
+                  style={{
+                    height: 34,
+                    borderRadius: 999,
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: 11.5,
+                    fontWeight: 800,
+                    background: active ? "#101622" : "transparent",
+                    color: active ? "#F5D993" : "#384357",
+                    transition: "all 180ms ease"
+                  }}
+                >
+                  {styleLabel}
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          onChange={handleFileChange}
-          style={{ display: "none" }}
-        />
-
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => fileRef.current?.click()}
-          className="v2-pill-btn"
-          style={{
-            width: "100%",
-            height: 46,
-            justifyContent: "center",
-            gap: 8,
-            background: "#FFFFFF",
-            border: "1.5px solid rgba(16,22,34,0.12)"
-          }}
-        >
-          {hasPhoto ? <Camera className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
-          {uploading
-            ? ui.dossierCards.identityCard.savingPhoto
-            : hasPhoto
-              ? ui.dossierCards.identityCard.changePhoto
-              : ui.dossierCards.identityCard.uploadPhoto}
-        </button>
-      </div>
+      )}
     </div>
   );
 };

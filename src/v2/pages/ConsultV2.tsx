@@ -66,8 +66,19 @@ export default function ConsultV2() {
     [cn.intents12]
   );
 
+  const urlHouseRaw = searchParams.get("house");
+  const savedPreferredHouse = (() => {
+    const fromMeta = Number(user?.user_metadata?.preferred_house);
+    if (Number.isFinite(fromMeta) && fromMeta >= 1 && fromMeta <= 12) return fromMeta;
+    try {
+      const fromLs = Number(localStorage.getItem("ps_preferred_house"));
+      if (Number.isFinite(fromLs) && fromLs >= 1 && fromLs <= 12) return fromLs;
+    } catch { /* ignore */ }
+    return 2;
+  })();
+
   const initialMode = (searchParams.get("mode") as ConsultMode) || "house";
-  const initialHouse = Number(searchParams.get("house")) || 2;
+  const initialHouse = Number(urlHouseRaw) || savedPreferredHouse;
   const rawTierParam = searchParams.get("tier") || "";
 
   const [mode, setMode] = useState<ConsultMode>(["city", "house", "intent"].includes(initialMode) ? initialMode : "house");
@@ -149,8 +160,16 @@ export default function ConsultV2() {
     if (profile.birth_date && profile.birth_city) {
       setEditingNatal(false);
     }
+    if (!urlHouseRaw) {
+      const metaHouse = Number(user?.user_metadata?.preferred_house);
+      if (Number.isFinite(metaHouse) && metaHouse >= 1 && metaHouse <= 12) {
+        setSelectedHouse(metaHouse);
+        const foundId = Object.entries(INTENT_HOUSE_MAP).find(([, v]) => v.houseId === metaHouse)?.[0];
+        if (foundId) setSelectedIntent(foundId);
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile]);
+  }, [profile, user?.user_metadata?.preferred_house]);
 
   // No modo Por Cidade, "combo3" (3 Casas) não faz sentido lógico — volta automaticamente para 1 crédito
   useEffect(() => {
@@ -1052,126 +1071,124 @@ export default function ConsultV2() {
                 )}
               </div>
 
-              {mode === "city" ? (
-                <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(2, 1fr)", gap: 10 }}>
-                  <button
-                    type="button"
-                    onClick={() => setConsultScope("single")}
-                    style={{
-                      padding: "13px 16px",
-                      borderRadius: 14,
-                      border: effectiveScope === "single" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                      background: effectiveScope === "single" ? "#101622" : "#FFFFFF",
-                      color: effectiveScope === "single" ? "#FFF8E6" : "#101622",
-                      textAlign: "left",
-                      cursor: "pointer"
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 3 }}>
-                      <span style={{ fontSize: 14, fontWeight: 800 }}>{cn.scopeCitySingleTitle}</span>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800 }}>
+              {(() => {
+                const scopeOpts: Array<{ key: ConsultScope; tabLabel: string; title: string; desc: string; cost: number }> =
+                  mode === "city"
+                    ? [
+                        {
+                          key: "single",
+                          tabLabel: formatCredits(houseCost, locale),
+                          title: cn.scopeCitySingleTitle,
+                          desc: cn.scopeCitySingleDesc,
+                          cost: houseCost
+                        },
+                        {
+                          key: "full_map",
+                          tabLabel: cn.scopeCityFullTitle,
+                          title: cn.scopeCityFullTitle,
+                          desc: cn.scopeCityFullDesc,
+                          cost: fullMapCost
+                        }
+                      ]
+                    : [
+                        {
+                          key: "single",
+                          tabLabel: ui.creditsPage.buy.tab1,
+                          title: formatUiTemplate(cn.scopeHouseSingleTitle, { code: activeHouseObj.code }),
+                          desc: cn.scopeHouseSingleDesc,
+                          cost: houseCost
+                        },
+                        {
+                          key: "combo3",
+                          tabLabel: ui.creditsPage.buy.tab3,
+                          title: cn.scopeHouseComboTitle,
+                          desc: formatUiTemplate(cn.scopeHouseComboDesc, { code: activeHouseObj.code }),
+                          cost: combo3Cost
+                        },
+                        {
+                          key: "full_map",
+                          tabLabel: ui.creditsPage.buy.tab12,
+                          title: cn.scopeHouseFullTitle,
+                          desc: cn.scopeHouseFullDesc,
+                          cost: fullMapCost
+                        }
+                      ];
+
+                const activeIdx = Math.max(0, scopeOpts.findIndex((o) => o.key === effectiveScope));
+                const activeOpt = scopeOpts[activeIdx] || scopeOpts[0];
+                const colCount = scopeOpts.length;
+
+                return (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    <div
+                      className="v2-tier-seg"
+                      role="tablist"
+                      style={{
+                        gridTemplateColumns: `repeat(${colCount}, 1fr)`,
+                        maxWidth: colCount === 2 ? 360 : 460,
+                        width: "100%",
+                        margin: "2px auto 0"
+                      }}
+                    >
+                      <div
+                        className="v2-tier-thumb"
+                        style={{
+                          width: `calc((100% - 10px) / ${colCount})`,
+                          transform: `translateX(${activeIdx * 100}%)`
+                        }}
+                      />
+                      {scopeOpts.map((opt) => (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={effectiveScope === opt.key}
+                          className={`v2-tier-btn${effectiveScope === opt.key ? " active" : ""}`}
+                          onClick={() => setConsultScope(opt.key)}
+                        >
+                          {opt.tabLabel}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 10,
+                        padding: "12px 16px",
+                        borderRadius: 14,
+                        background: "#FFFFFF",
+                        border: "1px solid rgba(16,22,34,0.08)"
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: "#101622" }}>{activeOpt.title}</div>
+                        <div style={{ fontSize: 12.5, color: "#54637F", marginTop: 2 }}>{activeOpt.desc}</div>
+                      </div>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                          padding: "5px 12px 5px 8px",
+                          borderRadius: 999,
+                          background: "#101622",
+                          color: "#FFF8E6",
+                          fontSize: 12,
+                          fontWeight: 800,
+                          whiteSpace: "nowrap"
+                        }}
+                      >
                         <SolarCoin size={14} />
-                        <span>{formatCredits(houseCost, locale)}</span>
+                        <span>{formatCredits(activeOpt.cost, locale)}</span>
                       </span>
                     </div>
-                    <div style={{ fontSize: 12.5, opacity: 0.78 }}>{cn.scopeCitySingleDesc}</div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setConsultScope("full_map")}
-                    style={{
-                      padding: "13px 16px",
-                      borderRadius: 14,
-                      border: effectiveScope === "full_map" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                      background: effectiveScope === "full_map" ? "#101622" : "#FFFFFF",
-                      color: effectiveScope === "full_map" ? "#FFF8E6" : "#101622",
-                      textAlign: "left",
-                      cursor: "pointer"
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 3 }}>
-                      <span style={{ fontSize: 14, fontWeight: 800 }}>{cn.scopeCityFullTitle}</span>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800 }}>
-                        <SolarCoin size={14} />
-                        <span>{formatCredits(fullMapCost, locale)}</span>
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 12.5, opacity: 0.78 }}>{cn.scopeCityFullDesc}</div>
-                  </button>
-                </div>
-              ) : (
-                <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 9 }}>
-                  <button
-                    type="button"
-                    onClick={() => setConsultScope("single")}
-                    style={{
-                      padding: "12px 14px",
-                      borderRadius: 14,
-                      border: effectiveScope === "single" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                      background: effectiveScope === "single" ? "#101622" : "#FFFFFF",
-                      color: effectiveScope === "single" ? "#FFF8E6" : "#101622",
-                      textAlign: "left",
-                      cursor: "pointer"
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>{formatUiTemplate(cn.scopeHouseSingleTitle, { code: activeHouseObj.code })}</span>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800 }}>
-                        <SolarCoin size={13} />
-                        <span>{formatCredits(houseCost, locale)}</span>
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 12, opacity: 0.76 }}>{cn.scopeHouseSingleDesc}</div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setConsultScope("combo3")}
-                    style={{
-                      padding: "12px 14px",
-                      borderRadius: 14,
-                      border: effectiveScope === "combo3" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                      background: effectiveScope === "combo3" ? "#101622" : "#FFFFFF",
-                      color: effectiveScope === "combo3" ? "#FFF8E6" : "#101622",
-                      textAlign: "left",
-                      cursor: "pointer"
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>{cn.scopeHouseComboTitle}</span>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800 }}>
-                        <SolarCoin size={13} />
-                        <span>{formatCredits(combo3Cost, locale)}</span>
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 12, opacity: 0.76 }}>{formatUiTemplate(cn.scopeHouseComboDesc, { code: activeHouseObj.code })}</div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setConsultScope("full_map")}
-                    style={{
-                      padding: "12px 14px",
-                      borderRadius: 14,
-                      border: effectiveScope === "full_map" ? "2px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                      background: effectiveScope === "full_map" ? "#101622" : "#FFFFFF",
-                      color: effectiveScope === "full_map" ? "#FFF8E6" : "#101622",
-                      textAlign: "left",
-                      cursor: "pointer"
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>{cn.scopeHouseFullTitle}</span>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800 }}>
-                        <SolarCoin size={13} />
-                        <span>{formatCredits(fullMapCost, locale)}</span>
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 12, opacity: 0.76 }}>{cn.scopeHouseFullDesc}</div>
-                  </button>
-                </div>
-              )}
+                  </div>
+                );
+              })()}
 
               {effectiveScope === "combo3" && mode !== "city" && (
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px dashed rgba(16,22,34,0.12)" }}>
