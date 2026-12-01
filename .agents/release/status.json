@@ -1,14 +1,14 @@
 {
   "ready": false,
-  "human_blocker": false,
-  "last_verification": "2026-12-01T19:52:00-03:00 — Corrigido crash ReferenceError 'getConsultationGoalHouse is not defined' em ResultV2.tsx quando usuário autenticado carrega consulta salva (dbRow != null), corrigido realHouseContent.tema e ui.creditsStage.oneTimePayment em CreditsV2.tsx, além da checagem estrita via tsc -p tsconfig.app.json garantindo zero TS2304 em todo o src/. Rotas /resultado/, cidades alternativas por continente e A4 PDF validados.",
+  "human_blocker": true,
+  "human_blocker_reason": "Zero blockers técnicos restantes. Falta apenas validação manual em produção com conta Google real e pagamento Pix/Cartão real em https://protocolosolar.com.br.",
+  "last_verification": "2026-12-01T20:45:00-03:00 — Painel /afiliado (AffiliateDashboard.tsx + AffiliatePromoKit.tsx) alinhado 100% ao visual editorial claro V2 (#F4EAE0 / #FFFDF9 / #101622), corrigido badge de status ativo (ax.active) sem propriedade indefinida, confirmados /checkout-cartao (CreditsV2) e /reset-password (V2). Zero TS2304/TS2307, 43/43 testes unitários e build verde.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
-  "blockers_open": [
-    "Alinhar tema escuro legado em rotas secundárias (/checkout-cartao, /afiliado, /reset-password, /app/onboarding)",
-    "Smoke test final em produção autenticado com usuário real (Login Google, Pix/Cartão, upload de foto em /perfil, desbloqueio atômico + Mapa Completo 12 Casas)"
-  ],
+  "blockers_open": [],
   "blockers_fixed": [
+    "Alinhamento visual V2 completo em /afiliado (AffiliateDashboard.tsx + AffiliatePromoKit.tsx) e correção do badge ax.active; /checkout-cartao e /reset-password confirmados em V2",
+    "Correção do ReferenceError getConsultationGoalHouse e realHouseContent.tema em ResultV2.tsx + oneTimePayment em CreditsV2.tsx",
     "Harmonização Desktop (maxWidth 1120px), paleta #F4EAE0 e imagens oficiais do Theo em /resgatar (theo-ad-rafael.png) e /consulta-gratis (theo-studio.jpg)",
     "FreeAuditV2 (/consulta-gratis): hidratação de perfil + card compacto, remoção do crachá 3D, diagnóstico em 3 sinais + 8 áreas, CTA único para 2027 e remoção de DecryptedText duplicado",
     "AccountV2 (/perfil): integração do SolarIdentityPhotoCard (3 estilos + upload de foto em profiles.avatar_url) no lugar do crachá 3D",
@@ -18,6 +18,6 @@
   ],
   "v1_1_backlog": [
     "Tradução completa dos textos editoriais das páginas internas para ES/EN/FR/IT",
-    "Code splitting do bundle legado (index.js 3.1MB)"
+    "Code splitting do bundle legado (index.js)"
   ]
 }

@@ -499,22 +499,22 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
   ];
 
   return (
-    <section className="p-5 sm:p-7 rounded-[24px] bg-[#07101A]/90 border border-[#C9A227]/22 backdrop-blur-xl mb-7 space-y-5">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+    <section className="p-5 sm:p-7 rounded-[24px] bg-[#FBF7F0] border border-[#101622]/10 mb-7 space-y-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#101622]/8">
         <div>
-          <span className="inline-flex items-center gap-1.5 font-ps-ui text-[11px] uppercase tracking-[0.18em] text-[#C9A227] font-semibold mb-1">
+          <span className="inline-flex items-center gap-1.5 font-ps-ui text-[11px] uppercase tracking-[0.18em] text-[#B88A1E] font-bold mb-1">
             <Sparkles className="w-3.5 h-3.5" /> {k.kitEyebrow}
           </span>
-          <h2 className="font-ps-display font-normal text-2xl text-white">
+          <h2 className="v2-serif font-normal text-2xl text-[#101622]">
             {k.kitTitle}
           </h2>
-          <p className="font-ps-ui text-xs text-[#94A3B8] mt-1">
+          <p className="font-ps-ui text-xs text-[#54637F] mt-1">
             {k.kitSubPrefix}{" "}
-            <span className="font-mono text-[#E8D59B]">{formatAffiliateShortPath(code)}</span>.
+            <span className="font-mono text-[#9A7214] font-semibold">{formatAffiliateShortPath(code)}</span>.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1 rounded-xl bg-[#040912]/80 border border-white/10">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1 rounded-xl bg-[#F4EAE0] border border-[#101622]/10">
           {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -522,8 +522,8 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
               onClick={() => setTab(id)}
               className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-ps-ui font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
                 tab === id
-                  ? "bg-[#C9A227] text-[#02050A]"
-                  : "text-[#AAB6C4] hover:text-white"
+                  ? "bg-[#101622] text-white shadow-sm"
+                  : "text-[#54637F] hover:text-[#101622]"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -538,13 +538,13 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
           {whatsappMessages.map((msg) => (
             <div
               key={msg.id}
-              className="p-5 rounded-2xl bg-[#040912]/75 border border-white/[0.08] flex flex-col justify-between gap-4"
+              className="p-5 rounded-2xl bg-white border border-[#101622]/10 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
-                <p className="font-ps-ui text-xs uppercase tracking-[0.14em] text-[#E8D59B] font-semibold">
+                <p className="font-ps-ui text-xs uppercase tracking-[0.14em] text-[#9A7214] font-bold">
                   {msg.title}
                 </p>
-                <p className="font-ps-ui text-sm text-[#CBD5E1] whitespace-pre-line leading-relaxed">
+                <p className="font-ps-ui text-sm text-[#334155] whitespace-pre-line leading-relaxed">
                   {msg.text}
                 </p>
               </div>
@@ -552,7 +552,7 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
                 <button
                   type="button"
                   onClick={() => handleCopy(msg.id, msg.text)}
-                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#C9A227]/15 hover:bg-[#C9A227]/25 border border-[#C9A227]/40 text-[#F5DE98] font-ps-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#FEF6E7] hover:bg-[#FDECC8] border border-[#C9A227]/40 text-[#7A5208] font-ps-ui text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   {copiedId === msg.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedId === msg.id ? k.copiedBtn : k.copyTextBtn}</span>
@@ -561,7 +561,7 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
                   href={`https://wa.me/?text=${encodeURIComponent(msg.text)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-[#F2F4F7] font-ps-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F7F1E8] hover:bg-[#EFE4D5] border border-[#101622]/12 text-[#101622] font-ps-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <span>WhatsApp</span>
                   <ExternalLink className="w-3.5 h-3.5 opacity-60" />
@@ -577,22 +577,22 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
           {storiesSequence.map((st) => (
             <div
               key={st.id}
-              className="p-5 rounded-2xl bg-[#040912]/75 border border-white/[0.08] flex flex-col justify-between gap-4"
+              className="p-5 rounded-2xl bg-white border border-[#101622]/10 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
-                <p className="font-ps-ui text-xs uppercase tracking-[0.14em] text-[#E8D59B] font-semibold">
+                <p className="font-ps-ui text-xs uppercase tracking-[0.14em] text-[#9A7214] font-bold">
                   {st.step}
                 </p>
-                <p className="font-ps-ui text-sm text-[#CBD5E1] whitespace-pre-line leading-relaxed">
+                <p className="font-ps-ui text-sm text-[#334155] whitespace-pre-line leading-relaxed">
                   {st.text}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(st.id, st.text)}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-[#F2F4F7] font-ps-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F7F1E8] hover:bg-[#EFE4D5] border border-[#101622]/12 text-[#101622] font-ps-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
-                {copiedId === st.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedId === st.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedId === st.id ? k.copiedBtn : k.copyStoryBtn}</span>
               </button>
             </div>
@@ -601,14 +601,14 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
       )}
 
       {tab === "reels" && (
-        <div className="p-5 rounded-2xl bg-[#040912]/75 border border-white/[0.08] space-y-4">
-          <pre className="font-ps-ui text-sm text-[#CBD5E1] whitespace-pre-wrap leading-relaxed">
+        <div className="p-5 rounded-2xl bg-white border border-[#101622]/10 space-y-4">
+          <pre className="font-ps-ui text-sm text-[#334155] whitespace-pre-wrap leading-relaxed">
             {reelsScript}
           </pre>
           <button
             type="button"
             onClick={() => handleCopy("reels-script", reelsScript)}
-            className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#C9A227]/15 hover:bg-[#C9A227]/25 border border-[#C9A227]/40 text-[#F5DE98] font-ps-ui text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+            className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#FEF6E7] hover:bg-[#FDECC8] border border-[#C9A227]/40 text-[#7A5208] font-ps-ui text-xs font-bold inline-flex items-center gap-2 transition-colors"
           >
             {copiedId === "reels-script" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             <span>{copiedId === "reels-script" ? k.reelsCopiedBtn : k.copyReelsBtn}</span>
@@ -617,14 +617,14 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
       )}
 
       {tab === "card" && (
-        <div className="p-5 sm:p-6 rounded-2xl bg-[#040912]/75 border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#101622]/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2 max-w-lg">
-            <p className="font-ps-ui text-xs uppercase tracking-[0.14em] text-[#E8D59B] font-semibold">
+            <p className="font-ps-ui text-xs uppercase tracking-[0.14em] text-[#9A7214] font-bold">
               {k.cardEyebrow}
             </p>
-            <p className="font-ps-ui text-sm text-[#CBD5E1] leading-relaxed">
-              {k.cardDescPrefix} <strong className="text-white">{k.cardDescStrong}</strong> {k.cardDescMid}{" "}
-              <span className="font-mono text-xs text-[#E8D59B]">{formatAffiliateShortPath(code)}</span>.
+            <p className="font-ps-ui text-sm text-[#334155] leading-relaxed">
+              {k.cardDescPrefix} <strong className="text-[#101622]">{k.cardDescStrong}</strong> {k.cardDescMid}{" "}
+              <span className="font-mono text-xs text-[#9A7214] font-semibold">{formatAffiliateShortPath(code)}</span>.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto shrink-0">
@@ -632,7 +632,7 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
               type="button"
               disabled={downloadingCard}
               onClick={handleDownloadStoryCard}
-              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#C9A227] hover:bg-[#D9B643] text-[#02050A] font-ps-ui text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+              className="v2-specular-btn min-h-[48px] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               <span>{downloadingCard ? k.generatingPng : k.downloadArt}</span>
@@ -640,9 +640,9 @@ export const AffiliatePromoKit = ({ code }: AffiliatePromoKitProps) => {
             <button
               type="button"
               onClick={() => handleCopy("card-link", link)}
-              className="min-h-[48px] px-5 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-[#F2F4F7] font-ps-ui text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="min-h-[48px] px-5 py-3 rounded-full bg-[#F7F1E8] hover:bg-[#EFE4D5] border border-[#101622]/12 text-[#101622] font-ps-ui text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
-              {copiedId === "card-link" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copiedId === "card-link" ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
               <span>{copiedId === "card-link" ? k.linkCopied : k.copyLink}</span>
             </button>
           </div>

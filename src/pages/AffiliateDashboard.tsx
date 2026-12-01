@@ -34,6 +34,7 @@ import type { SupportedLocale } from "@/lib/i18n";
 const AFF_EXTRA: Record<
   SupportedLocale,
   {
+    active: string;
     paused: string;
     perSale: string;
     copiedLinkBtn: string;
@@ -44,6 +45,7 @@ const AFF_EXTRA: Record<
   }
 > = {
   pt: {
+    active: "Ativo",
     paused: "Pausado",
     perSale: "{rate}% por venda",
     copiedLinkBtn: "Link Copiado!",
@@ -53,6 +55,7 @@ const AFF_EXTRA: Record<
     noSalesYet: "Nenhuma venda confirmada ainda",
   },
   es: {
+    active: "Activo",
     paused: "Pausado",
     perSale: "{rate}% por venta",
     copiedLinkBtn: "¡Enlace copiado!",
@@ -62,6 +65,7 @@ const AFF_EXTRA: Record<
     noSalesYet: "Ninguna venta confirmada aún",
   },
   en: {
+    active: "Active",
     paused: "Paused",
     perSale: "{rate}% per sale",
     copiedLinkBtn: "Link Copied!",
@@ -71,6 +75,7 @@ const AFF_EXTRA: Record<
     noSalesYet: "No confirmed sales yet",
   },
   fr: {
+    active: "Actif",
     paused: "En pause",
     perSale: "{rate}% par vente",
     copiedLinkBtn: "Lien copié !",
@@ -80,6 +85,7 @@ const AFF_EXTRA: Record<
     noSalesYet: "Aucune vente confirmée pour l'instant",
   },
   it: {
+    active: "Attivo",
     paused: "In pausa",
     perSale: "{rate}% per vendita",
     copiedLinkBtn: "Link copiato!",
@@ -277,41 +283,41 @@ const AffiliateDashboard = () => {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-6 sm:p-10 rounded-[28px] border border-[#C9A227]/30 bg-gradient-to-b from-[#0E1A30]/92 via-[#07101C]/96 to-[#040912]/98 backdrop-blur-2xl shadow-[0_24px_70px_rgba(0,0,0,0.65)] space-y-7"
+          className="p-6 sm:p-10 rounded-[28px] border border-[#101622]/10 bg-[#FFFDF9] shadow-[0_26px_64px_-26px_rgba(16,22,34,0.2)] space-y-7"
         >
           {/* Cabeçalho */}
           <div className="text-center space-y-3">
-            <div className="w-14 h-14 mx-auto rounded-full border border-[#C9A227]/40 bg-[#07101C] flex items-center justify-center text-[#F5DE98] shadow-[0_0_30px_rgba(201,162,39,0.16)]">
+            <div className="w-14 h-14 mx-auto rounded-full border border-[#C9A227]/35 bg-[#FEF6E7] flex items-center justify-center text-[#9A7214]">
               <BadgeCheck className="w-6 h-6" />
             </div>
-            <span className="inline-block font-ps-ui text-[11px] uppercase tracking-[0.22em] text-[#C9A227] font-semibold">
+            <span className="inline-block font-ps-ui text-[11px] uppercase tracking-[0.22em] text-[#B88A1E] font-bold">
               {af.badge}
             </span>
-            <h1 className="font-ps-display font-normal text-3xl sm:text-4xl text-white leading-tight">
+            <h1 className="v2-serif font-normal text-3xl sm:text-4xl text-[#101622] leading-tight">
               {af.joinTitle}
             </h1>
-            <p className="font-ps-ui text-[#AAB6C4] text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+            <p className="font-ps-ui text-[#54637F] text-sm sm:text-base max-w-md mx-auto leading-relaxed">
               {!dbReady ? af.schemaPending : af.introSub}
             </p>
           </div>
 
           {/* Referência limpa de ganhos */}
-          <div className="grid grid-cols-3 gap-2.5 text-center py-4 px-3 rounded-2xl bg-[#040912]/70 border border-white/[0.08]">
+          <div className="grid grid-cols-3 gap-2.5 text-center py-4 px-3 rounded-2xl bg-[#F7F1E8] border border-[#101622]/8">
             <div>
-              <p className="font-ps-ui text-[11px] text-[#94A3B8]">{af.oneHouseShort}</p>
-              <p className="font-ps-display font-normal text-lg sm:text-xl text-[#F5DE98] mt-0.5 tabular-nums">
+              <p className="font-ps-ui text-[11px] text-[#54637F]">{af.oneHouseShort}</p>
+              <p className="v2-serif font-normal text-lg sm:text-xl text-[#9A7214] mt-0.5 tabular-nums">
                 +{formatBrl(calculateCommissionBrl(19.9, 20))}
               </p>
             </div>
-            <div className="border-x border-white/[0.08]">
-              <p className="font-ps-ui text-[11px] text-[#94A3B8]">{af.expansionName}</p>
-              <p className="font-ps-display font-normal text-lg sm:text-xl text-[#F5DE98] mt-0.5 tabular-nums">
+            <div className="border-x border-[#101622]/10">
+              <p className="font-ps-ui text-[11px] text-[#54637F]">{af.expansionName}</p>
+              <p className="v2-serif font-normal text-lg sm:text-xl text-[#9A7214] mt-0.5 tabular-nums">
                 +{formatBrl(calculateCommissionBrl(49.9, 20))}
               </p>
             </div>
             <div>
-              <p className="font-ps-ui text-[11px] text-[#94A3B8]">{af.fullMapName}</p>
-              <p className="font-ps-display font-normal text-lg sm:text-xl text-[#F5DE98] mt-0.5 tabular-nums">
+              <p className="font-ps-ui text-[11px] text-[#54637F]">{af.fullMapName}</p>
+              <p className="v2-serif font-normal text-lg sm:text-xl text-[#9A7214] mt-0.5 tabular-nums">
                 +{formatBrl(calculateCommissionBrl(99.9, 20))}
               </p>
             </div>
@@ -320,13 +326,13 @@ const AffiliateDashboard = () => {
           {dbReady && (
             <form onSubmit={handleJoinAffiliate} className="space-y-5">
               {/* Credencial automática */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#040912]/80 border border-[#C9A227]/30 space-y-3">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FBF7F0] border border-[#C9A227]/30 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-ps-ui text-[11px] uppercase tracking-[0.16em] text-[#E8D59B] font-semibold block">
+                    <span className="font-ps-ui text-[11px] uppercase tracking-[0.16em] text-[#9A7214] font-bold block">
                       {useCustomSlug ? af.customLinkTitle : fmt(af.autoNumberTitle, { num: autoPartnerNumber })}
                     </span>
-                    <p className="font-mono text-sm text-white mt-1 break-all">
+                    <p className="font-mono text-sm text-[#101622] mt-1 break-all">
                       {activeCodeForSignup
                         ? formatAffiliateShortPath(activeCodeForSignup)
                         : `protocolosolar.com.br/i/${af.slugPlaceholder}`}
@@ -337,7 +343,7 @@ const AffiliateDashboard = () => {
                       <button
                         type="button"
                         onClick={() => setAutoPartnerNumber(generatePartnerNumber())}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-xs text-[#CBD5E1] font-ps-ui inline-flex items-center gap-1.5 transition-colors"
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4EAE0] border border-[#101622]/15 text-xs text-[#101622] font-ps-ui inline-flex items-center gap-1.5 transition-colors"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>{af.otherNumberBtn}</span>
@@ -346,7 +352,7 @@ const AffiliateDashboard = () => {
                     <button
                       type="button"
                       onClick={() => setUseCustomSlug((v) => !v)}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#C9A227]/12 hover:bg-[#C9A227]/22 border border-[#C9A227]/35 text-xs text-[#F5DE98] font-ps-ui font-medium transition-colors"
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#FEF6E7] hover:bg-[#FDECC8] border border-[#C9A227]/40 text-xs text-[#7A5208] font-ps-ui font-semibold transition-colors"
                     >
                       {useCustomSlug ? af.toggleAutoSlug : af.toggleCustomSlug}
                     </button>
@@ -354,8 +360,8 @@ const AffiliateDashboard = () => {
                 </div>
 
                 {useCustomSlug && (
-                  <div className="flex items-center rounded-xl bg-[#07101A] border border-white/15 focus-within:border-[#C9A227] overflow-hidden">
-                    <span className="px-3 py-3 text-xs font-mono text-[#94A3B8] bg-white/[0.03] border-r border-white/10 shrink-0">
+                  <div className="flex items-center rounded-xl bg-white border border-[#101622]/15 focus-within:border-[#B88A1E] overflow-hidden">
+                    <span className="px-3 py-3 text-xs font-mono text-[#54637F] bg-[#F7F1E8] border-r border-[#101622]/10 shrink-0">
                       protocolosolar.com.br/i/
                     </span>
                     <input
@@ -370,12 +376,12 @@ const AffiliateDashboard = () => {
                         )
                       }
                       placeholder={af.slugPlaceholder}
-                      className="w-full min-h-[46px] px-3 py-2.5 bg-transparent text-base font-mono text-[#FFF3D1] placeholder:text-white/30 focus:outline-none"
+                      className="w-full min-h-[46px] px-3 py-2.5 bg-transparent text-base font-mono text-[#101622] placeholder:text-[#94A3B8] focus:outline-none"
                     />
                   </div>
                 )}
 
-                <p className="font-ps-ui text-xs text-[#94A3B8]">
+                <p className="font-ps-ui text-xs text-[#54637F]">
                   {useCustomSlug ? af.slugHintCustom : af.slugHintAuto}
                 </p>
               </div>
@@ -384,7 +390,7 @@ const AffiliateDashboard = () => {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="partner-name"
-                    className="block font-ps-ui text-xs uppercase tracking-[0.16em] text-[#E8D59B] font-semibold"
+                    className="block font-ps-ui text-xs uppercase tracking-[0.16em] text-[#54637F] font-bold"
                   >
                     {af.nameLabelJoin}
                   </label>
@@ -397,14 +403,14 @@ const AffiliateDashboard = () => {
                     value={joinName}
                     onChange={(e) => setJoinName(e.target.value)}
                     placeholder={af.namePlaceholder}
-                    className="w-full min-h-[50px] px-4 py-3 rounded-xl bg-[#040912]/90 border border-white/15 text-base text-white placeholder:text-white/30 focus:outline-none focus:border-[#C9A227] transition-colors"
+                    className="w-full min-h-[50px] px-4 py-3 rounded-xl bg-white border border-[#101622]/15 text-base text-[#101622] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#B88A1E] transition-colors"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="partner-pix"
-                    className="block font-ps-ui text-xs uppercase tracking-[0.16em] text-[#CBD5E1] font-semibold"
+                    className="block font-ps-ui text-xs uppercase tracking-[0.16em] text-[#54637F] font-bold"
                   >
                     {af.pixLabelJoin}
                   </label>
@@ -415,14 +421,14 @@ const AffiliateDashboard = () => {
                     value={joinPix}
                     onChange={(e) => setJoinPix(e.target.value)}
                     placeholder={af.pixPlaceholderJoin}
-                    className="w-full min-h-[50px] px-4 py-3 rounded-xl bg-[#040912]/90 border border-white/15 text-base text-white placeholder:text-white/30 focus:outline-none focus:border-[#C9A227] transition-colors"
+                    className="w-full min-h-[50px] px-4 py-3 rounded-xl bg-white border border-[#101622]/15 text-base text-[#101622] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#B88A1E] transition-colors"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="partner-channel"
-                    className="block font-ps-ui text-xs uppercase tracking-[0.16em] text-[#94A3B8] font-semibold"
+                    className="block font-ps-ui text-xs uppercase tracking-[0.16em] text-[#54637F] font-bold"
                   >
                     {af.channelLabel}
                   </label>
@@ -433,7 +439,7 @@ const AffiliateDashboard = () => {
                     value={joinChannel}
                     onChange={(e) => setJoinChannel(e.target.value)}
                     placeholder={af.channelPlaceholder}
-                    className="w-full min-h-[50px] px-4 py-3 rounded-xl bg-[#040912]/90 border border-white/15 text-base text-white placeholder:text-white/30 focus:outline-none focus:border-[#C9A227] transition-colors"
+                    className="w-full min-h-[50px] px-4 py-3 rounded-xl bg-white border border-[#101622]/15 text-base text-[#101622] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#B88A1E] transition-colors"
                   />
                 </div>
               </div>
@@ -442,7 +448,7 @@ const AffiliateDashboard = () => {
                 <button
                   type="submit"
                   disabled={joining}
-                  className="w-full sm:flex-1 min-h-[54px] px-6 py-3.5 rounded-xl font-ps-ui text-xs sm:text-[13px] font-bold uppercase tracking-[0.16em] text-[#02050A] bg-[#C9A227] hover:bg-[#D9B643] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 disabled:opacity-50 shadow-[0_0_28px_rgba(201,162,39,0.25)]"
+                  className="v2-specular-btn w-full sm:flex-1 min-h-[54px] px-6 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <span>{joining ? af.activatingBtn : af.activateAccountBtn}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -452,7 +458,7 @@ const AffiliateDashboard = () => {
                   <button
                     type="button"
                     onClick={() => navigate("/admin?tab=affiliates")}
-                    className="w-full sm:w-auto min-h-[54px] px-5 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 text-[#F2F4F7] font-ps-ui text-xs font-semibold uppercase tracking-[0.14em] transition-all"
+                    className="w-full sm:w-auto min-h-[54px] px-5 py-3 rounded-full bg-white hover:bg-[#F7F1E8] border border-[#101622]/15 text-[#101622] font-ps-ui text-xs font-semibold uppercase tracking-[0.14em] transition-all"
                   >
                     {af.adminBtn}
                   </button>
@@ -481,13 +487,13 @@ const AffiliateDashboard = () => {
     <div className="v2-root">
       <V2TopNav activeTab="account" backTo={{ label: af.backLabel, to: "/parceiros" }} />
       <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "96px 20px 96px" }}>
-    <div className="max-w-[1120px] mx-auto relative z-10 overflow-x-hidden rounded-[32px] bg-[#0B101B] text-white p-5 sm:p-8 lg:p-10 shadow-[0_28px_68px_-24px_rgba(11,16,27,0.45)] border border-[#F5D993]/20">
+    <div className="max-w-[1120px] mx-auto relative z-10 overflow-x-hidden rounded-[32px] bg-[#FFFDF9] text-[#101622] p-5 sm:p-8 lg:p-10 shadow-[0_28px_68px_-24px_rgba(16,22,34,0.2)] border border-[#101622]/10">
       <div className="hidden lg:flex items-center justify-end mb-4">
         <button
           type="button"
           onClick={() => loadDashboard(true)}
           disabled={refreshing}
-          className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 text-xs text-[#CBD5E1] font-ps-ui transition-all disabled:opacity-50"
+          className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl bg-[#F7F1E8] hover:bg-[#EFE4D5] border border-[#101622]/12 text-xs text-[#101622] font-ps-ui font-semibold transition-all disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
           <span>{af.refreshData}</span>
@@ -502,32 +508,32 @@ const AffiliateDashboard = () => {
       >
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A227]/12 border border-[#C9A227]/35 text-[#F5DE98] text-[11px] font-ps-ui font-semibold uppercase tracking-[0.16em]">
-              <Sparkles className="w-3 h-3 text-[#E5C158]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF6E7] border border-[#C9A227]/40 text-[#7A5208] text-[11px] font-ps-ui font-bold uppercase tracking-[0.16em]">
+              <Sparkles className="w-3 h-3 text-[#B88A1E]" />
               {fmt(af.partnerHeaderBadge, { code: formatPartnerIdLabel(affiliate.code) })}
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-ps-ui font-medium border ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-ps-ui font-semibold border ${
                 affiliate.active
-                  ? "bg-emerald-500/10 border-emerald-400/30 text-emerald-300"
-                  : "bg-amber-500/10 border-amber-400/30 text-amber-200"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                  : "bg-amber-50 border-amber-200 text-amber-800"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  affiliate.active ? "bg-emerald-400" : "bg-amber-300"
+                  affiliate.active ? "bg-emerald-500" : "bg-amber-500"
                 }`}
               />
-              {affiliate.active ? ui.dossier.activeBadge : ax.paused}
+              {affiliate.active ? ax.active : ax.paused}
             </span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/12 text-[#E8D59B] text-[11px] font-ps-ui font-medium tabular-nums">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F7F1E8] border border-[#101622]/10 text-[#9A7214] text-[11px] font-ps-ui font-semibold tabular-nums">
               {fmt(ax.perSale, { rate })}
             </span>
           </div>
-          <h1 className="font-ps-display font-normal text-3xl sm:text-4xl text-white leading-tight">
+          <h1 className="v2-serif font-normal text-3xl sm:text-4xl text-[#101622] leading-tight">
             {fmt(af.greeting, { name: affiliate.name })}
           </h1>
-          <p className="font-ps-ui text-[#AAB6C4] text-sm mt-1.5">
+          <p className="font-ps-ui text-[#54637F] text-sm mt-1.5">
             {af.dashboardSub}
           </p>
         </div>
@@ -536,7 +542,7 @@ const AffiliateDashboard = () => {
           type="button"
           onClick={() => loadDashboard(true)}
           disabled={refreshing}
-          className="lg:hidden self-start inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 text-xs text-[#CBD5E1] font-ps-ui"
+          className="lg:hidden self-start inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#F7F1E8] hover:bg-[#EFE4D5] border border-[#101622]/12 text-xs text-[#101622] font-ps-ui font-semibold"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
           <span>{af.refresh}</span>
@@ -548,14 +554,14 @@ const AffiliateDashboard = () => {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.04 }}
-        className="p-5 sm:p-7 rounded-[24px] border border-[#C9A227]/30 bg-gradient-to-b from-[#0E1A30]/92 via-[#07101C]/96 to-[#040912]/98 backdrop-blur-2xl shadow-[0_20px_55px_rgba(0,0,0,0.55)] mb-7 space-y-5"
+        className="p-5 sm:p-7 rounded-[24px] border border-[#C9A227]/30 bg-[#FBF7F0] mb-7 space-y-5"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-1.5">
-            <span className="block font-ps-ui text-[11px] uppercase tracking-[0.18em] text-[#E8D59B] font-semibold">
+            <span className="block font-ps-ui text-[11px] uppercase tracking-[0.18em] text-[#9A7214] font-bold">
               {af.shortLinkTitle}
             </span>
-            <div className="px-4 py-3.5 rounded-xl bg-[#040912]/85 border border-white/12 font-mono text-sm text-white break-all select-all">
+            <div className="px-4 py-3.5 rounded-xl bg-white border border-[#101622]/12 font-mono text-sm text-[#101622] break-all select-all">
               {shareLink}
             </div>
           </div>
@@ -564,7 +570,7 @@ const AffiliateDashboard = () => {
             <button
               type="button"
               onClick={handleCopyLink}
-              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#C9A227] hover:bg-[#D9B643] text-[#02050A] font-ps-ui text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-[0_0_24px_rgba(201,162,39,0.22)]"
+              className="v2-specular-btn min-h-[48px] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
             >
               {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copiedLink ? ax.copiedLinkBtn : ax.copyLinkBtn}</span>
@@ -574,9 +580,9 @@ const AffiliateDashboard = () => {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[48px] px-5 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-[#F2F4F7] font-ps-ui text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+              className="min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-[#F4EAE0] border border-[#101622]/14 text-[#101622] font-ps-ui text-xs font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
             >
-              <Share2 className="w-4 h-4 text-[#E5C158]" />
+              <Share2 className="w-4 h-4 text-[#B88A1E]" />
               <span>WhatsApp</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-60" />
             </a>
@@ -584,31 +590,31 @@ const AffiliateDashboard = () => {
         </div>
 
         {/* Comissão por pacote (linha editorial limpa) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-white/[0.08]">
-          <div className="px-4 py-3 rounded-xl bg-[#040912]/60 border border-white/[0.07] flex items-center justify-between gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#101622]/8">
+          <div className="px-4 py-3 rounded-xl bg-white border border-[#101622]/10 flex items-center justify-between gap-2">
             <div>
-              <p className="font-ps-ui text-xs font-semibold text-white">{af.singleHouseName}</p>
-              <p className="font-ps-ui text-[11px] text-[#94A3B8]">{fmt(af.clientPaysLine, { price: "R$ 19,90" })}</p>
+              <p className="font-ps-ui text-xs font-semibold text-[#101622]">{af.singleHouseName}</p>
+              <p className="font-ps-ui text-[11px] text-[#54637F]">{fmt(af.clientPaysLine, { price: "R$ 19,90" })}</p>
             </div>
-            <span className="font-ps-ui text-sm font-bold text-[#F5DE98] tabular-nums">
+            <span className="font-ps-ui text-sm font-bold text-[#9A7214] tabular-nums">
               +{formatBrl(calculateCommissionBrl(19.9, rate))}
             </span>
           </div>
-          <div className="px-4 py-3 rounded-xl bg-[#040912]/60 border border-white/[0.07] flex items-center justify-between gap-2">
+          <div className="px-4 py-3 rounded-xl bg-white border border-[#101622]/10 flex items-center justify-between gap-2">
             <div>
-              <p className="font-ps-ui text-xs font-semibold text-white">{af.packageExpansionName}</p>
-              <p className="font-ps-ui text-[11px] text-[#94A3B8]">{fmt(af.clientPaysLine, { price: "R$ 49,90" })}</p>
+              <p className="font-ps-ui text-xs font-semibold text-[#101622]">{af.packageExpansionName}</p>
+              <p className="font-ps-ui text-[11px] text-[#54637F]">{fmt(af.clientPaysLine, { price: "R$ 49,90" })}</p>
             </div>
-            <span className="font-ps-ui text-sm font-bold text-[#F5DE98] tabular-nums">
+            <span className="font-ps-ui text-sm font-bold text-[#9A7214] tabular-nums">
               +{formatBrl(calculateCommissionBrl(49.9, rate))}
             </span>
           </div>
-          <div className="px-4 py-3 rounded-xl bg-[#C9A227]/[0.07] border border-[#C9A227]/25 flex items-center justify-between gap-2">
+          <div className="px-4 py-3 rounded-xl bg-[#FEF6E7] border border-[#C9A227]/35 flex items-center justify-between gap-2">
             <div>
-              <p className="font-ps-ui text-xs font-semibold text-[#FFF3D1]">{af.fullMapName}</p>
-              <p className="font-ps-ui text-[11px] text-[#E8D59B]/75">{fmt(af.clientPaysLine, { price: "R$ 99,90" })}</p>
+              <p className="font-ps-ui text-xs font-bold text-[#7A5208]">{af.fullMapName}</p>
+              <p className="font-ps-ui text-[11px] text-[#9A7214]">{fmt(af.clientPaysLine, { price: "R$ 99,90" })}</p>
             </div>
-            <span className="font-ps-ui text-sm font-bold text-[#F5DE98] tabular-nums">
+            <span className="font-ps-ui text-sm font-bold text-[#7A5208] tabular-nums">
               +{formatBrl(calculateCommissionBrl(99.9, rate))}
             </span>
           </div>
@@ -617,65 +623,65 @@ const AffiliateDashboard = () => {
 
       {/* 4 KPIs (Ordem de prioridade: A Receber primeiro, seguido de Pago, Vendas e Cliques) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-7">
-        <div className="p-5 rounded-2xl bg-gradient-to-b from-[#C9A227]/14 to-[#07101A]/95 border border-[#C9A227]/40 backdrop-blur-xl">
+        <div className="p-5 rounded-2xl bg-[#FEF6E7] border border-[#C9A227]/40">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#F5DE98] font-semibold">
+            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#7A5208] font-bold">
               {af.toReceive}
             </span>
-            <Clock className="w-4 h-4 text-[#E5C158]" />
+            <Clock className="w-4 h-4 text-[#B88A1E]" />
           </div>
-          <p className="font-ps-display font-normal text-2xl sm:text-3xl text-white leading-none tabular-nums">
+          <p className="v2-serif font-normal text-2xl sm:text-3xl text-[#101622] leading-none tabular-nums">
             {formatBrl(stats.pending_brl)}
           </p>
-          <p className="font-ps-ui text-xs text-[#E8D59B]/80 mt-2.5 tabular-nums">
+          <p className="font-ps-ui text-xs text-[#9A7214] mt-2.5 tabular-nums">
             {fmt(stats.pending_sales_count === 1 ? af.pendingSaleSingular : af.pendingSalePlural, {
               count: stats.pending_sales_count,
             })}
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#07101A]/90 border border-white/10 backdrop-blur-xl">
+        <div className="p-5 rounded-2xl bg-[#FBF7F0] border border-[#101622]/10">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#AAB6C4] font-semibold">
+            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#54637F] font-bold">
               {af.alreadyReceived}
             </span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
-          <p className="font-ps-display font-normal text-2xl sm:text-3xl text-white leading-none tabular-nums">
+          <p className="v2-serif font-normal text-2xl sm:text-3xl text-[#101622] leading-none tabular-nums">
             {formatBrl(stats.paid_brl)}
           </p>
-          <p className="font-ps-ui text-xs text-[#94A3B8] mt-2.5 tabular-nums">
+          <p className="font-ps-ui text-xs text-[#54637F] mt-2.5 tabular-nums">
             {fmt(af.accumulatedTotal, { amount: formatBrl(stats.total_brl) })}
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#07101A]/90 border border-white/10 backdrop-blur-xl">
+        <div className="p-5 rounded-2xl bg-[#FBF7F0] border border-[#101622]/10">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#AAB6C4] font-semibold">
+            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#54637F] font-bold">
               {af.paidSales}
             </span>
-            <ShoppingBag className="w-4 h-4 text-[#C9A227]" />
+            <ShoppingBag className="w-4 h-4 text-[#B88A1E]" />
           </div>
-          <p className="font-ps-display font-normal text-2xl sm:text-3xl text-white leading-none tabular-nums">
+          <p className="v2-serif font-normal text-2xl sm:text-3xl text-[#101622] leading-none tabular-nums">
             {stats.total_sales_count}
           </p>
-          <p className="font-ps-ui text-xs text-[#94A3B8] mt-2.5 tabular-nums">
+          <p className="font-ps-ui text-xs text-[#54637F] mt-2.5 tabular-nums">
             {formatBrl(stats.total_volume_brl)} · {fmt(af.convRateSuffix, { rate: conversionRate })}
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#07101A]/90 border border-white/10 backdrop-blur-xl">
+        <div className="p-5 rounded-2xl bg-[#FBF7F0] border border-[#101622]/10">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#AAB6C4] font-semibold">
+            <span className="font-ps-ui text-[11px] uppercase tracking-[0.14em] text-[#54637F] font-bold">
               {af.clicksOnLink}
             </span>
-            <MousePointerClick className="w-4 h-4 text-[#C9A227]" />
+            <MousePointerClick className="w-4 h-4 text-[#B88A1E]" />
           </div>
-          <p className="font-ps-display font-normal text-2xl sm:text-3xl text-white leading-none tabular-nums">
+          <p className="v2-serif font-normal text-2xl sm:text-3xl text-[#101622] leading-none tabular-nums">
             {stats.clicks_count}
           </p>
-          <p className="font-ps-ui text-xs text-[#94A3B8] mt-2.5 flex items-center gap-1.5 tabular-nums">
-            <Users className="w-3.5 h-3.5 text-[#E8D59B]/75" />
+          <p className="font-ps-ui text-xs text-[#54637F] mt-2.5 flex items-center gap-1.5 tabular-nums">
+            <Users className="w-3.5 h-3.5 text-[#9A7214]" />
             <span>
               {fmt(stats.referred_users_count === 1 ? af.registrationsSingular : af.registrationsPlural, {
                 count: stats.referred_users_count,
@@ -689,14 +695,14 @@ const AffiliateDashboard = () => {
       <AffiliatePromoKit code={affiliate.code} affiliateName={affiliate.name} />
 
       {/* Chave Pix para Repasse */}
-      <section className="p-5 sm:p-6 rounded-[24px] bg-[#07101A]/90 border border-white/10 backdrop-blur-xl mb-7">
+      <section className="p-5 sm:p-6 rounded-[24px] bg-[#FBF7F0] border border-[#101622]/10 mb-7">
         <form onSubmit={handleSavePix} className="flex flex-col md:flex-row md:items-end gap-4">
           <div className="flex-1 space-y-1.5">
             <label
               htmlFor="dashboard-pix"
-              className="font-ps-ui text-xs uppercase tracking-[0.16em] text-[#E8D59B] font-semibold flex items-center gap-2"
+              className="font-ps-ui text-xs uppercase tracking-[0.16em] text-[#54637F] font-bold flex items-center gap-2"
             >
-              <Wallet className="w-3.5 h-3.5 text-[#C9A227]" />
+              <Wallet className="w-3.5 h-3.5 text-[#B88A1E]" />
               <span>{af.pixLabelSave}</span>
             </label>
             <input
@@ -705,13 +711,13 @@ const AffiliateDashboard = () => {
               value={pixKey}
               onChange={(e) => setPixKey(e.target.value)}
               placeholder={af.pixPlaceholderSave}
-              className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#040912]/90 border border-white/15 text-base text-white placeholder:text-white/30 focus:outline-none focus:border-[#C9A227] transition-colors"
+              className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-[#101622]/15 text-base text-[#101622] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#B88A1E] transition-colors"
             />
           </div>
           <button
             type="submit"
             disabled={savingPix}
-            className="min-h-[48px] px-6 py-3 rounded-xl bg-[#C9A227]/16 hover:bg-[#C9A227]/26 border border-[#C9A227]/45 text-[#F5DE98] font-ps-ui text-xs font-bold uppercase tracking-[0.15em] transition-all disabled:opacity-50 shrink-0"
+            className="min-h-[48px] px-6 py-3 rounded-full bg-[#101622] hover:bg-[#1E293B] text-white font-ps-ui text-xs font-bold uppercase tracking-[0.14em] transition-all disabled:opacity-50 shrink-0"
           >
             {savingPix ? ui.common.saving : af.savePixBtn}
           </button>
@@ -719,18 +725,18 @@ const AffiliateDashboard = () => {
       </section>
 
       {/* Histórico de Vendas & Comissões */}
-      <section className="p-5 sm:p-7 rounded-[24px] bg-[#07101A]/90 border border-white/10 backdrop-blur-xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-white/[0.08]">
+      <section className="p-5 sm:p-7 rounded-[24px] bg-[#FBF7F0] border border-[#101622]/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#101622]/8">
           <div>
-            <h2 className="font-ps-display font-normal text-2xl text-white">
+            <h2 className="v2-serif font-normal text-2xl text-[#101622]">
               {af.salesHistoryTitle}
             </h2>
-            <p className="font-ps-ui text-xs text-[#94A3B8] mt-1 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
+            <p className="font-ps-ui text-xs text-[#54637F] mt-1 flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#B88A1E] shrink-0" />
               <span>{af.salesHistorySub}</span>
             </p>
           </div>
-          <span className="font-ps-ui text-xs text-[#94A3B8] tabular-nums">
+          <span className="font-ps-ui text-xs text-[#54637F] tabular-nums">
             {fmt(commissions.length === 1 ? ax.recordSingular : ax.recordPlural, {
               count: commissions.length,
             })}
@@ -739,11 +745,11 @@ const AffiliateDashboard = () => {
 
         {commissions.length === 0 ? (
           <div className="py-12 text-center space-y-2.5">
-            <ShoppingBag className="w-9 h-9 text-[#C9A227]/40 mx-auto" />
-            <p className="font-ps-display font-normal text-xl text-white">
+            <ShoppingBag className="w-9 h-9 text-[#C9A227]/60 mx-auto" />
+            <p className="v2-serif font-normal text-xl text-[#101622]">
               {ax.noSalesYet}
             </p>
-            <p className="font-ps-ui text-[#94A3B8] text-sm max-w-md mx-auto leading-relaxed">
+            <p className="font-ps-ui text-[#54637F] text-sm max-w-md mx-auto leading-relaxed">
               {af.emptySalesHint}
             </p>
           </div>
@@ -754,14 +760,14 @@ const AffiliateDashboard = () => {
               {commissions.map((item) => (
                 <div
                   key={item.id}
-                  className="p-4 rounded-2xl bg-[#040912]/75 border border-white/[0.08] space-y-2.5"
+                  className="p-4 rounded-2xl bg-white border border-[#101622]/10 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-ps-ui text-sm font-semibold text-white">
+                      <p className="font-ps-ui text-sm font-semibold text-[#101622]">
                         {item.package_label}
                       </p>
-                      <p className="font-ps-ui text-xs text-[#94A3B8] mt-0.5">
+                      <p className="font-ps-ui text-xs text-[#54637F] mt-0.5">
                         {item.buyer_label} ·{" "}
                         {new Date(item.created_at).toLocaleDateString(dateTag, {
                           day: "2-digit",
@@ -771,26 +777,26 @@ const AffiliateDashboard = () => {
                       </p>
                     </div>
                     {item.status === "paid" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/30 text-emerald-300 text-[11px] font-ps-ui font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-ps-ui font-semibold">
                         <CheckCircle2 className="w-3 h-3" /> {af.paidBadge}
                       </span>
                     ) : item.status === "cancelled" ? (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-red-500/12 border border-red-400/30 text-red-300 text-[11px] font-ps-ui font-semibold">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-[11px] font-ps-ui font-semibold">
                         {af.cancelledBadge}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#C9A227]/15 border border-[#C9A227]/35 text-[#F5DE98] text-[11px] font-ps-ui font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF6E7] border border-[#C9A227]/40 text-[#7A5208] text-[11px] font-ps-ui font-semibold">
                         <Clock className="w-3 h-3" /> {af.pendingBadge}
                       </span>
                     )}
                   </div>
-                  <div className="flex items-baseline justify-between pt-2 border-t border-white/[0.06] text-xs font-ps-ui">
-                    <span className="text-[#94A3B8] tabular-nums">
+                  <div className="flex items-baseline justify-between pt-2 border-t border-[#101622]/8 text-xs font-ps-ui">
+                    <span className="text-[#54637F] tabular-nums">
                       {fmt(af.saleLinePrefix, { amount: formatBrl(item.sale_amount_brl) })}
                     </span>
-                    <span className="text-sm font-bold text-[#F5DE98] tabular-nums">
+                    <span className="text-sm font-bold text-[#9A7214] tabular-nums">
                       +{formatBrl(item.commission_amount_brl)}{" "}
-                      <span className="font-normal text-[#94A3B8]">({item.commission_rate}%)</span>
+                      <span className="font-normal text-[#54637F]">({item.commission_rate}%)</span>
                     </span>
                   </div>
                 </div>
@@ -801,7 +807,7 @@ const AffiliateDashboard = () => {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 text-[11px] font-ps-ui uppercase tracking-[0.14em] text-[#94A3B8]">
+                  <tr className="border-b border-[#101622]/10 text-[11px] font-ps-ui uppercase tracking-[0.14em] text-[#54637F]">
                     <th className="py-3 pr-4 font-semibold">{af.colDate}</th>
                     <th className="py-3 pr-4 font-semibold">{af.colClient}</th>
                     <th className="py-3 pr-4 font-semibold">{af.colPackage}</th>
@@ -810,10 +816,10 @@ const AffiliateDashboard = () => {
                     <th className="py-3 text-right font-semibold">{af.colStatus}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06] text-sm font-ps-ui">
+                <tbody className="divide-y divide-[#101622]/8 text-sm font-ps-ui">
                   {commissions.map((item) => (
-                    <tr key={item.id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3.5 pr-4 text-xs text-[#AAB6C4] whitespace-nowrap tabular-nums">
+                    <tr key={item.id} className="hover:bg-white/70 transition-colors">
+                      <td className="py-3.5 pr-4 text-xs text-[#54637F] whitespace-nowrap tabular-nums">
                         {new Date(item.created_at).toLocaleDateString(dateTag, {
                           day: "2-digit",
                           month: "2-digit",
@@ -822,28 +828,28 @@ const AffiliateDashboard = () => {
                           minute: "2-digit",
                         })}
                       </td>
-                      <td className="py-3.5 pr-4 text-[#E2E8F0]">{item.buyer_label}</td>
-                      <td className="py-3.5 pr-4 text-[#CBD5E1]">{item.package_label}</td>
-                      <td className="py-3.5 pr-4 text-right text-[#CBD5E1] whitespace-nowrap tabular-nums">
+                      <td className="py-3.5 pr-4 text-[#101622] font-medium">{item.buyer_label}</td>
+                      <td className="py-3.5 pr-4 text-[#334155]">{item.package_label}</td>
+                      <td className="py-3.5 pr-4 text-right text-[#334155] whitespace-nowrap tabular-nums">
                         {formatBrl(item.sale_amount_brl)}
                       </td>
-                      <td className="py-3.5 pr-4 text-right font-semibold text-[#F5DE98] whitespace-nowrap tabular-nums">
+                      <td className="py-3.5 pr-4 text-right font-bold text-[#9A7214] whitespace-nowrap tabular-nums">
                         {formatBrl(item.commission_amount_brl)}
-                        <span className="ml-1 text-xs font-normal text-[#94A3B8]">
+                        <span className="ml-1 text-xs font-normal text-[#54637F]">
                           ({item.commission_rate}%)
                         </span>
                       </td>
                       <td className="py-3.5 text-right whitespace-nowrap">
                         {item.status === "paid" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/30 text-emerald-300 text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
                             <CheckCircle2 className="w-3.5 h-3.5" /> {af.paidBadge}
                           </span>
                         ) : item.status === "cancelled" ? (
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-red-500/12 border border-red-400/30 text-red-300 text-xs font-medium">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
                             {af.cancelledBadge}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#C9A227]/15 border border-[#C9A227]/35 text-[#F5DE98] text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF6E7] border border-[#C9A227]/40 text-[#7A5208] text-xs font-medium">
                             <Clock className="w-3.5 h-3.5" /> {af.pendingBadge}
                           </span>
                         )}
