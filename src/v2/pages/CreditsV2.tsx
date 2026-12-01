@@ -12,7 +12,7 @@ import {
 } from "@/lib/coupons";
 import { getStoredAffiliateRef, syncAffiliateRefForUser } from "@/lib/affiliates";
 import { AffiliateReferralBanner } from "@/components/AffiliateReferralBanner";
-import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { HOUSES_V2 } from "../data/housesV2";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarLoadingOrb, SolarSuccessCheck, useSolarScrollReveal } from "../components/SolarMotion";
@@ -27,51 +27,70 @@ interface PixState {
 
 type TierKey = "single" | "combo3" | "full12";
 
-const TIER_META: Record<
+const TIERS: Record<
   TierKey,
-  { idx: number; pkgParam: "single" | "3" | "full"; creditsTarget: number; price: string }
+  {
+    idx: number;
+    pkgParam: "single" | "3" | "full";
+    creditsTarget: number;
+    pill: string;
+    save: string;
+    title: string;
+    price: string;
+    cta: string;
+    bullets: string[];
+  }
 > = {
-  single: { idx: 0, pkgParam: "single", creditsTarget: 1, price: "19,90" },
-  combo3: { idx: 1, pkgParam: "3", creditsTarget: 3, price: "49,90" },
-  full12: { idx: 2, pkgParam: "full", creditsTarget: 7, price: "99,90" }
+  single: {
+    idx: 0,
+    pkgParam: "single",
+    creditsTarget: 1,
+    pill: "1 CRÉDITO · PRIMEIRO PASSO",
+    save: "Acesso imediato",
+    title: "1 Crédito Solar",
+    price: "19,90",
+    cta: "Gerar Pix agora →",
+    bullets: [
+      "Libera 1 Casa ou 1 Cidade completa (todas as 8 áreas da vida abertas)",
+      "Inclui seu Guia personalizado (12 meses + primeiras 24h)"
+    ]
+  },
+  combo3: {
+    idx: 1,
+    pkgParam: "3",
+    creditsTarget: 3,
+    pill: "3 CRÉDITOS · PARA COMPARAR 3 OPÇÕES",
+    save: "Economize R$ 9,80",
+    title: "3 Créditos Solares",
+    price: "49,90",
+    cta: "Gerar Pix agora →",
+    bullets: [
+      "Compare 3 Casas ou 3 Cidades completas lado a lado",
+      "Todas as 8 áreas da vida abertas nas 3 opções + Guia completo"
+    ]
+  },
+  full12: {
+    idx: 2,
+    pkgParam: "full",
+    creditsTarget: 7,
+    pill: "7 CRÉDITOS · MAPA COMPLETO (12 CASAS)",
+    save: "Todas as 12 Casas",
+    title: "Mapa Completo · 12 Casas",
+    price: "99,90",
+    cta: "Gerar Pix agora →",
+    bullets: [
+      "Todas as 12 Casas do seu próximo ano liberadas de uma vez",
+      "Explore qualquer cidade perto de casa, no Brasil e no mundo"
+    ]
+  }
 };
 
 export default function CreditsV2() {
   const { user, profile, session, refreshProfile } = useAuth();
   const { packages } = usePricing();
-  const { locale, ui, housesV2 } = useLocalizedData();
-  const cp = ui.creditsPage;
-  const fmt = formatUiTemplate;
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-
-  const TIERS = useMemo(() => ({
-    single: {
-      ...TIER_META.single,
-      pill: cp.tiers.single.pill,
-      save: cp.tiers.single.save,
-      title: cp.tiers.single.title,
-      cta: cp.tiers.single.cta,
-      bullets: [cp.tiers.single.bullet1, cp.tiers.single.bullet2]
-    },
-    combo3: {
-      ...TIER_META.combo3,
-      pill: cp.tiers.combo3.pill,
-      save: cp.tiers.combo3.save,
-      title: cp.tiers.combo3.title,
-      cta: cp.tiers.combo3.cta,
-      bullets: [cp.tiers.combo3.bullet1, cp.tiers.combo3.bullet2]
-    },
-    full12: {
-      ...TIER_META.full12,
-      pill: cp.tiers.full12.pill,
-      save: cp.tiers.full12.save,
-      title: cp.tiers.full12.title,
-      cta: cp.tiers.full12.cta,
-      bullets: [cp.tiers.full12.bullet1, cp.tiers.full12.bullet2]
-    }
-  }), [cp.tiers]);
 
   const initialPkg = searchParams.get("pkg");
   const initialTier: TierKey =
@@ -97,7 +116,7 @@ export default function CreditsV2() {
   const [redeemSuccess, setRedeemSuccess] = useState<string | null>(null);
 
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
-  const envUrls = useMemo(() => housesV2.map((h) => getEnvelopeDataUrl(h, locale)), [housesV2, locale]);
+  const envUrls = useMemo(() => HOUSES_V2.map((h) => getEnvelopeDataUrl(h)), []);
   const rootRef = useRef<HTMLDivElement>(null);
   const giftVideoRef = useRef<HTMLVideoElement>(null);
   useSolarScrollReveal(rootRef);
@@ -123,11 +142,11 @@ export default function CreditsV2() {
   const safeReturnTo = rawReturnTo && rawReturnTo.startsWith("/") && !rawReturnTo.startsWith("//") ? rawReturnTo : "/consultar";
 
   useEffect(() => {
-    document.title = isRedeem ? cp.pageTitleRedeem : cp.pageTitleCredits;
+    document.title = isRedeem ? "Resgatar Cupom — Protocolo Solar" : "Créditos Solares — Protocolo Solar";
     const onResize = () => setIsMob(window.innerWidth < 820);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [isRedeem, cp.pageTitleRedeem, cp.pageTitleCredits]);
+  }, [isRedeem]);
 
   useEffect(() => {
     const rawCode = searchParams.get("code") || searchParams.get("redeem");
@@ -191,7 +210,7 @@ export default function CreditsV2() {
         headers: { Authorization: `Bearer ${token}` }
       });
 
-      if (error) throw new Error(error.message || cp.buy.errPixCreate);
+      if (error) throw new Error(error.message || "Erro ao gerar Pix.");
       if (data?.error) throw new Error(data.error);
 
       setPixData({
@@ -201,12 +220,13 @@ export default function CreditsV2() {
         qrCodeBase64: data.qrCodeBase64
       });
     } catch (err: any) {
-      setPixError(err?.message || cp.buy.errPixQr);
+      setPixError(err?.message || "Não foi possível gerar o QR Code Pix agora.");
     } finally {
       setLoadingPix(false);
     }
   };
 
+  // Polling automático a cada 3.5s (mesmo contrato oficial da Edge Function: action='check_payment', order_id, payment_id)
   useEffect(() => {
     if (!pixData?.paymentId || !pixData?.orderId || approved) return;
 
@@ -225,7 +245,7 @@ export default function CreditsV2() {
         if (data?.status === "approved" || data?.approved) {
           setApproved(true);
           await refreshProfile();
-          toast.success(cp.buy.toastPixConfirmed);
+          toast.success("Pix confirmado! Seus créditos já foram liberados.");
         }
       } catch {
         // Ignore transient polling errors
@@ -233,7 +253,7 @@ export default function CreditsV2() {
     }, 3500);
 
     return () => window.clearInterval(interval);
-  }, [pixData, approved, resolveToken, refreshProfile, cp.buy.toastPixConfirmed]);
+  }, [pixData, approved, resolveToken, refreshProfile]);
 
   const handleCheckPix = async () => {
     if (!pixData?.paymentId || !pixData?.orderId) return;
@@ -252,12 +272,12 @@ export default function CreditsV2() {
       if (data?.status === "approved" || data?.approved) {
         setApproved(true);
         await refreshProfile();
-        toast.success(cp.buy.toastPixApproved);
+        toast.success("Pagamento aprovado! Seus créditos já estão liberados.");
       } else {
-        toast.info(cp.buy.toastPixPending);
+        toast.info("Pagamento ainda em processamento. Assim que compensar, seus créditos entram automaticamente.");
       }
     } catch {
-      toast.error(cp.buy.toastPixCheckErr);
+      toast.error("Não foi possível verificar agora.");
     } finally {
       setChecking(false);
     }
@@ -278,10 +298,10 @@ export default function CreditsV2() {
       const res = await redeemCouponCode(cleaned);
       clearPendingGiftCode();
       await refreshProfile();
-      setRedeemSuccess(res?.message || cp.redeem.successDefaultMsg);
-      toast.success(cp.redeem.successToast);
+      setRedeemSuccess(res?.message || "Cupom resgatado com sucesso! Créditos adicionados à sua conta.");
+      toast.success("Cupom resgatado com sucesso!");
     } catch (err: any) {
-      toast.error(err?.message || cp.redeem.errorInvalid);
+      toast.error(err?.message || "Cupom inválido ou já utilizado.");
     } finally {
       setRedeeming(false);
     }
@@ -289,11 +309,11 @@ export default function CreditsV2() {
 
   const current = TIERS[tier];
 
-  // ROTA DEDICADA DE VALE-PRESENTE / VOUCHER (/resgatar)
+  // ROTA DEDICADA DE VALE-PRESENTE / VOUCHER (/resgatar) — ZERO CLONE DE VENDAS!
   if (isRedeem) {
     return (
       <div className="v2-root" ref={rootRef}>
-        <V2TopNav activeTab="credits" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
+        <V2TopNav activeTab="credits" backTo={{ label: "← Home", to: "/" }} />
 
         <main
           style={{
@@ -320,16 +340,16 @@ export default function CreditsV2() {
                   marginBottom: 14
                 }}
               >
-                {cp.redeem.eyebrow}
+                ✦ Vale-Presente · Protocolo Solar
               </span>
               <h1
                 className="v2-serif"
                 style={{ fontSize: "clamp(32px, 4.6vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 10 }}
               >
-                {couponCode ? cp.redeem.heroTitleReady : cp.redeem.heroTitleDefault}
+                {couponCode ? "Seu Presente Solar está pronto." : "Resgate seu Vale-Presente."}
               </h1>
               <p style={{ fontSize: 15.5, lineHeight: 1.55, color: "#384357", maxWidth: "48ch", margin: "0 auto" }}>
-                {cp.redeem.heroSub}
+                Digite o código do seu voucher para liberar seus créditos imediatamente — sem custo e sem cartão.
               </p>
             </div>
 
@@ -399,10 +419,10 @@ export default function CreditsV2() {
               >
                 <div style={{ textAlign: "center", marginBottom: 18 }}>
                   <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
-                    {cp.redeem.cardEyebrow}
+                    ✦ Voucher Oficial · Código do Presente
                   </div>
                   <div className="v2-serif" style={{ fontSize: 23, color: "#FFFFFF", marginTop: 4 }}>
-                    {cp.redeem.cardTitle}
+                    Digite seu código abaixo
                   </div>
                 </div>
 
@@ -416,7 +436,7 @@ export default function CreditsV2() {
                     textAlign: "center"
                   }}
                 >
-                  <SolarSuccessCheck title={cp.redeem.successTitle} subtitle={redeemSuccess} />
+                  <SolarSuccessCheck title="Presente resgatado!" subtitle={redeemSuccess} />
                   <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
                     <button
                       type="button"
@@ -424,14 +444,14 @@ export default function CreditsV2() {
                       style={{ height: 50, padding: "0 26px" }}
                       onClick={() => navigate("/consultar")}
                     >
-                      {cp.redeem.chooseNextBtn}
+                      Escolher meu próximo aniversário →
                     </button>
                     <Link
                       to="/perfil"
                       className="v2-pill-btn"
                       style={{ height: 50, padding: "0 18px", background: "rgba(255,255,255,0.1)", color: "#FFFDF9", border: "1px solid rgba(255,255,255,0.2)" }}
                     >
-                      {cp.redeem.viewAccountBtn}
+                      Ver minha conta
                     </Link>
                   </div>
                 </div>
@@ -441,7 +461,7 @@ export default function CreditsV2() {
                     type="text"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                    placeholder={cp.redeem.placeholder}
+                    placeholder="EX.: SOLAR-XXXX-XXX"
                     autoComplete="off"
                     style={{
                       width: "100%",
@@ -471,14 +491,14 @@ export default function CreditsV2() {
                     }}
                   >
                     {redeeming
-                      ? cp.redeem.submitting
+                      ? "Validando seu voucher..."
                       : user
-                        ? cp.redeem.submitAuth
-                        : cp.redeem.submitGuest}
+                        ? "Resgatar meu presente agora →"
+                        : "Entrar para receber meu presente →"}
                   </button>
                   {!user && (
                     <p style={{ margin: "2px 0 0", textAlign: "center", fontSize: 12.5, color: "rgba(255,255,255,0.72)" }}>
-                      {cp.redeem.guestHint}
+                      Seu código fica guardado automaticamente enquanto você entra ou cria sua conta gratuita.
                     </p>
                   )}
                 </form>
@@ -486,9 +506,9 @@ export default function CreditsV2() {
             </section>
 
             <div style={{ marginTop: 22, textAlign: "center", fontSize: 13.5, color: "#384357" }}>
-              {cp.redeem.noCodePrefix}{" "}
+              Não recebeu um código de presente?{" "}
               <Link to="/creditos" style={{ color: "#101622", fontWeight: 800, textDecoration: "underline" }}>
-                {cp.redeem.seePackagesLink}
+                Ver pacotes de Créditos Solares →
               </Link>
             </div>
             </div>
@@ -503,7 +523,7 @@ export default function CreditsV2() {
 
   return (
     <div className="v2-root" ref={rootRef}>
-      <V2TopNav activeTab="credits" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
+      <V2TopNav activeTab="credits" backTo={{ label: "← Home", to: "/" }} />
 
       <main
         style={{
@@ -532,17 +552,13 @@ export default function CreditsV2() {
                 marginBottom: 12
               }}
             >
-              {fmt(cp.buy.eyebrow, {
-                status: user
-                  ? fmt(cp.buy.balancePill, { amount: `${profile?.credits ?? 0} ${ui.common.creditPlural}` })
-                  : cp.buy.pixOrCard
-              })}
+              ✦ Pagamento Único · Sem Assinatura · Pix ou Cartão
             </span>
             <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.4vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 8 }}>
-              {cp.buy.title}
+              Escolha Seus Créditos Solares
             </h1>
             <p style={{ fontSize: 15.5, lineHeight: 1.5, color: "#384357", margin: "0 auto" }}>
-              {cp.buy.subPrefix} <strong>{cp.buy.subStrong}</strong> {cp.buy.subSuffix}
+              Cada crédito libera <strong>1 Casa ou 1 Cidade completa</strong> (8 áreas da vida + Dossiê A4 em PDF).
             </p>
             {user && (profile?.credits ?? 0) > 0 && (
               <div style={{ marginTop: 14, display: "flex", justifyContent: "center" }}>
@@ -562,9 +578,9 @@ export default function CreditsV2() {
                     boxShadow: "0 12px 26px -12px rgba(16,22,34,0.35)"
                   }}
                 >
-                  <span style={{ color: "#F5D993" }}>✦ {fmt(cp.buy.balancePill, { amount: `${profile?.credits} ${ui.common.creditPlural}` })}</span>
+                  <span style={{ color: "#F5D993" }}>✦ Saldo atual: {profile?.credits} crédito(s)</span>
                   <span style={{ padding: "4px 10px", borderRadius: 999, background: "#F5D993", color: "#0B101B", fontSize: 11.5, fontWeight: 800 }}>
-                    {cp.buy.useCreditsCta}
+                    Usar agora →
                   </span>
                 </Link>
               </div>
@@ -587,104 +603,47 @@ export default function CreditsV2() {
                     setPixError(null);
                   }}
                 >
-                  {key === "single" ? cp.buy.tab1 : key === "combo3" ? cp.buy.tab3 : cp.buy.tab12}
+                  {key === "single" ? "1 Crédito" : key === "combo3" ? "3 Créditos ★" : "Mapa 12"}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* STAGE WITH VIDEO BACKDROP + 1 -> 3 -> 12 ENVELOPES + CENTERED PRICING */}
+          {/* STAGE WITH 1 -> 3 -> 12 ENVELOPES + REAL PIX CHECKOUT */}
           <div className="v2-pricing-card">
-            <div
-              style={{
-                position: "relative",
-                borderRadius: 22,
-                overflow: "hidden",
-                background: "#0B101B",
-                padding: isMob ? "22px 14px 18px" : "28px 20px 22px",
-                minHeight: isMob ? 240 : 340,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                alignItems: "center"
-              }}
-            >
-              <video
-                key={tier}
-                src={tier === "single" ? "/v2-assets/casa-02.mp4" : tier === "combo3" ? "/v2-assets/casa-10.mp4" : "/v2-assets/casa-11.mp4"}
-                poster={tier === "single" ? "/v2-assets/casa-02.jpg" : tier === "combo3" ? "/v2-assets/casa-10.jpg" : "/v2-assets/casa-11.jpg"}
-                autoPlay
-                muted
-                loop
-                playsInline
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  opacity: 0.42
-                }}
-              />
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  background: "radial-gradient(circle at 50% 42%, rgba(11,16,27,0.22) 0%, rgba(11,16,27,0.82) 100%)"
-                }}
-              />
-
-              <div className="v2-morph-deck" aria-hidden="true" style={{ position: "relative", zIndex: 2, width: "100%" }}>
-                {housesV2.map((h, i) => {
-                  let opacity = 0;
-                  let transform = "translate3d(0, 26px, 0) scale(0.72)";
-                  let zIndex = 1;
-                  if (tier === "single") {
-                    if (i === 1) { opacity = 1; zIndex = 15; transform = `translate3d(0,0,0) scale(${isMob ? 1.02 : 1.08}) rotate(-3deg)`; }
-                  } else if (tier === "combo3") {
-                    const slots = [0, 1, 2];
-                    const slot = slots.indexOf(i);
-                    if (slot !== -1) {
-                      opacity = 1;
-                      zIndex = slot === 1 ? 16 : 10 + slot;
-                      transform = `translate3d(${(slot - 1) * (isMob ? 52 : 76)}px, ${slot === 1 ? -10 : 8}px, 0) scale(${slot === 1 ? 1.04 : 0.9}) rotate(${(slot - 1) * 14}deg)`;
-                    }
-                  } else {
-                    const angle = -28 + i * (56 / 11);
-                    const dx = (i - 5.5) * (isMob ? 12 : 17);
-                    const dy = Math.abs(i - 5.5) * (isMob ? 2.2 : 3) - 6;
+            <div className="v2-morph-deck" aria-hidden="true">
+              {HOUSES_V2.map((h, i) => {
+                let opacity = 0;
+                let transform = "translate3d(0, 26px, 0) scale(0.72)";
+                let zIndex = 1;
+                if (tier === "single") {
+                  if (i === 1) { opacity = 1; zIndex = 15; transform = `translate3d(0,0,0) scale(${isMob ? 1.05 : 1.12}) rotate(-3deg)`; }
+                } else if (tier === "combo3") {
+                  const slots = [0, 1, 2];
+                  const slot = slots.indexOf(i);
+                  if (slot !== -1) {
                     opacity = 1;
-                    zIndex = 10 + i;
-                    transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${isMob ? 0.78 : 0.84}) rotate(${angle.toFixed(1)}deg)`;
+                    zIndex = slot === 1 ? 16 : 10 + slot;
+                    transform = `translate3d(${(slot - 1) * (isMob ? 56 : 84)}px, ${slot === 1 ? -12 : 8}px, 0) scale(${slot === 1 ? 1.08 : 0.94}) rotate(${(slot - 1) * 14}deg)`;
                   }
-                  return (
-                    <img
-                      key={h.id}
-                      src={envUrls[i]}
-                      alt={fmt(cp.buy.envelopeAlt, { code: h.code })}
-                      className="v2-morph-card"
-                      style={{ opacity, transform, zIndex }}
-                    />
-                  );
-                })}
-              </div>
-
-              <div
-                style={{
-                  position: "relative",
-                  zIndex: 2,
-                  fontSize: 11,
-                  fontWeight: 800,
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
-                  color: "#F5D993",
-                  textAlign: "center"
-                }}
-              >
-                ✦ {cp.tiers.single.save} · {ui.a4.modalHeaderTitle.split(" · ")[0]}
-              </div>
+                } else {
+                  const angle = -28 + i * (56 / 11);
+                  const dx = (i - 5.5) * (isMob ? 13 : 19);
+                  const dy = Math.abs(i - 5.5) * (isMob ? 2.2 : 3) - 6;
+                  opacity = 1;
+                  zIndex = 10 + i;
+                  transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${isMob ? 0.8 : 0.88}) rotate(${angle.toFixed(1)}deg)`;
+                }
+                return (
+                  <img
+                    key={h.id}
+                    src={envUrls[i]}
+                    alt={`Envelope Casa ${h.code}`}
+                    className="v2-morph-card"
+                    style={{ opacity, transform, zIndex }}
+                  />
+                );
+              })}
             </div>
 
             <div style={{ textAlign: "center" }}>
@@ -720,7 +679,7 @@ export default function CreditsV2() {
                   </span>
                   <span style={{ fontSize: 28, fontFamily: "'Marcellus', Georgia, serif", color: "#101622", marginLeft: 1 }}>,90</span>
                 </div>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#54637F" }}>{ui.home.oneTimePayment}</span>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#54637F" }}>pagamento único</span>
               </div>
 
               <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, marginBottom: 22, padding: 0, textAlign: "left", maxWidth: 420, marginInline: "auto" }}>
@@ -735,7 +694,7 @@ export default function CreditsV2() {
               {!pixData && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <button type="button" disabled={loadingPix} className="v2-specular-btn" style={{ width: "100%" }} onClick={handleGeneratePix}>
-                    {loadingPix ? <SolarLoadingOrb label={cp.buy.generatingPix} /> : user ? current.cta : cp.buy.loginAndPayPix}
+                    {loadingPix ? <SolarLoadingOrb label="Gerando QR Code Pix..." /> : user ? current.cta : "Entrar e pagar com Pix →"}
                   </button>
                   <button
                     type="button"
@@ -743,7 +702,7 @@ export default function CreditsV2() {
                     style={{ width: "100%", height: 48, justifyContent: "center" }}
                     onClick={() => navigate(`/checkout-cartao?pkg=${current.pkgParam}&tab=card&returnTo=${encodeURIComponent(safeReturnTo)}`)}
                   >
-                    {cp.buy.preferCreditCard}
+                    Preferir pagar no Cartão de Crédito →
                   </button>
                 </div>
               )}
@@ -758,20 +717,20 @@ export default function CreditsV2() {
                 <div style={{ marginTop: 12, padding: 18, borderRadius: 20, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.1)", textAlign: "center" }}>
                   {approved ? (
                     <div>
-                      <SolarSuccessCheck title={cp.buy.pixApprovedTitle} subtitle={cp.buy.pixApprovedSub} />
+                      <SolarSuccessCheck title="Pagamento aprovado!" subtitle="Seus créditos já foram liberados na conta." />
                       <button type="button" className="v2-specular-btn" style={{ marginTop: 12 }} onClick={() => navigate(safeReturnTo)}>
-                        {cp.buy.useCreditsCta}
+                        Ir para minha consulta →
                       </button>
                     </div>
                   ) : (
                     <>
                       <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#101622", marginBottom: 10 }}>
-                        {cp.buy.scanOrCopyPix}
+                        Escaneie ou copie o código Pix
                       </div>
                       {pixData.qrCodeBase64 && (
                         <img
                           src={`data:image/png;base64,${pixData.qrCodeBase64}`}
-                          alt={cp.buy.qrAlt}
+                          alt="QR Code Pix"
                           style={{ width: 180, height: 180, margin: "0 auto 12px", borderRadius: 12, background: "#FFF", padding: 8 }}
                         />
                       )}
@@ -783,11 +742,11 @@ export default function CreditsV2() {
                           onClick={() => {
                             navigator.clipboard?.writeText(pixData.qrCode);
                             setCopied(true);
-                            toast.success(cp.buy.toastPixCopied);
+                            toast.success("Código Pix copiado!");
                             setTimeout(() => setCopied(false), 2500);
                           }}
                         >
-                          {copied ? cp.buy.copiedPixBtn : cp.buy.copyPixBtn}
+                          {copied ? "Código copiado ✓" : "Copiar Pix Copia e Cola"}
                         </button>
                         <button
                           type="button"
@@ -796,7 +755,7 @@ export default function CreditsV2() {
                           style={{ height: 46, justifyContent: "center" }}
                           onClick={handleCheckPix}
                         >
-                          {checking ? cp.buy.checkingPix : cp.buy.alreadyPaidBtn}
+                          {checking ? "Verificando..." : "Já paguei"}
                         </button>
                       </div>
                     </>
@@ -806,6 +765,7 @@ export default function CreditsV2() {
             </div>
           </div>
 
+          {/* ATALHO LIMPO PARA VALE-PRESENTE (/resgatar) — SEM DUPLICAR O FORMULÁRIO */}
           <div
             style={{
               marginTop: 24,
@@ -822,19 +782,19 @@ export default function CreditsV2() {
           >
             <div>
               <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9A620A" }}>
-                {cp.buy.giftEyebrow}
+                ✦ Ganhou um Vale-Presente ou Cupom?
               </div>
               <div style={{ fontSize: 14, color: "#384357", marginTop: 2 }}>
-                {cp.buy.giftSub}
+                Resgate seu código na página exclusiva de presentes sem precisar passar pelo checkout.
               </div>
             </div>
             <Link to="/resgatar" className="v2-pill-btn" style={{ height: 44, padding: "0 18px", fontWeight: 800 }}>
-              {cp.buy.giftBtn}
+              Resgatar Vale-Presente →
             </Link>
           </div>
 
           <p style={{ marginTop: 24, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.62)", lineHeight: 1.55 }}>
-            {cp.buy.compliance}
+            Acesso digital imediato · Pagamento único via Mercado Pago (Pix ou Cartão) · Cálculo astronômico Swiss Ephemeris · Ferramenta cultural e informativa (18+), sem promessa determinística.
           </p>
         </div>
       </main>
