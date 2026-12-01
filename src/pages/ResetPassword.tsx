@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -10,14 +10,44 @@ const ResetPassword = () => {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
+    const hash = window.location.hash || "";
+    const search = window.location.search || "";
+    const hasRecoveryToken =
+      hash.includes("access_token=") ||
+      hash.includes("type=recovery") ||
+      search.includes("code=") ||
+      search.includes("token_hash=") ||
+      search.includes("type=recovery");
+
     // Supabase places a recovery session in the hash; onAuthStateChange picks it up
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") setReady(true);
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
+        setReady(true);
+        setExpired(false);
+      }
     });
-    supabase.auth.getSession().then(({ data }) => { if (data.session) setReady(true); });
-    return () => subscription.unsubscribe();
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        setReady(true);
+      } else if (!hasRecoveryToken) {
+        setExpired(true);
+      }
+    });
+
+    const timer = window.setTimeout(() => {
+      setReady((prev) => {
+        if (!prev) setExpired(true);
+        return prev;
+      });
+    }, hasRecoveryToken ? 4500 : 1200);
+
+    return () => {
+      subscription.unsubscribe();
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,10 +72,27 @@ const ResetPassword = () => {
         <h1 className="font-ps-display text-2xl sm:text-3xl font-bold text-white text-center mb-1.5">Nova Senha</h1>
         <p className="font-ps-ui text-white/60 text-xs sm:text-sm text-center mb-8">Defina uma nova senha segura para acessar sua conta.</p>
         {!ready ? (
-          <div className="flex flex-col items-center justify-center py-6">
-             <div className="w-6 h-6 border-2 border-[#C9A227]/30 border-t-[#C9A227] rounded-full animate-spin mb-3" />
-             <p className="text-white/60 text-xs font-ps-ui uppercase tracking-widest">Validando link de recuperação...</p>
-          </div>
+          expired ? (
+            <div className="flex flex-col items-center justify-center py-4 text-center space-y-4">
+              <p className="text-amber-300 text-sm font-semibold">
+                Link de recuperação ausente ou expirado.
+              </p>
+              <p className="text-white/60 text-xs leading-relaxed">
+                Solicite um novo e-mail de redefinição de senha na tela de login para continuar.
+              </p>
+              <Link
+                to="/entrar"
+                className="w-full py-3.5 rounded-xl bg-[#C9A227] hover:bg-[#E5C158] text-[#02050A] transition-all font-ps-ui text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center"
+              >
+                Ir para o Login →
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-6">
+              <div className="w-6 h-6 border-2 border-[#C9A227]/30 border-t-[#C9A227] rounded-full animate-spin mb-3" />
+              <p className="text-white/60 text-xs font-ps-ui uppercase tracking-widest">Validando link de recuperação...</p>
+            </div>
+          )
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="text-left">

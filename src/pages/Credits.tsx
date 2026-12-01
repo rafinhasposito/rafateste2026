@@ -275,12 +275,14 @@ const Credits = () => {
     }
   };
 
-  const handleSelectPackage = (pkg: PricingItem) => {
+  const handleSelectPackage = (pkg: PricingItem, preferredTab: "pix" | "card" = "pix") => {
     if (!user) {
       toast.error("Você precisa estar logado para adquirir créditos.");
+      const isCardRoute = location.pathname === "/checkout-cartao";
+      const baseDest = isCardRoute ? "/checkout-cartao" : "/creditos";
       const authTarget = safeReturnTo
-        ? `/auth?returnTo=${encodeURIComponent(`/credits?pkg=${pkg.key}&returnTo=${encodeURIComponent(safeReturnTo)}`)}`
-        : `/auth?returnTo=${encodeURIComponent(`/credits?pkg=${pkg.key}`)}`;
+        ? `/entrar?returnTo=${encodeURIComponent(`${baseDest}?pkg=${pkg.key}&tab=${preferredTab}&returnTo=${encodeURIComponent(safeReturnTo)}`)}`
+        : `/entrar?returnTo=${encodeURIComponent(`${baseDest}?pkg=${pkg.key}&tab=${preferredTab}`)}`;
       navigate(authTarget);
       return;
     }
@@ -293,10 +295,12 @@ const Credits = () => {
       cardBrickControllerRef.current = null;
     }
     setSelectedPkg(pkg);
-    setPaymentTab("pix");
+    setPaymentTab(preferredTab);
     setPaymentApproved(false);
     window.scrollTo({ top: 0, behavior: "auto" });
-    generatePixForPackage(pkg);
+    if (preferredTab === "pix") {
+      generatePixForPackage(pkg);
+    }
   };
 
   const handleBackToPackages = () => {
@@ -333,7 +337,8 @@ const Credits = () => {
     }
 
     if (targetPkg) {
-      handleSelectPackage(targetPkg);
+      const requestedTab = searchParams.get("tab") === "card" ? "card" : "pix";
+      handleSelectPackage(targetPkg, requestedTab);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, loading, packages.length, user, searchParams]);

@@ -72,8 +72,8 @@ const TIERS: Record<
   full12: {
     idx: 2,
     pkgParam: "full",
-    creditsTarget: 12,
-    pill: "12 CRÉDITOS · MAPA COMPLETO",
+    creditsTarget: 7,
+    pill: "7 CRÉDITOS · MAPA COMPLETO (12 CASAS)",
     save: "Todas as 12 Casas",
     title: "Mapa Completo · 12 Casas",
     price: "99,90",
@@ -141,11 +141,11 @@ export default function CreditsV2() {
   const activePricingItem: PricingItem | undefined = useMemo(() => {
     const targetCredits = TIERS[tier].creditsTarget;
     return (
-      packages.find((p) => Number(p.credits_amount) === targetCredits) ||
+      packages.find((p) => Number(p.credits) === targetCredits) ||
       packages.find((p) =>
         targetCredits === 1 ? p.key.includes("1") || p.key.includes("single") :
-        targetCredits === 3 ? p.key.includes("3") :
-        p.key.includes("12") || p.key.includes("full")
+        targetCredits === 3 ? p.key.includes("2") || p.key.includes("3") :
+        p.key.includes("3") || p.key.includes("12") || p.key.includes("full")
       ) ||
       packages[TIERS[tier].idx]
     );
@@ -291,6 +291,166 @@ export default function CreditsV2() {
 
   const current = TIERS[tier];
 
+  // ROTA DEDICADA DE VALE-PRESENTE / VOUCHER (/resgatar) — ZERO CLONE DE VENDAS!
+  if (isRedeem) {
+    return (
+      <div className="v2-root" ref={rootRef}>
+        <V2TopNav activeTab="credits" backTo={{ label: "← Home", to: "/" }} />
+
+        <main
+          style={{
+            minHeight: "100svh",
+            background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
+            padding: isMob ? "82px 20px 84px" : "104px min(4vw, 56px) 96px",
+            display: "flex",
+            alignItems: "center"
+          }}
+        >
+          <div style={{ maxWidth: 640, width: "100%", margin: "0 auto" }}>
+            <div style={{ textAlign: "center", marginBottom: 24 }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  background: "#101622",
+                  color: "#F5D993",
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  letterSpacing: "0.16em",
+                  textTransform: "uppercase",
+                  marginBottom: 14
+                }}
+              >
+                ✦ Vale-Presente · Protocolo Solar
+              </span>
+              <h1
+                className="v2-serif"
+                style={{ fontSize: "clamp(32px, 5vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 10 }}
+              >
+                {couponCode ? "Seu Presente Solar está pronto." : "Resgate seu Vale-Presente."}
+              </h1>
+              <p style={{ fontSize: 15.5, lineHeight: 1.55, color: "#384357", maxWidth: "48ch", margin: "0 auto" }}>
+                Digite o código do seu voucher para liberar seus créditos imediatamente — sem custo e sem cartão.
+              </p>
+            </div>
+
+            <section
+              style={{
+                background: "linear-gradient(155deg, #10192D 0%, #09101E 100%)",
+                borderRadius: 28,
+                padding: isMob ? "24px 20px" : "34px 36px",
+                border: "1.5px solid rgba(245, 217, 147, 0.34)",
+                boxShadow: "0 28px 64px -22px rgba(10, 18, 36, 0.45)",
+                color: "#FFFFFF"
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 18 }}>
+                <div>
+                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
+                    Voucher Oficial
+                  </div>
+                  <div className="v2-serif" style={{ fontSize: 22, color: "#FFFFFF", marginTop: 2 }}>
+                    Digite seu código abaixo
+                  </div>
+                </div>
+                <img
+                  src={envUrls[10] || envUrls[0]}
+                  alt="Envelope Presente Protocolo Solar"
+                  style={{ height: 54, width: "auto", filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.45))" }}
+                />
+              </div>
+
+              {redeemSuccess ? (
+                <div
+                  style={{
+                    padding: "20px 18px",
+                    borderRadius: 20,
+                    background: "rgba(16, 185, 129, 0.14)",
+                    border: "1px solid rgba(110, 231, 183, 0.4)",
+                    textAlign: "center"
+                  }}
+                >
+                  <SolarSuccessCheck title="Presente resgatado!" subtitle={redeemSuccess} />
+                  <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
+                    <button
+                      type="button"
+                      className="v2-specular-btn"
+                      style={{ height: 50, padding: "0 26px" }}
+                      onClick={() => navigate("/consultar")}
+                    >
+                      Escolher meu próximo aniversário →
+                    </button>
+                    <Link
+                      to="/perfil"
+                      className="v2-pill-btn"
+                      style={{ height: 50, padding: "0 18px", background: "rgba(255,255,255,0.1)", color: "#FFFDF9", border: "1px solid rgba(255,255,255,0.2)" }}
+                    >
+                      Ver minha conta
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleRedeemCoupon} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    placeholder="EX.: SOLAR-XXXX-XXX"
+                    autoComplete="off"
+                    style={{
+                      width: "100%",
+                      height: 56,
+                      padding: "0 18px",
+                      borderRadius: 16,
+                      border: "1.5px solid rgba(245, 217, 147, 0.35)",
+                      background: "rgba(255,255,255,0.08)",
+                      color: "#FFFFFF",
+                      fontSize: 17,
+                      fontWeight: 800,
+                      letterSpacing: "0.12em",
+                      textAlign: "center",
+                      outline: "none"
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    disabled={redeeming || !couponCode.trim()}
+                    className="v2-specular-btn"
+                    style={{ width: "100%", height: 54, justifyContent: "center", fontSize: 15 }}
+                  >
+                    {redeeming
+                      ? "Validando seu voucher..."
+                      : user
+                        ? "Resgatar meu presente agora →"
+                        : "Entrar para receber meu presente →"}
+                  </button>
+                  {!user && (
+                    <p style={{ margin: "2px 0 0", textAlign: "center", fontSize: 12.5, color: "rgba(255,255,255,0.68)" }}>
+                      Seu código fica guardado automaticamente enquanto você entra ou cria sua conta gratuita.
+                    </p>
+                  )}
+                </form>
+              )}
+            </section>
+
+            <div style={{ marginTop: 22, textAlign: "center", fontSize: 13.5, color: "#384357" }}>
+              Não recebeu um código de presente?{" "}
+              <Link to="/creditos" style={{ color: "#101622", fontWeight: 800, textDecoration: "underline" }}>
+                Ver pacotes de Créditos Solares →
+              </Link>
+            </div>
+          </div>
+        </main>
+
+        <V2Footer />
+        <V2IosTabBar activeTab="credits" />
+      </div>
+    );
+  }
+
   return (
     <div className="v2-root" ref={rootRef}>
       <V2TopNav activeTab="credits" backTo={{ label: "← Home", to: "/" }} />
@@ -325,10 +485,10 @@ export default function CreditsV2() {
               ✦ Pagamento Único · Sem Assinatura · {user ? `Saldo atual: ${profile?.credits ?? 0} crédito(s)` : "Pix ou Cartão"}
             </span>
             <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.8vw, 54px)", lineHeight: 1.03, color: "#101622", marginBottom: 10 }}>
-              {isRedeem ? "Resgatar Seu Cupom Solar" : "Escolha Seus Créditos Solares"}
+              Escolha Seus Créditos Solares
             </h1>
             <p style={{ fontSize: 16, lineHeight: 1.5, color: "#384357" }}>
-              Cada crédito libera <strong>1 Casa ou 1 Cidade completa</strong> (já com todas as 8 áreas da vida abertas) + seu Guia personalizado.
+              Cada crédito libera <strong>1 Casa ou 1 Cidade completa</strong> (já com todas as 8 áreas da vida abertas) + seu Dossiê A4 em PDF.
             </p>
             {user && (profile?.credits ?? 0) > 0 && (
               <div
@@ -475,7 +635,7 @@ export default function CreditsV2() {
                     type="button"
                     className="v2-pill-btn"
                     style={{ width: "100%", height: 48, justifyContent: "center" }}
-                    onClick={() => navigate(`/checkout-cartao?pkg=${current.pkgParam}&returnTo=${encodeURIComponent(safeReturnTo)}`)}
+                    onClick={() => navigate(`/checkout-cartao?pkg=${current.pkgParam}&tab=card&returnTo=${encodeURIComponent(safeReturnTo)}`)}
                   >
                     Preferir pagar no Cartão de Crédito →
                   </button>
@@ -540,49 +700,33 @@ export default function CreditsV2() {
             </div>
           </div>
 
-          {/* CUPOM / RESGATAR */}
-          <section
+          {/* ATALHO LIMPO PARA VALE-PRESENTE (/resgatar) — SEM DUPLICAR O FORMULÁRIO */}
+          <div
             style={{
-              marginTop: 28,
-              background: "rgba(255,255,255,0.92)",
-              borderRadius: 24,
-              padding: isMob ? "20px 18px" : "26px 30px",
-              border: "1.5px solid rgba(255,255,255,0.98)"
+              marginTop: 24,
+              background: "rgba(255,255,255,0.82)",
+              borderRadius: 20,
+              padding: isMob ? "16px 18px" : "18px 24px",
+              border: "1px solid rgba(16,22,34,0.08)",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 6 }}>
-              ✦ Cupom ou Vale-Presente
-            </div>
-            <h3 className="v2-serif" style={{ fontSize: 24, color: "#101622", marginBottom: 12 }}>
-              Tem um código de resgate?
-            </h3>
-            <form onSubmit={handleRedeemCoupon} style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              <input
-                type="text"
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                placeholder="Digite seu código (ex.: SOLAR2027)"
-                style={{
-                  flex: "1 1 240px",
-                  height: 50,
-                  padding: "0 16px",
-                  borderRadius: 14,
-                  border: "1.5px solid rgba(16,22,34,0.14)",
-                  fontSize: 15,
-                  fontWeight: 700,
-                  letterSpacing: "0.08em"
-                }}
-              />
-              <button type="submit" disabled={redeeming} className="v2-specular-btn" style={{ height: 50, padding: "0 24px" }}>
-                {redeeming ? "Resgatando..." : "Resgatar código"}
-              </button>
-            </form>
-            {redeemSuccess && (
-              <div style={{ marginTop: 16, padding: "12px 16px", borderRadius: 18, background: "#ECFDF5", border: "1px solid #A7F3D0" }}>
-                <SolarSuccessCheck title="Cupom resgatado!" subtitle={redeemSuccess} />
+            <div>
+              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9A620A" }}>
+                ✦ Ganhou um Vale-Presente ou Cupom?
               </div>
-            )}
-          </section>
+              <div style={{ fontSize: 14, color: "#384357", marginTop: 2 }}>
+                Resgate seu código na página exclusiva de presentes sem precisar passar pelo checkout.
+              </div>
+            </div>
+            <Link to="/resgatar" className="v2-pill-btn" style={{ height: 44, padding: "0 18px", fontWeight: 800 }}>
+              Resgatar Vale-Presente →
+            </Link>
+          </div>
 
           <p style={{ marginTop: 24, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.62)", lineHeight: 1.55 }}>
             Acesso digital imediato · Pagamento único via Mercado Pago (Pix ou Cartão) · Cálculo astronômico Swiss Ephemeris · Ferramenta cultural e informativa (18+), sem promessa determinística.

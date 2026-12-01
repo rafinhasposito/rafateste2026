@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Sparkles, X, Compass, ChevronRight, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
@@ -48,6 +48,15 @@ export default function UnlockPremiumModal({
   remainingHousesCount,
   remainingFocusesCount,
 }: Props) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !targetArea) return null;
 
   const color = targetArea.color || '#10b981';
@@ -152,6 +161,8 @@ export default function UnlockPremiumModal({
         />
 
         <motion.div
+          role="dialog"
+          aria-modal="true"
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}

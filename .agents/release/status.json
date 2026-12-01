@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T20:24:00-03:00 — Auditoria 5 chapéus e correção estrutural completa de /consultar (ConsultV2.tsx) e CityAutocomplete.tsx: (1) padrão honesto de 1 crédito (eliminando pré-seleção oculta de 7 créditos para quem tem saldo); (2) modo Por Cidade coerente com atmosfera solar neutra, apenas 2 opções lógicas ('Só esta cidade · 1 crédito' ou 'Cidade + Mapa 12 Casas · 7 créditos', removendo '3 Casas') e CTA dinâmico; (3) correção na raiz da altura do CityAutocomplete variant='light' (50px idêntico aos demais inputs em ConsultV2, FreeAuditV2 e AccountV2); (4) hidratação automática de dados natais salvos no perfil + cartão compacto editável + pílulas rápidas de ano (2026/2027/2028); (5) Por Intenção expandido para os 12 caminhos reais + resumo humano da Casa selecionada em Por Casa. Validado em Playwright (Desktop 1440x900 + Mobile 390x844, 0 erros, 0 overflow, inputs 50px), tsc, 11 suites Vitest (43 testes) e vite build PASS.",
+  "last_verification": "2026-11-30T21:33:00-03:00 — Varredura profunda E2E + reteste Playwright em 25 rotas (mobile 390, tablet 768, desktop 1440) e API real Render: corrigido blocker P0 em FreeAuditV2 (/consulta-gratis: ReferenceError interpolateCityCopy ao exibir resultado), corrigido CreditsV2 (pacote full12 alinhado para 7 créditos = cost_full_map e match por p.credits), corrigido fluxo Cartão (/creditos -> /checkout-cartao?tab=card abrindo direto a aba Cartão e preservando /entrar no returnTo), corrigido /reset-password (sai de spinner infinito com fallback + link de login em link ausente/expirado), adicionado role=dialog/aria-modal/Escape em UnlockPremiumModal e blindado useDesktopSolarChoreography contra cartões ocultos após saltos de scroll (0/30 ocultos). tsc, 11 suites Vitest (43 testes) e vite build PASS.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
@@ -14,7 +14,11 @@
     "ResultV2 Desktop Web e Mobile unificados no dossiê reformado (SolarDossierIos, Hero Split Lanyard3D, Ato 2 16:10, SolarFocusArc, Grid 4-col 12 Casas)",
     "Desbloqueio atômico via RPCs unlock_full_map_v1 / unlock_consultation_houses e carregamento garantido de dbRow no ResultV2",
     "FreeAuditV2 (/consulta-gratis): 8 áreas da vida da V1, disclosure de horário 12:00, erro se Casa ausente, persistência em sessão e Salvar resultado grátis",
-    "AccountV2 (/perfil): distinção clara entre Teste grátis e Dossiê anual + prioridade ao destino revelado (chosen_city)"
+    "AccountV2 (/perfil): distinção clara entre Teste grátis e Dossiê anual + prioridade ao destino revelado (chosen_city)",
+    "FreeAuditV2 (/consulta-gratis): corrigido ReferenceError interpolateCityCopy ao renderizar resultado",
+    "CreditsV2 + /checkout-cartao: alinhamento Mapa Completo para 7 créditos (p.credits), abertura direta na aba Cartão (?tab=card) e returnTo em /entrar",
+    "ResetPassword (/reset-password): fallback claro quando link ausente/expirado + navegação para /entrar",
+    "UnlockPremiumModal + useDesktopSolarChoreography: fechamento por Escape/role=dialog e zero cartões presos em opacity 0 após salto de scroll"
   ],
   "v1_1_backlog": [
     "Tradução completa dos textos editoriais das páginas internas para ES/EN/FR/IT",

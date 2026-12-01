@@ -113,16 +113,32 @@ export function useDesktopSolarChoreography(
           batchTimer = 0;
           if (pendingBatch.length === 0) return;
           const items = pendingBatch.splice(0, pendingBatch.length);
-          gsap.to(items, {
-            opacity: 1,
-            y: 0,
-            rotateX: 0,
-            duration: 0.62,
-            stagger: 0.06,
-            ease: "power3.out",
-            overwrite: "auto",
-            clearProps: "transform"
+          const vhNow = window.innerHeight;
+          const aboveViewport: HTMLElement[] = [];
+          const inViewport: HTMLElement[] = [];
+          items.forEach((el) => {
+            if (el.getBoundingClientRect().bottom < 0) {
+              aboveViewport.push(el);
+            } else {
+              inViewport.push(el);
+            }
           });
+          if (aboveViewport.length > 0) {
+            gsap.set(aboveViewport, { opacity: 1, y: 0, rotateX: 0, clearProps: "transform" });
+          }
+          if (inViewport.length > 0) {
+            const perItemStagger = Math.min(0.045, 0.22 / Math.max(1, inViewport.length));
+            gsap.to(inViewport, {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              duration: 0.45,
+              stagger: perItemStagger,
+              ease: "power3.out",
+              overwrite: "auto",
+              clearProps: "transform"
+            });
+          }
         };
 
         const enqueueReveal = (el: HTMLElement) => {
@@ -162,8 +178,29 @@ export function useDesktopSolarChoreography(
           if (!revealed.has(el)) io.observe(el);
         });
 
+        let scrollRaf = 0;
+        const sweepVisible = () => {
+          scrollRaf = 0;
+          const limitY = window.innerHeight + 160;
+          staggerCards.forEach((el) => {
+            if (revealed.has(el)) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= limitY) {
+              enqueueReveal(el);
+              io.unobserve(el);
+            }
+          });
+        };
+        const onScrollSweep = () => {
+          if (!scrollRaf) scrollRaf = window.requestAnimationFrame(sweepVisible);
+        };
+        window.addEventListener("scroll", onScrollSweep, { passive: true });
+        sweepVisible();
+
         cleanups.push(() => {
           if (batchTimer) window.clearTimeout(batchTimer);
+          if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+          window.removeEventListener("scroll", onScrollSweep);
           io.disconnect();
           staggerCards.forEach((el) => {
             gsap.set(el, { clearProps: "opacity,transform" });

@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Printer } from "lucide-react";
 import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
+import { interpolateCityCopy } from "@/lib/cityCopy";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
 import { saveConsultation } from "@/lib/consultations";
 import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnlocks";
-import { interpolateCityCopy } from "@/lib/cityCopy";
 import { FOCUS_MATRIX } from "@/data/focusMatrix";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/lib/i18n";
@@ -16,8 +15,6 @@ import { AFFINITY_MATRIX_V2, V2_UI, getHouseV2, type HouseV2 } from "../data/hou
 import { Lanyard3D } from "../components/Lanyard3D";
 import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
-import { SolarFreeAuditA4Modal } from "../components/SolarA4Document";
-import DecryptedText from "../components/reactbits/DecryptedText";
 import "../v2.css";
 
 const FREE_AUDIT_STORAGE_KEY = "ps_v2_free_audit_result_v1";
@@ -202,6 +199,12 @@ function makeLockedBackBadge(h: HouseV2, nextYear: string) {
   return c;
 }
 
+function formatBrDate(iso: string) {
+  if (!iso || !iso.includes("-")) return iso;
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
 export default function FreeAuditV2() {
   const { locale } = useI18n();
   const { user, profile } = useAuth();
@@ -210,15 +213,22 @@ export default function FreeAuditV2() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || "");
-  const [birthDate, setBirthDate] = useState(() => sessionStorage.getItem("ps_natal_date") || "");
+  const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || profile?.full_name || profile?.display_name || "");
+  const [birthDate, setBirthDate] = useState(() => sessionStorage.getItem("ps_natal_date") || profile?.birth_date || "");
   const [birthTime, setBirthTime] = useState(() => {
-    const t = sessionStorage.getItem("ps_natal_time");
+    const t = sessionStorage.getItem("ps_natal_time") || (profile?.birth_time ? String(profile.birth_time).slice(0, 5) : "");
     return t && t !== "12:00" ? t : "";
   });
   const [noTime, setNoTime] = useState(() => sessionStorage.getItem("ps_natal_unknown_time") === "1");
-  const [birthCity, setBirthCity] = useState(() => sessionStorage.getItem("ps_natal_place") || "");
-  const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>();
+  const [birthCity, setBirthCity] = useState(() => sessionStorage.getItem("ps_natal_place") || profile?.birth_city || "");
+  const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>(() =>
+    profile?.birth_lat && profile?.birth_lon ? { lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) } : undefined
+  );
+  const [editingNatal, setEditingNatal] = useState(() => {
+    const hasDate = Boolean(sessionStorage.getItem("ps_natal_date") || profile?.birth_date);
+    const hasCity = Boolean(sessionStorage.getItem("ps_natal_place") || profile?.birth_city);
+    return !(hasDate && hasCity);
+  });
   const [pastCity, setPastCity] = useState("");
   const [pastCoords, setPastCoords] = useState<CityCoords | undefined>();
   const [sameCity, setSameCity] = useState(false);
@@ -227,8 +237,6 @@ export default function FreeAuditV2() {
   const [savingFree, setSavingFree] = useState(false);
   const [cipherText, setCipherText] = useState("CALCULANDO");
   const [error, setError] = useState("");
-  const [selectedFocusId, setSelectedFocusId] = useState<string>("networking");
-  const [a4PreviewOpen, setA4PreviewOpen] = useState(false);
   const [result, setResult] = useState<{
     house: HouseV2;
     pastYear: string;
@@ -257,19 +265,35 @@ export default function FreeAuditV2() {
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
   useEffect(() => {
+    if (!profile) return;
+    if (!name && (profile.full_name || profile.display_name)) {
+      setName(profile.full_name || profile.display_name || "");
+    }
+    if (!birthDate && profile.birth_date) {
+      setBirthDate(profile.birth_date);
+    }
+    if (!birthTime && profile.birth_time) {
+      const t = String(profile.birth_time).slice(0, 5);
+      if (t !== "12:00") setBirthTime(t);
+    }
+    if (!birthCity && profile.birth_city) {
+      setBirthCity(profile.birth_city);
+      if (profile.birth_lat && profile.birth_lon) {
+        setBirthCoords({ lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) });
+      }
+    }
+    if (profile.birth_date && profile.birth_city) {
+      setEditingNatal(false);
+    }
+  }, [profile]);
+
+  useEffect(() => {
     prewarmSolarApi();
     document.title = "Consulta Grátis — Protocolo Solar";
     const onResize = () => setIsMob(window.innerWidth < 820);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-
-  useEffect(() => {
-    if (!result) return;
-    const aff = AFFINITY_MATRIX_V2[result.house.id] || AFFINITY_MATRIX_V2[1];
-    const best = Object.entries(aff).sort((a, b) => b[1] - a[1])[0]?.[0];
-    if (best) setSelectedFocusId(best);
-  }, [result?.house.id]);
 
   const handleSaveFreeResult = async () => {
     if (!result) return;
@@ -535,86 +559,129 @@ export default function FreeAuditV2() {
                 boxShadow: "0 32px 72px -24px rgba(16,22,34,0.22)"
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 20 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 16 }}>
                 <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: deep, opacity: 0.7 }}>
-                  Seus dados natais
+                  {birthDate && birthCity.trim() && !editingNatal ? "Seus dados natais salvos" : "Seus dados natais"}
                 </span>
-                {sign && (
-                  <span style={{ padding: "5px 12px", borderRadius: 999, background: deep, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                    Sol em {sign}
-                  </span>
-                )}
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  {sign && (
+                    <span style={{ padding: "5px 12px", borderRadius: 999, background: deep, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                      Sol em {sign}
+                    </span>
+                  )}
+                  {birthDate && birthCity.trim() && !editingNatal && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingNatal(true)}
+                      style={{
+                        border: "1px solid rgba(16,22,34,0.14)",
+                        background: "#FFFFFF",
+                        color: "#101622",
+                        borderRadius: 999,
+                        padding: "4px 12px",
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        cursor: "pointer"
+                      }}
+                    >
+                      Editar dados
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 14 }}>
-                <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label htmlFor="v2Name" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                    Seu nome
-                  </label>
-                  <input
-                    id="v2Name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ex.: Marina"
-                    required
-                    style={{ height: 50, padding: "0 15px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16, fontWeight: 600, background: "#FFFFFF" }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label htmlFor="v2Date" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                    Data de nascimento
-                  </label>
-                  <input
-                    id="v2Date"
-                    type="date"
-                    value={birthDate}
-                    onChange={(e) => setBirthDate(e.target.value)}
-                    required
-                    style={{ height: 50, padding: "0 15px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16, fontWeight: 600, background: "#FFFFFF" }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label htmlFor="v2Time" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                    Horário de nascimento
-                  </label>
-                  <input
-                    id="v2Time"
-                    type="time"
-                    disabled={noTime}
-                    value={birthTime}
-                    onChange={(e) => setBirthTime(e.target.value)}
-                    style={{ height: 50, padding: "0 15px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16, fontWeight: 600, background: noTime ? "#F1F5F9" : "#FFFFFF" }}
-                  />
-                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: "rgba(16,22,34,0.72)", cursor: "pointer" }}>
-                    <input type="checkbox" checked={noTime} onChange={(e) => { setNoTime(e.target.checked); if (e.target.checked) setBirthTime(""); }} />
-                    Não sei a hora exata
-                  </label>
-                </div>
-
-                {/* REUTILIZANDO 100% O CityAutocomplete.tsx REAL DA V1 (COM cityAliases.ts!) */}
-                <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                    Cidade onde nasceu
-                  </label>
-                  <CityAutocomplete
-                    variant="light"
-                    value={birthCity}
-                    onChange={(val, _valid, coords) => {
-                      setBirthCity(val);
-                      setBirthCoords(coords);
-                      if (sameCity) {
-                        setPastCity(val);
-                        setPastCoords(coords);
-                      }
+                {birthDate && birthCity.trim() && !editingNatal ? (
+                  <div
+                    style={{
+                      gridColumn: "1 / -1",
+                      padding: "14px 16px",
+                      borderRadius: 16,
+                      background: "#FAF6F0",
+                      border: "1px solid rgba(16,22,34,0.08)"
                     }}
-                    placeholder="Digite e escolha na lista (ex.: Recife, Nova York...)"
-                    required
-                    className="!h-[50px] !rounded-[14px] !text-[16px] !font-semibold"
-                  />
-                </div>
+                  >
+                    <div style={{ fontSize: 15, fontWeight: 800, color: "#101622", marginBottom: 2 }}>
+                      {name || "Viajante"}
+                    </div>
+                    <div style={{ fontSize: 13.5, color: "rgba(16,22,34,0.74)", lineHeight: 1.45 }}>
+                      Nascido em <strong>{formatBrDate(birthDate)}</strong> ·{" "}
+                      <strong>{noTime ? "12:00 (aprox.)" : birthTime || "12:00"}</strong> ·{" "}
+                      <strong>{birthCity}</strong>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
+                      <label htmlFor="v2Name" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
+                        Seu nome
+                      </label>
+                      <input
+                        id="v2Name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Ex.: Marina"
+                        required
+                        style={{ height: 50, padding: "0 15px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16, fontWeight: 600, background: "#FFFFFF" }}
+                      />
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      <label htmlFor="v2Date" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
+                        Data de nascimento
+                      </label>
+                      <input
+                        id="v2Date"
+                        type="date"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        required
+                        style={{ height: 50, padding: "0 15px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16, fontWeight: 600, background: "#FFFFFF" }}
+                      />
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      <label htmlFor="v2Time" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
+                        Horário de nascimento
+                      </label>
+                      <input
+                        id="v2Time"
+                        type="time"
+                        disabled={noTime}
+                        value={birthTime}
+                        onChange={(e) => setBirthTime(e.target.value)}
+                        style={{ height: 50, padding: "0 15px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16, fontWeight: 600, background: noTime ? "#F1F5F9" : "#FFFFFF" }}
+                      />
+                      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: "rgba(16,22,34,0.72)", cursor: "pointer" }}>
+                        <input type="checkbox" checked={noTime} onChange={(e) => { setNoTime(e.target.checked); if (e.target.checked) setBirthTime(""); }} />
+                        Não sei a hora exata
+                      </label>
+                    </div>
+
+                    {/* REUTILIZANDO 100% O CityAutocomplete.tsx REAL DA V1 (COM cityAliases.ts!) */}
+                    <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
+                      <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
+                        Cidade onde nasceu
+                      </label>
+                      <CityAutocomplete
+                        variant="light"
+                        value={birthCity}
+                        onChange={(val, _valid, coords) => {
+                          setBirthCity(val);
+                          setBirthCoords(coords);
+                          if (sameCity) {
+                            setPastCity(val);
+                            setPastCoords(coords);
+                          }
+                        }}
+                        placeholder="Digite e escolha na lista (ex.: Recife, Nova York...)"
+                        required
+                        className="!h-[50px] !rounded-[14px] !text-[16px] !font-semibold"
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
                   <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
@@ -665,7 +732,7 @@ export default function FreeAuditV2() {
               )}
 
               <button className="v2-specular-btn" style={{ width: "100%", marginTop: 20 }} type="submit">
-                {ui.ctaConsultNow}
+                Descobrir o que ativei no último aniversário →
               </button>
               <p style={{ marginTop: 14, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.56)" }}>
                 Cálculo astronômico real (Swiss Ephemeris) · 100% gratuito · Sem cadastro obrigatório.
@@ -757,21 +824,14 @@ export default function FreeAuditV2() {
 
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.env, marginBottom: 6 }}>
-                    <DecryptedText
-                      text={`ANIVERSÁRIO ${result.pastYear} EM ${result.cityShort.toUpperCase()} · CASA ${result.house.code} · ${result.house.cover}`}
-                      animateOn="view"
-                      effect="flip"
-                      sequential
-                      speed={36}
-                      scrambleColor="#C9A227"
-                    />
+                    DIAGNÓSTICO {result.pastYear} · {result.cityShort.toUpperCase()} · CASA {result.house.code}
                   </div>
                   <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 38px)", lineHeight: 1.06, color: result.house.envDark, marginBottom: 8 }}>
                     {result.house.title}
                   </h2>
                   <p style={{ fontSize: 15, lineHeight: 1.54, color: "#1E293B" }}>
-                    No seu aniversário de <strong>{result.pastYear}</strong> em <strong>{result.cityShort}</strong>, sua leitura apontou a{" "}
-                    <strong>Casa {result.house.code} · {result.house.cover}</strong>. {result.house.copy}
+                    Ao passar seu aniversário de <strong>{result.pastYear}</strong> em <strong>{result.cityShort}</strong>, você ativou a{" "}
+                    <strong>Casa {result.house.code} ({result.house.cover})</strong>. {result.house.copy}
                   </p>
                   {result.usedApproximateTime && (
                     <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 12, background: "rgba(217, 119, 6, 0.1)", border: "1px solid rgba(217, 119, 6, 0.25)", fontSize: 12.5, color: "#92400E", fontWeight: 600 }}>
@@ -780,137 +840,136 @@ export default function FreeAuditV2() {
                   )}
                 </div>
 
-                {/* AS 8 ÁREAS DA VIDA MANIFESTADAS NESTA CASA DO PASSADO (RESTAURADO DA V1) */}
+                {/* SINAIS NA PRÁTICA — BATEU COM O QUE VOCÊ VIVEU? */}
+                <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.envDark, marginBottom: 10 }}>
+                    ✦ É por isso que seu ano tem sido assim · Sinais da Casa {result.house.code}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {result.house.signals.map((sig) => (
+                      <div
+                        key={sig.tag}
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 10,
+                          padding: "10px 12px",
+                          borderRadius: 12,
+                          background: "#FFFFFF",
+                          border: "1px solid rgba(16,22,34,0.06)"
+                        }}
+                      >
+                        <span style={{ color: result.house.env, fontWeight: 900, fontSize: 14, lineHeight: 1.3 }}>✓</span>
+                        <div style={{ fontSize: 13.5, lineHeight: 1.4, color: "#1E293B" }}>
+                          <strong style={{ color: "#101622" }}>{sig.tag}:</strong> {sig.line}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* TERMÔMETRO DAS 8 ÁREAS NO ÚLTIMO CICLO */}
                 {(() => {
                   const matrixHouse = (FOCUS_MATRIX as Record<string, any>)[String(result.house.id)] || {};
                   const aff = AFFINITY_MATRIX_V2[result.house.id] || AFFINITY_MATRIX_V2[1];
-                  const activeFocus = matrixHouse[selectedFocusId] || Object.values(matrixHouse)[0] || null;
-                  const activeMeta = FOCUS_AREA_METADATA.find((m) => m.id === selectedFocusId) || FOCUS_AREA_METADATA[0];
-                  const activeScore = activeFocus?.match ?? aff[selectedFocusId] ?? 82;
                   return (
                     <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
-                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.envDark, marginBottom: 6 }}>
-                        ✦ Veja como esse tema apareceu nas 8 áreas da sua vida
+                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.envDark, marginBottom: 10 }}>
+                        ✦ Intensidade desse ciclo nas 8 áreas da sua vida
                       </div>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+                      <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr 1fr" : "repeat(4, 1fr)", gap: 8 }}>
                         {FOCUS_AREA_METADATA.map((area) => {
-                          const on = area.id === selectedFocusId;
                           const sc = matrixHouse[area.id]?.match ?? aff[area.id] ?? 80;
+                          const isTop = sc >= 88;
                           return (
-                            <button
+                            <div
                               key={area.id}
-                              type="button"
-                              onClick={() => setSelectedFocusId(area.id)}
                               style={{
-                                padding: "6px 11px",
-                                borderRadius: 999,
-                                fontSize: 12,
-                                fontWeight: 800,
-                                border: on ? `1.5px solid ${result.house.env}` : "1px solid rgba(16,22,34,0.12)",
-                                background: on ? result.house.env : "#FFFFFF",
-                                color: on ? "#FFFDF9" : "#101622",
-                                cursor: "pointer"
+                                padding: "10px 12px",
+                                borderRadius: 12,
+                                background: "#FFFFFF",
+                                border: isTop ? `1.5px solid ${result.house.env}` : "1px solid rgba(16,22,34,0.07)"
                               }}
                             >
-                              {area.label.split(" ")[0]} · {sc}%
-                            </button>
+                              <div style={{ fontSize: 11.5, fontWeight: 700, color: "#384357", marginBottom: 4 }}>
+                                {area.label.split(" ")[0]}
+                              </div>
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                                <span style={{ fontSize: 15, fontWeight: 800, color: isTop ? result.house.env : "#101622" }}>
+                                  {sc}%
+                                </span>
+                                <div style={{ flex: 1, height: 5, borderRadius: 999, background: "rgba(16,22,34,0.08)", overflow: "hidden" }}>
+                                  <div style={{ width: `${sc}%`, height: "100%", borderRadius: 999, background: isTop ? result.house.env : "rgba(16,22,34,0.38)" }} />
+                                </div>
+                              </div>
+                            </div>
                           );
                         })}
                       </div>
-                      {activeFocus && (
-                        <div style={{ background: "#FFFFFF", borderRadius: 14, padding: "14px 16px", border: "1px solid rgba(16,22,34,0.08)" }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                            <strong style={{ fontSize: 14.5, color: "#101622" }}>{activeMeta.label}</strong>
-                            <span style={{ fontSize: 11.5, fontWeight: 800, color: result.house.env }}>{activeScore}% sintonia</span>
-                          </div>
-                          <p style={{ fontSize: 14, lineHeight: 1.52, color: "#384357" }}>
-                            {interpolateCityCopy(activeFocus.headline || "", result.cityShort)}
-                          </p>
-                        </div>
-                      )}
                     </div>
                   );
                 })()}
 
-                <div style={{ borderRadius: 18, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.env, marginBottom: 6 }}>
-                    🔒 SEU PRÓXIMO ANIVERSÁRIO ({result.nextYear}) · BLOQUEADO
+                <div style={{ borderRadius: 18, padding: 18, background: "#0B101B", color: "#FFF8E6" }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
+                    ✦ SEU PRÓXIMO ANIVERSÁRIO ({result.nextYear}) · ESCOLHA CONSCIENTE
                   </div>
-                  <p style={{ fontSize: 14.5, lineHeight: 1.48, color: "#101622" }}>
-                    Se essa leitura bate com o que você viveu em <strong>{result.cityShort}</strong>, você não precisa deixar <strong>{result.nextYear}</strong> no acaso — escolha qual Casa deseja ativar no próximo ciclo.
+                  <p style={{ fontSize: 14.5, lineHeight: 1.5, color: "rgba(255,248,230,0.9)" }}>
+                    Se essa leitura bate com o que você viveu em <strong>{result.cityShort}</strong>, você não precisa deixar <strong>{result.nextYear}</strong> no piloto automático — escolha qual Casa quer ativar no seu próximo aniversário e descubra as cidades exatas.
                   </p>
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                  {user && availableCredits > 0 ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <button
+                    type="button"
+                    className="v2-specular-btn"
+                    style={{ width: "100%", height: 54 }}
+                    onClick={() => navigate("/consultar")}
+                  >
+                    {user && availableCredits > 0
+                      ? `Escolher meu destino de ${result.nextYear} →`
+                      : `Escolher minha Casa para ${result.nextYear} →`}
+                  </button>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, paddingTop: 4 }}>
                     <button
                       type="button"
-                      className="v2-specular-btn"
-                      style={{ flex: "1 1 230px", height: 52 }}
-                      onClick={() => navigate(`/consultar?mode=house&house=${result.house.id}`)}
+                      onClick={() => {
+                        try { sessionStorage.removeItem(FREE_AUDIT_STORAGE_KEY); } catch { /* ignore */ }
+                        setResult(null);
+                      }}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        padding: "6px 4px",
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: "rgba(16,22,34,0.68)",
+                        cursor: "pointer"
+                      }}
                     >
-                      Consultar meu ano de {result.nextYear} →
+                      ↺ Testar outra cidade
                     </button>
-                  ) : (
-                    <>
+
+                    {user && (
                       <button
                         type="button"
-                        className="v2-specular-btn"
-                        style={{ flex: "1 1 210px", height: 52 }}
-                        onClick={() => navigate(`/creditos?pkg=single&returnTo=${encodeURIComponent(`/consultar?mode=house&house=${result.house.id}&tier=single`)}`)}
+                        disabled={savingFree || Boolean(result.savedId)}
+                        onClick={handleSaveFreeResult}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          padding: "6px 4px",
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color: result.savedId ? "#0A4B37" : result.house.env,
+                          cursor: result.savedId ? "default" : "pointer"
+                        }}
                       >
-                        Liberar meu próximo ano →
+                        {result.savedId ? "✓ Salvo no seu histórico" : savingFree ? "Salvando..." : "Salvar no meu histórico"}
                       </button>
-                      <button
-                        type="button"
-                        className="v2-pill-btn"
-                        style={{ height: 52, padding: "0 18px", flex: isMob ? "1 1 100%" : undefined, justifyContent: "center" }}
-                        onClick={() => navigate(`/creditos?pkg=full&returnTo=${encodeURIComponent(`/consultar?mode=house&house=${result.house.id}&tier=full_map`)}`)}
-                      >
-                        Liberar mapa completo
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    className="v2-pill-btn"
-                    style={{ height: 48, padding: "0 16px", display: "inline-flex", alignItems: "center", gap: 6 }}
-                    onClick={() => setA4PreviewOpen(true)}
-                  >
-                    <Printer className="w-4 h-4" />
-                    Imprimir / Salvar PDF (A4)
-                  </button>
-                  <button
-                    type="button"
-                    className="v2-pill-btn"
-                    disabled={savingFree || Boolean(result.savedId)}
-                    style={{ height: 48, padding: "0 16px" }}
-                    onClick={handleSaveFreeResult}
-                  >
-                    {result.savedId
-                      ? "✓ Salvo no meu histórico"
-                      : savingFree
-                        ? "Salvando..."
-                        : "Salvar meu resultado grátis"}
-                  </button>
-                  <Link
-                    className="v2-pill-btn"
-                    style={{ height: 48, padding: "0 16px" }}
-                    to={`/casas/${result.house.id}`}
-                  >
-                    Ver detalhes da Casa {result.house.code}
-                  </Link>
-                  <button
-                    type="button"
-                    className="v2-pill-btn"
-                    style={{ height: 48, padding: "0 16px" }}
-                    onClick={() => {
-                      try { sessionStorage.removeItem(FREE_AUDIT_STORAGE_KEY); } catch { /* ignore */ }
-                      setResult(null);
-                    }}
-                  >
-                    ↺ Testar outra cidade
-                  </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -919,24 +978,6 @@ export default function FreeAuditV2() {
       </main>
 
       <V2IosTabBar activeTab="free" />
-
-      {result && (
-        <SolarFreeAuditA4Modal
-          isOpen={a4PreviewOpen}
-          onClose={() => setA4PreviewOpen(false)}
-          house={result.house}
-          userName={result.userName}
-          birthDate={result.birthDate}
-          birthTime={result.birthTime}
-          birthCity={result.birthCity}
-          usedApproximateTime={result.usedApproximateTime}
-          pastYear={result.pastYear}
-          nextYear={result.nextYear}
-          cityDisplay={result.cityDisplay}
-          cityShort={result.cityShort}
-          sign={result.sign}
-        />
-      )}
     </div>
   );
 }
