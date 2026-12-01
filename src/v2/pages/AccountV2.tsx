@@ -799,7 +799,7 @@ export default function AccountV2() {
                           alignItems: "center",
                           padding: isMob ? "14px 14px 14px 18px" : "18px 22px 18px 24px",
                           borderRadius: 24,
-                          background: "#FFFDF9",
+                          background: `linear-gradient(115deg, ${meta.house.bg1}26 0%, #FFFDF9 36%)`,
                           border: "1px solid rgba(16,22,34,0.1)",
                           boxShadow: "0 16px 36px -24px rgba(16,22,34,0.22)",
                           textDecoration: "none",
@@ -840,7 +840,7 @@ export default function AccountV2() {
                               style={{
                                 fontSize: isMob ? 24 : 32,
                                 lineHeight: 0.95,
-                                color: "#101622",
+                                color: meta.house.env,
                                 letterSpacing: "-0.02em"
                               }}
                             >
@@ -856,8 +856,8 @@ export default function AccountV2() {
                                   fontWeight: 800,
                                   letterSpacing: isMob ? "0.04em" : "0.08em",
                                   textTransform: "uppercase",
-                                  background: meta.unlockedCount >= 12 ? "#0D1A12" : "#101622",
-                                  color: "#F5D993",
+                                  background: meta.house.env,
+                                  color: "#FFFDF9",
                                   whiteSpace: isMob ? "normal" : "nowrap",
                                   textAlign: "right",
                                   lineHeight: 1.25
@@ -870,7 +870,7 @@ export default function AccountV2() {
                                 style={{
                                   fontSize: isMob ? 14 : 17,
                                   lineHeight: 1,
-                                  color: "#101622"
+                                  color: meta.house.env
                                 }}
                               >
                                 {ui.common.houseWord} {meta.house.code}
@@ -924,12 +924,13 @@ export default function AccountV2() {
                               style={{
                                 padding: "7px 14px",
                                 borderRadius: 999,
-                                background: "#101622",
+                                background: meta.house.env,
                                 color: "#FFFDF9",
                                 fontSize: 12,
                                 fontWeight: 800,
                                 whiteSpace: "nowrap",
-                                flexShrink: 0
+                                flexShrink: 0,
+                                boxShadow: `0 10px 20px -12px ${meta.house.env}`
                               }}
                             >
                               {ac.openDossierBtn}
