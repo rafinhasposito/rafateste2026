@@ -15,6 +15,10 @@ interface SolarIdentityPhotoCardProps {
   scoreBadge: string;
   credits: number;
   styleId?: SolarCardStyleId;
+  accentColor?: string;
+  accentDark?: string;
+  accentTicket?: string;
+  symbolUrl?: string;
   onChangeStyle?: (id: SolarCardStyleId) => void;
   onUploadPhoto: (dataUrl: string) => void;
   uploading?: boolean;
@@ -49,7 +53,7 @@ const STYLE_CONFIG: Record<
     scoreColor: "#FFF3D1",
     titleColor: "#FFFFFF",
     subColor: "#E8C97E",
-    photoFade: "linear-gradient(180deg, rgba(8,18,42,0.08) 0%, rgba(8,18,42,0.12) 48%, rgba(6,13,32,0.92) 78%, #060D20 100%)",
+    photoFade: "linear-gradient(180deg, rgba(8,18,42,0.08) 0%, rgba(8,18,42,0.16) 44%, rgba(6,13,32,0.92) 68%, #060D20 75%, #060D20 100%)",
     ringColor: "rgba(155, 202, 255, 0.35)"
   },
   talisma: {
@@ -179,13 +183,31 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
   scoreBadge,
   credits,
   styleId = "escultural",
+  accentColor,
+  accentDark,
+  accentTicket,
+  symbolUrl,
   onChangeStyle,
   onUploadPhoto,
   uploading = false,
   hideExternalControls = true
 }) => {
   const { locale, ui } = useV2Ui();
-  const cfg = STYLE_CONFIG[styleId];
+  const baseCfg = STYLE_CONFIG[styleId];
+  const cfg = accentColor && accentDark
+    ? {
+        ...baseCfg,
+        bg: `radial-gradient(ellipse at 50% 24%, ${accentColor} 0%, ${accentDark} 58%, #050811 100%)`,
+        border: `1.5px solid ${accentTicket || "rgba(245, 217, 147, 0.48)"}55`,
+        glow: `0 28px 64px -18px ${accentDark}CC, inset 0 1px 0 rgba(255,255,255,0.22)`,
+        badgeBg: `${accentDark}B8`,
+        badgeBorder: `1px solid ${accentTicket || "#F5D993"}66`,
+        badgeColor: accentTicket || "#F5D993",
+        subColor: accentTicket || "#F5D993",
+        photoFade: `linear-gradient(180deg, rgba(6,10,18,0.06) 0%, rgba(6,10,18,0.16) 44%, ${accentDark}EB 67%, ${accentDark} 75%, ${accentDark} 100%)`,
+        ringColor: `${accentTicket || "#F5D993"}58`
+      }
+    : baseCfg;
   const fileRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 30 });
@@ -389,10 +411,41 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
             </span>
           </div>
 
-          {/* Base: Emblema Dourado + Título + Subtítulo */}
+          {/* Base: Emblema 3D do Foco + Título + Subtítulo */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 8 }}>
-            <div style={{ filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.38))" }}>
-              <EmblemSvg styleId={styleId} />
+            <div style={{ position: "relative", display: "grid", placeItems: "center" }}>
+              {accentTicket && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    width: 72,
+                    height: 72,
+                    borderRadius: "50%",
+                    background: `radial-gradient(circle, ${accentTicket}55 0%, transparent 72%)`,
+                    filter: "blur(8px)",
+                    pointerEvents: "none"
+                  }}
+                />
+              )}
+              {symbolUrl ? (
+                <img
+                  src={symbolUrl}
+                  alt={headline}
+                  draggable={false}
+                  style={{
+                    position: "relative",
+                    width: 82,
+                    height: 82,
+                    objectFit: "contain",
+                    filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.48))"
+                  }}
+                />
+              ) : (
+                <div style={{ filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.38))" }}>
+                  <EmblemSvg styleId={styleId} />
+                </div>
+              )}
             </div>
 
             <div>

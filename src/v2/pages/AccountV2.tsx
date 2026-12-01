@@ -70,6 +70,21 @@ function readInitialPreferredHouse(userMetaHouse: unknown): number {
   return 2;
 }
 
+const HOUSE_SYMBOL_URLS: Record<number, string> = {
+  1: "/v2-assets/focus-symbols/identidade.png",
+  2: "/v2-assets/focus-symbols/dinheiro.png",
+  3: "/v2-assets/focus-symbols/networking.png",
+  4: "/v2-assets/focus-symbols/rotina.png",
+  5: "/v2-assets/focus-symbols/amor.png",
+  6: "/v2-assets/focus-symbols/saude.png",
+  7: "/v2-assets/focus-symbols/amor.png",
+  8: "/v2-assets/focus-symbols/espiritual.png",
+  9: "/v2-assets/focus-symbols/trabalho.png",
+  10: "/v2-assets/focus-symbols/trabalho.png",
+  11: "/v2-assets/focus-symbols/networking.png",
+  12: "/v2-assets/focus-symbols/espiritual.png"
+};
+
 interface ConsultRow {
   id: string;
   name: string;
@@ -367,6 +382,10 @@ export default function AccountV2() {
               scoreBadge={cardMeta.scoreBadge}
               credits={creditsCount}
               styleId="escultural"
+              accentColor={preferredHouseObj.env}
+              accentDark={preferredHouseObj.envDark}
+              accentTicket={preferredHouseObj.ticket}
+              symbolUrl={HOUSE_SYMBOL_URLS[preferredHouse] || HOUSE_SYMBOL_URLS[2]}
               onUploadPhoto={handleUploadPhoto}
               uploading={uploadingPhoto}
               hideExternalControls
