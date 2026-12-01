@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
-import { interpolateCityCopy } from "@/lib/cityCopy";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
 import { saveConsultation } from "@/lib/consultations";
 import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnlocks";
@@ -12,7 +11,10 @@ import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getDateLocaleTag, translateSign } from "@/lib/astroI18n";
 import { useAuth } from "@/hooks/useAuth";
 import { AFFINITY_MATRIX_V2, getHouseV2 as getHouseV2Default, type HouseV2 } from "../data/housesV2";
-import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
+import { PAST_AUDIT_UI, getPastHouseDiagnostic } from "../data/pastAuditCopy";
+import { getLanyardBackDataUrl, getLanyardFrontDataUrl } from "../components/envelopeCanvas";
+import { Lanyard3D } from "../components/Lanyard3D";
+import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
 import "../v2.css";
 
@@ -88,6 +90,7 @@ export default function FreeAuditV2() {
   const [savingFree, setSavingFree] = useState(false);
   const [cipherText, setCipherText] = useState("CALCULANDO");
   const [error, setError] = useState("");
+  const [checkedSignals, setCheckedSignals] = useState<number[]>([]);
   const [result, setResult] = useState<{
     house: HouseV2;
     pastYear: string;
@@ -366,6 +369,38 @@ export default function FreeAuditV2() {
   };
 
   const activeHouse = result ? getHouseV2(result.house.id) : null;
+  const pastUi = PAST_AUDIT_UI[locale] || PAST_AUDIT_UI.pt;
+  const pastDiag = activeHouse ? getPastHouseDiagnostic(activeHouse.id, locale) : null;
+  const firstTravelerName = (result?.userName || name || fa.travelerDefault).trim().split(" ")[0];
+
+  const lanyardFrontUrl = useMemo(
+    () =>
+      activeHouse && result
+        ? getLanyardFrontDataUrl(activeHouse, {
+            city: result.cityShort,
+            firstName: firstTravelerName,
+            year: result.pastYear,
+            locale
+          })
+        : "",
+    [activeHouse, result, firstTravelerName, locale]
+  );
+
+  const lanyardBackUrl = useMemo(
+    () =>
+      activeHouse && result
+        ? getLanyardBackDataUrl(activeHouse, {
+            firstName: firstTravelerName,
+            city: result.cityShort,
+            returnDate: result.pastYear,
+            solarHash: `${translateSign(result.sign || "SOL", locale).toUpperCase()}`,
+            score: 98,
+            locale
+          })
+        : "",
+    [activeHouse, result, firstTravelerName, locale]
+  );
+
   const bg1 = activeHouse ? activeHouse.bg1 : "#F4EAE0";
   const bg2 = activeHouse ? activeHouse.bg2 : "#EADAC8";
   const deep = activeHouse ? activeHouse.envDark : "#101622";
@@ -408,7 +443,7 @@ export default function FreeAuditV2() {
                 alignItems: "stretch"
               }}
             >
-              {/* PALCO CINEMA EDITORIAL ESQUERDO: VÍDEO ORBITAL + THEO + PASSAPORTE AO VIVO REAGINDO AOS DADOS */}
+              {/* PALCO CINEMA EDITORIAL ESQUERDO: THEO NO ESTÚDIO + ÓRBITA + ROTA AO VIVO */}
               <div
                 style={{
                   position: "relative",
@@ -416,13 +451,28 @@ export default function FreeAuditV2() {
                   color: "#FFFDF9",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "space-between",
-                  padding: isMob ? "20px 18px 22px" : "34px 32px",
-                  minHeight: isMob ? undefined : 540,
+                  justifyContent: "flex-end",
+                  padding: isMob ? "200px 18px 20px" : "240px 30px 28px",
+                  minHeight: isMob ? 340 : 540,
                   overflow: "hidden"
                 }}
               >
-                {/* Vídeo ambiente orbital suave atrás do palco */}
+                {/* Retrato editorial do Theo em cena inteira (derretendo suavemente para o palco escuro) */}
+                <img
+                  src="/images/abertura/theo-studio.jpg"
+                  alt={fa.studioImgAlt}
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    height: "78%",
+                    objectFit: "cover",
+                    objectPosition: "50% 16%",
+                    display: "block",
+                    pointerEvents: "none"
+                  }}
+                />
+                {/* Vídeo orbital sutil sobreposto em baixa opacidade */}
                 <video
                   src="/bg-earth-web.mp4"
                   poster="/assets/earth-blue.jpg"
@@ -437,7 +487,7 @@ export default function FreeAuditV2() {
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
-                    opacity: 0.24,
+                    opacity: 0.2,
                     mixBlendMode: "screen",
                     pointerEvents: "none"
                   }}
@@ -447,57 +497,43 @@ export default function FreeAuditV2() {
                   style={{
                     position: "absolute",
                     inset: 0,
-                    background: "radial-gradient(circle at 80% 18%, rgba(245,217,147,0.16) 0%, rgba(11,16,27,0.76) 56%, #0B101B 100%)",
+                    background: "linear-gradient(180deg, rgba(11,16,27,0.12) 0%, rgba(11,16,27,0.28) 38%, rgba(11,16,27,0.92) 64%, #0B101B 74%, #0B101B 100%)",
                     pointerEvents: "none"
                   }}
                 />
 
-                {/* Retrato editorial do Theo em janela limpa (zero texto tampando o rosto!) */}
-                <div style={{ position: "relative", zIndex: 2, display: "flex", alignItems: "center", gap: 14 }}>
-                  <img
-                    src="/images/abertura/theo-studio.jpg"
-                    alt={fa.studioImgAlt}
-                    style={{
-                      width: isMob ? 56 : 68,
-                      height: isMob ? 56 : 68,
-                      borderRadius: "50%",
-                      objectFit: "cover",
-                      objectPosition: "50% 18%",
-                      border: "2px solid rgba(245,217,147,0.65)",
-                      boxShadow: "0 10px 24px rgba(0,0,0,0.45)",
-                      flexShrink: 0
-                    }}
-                  />
+                <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: 14 }}>
                   <div>
-                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: 3 }}>
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
                       {fa.studioEyebrow}
                     </div>
-                    <div className="v2-serif" style={{ fontSize: isMob ? 19 : 22, lineHeight: 1.15, color: "#FFFFFF" }}>
+                    <h2 className="v2-serif" style={{ fontSize: isMob ? 22 : 27, lineHeight: 1.12, color: "#FFFFFF", margin: 0 }}>
                       {fa.studioTitle}
-                    </div>
+                    </h2>
                   </div>
-                </div>
 
-                {/* CARTÃO PASSAPORTE DE PROVA REAL AO VIVO — ATUALIZA EM TEMPO REAL ENQUANTO A PESSOA DIGITA! */}
-                <div
-                  style={{
-                    position: "relative",
-                    zIndex: 2,
-                    marginTop: isMob ? 16 : 24,
-                    marginBottom: isMob ? 14 : 20,
-                    borderRadius: 22,
-                    padding: isMob ? "18px 16px" : "22px 22px",
-                    background: "linear-gradient(145deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 100%)",
-                    border: "1px solid rgba(245,217,147,0.28)",
-                    backdropFilter: "blur(16px)",
-                    WebkitBackdropFilter: "blur(16px)",
-                    boxShadow: "0 20px 44px -18px rgba(0,0,0,0.65)"
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
-                      ✦ {ui.common.brand.toUpperCase()}
-                    </span>
+                  {/* Faixa compacta de Rota Orbital reagindo em tempo real sem duplicar formulário */}
+                  <div
+                    style={{
+                      borderRadius: 16,
+                      padding: "12px 14px",
+                      background: "rgba(255,255,255,0.06)",
+                      border: "1px solid rgba(245,217,147,0.24)",
+                      backdropFilter: "blur(12px)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 10
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,248,230,0.58)", marginBottom: 2 }}>
+                        {fa.labelPastCity.split("?")[0]}
+                      </div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, color: "#F5D993", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {birthCity.split(",")[0].trim() || "—"} → {(sameCity ? birthCity : pastCity).split(",")[0].trim() || "?"}
+                      </div>
+                    </div>
                     <span
                       style={{
                         padding: "4px 10px",
@@ -505,52 +541,21 @@ export default function FreeAuditV2() {
                         background: sign ? "rgba(245,217,147,0.18)" : "rgba(255,255,255,0.08)",
                         border: "1px solid rgba(245,217,147,0.34)",
                         color: "#FFF4CC",
-                        fontSize: 10.5,
+                        fontSize: 10,
                         fontWeight: 800,
                         letterSpacing: "0.08em",
-                        textTransform: "uppercase"
+                        textTransform: "uppercase",
+                        flexShrink: 0
                       }}
                     >
                       {sign ? formatUiTemplate(ui.storyShare.sunIn, { sun: translateSign(sign, locale) }) : "SWISS EPHEMERIS"}
                     </span>
                   </div>
 
-                  <div className="v2-serif" style={{ fontSize: isMob ? 24 : 30, lineHeight: 1.06, color: "#FFFFFF", marginBottom: 12, wordBreak: "break-word" }}>
-                    {name.trim() || fa.travelerDefault}
-                  </div>
-
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: 10,
-                      paddingTop: 12,
-                      borderTop: "1px dashed rgba(245,217,147,0.24)",
-                      fontSize: 12
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,248,230,0.52)", marginBottom: 3 }}>
-                        {fa.labelBirthDate}
-                      </div>
-                      <div style={{ fontWeight: 700, color: "#FFF8E6" }}>
-                        {birthDate ? formatLocalizedDate(birthDate, dateTag) : "—"}
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,248,230,0.52)", marginBottom: 3 }}>
-                        {fa.labelPastCity.split("?")[0]}
-                      </div>
-                      <div style={{ fontWeight: 700, color: "#F5D993", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                        {(sameCity ? birthCity : pastCity).split(",")[0].trim() || "—"}
-                      </div>
-                    </div>
-                  </div>
+                  <p style={{ fontSize: 13, lineHeight: 1.5, color: "rgba(255,253,249,0.72)", margin: 0 }}>
+                    {pastUi.heroProofNote}
+                  </p>
                 </div>
-
-                <p style={{ position: "relative", zIndex: 2, fontSize: 13.5, lineHeight: 1.52, color: "rgba(255,253,249,0.74)", margin: 0 }}>
-                  {fa.studioSub}
-                </p>
               </div>
 
               <form
@@ -564,13 +569,13 @@ export default function FreeAuditV2() {
                   justifyContent: "center"
                 }}
               >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 16 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: deep, opacity: 0.7 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 16 }}>
+                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: deep, opacity: 0.7 }}>
                   {birthDate && birthCity.trim() && !editingNatal ? fa.savedDataHeader : ui.chrome.navMyData}
                 </span>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
                   {sign && (
-                    <span style={{ padding: "5px 12px", borderRadius: 999, background: deep, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                    <span style={{ padding: "5px 11px", borderRadius: 999, background: deep, color: "#F5D993", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                       {formatUiTemplate(ui.storyShare.sunIn, { sun: translateSign(sign, locale) })}
                     </span>
                   )}
@@ -760,15 +765,73 @@ export default function FreeAuditV2() {
             </div>
           )}
 
-          {result && activeHouse && (
-            <div style={{ maxWidth: 740, margin: "0 auto" }}>
-              {/* RESULTADO + VÍDEO REAL DA CASA + DIAGNÓSTICO + PONTE PARA O PRÓXIMO ANO */}
+          {result && activeHouse && pastDiag && (
+            <div
+              style={{
+                maxWidth: 1120,
+                margin: "0 auto",
+                display: "grid",
+                gridTemplateColumns: isMob ? "1fr" : "0.86fr 1.14fr",
+                gap: isMob ? 18 : 28,
+                alignItems: "start"
+              }}
+            >
+              {/* ESQUERDA: CRACHÁ LANYARD 3D HOLOGRÁFICO COM FÍSICA REAL */}
               <div
                 style={{
-                  background: "rgba(255,255,255,0.94)",
+                  position: isMob ? "relative" : "sticky",
+                  top: isMob ? undefined : 90,
+                  background: `radial-gradient(circle at 50% 38%, ${activeHouse.env}36 0%, #0B101B 68%)`,
+                  border: "1.5px solid rgba(255,255,255,0.14)",
+                  borderRadius: isMob ? 24 : 28,
+                  minHeight: isMob ? 430 : 540,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                  overflow: "hidden",
+                  boxShadow: "0 30px 70px -20px rgba(11,16,27,0.48)"
+                }}
+              >
+                <div style={{ width: "100%", height: isMob ? 390 : 495, position: "relative" }}>
+                  <Lanyard3D
+                    key={`free-lanyard-${isMob ? "mob" : "desk"}-${activeHouse.id}-${result.cityShort}-${result.pastYear}`}
+                    frontImage={lanyardFrontUrl}
+                    backImage={lanyardBackUrl}
+                    cardColor={activeHouse.env}
+                    orientation="portrait"
+                    finish="holographic"
+                    cornerRadius={0.3}
+                    size={isMob ? 0.6 : 0.56}
+                    anchor="center"
+                    strapLength={isMob ? 0.34 : 0.32}
+                    strapColor="#11141D"
+                    metal="gold"
+                    interactive
+                    intro
+                  />
+                </div>
+                <div
+                  style={{
+                    padding: "0 16px 16px",
+                    textAlign: "center",
+                    fontSize: 11,
+                    fontWeight: 800,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "rgba(255,248,230,0.62)"
+                  }}
+                >
+                  {pastUi.lanyardHint}
+                </div>
+              </div>
+
+              {/* DIREITA: VÍDEO DA CASA + PROVA REAL RETROSPECTIVA + PONTE PARA O PRÓXIMO ANO */}
+              <div
+                style={{
+                  background: "rgba(255,255,255,0.95)",
                   border: "1.5px solid rgba(255,255,255,0.98)",
                   borderRadius: isMob ? 24 : 28,
-                  padding: isMob ? "22px 20px" : 28,
+                  padding: isMob ? "20px 18px" : 28,
                   boxShadow: "0 28px 64px -22px rgba(16,22,34,0.18)",
                   display: "flex",
                   flexDirection: "column",
@@ -794,9 +857,14 @@ export default function FreeAuditV2() {
                   <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 38px)", lineHeight: 1.06, color: activeHouse.envDark, marginBottom: 8 }}>
                     {activeHouse.title}
                   </h2>
-                  <p style={{ fontSize: 15, lineHeight: 1.54, color: "#1E293B" }}>
-                    {fa.diagIntroPrefix} <strong>{result.pastYear}</strong> {fa.diagIntroIn} <strong>{result.cityShort}</strong>{fa.diagIntroMiddle}{" "}
-                    <strong>{ui.common.houseWord} {activeHouse.code} ({activeHouse.cover})</strong>. {activeHouse.copy}
+                  <p style={{ fontSize: 15, lineHeight: 1.56, color: "#1E293B", margin: 0 }}>
+                    {formatUiTemplate(pastUi.diagSummaryTemplate, {
+                      year: result.pastYear,
+                      city: result.cityShort,
+                      code: activeHouse.code,
+                      cover: activeHouse.cover,
+                      summary: pastDiag.summary
+                    })}
                   </p>
                   {result.usedApproximateTime && (
                     <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 12, background: "rgba(217, 119, 6, 0.1)", border: "1px solid rgba(217, 119, 6, 0.25)", fontSize: 12.5, color: "#92400E", fontWeight: 600 }}>
@@ -805,32 +873,96 @@ export default function FreeAuditV2() {
                   )}
                 </div>
 
-                {/* SINAIS NA PRÁTICA — BATEU COM O QUE VOCÊ VIVEU? */}
+                {/* PROVA REAL INTERATIVA NO PASSADO — BATEU COM O QUE VOCÊ VIVEU? */}
                 <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark, marginBottom: 10 }}>
-                    {formatUiTemplate(fa.signalsEyebrow, { code: activeHouse.code })}
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {activeHouse.signals.map((sig) => (
-                      <div
-                        key={sig.tag}
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 6 }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark }}>
+                      {formatUiTemplate(pastUi.checkEyebrow, { code: activeHouse.code })}
+                    </div>
+                    {checkedSignals.length > 0 && (
+                      <span
                         style={{
-                          display: "flex",
-                          alignItems: "flex-start",
-                          gap: 10,
-                          padding: "10px 12px",
-                          borderRadius: 12,
-                          background: "#FFFFFF",
-                          border: "1px solid rgba(16,22,34,0.06)"
+                          padding: "3px 9px",
+                          borderRadius: 999,
+                          background: activeHouse.env,
+                          color: "#FFFFFF",
+                          fontSize: 10.5,
+                          fontWeight: 800
                         }}
                       >
-                        <span style={{ color: activeHouse.env, fontWeight: 900, fontSize: 14, lineHeight: 1.3 }}>✓</span>
-                        <div style={{ fontSize: 13.5, lineHeight: 1.4, color: "#1E293B" }}>
-                          <strong style={{ color: "#101622" }}>{sig.tag}:</strong> {sig.line}
-                        </div>
-                      </div>
-                    ))}
+                        {formatUiTemplate(pastUi.matchedCount, { count: checkedSignals.length })}
+                      </span>
+                    )}
                   </div>
+                  <div style={{ fontSize: 12.5, color: "#54637F", marginBottom: 10 }}>
+                    {pastUi.checkPrompt}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {pastDiag.signals.map((sig, idx) => {
+                      const picked = checkedSignals.includes(idx);
+                      return (
+                        <button
+                          key={sig.tag}
+                          type="button"
+                          onClick={() =>
+                            setCheckedSignals((prev) =>
+                              prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]
+                            )
+                          }
+                          style={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            gap: 10,
+                            padding: "11px 13px",
+                            borderRadius: 12,
+                            background: picked ? `${activeHouse.env}12` : "#FFFFFF",
+                            border: picked ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.08)",
+                            cursor: "pointer",
+                            textAlign: "left",
+                            transition: "all 150ms ease"
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: 20,
+                              height: 20,
+                              borderRadius: 999,
+                              display: "grid",
+                              placeItems: "center",
+                              background: picked ? activeHouse.env : "rgba(16,22,34,0.08)",
+                              color: picked ? "#FFFFFF" : "rgba(16,22,34,0.45)",
+                              fontWeight: 900,
+                              fontSize: 11,
+                              flexShrink: 0,
+                              marginTop: 1
+                            }}
+                          >
+                            ✓
+                          </span>
+                          <div style={{ fontSize: 13.5, lineHeight: 1.42, color: "#1E293B" }}>
+                            <strong style={{ color: "#101622" }}>{sig.tag}:</strong> {sig.line}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {checkedSignals.length >= 2 && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: "10px 12px",
+                        borderRadius: 12,
+                        background: activeHouse.envDark,
+                        color: "#FFF8E6",
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        lineHeight: 1.45
+                      }}
+                    >
+                      {formatUiTemplate(pastUi.matchedAllNote, { nextYear: result.nextYear })}
+                    </div>
+                  )}
                 </div>
 
                 {/* TERMÔMETRO DAS 8 ÁREAS NO ÚLTIMO CICLO */}
@@ -878,10 +1010,14 @@ export default function FreeAuditV2() {
 
                 <div style={{ borderRadius: 18, padding: 18, background: "#0B101B", color: "#FFF8E6" }}>
                   <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
-                    {formatUiTemplate(fa.nextYearEyebrow, { year: result.nextYear })}
+                    {formatUiTemplate(pastUi.bridgeTitle, { year: result.nextYear })}
                   </div>
-                  <p style={{ fontSize: 14.5, lineHeight: 1.5, color: "rgba(255,248,230,0.9)" }}>
-                    {fa.nextYearBodyStart} <strong>{result.cityShort}</strong>{fa.nextYearBodyMid} <strong>{result.nextYear}</strong> {fa.nextYearBodyEnd}
+                  <p style={{ fontSize: 14.5, lineHeight: 1.5, color: "rgba(255,248,230,0.9)", margin: 0 }}>
+                    {formatUiTemplate(pastUi.bridgeBody, {
+                      code: activeHouse.code,
+                      city: result.cityShort,
+                      year: result.nextYear
+                    })}
                   </p>
                 </div>
 
@@ -902,6 +1038,7 @@ export default function FreeAuditV2() {
                       type="button"
                       onClick={() => {
                         try { sessionStorage.removeItem(FREE_AUDIT_STORAGE_KEY); } catch { /* ignore */ }
+                        setCheckedSignals([]);
                         setResult(null);
                       }}
                       style={{
@@ -943,6 +1080,7 @@ export default function FreeAuditV2() {
         </div>
       </main>
 
+      <V2Footer />
       <V2IosTabBar activeTab="free" />
     </div>
   );
