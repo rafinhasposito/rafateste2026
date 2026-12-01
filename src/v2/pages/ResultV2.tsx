@@ -47,16 +47,12 @@ import {
   type ConsultationUnlockRecord
 } from "@/lib/consultationUnlocks";
 import { interpolateCityCopy } from "@/lib/cityCopy";
-import { DNA_MATRIX } from "@/data/dnaMatrix";
-import { FOCUS_MATRIX } from "@/data/focusMatrix";
-import { HOUSE_RESULTS } from "@/data/houseResults";
-import { houseThemes } from "@/data/houseThemes";
-import { cityDatabase } from "@/data/houses";
-import { REAL_HOUSES_DATA } from "@/data/houses_content";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { translateSign, translateCountry } from "@/lib/astroI18n";
+import type { SupportedLocale } from "@/lib/i18n";
 import { type DefinitiveGenderProfile } from "@/data/definitiveGuides";
-import { getDefinitiveGuide } from "@/data/definitiveGuidesAll";
 import UnlockPremiumModal, { type UnlockTargetArea } from "@/components/UnlockPremiumModal";
-import { AFFINITY_MATRIX_V2, HOUSES_V2, getHouseV2 } from "../data/housesV2";
+import { AFFINITY_MATRIX_V2 } from "../data/housesV2";
 import {
   getEnvelopeBackDataUrl,
   getEnvelopeDataUrl,
@@ -148,20 +144,111 @@ function getCityVideoUrl(cityName?: string): string | null {
   return null;
 }
 
-/* Textos emocionais cinematográficos originais da V1 — voz 100% humana */
-const HOUSE_CINEMATIC_TEXTS: Record<number, string> = {
-  1: "colocar você em primeiro lugar, resgatar sua coragem e liderar um novo começo na sua vida.",
-  2: "destravar o seu dinheiro, valorizar seu trabalho e construir estabilidade no seu novo ciclo.",
-  3: "destravar a sua voz, fechar novos negócios e fazer sua rotina girar com agilidade.",
-  4: "criar raízes sólidas, reestruturar seu lar e conquistar um porto seguro de paz interior.",
-  5: "reacender a sua paixão, recuperar a alegria de viver e colocar o seu brilho único em evidência.",
-  6: "organizar sua rotina, recuperar sua energia física e fazer o seu dia render com máxima eficiência.",
-  7: "atrair um relacionamento sério, firmar grandes parcerias e viver a verdadeira reciprocidade a dois.",
-  8: "encerrar ciclos antigos, virar a página com coragem e acessar o seu verdadeiro poder pessoal.",
-  9: "dar um salto quântico, expandir seus horizontes e viver uma vida sem fronteiras.",
-  10: "assumir o topo do seu mercado, ser reconhecido publicamente e brilhar no modo CEO.",
-  11: "atrair aliados de peso, multiplicar suas oportunidades pela rede e construir seus grandes projetos de futuro.",
-  12: "desacelerar o barulho externo, gestar grandes ideias nos bastidores e renovar sua paz de espírito."
+const RESULT_EXTRA: Record<
+  SupportedLocale,
+  {
+    birthOriginFallback: string;
+    computedDestTier: string;
+    computedDestSub: string;
+    chosenDestTier: string;
+    destLinePrefix: string;
+    alertTag: string;
+    alertTitlePrefix: string;
+    alertTitleFallback: string;
+    reopeningConsult: string;
+    pillarLabel: string;
+    phaseWord: string;
+    chapOriginTitle: string;
+    chapOriginSub: string;
+    chapShieldTitle: string;
+    chapShieldSub: string;
+  }
+> = {
+  pt: {
+    birthOriginFallback: "Sua origem natal",
+    computedDestTier: "Destino Calculado",
+    computedDestSub: "Rota principal da sua consulta",
+    chosenDestTier: "Destino Escolhido",
+    destLinePrefix: "O destino exato para",
+    alertTag: "O Alerta",
+    alertTitlePrefix: "Cuidado:",
+    alertTitleFallback: "O Ponto Cego",
+    reopeningConsult: "Reabrindo sua consulta salva...",
+    pillarLabel: "Pilar",
+    phaseWord: "Fase",
+    chapOriginTitle: "A Origem",
+    chapOriginSub: "Bonus Daemon & Labha Bhava",
+    chapShieldTitle: "Blindagem",
+    chapShieldSub: "4 armadilhas e defesa"
+  },
+  es: {
+    birthOriginFallback: "Tu origen natal",
+    computedDestTier: "Destino Calculado",
+    computedDestSub: "Ruta principal de tu consulta",
+    chosenDestTier: "Destino Elegido",
+    destLinePrefix: "El destino exacto para",
+    alertTag: "La Alerta",
+    alertTitlePrefix: "Atención:",
+    alertTitleFallback: "El Punto Ciego",
+    reopeningConsult: "Reabriendo tu consulta guardada...",
+    pillarLabel: "Pilar",
+    phaseWord: "Fase",
+    chapOriginTitle: "El Origen",
+    chapOriginSub: "Bonus Daemon & Labha Bhava",
+    chapShieldTitle: "Blindaje",
+    chapShieldSub: "4 trampas y defensa"
+  },
+  en: {
+    birthOriginFallback: "Your birth origin",
+    computedDestTier: "Calculated Destination",
+    computedDestSub: "Main route of your reading",
+    chosenDestTier: "Chosen Destination",
+    destLinePrefix: "The exact destination to",
+    alertTag: "The Alert",
+    alertTitlePrefix: "Watch out:",
+    alertTitleFallback: "The Blind Spot",
+    reopeningConsult: "Reopening your saved reading...",
+    pillarLabel: "Pillar",
+    phaseWord: "Phase",
+    chapOriginTitle: "The Origin",
+    chapOriginSub: "Bonus Daemon & Labha Bhava",
+    chapShieldTitle: "Shield",
+    chapShieldSub: "4 traps and defense"
+  },
+  fr: {
+    birthOriginFallback: "Votre origine natale",
+    computedDestTier: "Destination Calculée",
+    computedDestSub: "Route principale de votre lecture",
+    chosenDestTier: "Destination Choisie",
+    destLinePrefix: "La destination exacte pour",
+    alertTag: "L'Alerte",
+    alertTitlePrefix: "Attention :",
+    alertTitleFallback: "L'Angle Mort",
+    reopeningConsult: "Réouverture de votre lecture enregistrée...",
+    pillarLabel: "Pilier",
+    phaseWord: "Phase",
+    chapOriginTitle: "L'Origine",
+    chapOriginSub: "Bonus Daemon & Labha Bhava",
+    chapShieldTitle: "Bouclier",
+    chapShieldSub: "4 pièges et défense"
+  },
+  it: {
+    birthOriginFallback: "La tua origine natale",
+    computedDestTier: "Destinazione Calcolata",
+    computedDestSub: "Rotta principale della tua lettura",
+    chosenDestTier: "Destinazione Scelta",
+    destLinePrefix: "La destinazione esatta per",
+    alertTag: "L'Avviso",
+    alertTitlePrefix: "Attenzione:",
+    alertTitleFallback: "Il Punto Cieco",
+    reopeningConsult: "Riapertura della tua lettura salvata...",
+    pillarLabel: "Pilastro",
+    phaseWord: "Fase",
+    chapOriginTitle: "L'Origine",
+    chapOriginSub: "Bonus Daemon & Labha Bhava",
+    chapShieldTitle: "Scudo",
+    chapShieldSub: "4 trappole e difesa"
+  }
 };
 
 const AREA_ICONS: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
@@ -252,18 +339,38 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const { user, profile, refreshProfile } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { getCost } = usePricing();
+  const {
+    locale,
+    ui,
+    housesV2,
+    realHousesData,
+    cityDatabase: localizedCityDb,
+    focusMatrix,
+    dnaMatrix,
+    houseThemes: localizedHouseThemes,
+    houseResults,
+    getHouseV2,
+    getDefinitiveGuide
+  } = useLocalizedData();
+  const ru = ui.result;
+  const cm = ui.common;
+  const rx = RESULT_EXTRA[locale];
+  const ft = formatUiTemplate;
 
   const numericHouse = Math.min(12, Math.max(1, Number(houseId) || 11));
   const house = getHouseV2(numericHouse);
-  const envUrl = useMemo(() => getEnvelopeDataUrl(house), [house]);
-  const envBackUrl = useMemo(() => getEnvelopeBackDataUrl(house), [house]);
-  const houseResultRich = (HOUSE_RESULTS as Record<string, any>)[String(numericHouse)] || (HOUSE_RESULTS as Record<string, any>)["1"];
-  const cityDbRich = cityDatabase[numericHouse] || cityDatabase[1];
-  const realHouseContent = REAL_HOUSES_DATA.find((r) => r.num === numericHouse) || REAL_HOUSES_DATA[0];
-  const dnaByHouse = DNA_MATRIX[numericHouse] || DNA_MATRIX[1];
-  const focusByHouse = FOCUS_MATRIX[numericHouse] || FOCUS_MATRIX[1];
+  const envUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
+  const envBackUrl = useMemo(() => getEnvelopeBackDataUrl(house, locale), [house, locale]);
+  const houseResultRich = (houseResults as Record<string, any>)[String(numericHouse)] || (houseResults as Record<string, any>)["1"];
+  const cityDbRich = localizedCityDb[numericHouse] || localizedCityDb[1];
+  const realHouseContent = realHousesData.find((r) => r.num === numericHouse) || realHousesData[0];
+  const dnaByHouse = dnaMatrix[numericHouse] || dnaMatrix[1];
+  const focusByHouse = focusMatrix[numericHouse] || focusMatrix[1];
   const definitiveGuide = getDefinitiveGuide(numericHouse);
-  const themeColor = houseThemes[numericHouse]?.themeColor || houseResultRich.themeColor || house.env;
+  const themeColor = localizedHouseThemes[numericHouse]?.themeColor || houseResultRich.themeColor || house.env;
+  const cinematicText =
+    ru.cinematicTexts[String(numericHouse) as keyof typeof ru.cinematicTexts] ||
+    ru.cinematicTexts["1"];
 
   const routeState = (location.state || {}) as {
     consultationId?: string;
@@ -331,11 +438,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const dnaSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = `${houseResultRich.city || house.title} · Casa ${house.code} | Protocolo Solar`;
+    document.title = ft(ru.pageTitle, { city: houseResultRich.city || house.title, code: house.code });
     const onResize = () => setIsMob(window.innerWidth < 1024);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [house, houseResultRich.city]);
+  }, [house, houseResultRich.city, ru.pageTitle, ft]);
 
   useEffect(() => {
     const map = AFFINITY_MATRIX_V2[numericHouse] || AFFINITY_MATRIX_V2[1];
@@ -601,8 +708,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     asText(payload?.name) ||
     (isUsingPreviewFixture
       ? PREVIEW_CONSULTATION_FIXTURE.name
-      : asText(profile?.full_name) || asText(profile?.display_name) || cachedNatal.name || "Viajante");
-  const firstName = userName.split(" ")[0] || "Viajante";
+      : asText(profile?.full_name) || asText(profile?.display_name) || cachedNatal.name || ui.envelope.travelerTitle);
+  const firstName = userName.split(" ")[0] || ui.envelope.travelerTitle;
   const birthDate =
     asText(dbRow?.birthdate) ||
     asText(routeState.birthDate) ||
@@ -624,14 +731,18 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     asText(payload?.birth_place || payload?.place_of_birth) ||
     (isUsingPreviewFixture
       ? PREVIEW_CONSULTATION_FIXTURE.birth_place
-      : asText(profile?.birth_city) || cachedNatal.place || "Sua origem natal");
+      : asText(profile?.birth_city) || cachedNatal.place || rx.birthOriginFallback);
   const targetYear =
     asText(routeState.targetYear) ||
     asText(dbRow?.year) ||
     (isUsingPreviewFixture ? PREVIEW_CONSULTATION_FIXTURE.year : String(new Date().getFullYear() + 1));
-  const sunSign = asText(payload?.sun_sign) || (isUsingPreviewFixture ? "Leão" : "Solar");
-  const ascendant = asText(payload?.ascendant) || (isUsingPreviewFixture ? "Virgem" : "Mapa individual");
-  const returnDate = asText(payload?.return_date) || (isUsingPreviewFixture ? "09 de agosto de 2027" : `Aniversário ${targetYear}`);
+  const rawSunSign = asText(payload?.sun_sign) || (isUsingPreviewFixture ? "Leão" : "");
+  const sunSign = rawSunSign ? translateSign(rawSunSign, locale) : cm.solarWord;
+  const rawAscendant = asText(payload?.ascendant) || (isUsingPreviewFixture ? "Virgem" : "");
+  const ascendant = rawAscendant ? translateSign(rawAscendant, locale) : cm.individualMap;
+  const returnDate = isUsingPreviewFixture
+    ? ru.previewBirthdayReturnDate
+    : asText(payload?.return_date) || ft(ru.returnBirthdayYear, { year: targetYear });
   const returnTimeUtc = asText(payload?.return_time_utc) || (isUsingPreviewFixture ? "05:30 UTC" : "Swiss Ephemeris");
   const solarHash = `#SOLAR-${targetYear}-C${house.code}`;
 
@@ -656,29 +767,38 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         typeof item !== "string" && item?.lat != null && item?.lon != null && Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon))
           ? `${Number(item.lat).toFixed(2)}°, ${Number(item.lon).toFixed(2)}°`
           : undefined;
-      opts.push({ tier, desc, city, country: rawCountry, coords, score, photoUrl: CITY_PHOTOS[city] || houseResultRich.img });
+      opts.push({
+        tier,
+        desc,
+        city,
+        country: rawCountry ? translateCountry(rawCountry, locale) : "",
+        coords,
+        score,
+        photoUrl: CITY_PHOTOS[city] || houseResultRich.img
+      });
     };
     if (houseEntry?.options) {
-      pushOpt("Nacional", "Perto de casa · sem passaporte", houseEntry.options.nacional, 95);
-      pushOpt("Acessível", "Viagem internacional viável", houseEntry.options.acessivel, 96);
-      pushOpt("High Ticket", "Destino principal de destaque", houseEntry.options.highticket, 98);
+      pushOpt(ru.tierNationalTitle, ru.tierNationalSub, houseEntry.options.nacional, 95);
+      pushOpt(ru.tierAccessibleTitle, ru.tierAccessibleSub, houseEntry.options.acessivel, 96);
+      pushOpt(ru.tierHighTicketTitle, ru.tierHighTicketSub, houseEntry.options.highticket, 98);
     } else if (houseEntry?.city) {
-      pushOpt("Destino Calculado", "Rota principal da sua consulta", houseEntry.city, 98);
+      pushOpt(rx.computedDestTier, rx.computedDestSub, houseEntry.city, 98);
     }
     if (opts.length === 0 && (payload?.chosen_city || routeState.chosenCity || dbRow?.origin)) {
-      pushOpt("Destino Escolhido", "Rota principal da sua consulta", payload?.chosen_city || routeState.chosenCity || dbRow?.origin, 98);
+      pushOpt(rx.chosenDestTier, rx.computedDestSub, payload?.chosen_city || routeState.chosenCity || dbRow?.origin, 98);
     }
     if (opts.length === 0) {
+      const refCountry = houseResultRich.country ? translateCountry(houseResultRich.country, locale) : "";
       opts.push({
-        tier: "Destino Referência",
-        desc: houseResultRich.country || "Rota Solar",
-        city: houseResultRich.city || "Londres",
-        country: houseResultRich.country || "",
+        tier: ru.tierFallbackTitle,
+        desc: refCountry || ru.tierFallbackSub,
+        city: houseResultRich.city || ru.previewCityPlaceholder,
+        country: refCountry,
         score: houseResultRich.score || 98
       });
     }
     return opts;
-  }, [houseEntry, houseResultRich, payload?.chosen_city, routeState.chosenCity, dbRow?.origin]);
+  }, [houseEntry, houseResultRich, payload?.chosen_city, routeState.chosenCity, dbRow?.origin, locale, ru, rx]);
 
   const activeCityObj = cityOptions[Math.min(selectedCityIdx, Math.max(0, cityOptions.length - 1))] || cityOptions[0];
   const heroPhotoUrl = CITY_PHOTOS[activeCityObj.city] || houseResultRich.img;
@@ -699,23 +819,26 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       const entry = payload?.results?.[String(hId)];
       const rawCity = entry?.options?.highticket || entry?.city;
       const picked = Array.isArray(rawCity) ? rawCity[0] : rawCity;
-      const fallbackRich = (HOUSE_RESULTS as Record<string, any>)[String(hId)];
+      const fallbackRich = (houseResults as Record<string, any>)[String(hId)];
       const cityName =
         (picked?.city || picked?.display_name || "").split(",")[0].trim() ||
         fallbackRich?.city ||
         "";
-      const countryName = picked?.country || picked?.continent || fallbackRich?.country || "";
+      const rawCountryName = picked?.country || picked?.continent || fallbackRich?.country || "";
+      const countryName = rawCountryName ? translateCountry(rawCountryName, locale) : "";
       const photo = (cityName && CITY_PHOTOS[cityName]) || fallbackRich?.img;
       if (cityName) {
         map[hId] = { city: cityName, country: countryName, photoUrl: photo };
       }
     }
     return map;
-  }, [numericHouse, activeCityObj.city, activeCityObj.country, heroPhotoUrl, payload]);
+  }, [numericHouse, activeCityObj.city, activeCityObj.country, heroPhotoUrl, payload, houseResults, locale]);
 
   // Banco completo FOCUS_MATRIX[house][area] + DNA_MATRIX[house][area] com interpolação real {em_cidade} / {cidade}!
   const scoreMap = AFFINITY_MATRIX_V2[numericHouse] || AFFINITY_MATRIX_V2[1];
   const selectedAreaMeta = FOCUS_AREA_METADATA.find((a) => a.id === selectedAreaId) || FOCUS_AREA_METADATA[0];
+  const selectedAreaLabel =
+    cm.areaLabels[selectedAreaMeta.id as keyof typeof cm.areaLabels] || selectedAreaMeta.label;
   const activeFocusEntry = focusByHouse?.[selectedAreaMeta.id] || Object.values(focusByHouse)[0] || null;
   const selectedScore = activeFocusEntry?.match ?? scoreMap[selectedAreaMeta.id] ?? 90;
   const activeAreaColor = AREA_COLORS[selectedAreaMeta.id] || themeColor;
@@ -725,40 +848,27 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     return FOCUS_AREA_METADATA.map((meta) => {
       const entry = focusByHouse?.[meta.id];
       const score = entry?.match ?? scoreMap[meta.id] ?? 76;
+      const localizedLabel = cm.areaLabels[meta.id as keyof typeof cm.areaLabels] || meta.label;
+      const short =
+        ru.shortAreaLabels[meta.id as keyof typeof ru.shortAreaLabels] || localizedLabel.split(" ")[0];
       return {
         ...meta,
+        label: localizedLabel,
         score,
         Icon: AREA_ICONS[meta.id] || Sparkles,
-        shortLabel: meta.label
-          .replace("Dinheiro e Carreira", "Dinheiro & Carreira")
-          .replace("Networking e Conexões", "Networking & Conexões")
-          .replace("Saúde e Bem-Estar", "Saúde & Vitalidade")
-          .replace("Propósito e Espiritualidade", "Propósito & Clareza")
-          .replace("Casa, Família e Raízes", "Casa & Família")
-          .replace("Viagens e Expansão", "Viagens & Expansão")
-          .replace("Criatividade e Projetos", "Criatividade")
+        shortLabel: short
       };
     }).sort((a, b) => b.score - a.score);
-  }, [focusByHouse, scoreMap]);
+  }, [focusByHouse, scoreMap, cm.areaLabels, ru.shortAreaLabels]);
 
   const topFocusArea = rankedFocusAreas[0];
   const otherFocusAreas = rankedFocusAreas.slice(1);
 
   const prismItems: PrismFocusItem[] = useMemo(() => {
-    const shortLabels: Record<string, string> = {
-      networking: "Networking",
-      trabalho: "Carreira",
-      dinheiro: "Dinheiro",
-      amor: "Amor",
-      identidade: "Identidade",
-      espiritual: "Propósito",
-      rotina: "Rotina",
-      saude: "Saúde"
-    };
     return rankedFocusAreas.map((area, idx) => ({
       id: area.id,
       label: area.label,
-      short: shortLabels[area.id] || area.label.split(" ")[0],
+      short: area.shortLabel,
       score: area.score,
       isTop: idx === 0
     }));
@@ -770,9 +880,9 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     fase: cityDbRich.oSegredo || houseResultRich.segredo
   };
 
-  const cityInterp = (txt?: string) => interpolateCityCopy(txt || "", activeCityObj.city);
+  const cityInterp = (txt?: string) => interpolateCityCopy(txt || "", activeCityObj.city, locale);
 
-  const dynamicHeadline = cityInterp(activeFocusEntry?.headline) || HOUSE_CINEMATIC_TEXTS[numericHouse];
+  const dynamicHeadline = cityInterp(activeFocusEntry?.headline) || cinematicText;
   const dynamicTheme = activeFocusEntry?.theme
     ? `${activeFocusEntry.theme} — ${cityInterp(activeFocusEntry?.pillars?.[0]?.description) || houseResultRich.tema}`
     : houseResultRich.tema || realHouseContent.oTema;
@@ -785,22 +895,22 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     Array.isArray(activeFocusEntry?.pillars) && activeFocusEntry.pillars.length > 0
       ? activeFocusEntry.pillars.map((p: any) => ({ title: p.title, description: cityInterp(p.description) }))
       : [
-          { title: "A Essência", description: cityDbRich.oTema || houseResultRich.tema },
-          { title: "O Método", description: cityDbRich.oSegredo || houseResultRich.segredo },
-          { title: "A Proteção", description: cityDbRich.cuidadoCom || cityDbRich.comoAproveitar }
+          { title: ru.pillar1Title, description: cityDbRich.oTema || houseResultRich.tema },
+          { title: ru.pillar2Title, description: cityDbRich.oSegredo || houseResultRich.segredo },
+          { title: ru.pillar3Title, description: cityDbRich.cuidadoCom || cityDbRich.comoAproveitar }
         ];
 
   const dynamicPhases: Array<{ title: string; period: string; description: string }> =
     Array.isArray(activeFocusEntry?.phases) && activeFocusEntry.phases.length > 0
       ? activeFocusEntry.phases.map((ph: any, i: number) => ({
           title: ph.title,
-          period: i === 0 ? "Meses 1 a 4" : i === 1 ? "Meses 5 a 8" : "Meses 9 a 12",
+          period: i === 0 ? ru.phaseMonths1 : i === 1 ? ru.phaseMonths2 : ru.phaseMonths3,
           description: cityInterp(ph.description)
         }))
       : [
-          { title: "Fase 1: Primeiros Passos", period: "Meses 1 a 4", description: realHouseContent.fase1 || cityDbRich.fase1 || "" },
-          { title: "Fase 2: Expansão", period: "Meses 5 a 8", description: realHouseContent.fase2 || cityDbRich.fase2 || "" },
-          { title: "Fase 3: Colheita", period: "Meses 9 a 12", description: realHouseContent.fase3 || cityDbRich.fase3 || "" }
+          { title: ru.phase1Title, period: ru.phaseMonths1, description: realHouseContent.fase1 || cityDbRich.fase1 || "" },
+          { title: ru.phase2Title, period: ru.phaseMonths2, description: realHouseContent.fase2 || cityDbRich.fase2 || "" },
+          { title: ru.phase3Title, period: ru.phaseMonths3, description: realHouseContent.fase3 || cityDbRich.fase3 || "" }
         ];
 
   const dynamicRitualSteps: string[] = activeFocusEntry?.ritual
@@ -819,25 +929,23 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     return definitiveGuide.months.map((m) => ({
       id: `m-${m.month}`,
       monthNum: m.month,
-      eyebrow: definitiveGuide.phasesMeta[m.phase - 1]?.title || `Fase ${m.phase}`,
+      eyebrow: definitiveGuide.phasesMeta[m.phase - 1]?.title || `${rx.phaseWord} ${m.phase}`,
       title: m.title,
       body: m.action,
-      secondaryLabel: "Ponto de atenção neste mês",
+      secondaryLabel: ru.monthAttentionLabel,
       secondaryText: m.attention,
-      badge: `Fase ${m.phase}`
+      badge: `${rx.phaseWord} ${m.phase}`
     }));
-  }, [definitiveGuide]);
+  }, [definitiveGuide, ru.monthAttentionLabel, rx.phaseWord]);
 
   // Folder sheets para os capítulos profundos do Guia Definitivo (ZERO cara de PDF!)
   const folderSheets: FolderSheetItem[] = useMemo(
     () => [
-      { id: "origem", tag: "Cap. 01", title: "A Origem", subtitle: "Bonus Daemon & Labha Bhava" },
-      { id: "perfil", tag: "Cap. 02", title: "Seu Perfil", subtitle: "Leitura adaptada à sua fase" },
-      { id: "arquetipos", tag: "Cap. 03", title: "4 Arquétipos", subtitle: "Forças vivas do seu ano" },
-      { id: "mapa", tag: "Cap. 04", title: "Mapa Natal", subtitle: "4 elementos e superposições" },
-      { id: "blindagem", tag: "Cap. 05", title: "Blindagem", subtitle: "4 armadilhas e defesa" }
+      { id: "origem", tag: "Cap. 01", title: rx.chapOriginTitle, subtitle: rx.chapOriginSub },
+      ...ru.chapterTabs.map((t) => ({ id: t.id, tag: t.tag, title: t.title, subtitle: t.subtitle })),
+      { id: "blindagem", tag: "Cap. 05", title: rx.chapShieldTitle, subtitle: rx.chapShieldSub }
     ],
-    []
+    [ru.chapterTabs, rx]
   );
 
   // MagicBento items para os 3 Pilares da Ativação (Ato 4)
@@ -845,12 +953,12 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     () =>
       dynamicPillars.map((p, idx) => ({
         id: `pillar-${idx}`,
-        label: `Pilar 0${idx + 1} · ${selectedAreaMeta.label}`,
+        label: `${rx.pillarLabel} 0${idx + 1} · ${selectedAreaLabel}`,
         title: p.title,
         description: p.description,
         icon: idx === 0 ? <Sparkles className="w-4 h-4" /> : idx === 1 ? <Crown className="w-4 h-4" /> : <Target className="w-4 h-4" />
       })),
-    [dynamicPillars, selectedAreaMeta.label]
+    [dynamicPillars, selectedAreaLabel, rx.pillarLabel]
   );
 
   // Os 3 Pilares da Ativação (A Essência · O Método · O Alerta — calibrados ao vivo pelo Prisma 3D!)
@@ -862,29 +970,29 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       {
         id: "essencia" as const,
         num: "01",
-        tag: "A Essência",
-        title: p0?.title || "A Essência do Ciclo",
+        tag: ru.essenceTag,
+        title: p0?.title || ru.essenceTitleFallback,
         body: p0?.description || cityDbRich.oTema || houseResultRich.tema,
         tone: "gold" as const
       },
       {
         id: "metodo" as const,
         num: "02",
-        tag: "O Método",
-        title: p1?.title || "Como Ativar na Prática",
+        tag: ru.methodTag,
+        title: p1?.title || ru.methodTitleFallback,
         body: p1?.description || cityDbRich.comoAproveitar || dynamicSecret,
         tone: "house" as const
       },
       {
         id: "alerta" as const,
         num: "03",
-        tag: "O Alerta",
-        title: p2?.title ? `Cuidado: ${p2.title}` : "O Ponto Cego",
+        tag: rx.alertTag,
+        title: p2?.title ? `${rx.alertTitlePrefix} ${p2.title}` : rx.alertTitleFallback,
         body: dynamicBlindSpot || p2?.description || cityDbRich.cuidadoCom,
         tone: "alert" as const
       }
     ];
-  }, [dynamicPillars, dynamicBlindSpot, dynamicSecret, cityDbRich, houseResultRich.tema]);
+  }, [dynamicPillars, dynamicBlindSpot, dynamicSecret, cityDbRich, houseResultRich.tema, ru, rx]);
 
   const activeGenderObj = definitiveGuide?.genderProfiles.find((g) => g.id === genderId) || definitiveGuide?.genderProfiles[0] || null;
   const activeElementObj = definitiveGuide?.elementsCompass.find((e) => e.element === activeElement) || definitiveGuide?.elementsCompass[0] || null;
@@ -894,9 +1002,10 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       getLanyardFrontDataUrl(house, {
         city: activeCityObj.city,
         firstName,
-        year: targetYear
+        year: targetYear,
+        locale
       }),
-    [house, activeCityObj.city, firstName, targetYear]
+    [house, activeCityObj.city, firstName, targetYear, locale]
   );
 
   const lanyardBackUrl = useMemo(
@@ -906,9 +1015,10 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         city: activeCityObj.city,
         returnDate,
         solarHash,
-        score: selectedScore
+        score: selectedScore,
+        locale
       }),
-    [house, firstName, activeCityObj.city, returnDate, solarHash, selectedScore]
+    [house, firstName, activeCityObj.city, returnDate, solarHash, selectedScore, locale]
   );
 
   const houseCost = getCost("cost_house_1", 1);
@@ -928,8 +1038,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     const targetH = getHouseV2(targetHouseId);
     setUnlockModalTarget({
       id: String(targetHouseId),
-      label: `Casa ${targetH.code} · ${targetH.title}`,
-      color: houseThemes[targetHouseId]?.themeColor || targetH.env,
+      label: `${cm.houseWord} ${targetH.code} · ${targetH.title}`,
+      color: localizedHouseThemes[targetHouseId]?.themeColor || targetH.env,
       type: "rota",
       houseNum: targetHouseId
     });
@@ -940,10 +1050,10 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     if (isUsingPreviewFixture) {
       if (purchaseType === "full") {
         setPreviewUnlocked(ALL_TWELVE_HOUSES);
-        toast.success("Prévia: todas as 12 Casas liberadas!");
+        toast.success(ru.toastPreviewAll12);
       } else {
         setPreviewUnlocked((prev) => Array.from(new Set([...prev, targetHouseNum])));
-        toast.success(`Prévia: Casa ${String(targetHouseNum).padStart(2, "0")} liberada!`);
+        toast.success(ft(ru.toastPreviewHouse, { code: String(targetHouseNum).padStart(2, "0") }));
       }
       setUnlockModalTarget(null);
       navigate(`/previa-resultado/${targetHouseNum}`);
@@ -993,7 +1103,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(location.pathname + location.search)}`);
         return;
       }
-      toast.error(msg || "Não foi possível liberar agora. Nenhum crédito foi debitado.");
+      toast.error(msg || ru.errUnlockFailed);
       return;
     }
 
@@ -1027,11 +1137,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           : buildHouseAllFocuses(parsedOldResult?.unlocked_focuses, targetHouseNum)
     };
 
+    // O RPC já atualizou `houses_unlocked` e `unlocked_houses` no servidor;
+    // aqui sincronizamos apenas o JSON `result` para respeitar o trigger `prevent_direct_entitlement_update`.
     await supabase
       .from("consultations")
       .update({
-        houses_unlocked: nextUnlocked.length,
-        unlocked_houses: nextUnlocked,
         result: updatedResult
       })
       .eq("id", targetDbRow.id)
@@ -1047,8 +1157,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     setUnlockModalTarget(null);
     toast.success(
       purchaseType === "full"
-        ? "Mapa Completo (12 Casas) liberado!"
-        : `Casa ${String(targetHouseNum).padStart(2, "0")} liberada!`
+        ? ru.toastUnlockedFull
+        : ft(ru.toastUnlockedHouse, { code: String(targetHouseNum).padStart(2, "0") })
     );
     const destBase = previewMode ? `/previa-resultado/${targetHouseNum}` : `/resultado/${targetHouseNum}`;
     navigate(`${destBase}?consultationId=${targetDbRow.id}`);
@@ -1083,7 +1193,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
 
       <V2TopNav
         activeTab="consult"
-        backTo={{ label: consultationId ? "← Meus Mapas" : "← Nova Consulta", to: consultationId ? "/perfil" : "/consultar" }}
+        backTo={{ label: consultationId ? ru.backMyMaps : ru.backNewConsult, to: consultationId ? "/perfil" : "/consultar" }}
       />
 
       {/* =====================================================================
@@ -1201,11 +1311,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                       className="inline-flex items-center px-2.5 lg:px-4 py-1 lg:py-1.5 rounded-full text-[8.5px] lg:text-[10.5px] font-extrabold uppercase tracking-[0.13em] shadow-sm whitespace-nowrap"
                       style={{ backgroundColor: house.env, color: "#FFFDF9" }}
                     >
-                      Casa {house.code} · {house.cover}
+                      {cm.houseWord} {house.code} · {house.cover}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 h-6 lg:h-7 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[8.5px] lg:text-[10.5px] font-bold uppercase tracking-[0.11em] text-white whitespace-nowrap">
                       <MapPin className="w-3 h-3 shrink-0" style={{ color: house.ticket }} />
-                      <span>{activeCityObj.country || houseResultRich.country || activeCityObj.city}</span>
+                      <span>{activeCityObj.country || translateCountry(houseResultRich.country || "", locale) || activeCityObj.city}</span>
                     </span>
                   </div>
                 </div>
@@ -1218,9 +1328,9 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                     className="text-[14.5px] lg:text-[15.5px] font-normal leading-[1.35]"
                     style={{ color: house.envDark }}
                   >
-                    <span style={{ color: house.env }}>✦</span> {firstName}, o seu próximo{" "}
+                    <span style={{ color: house.env }}>✦</span> {ft(ru.heroSentenceStart, { firstName })}{" "}
                     <br className="lg:hidden" />
-                    aniversário pode ser em...
+                    {ru.heroSentenceEnd}
                   </div>
                 </div>
 
@@ -1245,9 +1355,9 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                   className="relative z-20 text-[13.5px] lg:text-[17.5px] leading-[1.55] text-center lg:text-left mb-5 lg:mb-7 lg:max-w-[52ch]"
                   style={{ color: `${house.envDark}CC` }}
                 >
-                  O destino exato para{" "}
+                  {rx.destLinePrefix}{" "}
                   <strong className="font-semibold" style={{ color: house.envDark }}>
-                    {HOUSE_CINEMATIC_TEXTS[numericHouse]}
+                    {cinematicText}
                   </strong>
                 </p>
 
@@ -1262,8 +1372,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                       }
                       setUnlockModalTarget({
                         id: String(numericHouse),
-                        label: `Casa ${house.code} · ${house.title}`,
-                        color: houseThemes[numericHouse]?.themeColor || house.env,
+                        label: `${cm.houseWord} ${house.code} · ${house.title}`,
+                        color: localizedHouseThemes[numericHouse]?.themeColor || house.env,
                         type: "rota",
                         houseNum: numericHouse
                       });
@@ -1272,8 +1382,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                     style={{ height: isDesktop ? 54 : 50, padding: isDesktop ? "0 32px" : "0 24px", fontSize: isDesktop ? 14.5 : 13.5 }}
                   >
                     {isUnlocked
-                      ? `Sentir a Energia da Casa ${house.code} ↓`
-                      : `Liberar Casa ${house.code} →`}
+                      ? ft(ru.ctaFeelEnergy, { code: house.code })
+                      : ft(ru.ctaUnlockHouse, { code: house.code })}
                   </button>
                   {isUnlocked && (
                     <button
@@ -1290,7 +1400,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                       }}
                     >
                       <Printer className="w-4 h-4" />
-                      Dossiê A4 · PDF / Imprimir
+                      {ru.printA4Btn}
                     </button>
                   )}
                 </div>
@@ -1306,7 +1416,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           style={{ color: "#0B1A33" }}
         >
           {loadingDb && (
-            <p className="relative z-20 text-center py-4 text-[#0B1A33]/70 text-sm">Reabrindo sua consulta salva...</p>
+            <p className="relative z-20 text-center py-4 text-[#0B1A33]/70 text-sm">{rx.reopeningConsult}</p>
           )}
 
           <div className="relative z-10 w-full flex flex-col items-center gap-8 lg:gap-14">
@@ -1317,7 +1427,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                   className="ps-energy-line text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.24em] mb-2.5"
                   style={{ color: house.env }}
                 >
-                  ✦ 01 · A frequência da Casa {house.code}
+                  {ft(ru.frequencyEyebrow, { code: house.code })}
                 </div>
 
                 <h2
@@ -1325,12 +1435,12 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                   style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
                 >
                   <span className="ps-energy-line block" style={{ color: "#0B1A33" }}>
-                    Você não muda de cidade.
+                    {ru.kineticTopLine}
                   </span>
                 </h2>
                 <div className="ps-energy-line w-full max-w-[340px] lg:max-w-[700px] mx-auto -mt-1">
                   <WarpText
-                    text={isDesktop ? "Você muda de frequência." : "Você muda de\nfrequência."}
+                    text={isDesktop ? ru.kineticDesktop : ru.kineticMobile}
                     color={house.env}
                     fontFamily="'Marcellus', Georgia, serif"
                     fontWeight={400}
@@ -1413,14 +1523,14 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                         <span className="w-[2px] h-2.5 rounded-full bg-white animate-pulse [animation-delay:160ms]" />
                         <span className="w-[2px] h-1.5 rounded-full bg-white animate-pulse [animation-delay:320ms]" />
                       </span>
-                      <span className="whitespace-nowrap">Casa {house.code} · {house.cover}</span>
+                      <span className="whitespace-nowrap">{cm.houseWord} {house.code} · {house.cover}</span>
                     </span>
                   </div>
 
                   {/* Legenda cinematográfica limpa na base do vídeo */}
                   <div className="absolute bottom-4 left-4 right-4 lg:bottom-7 lg:left-8 lg:right-8 text-left">
                     <p className="text-[12.5px] lg:text-[15.5px] leading-[1.48] font-medium max-w-[54ch]" style={{ color: "rgba(255,255,255,0.94)" }}>
-                      A atmosfera que a Revolução Solar acende em <strong className="text-white">{activeCityObj.city}</strong> nos seus próximos 365 dias.
+                      {ru.atmosphereCopyPrefix} <strong className="text-white">{activeCityObj.city}</strong> {ru.atmosphereCopySuffix}
                     </p>
                   </div>
                 </div>
@@ -1433,9 +1543,9 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
             <SolarFocusShowcase
               id="solar-prism-stage"
               className="mt-8 lg:mt-6 pt-8 lg:pt-12 border-t border-[#0B1A33]/10"
-              eyebrow="✦ 02 · Foco do Ciclo · 8 Áreas da Vida"
-              titleLead={`Onde a Casa ${house.code}`}
-              titleAccent="brilha mais forte."
+              eyebrow={ru.focusShowcaseEyebrow}
+              titleLead={ft(ru.focusShowcaseTitleLead, { code: house.code })}
+              titleAccent={ru.focusShowcaseTitleAccent}
               items={prismItems}
               selectedId={selectedAreaId}
               onSelect={setSelectedAreaId}
@@ -1445,7 +1555,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               houseCode={house.code}
               contextTag={activeCityObj.city}
               cityPhotoUrl={heroPhotoUrl}
-              selectedLabel={selectedAreaMeta.label}
+              selectedLabel={selectedAreaLabel}
               selectedScore={selectedScore}
               selectedDescription={dynamicHeadline}
               topItemId={topFocusArea?.id}
@@ -1459,7 +1569,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           ========================================================================= */}
       <SolarDossierIos
           house={house}
-          allHouses={HOUSES_V2}
+          allHouses={housesV2}
           numericHouse={numericHouse}
           targetYear={targetYear}
           userName={userName}
@@ -1471,7 +1581,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           sunSign={sunSign}
           ascendant={ascendant}
           selectedAreaId={selectedAreaMeta.id}
-          selectedAreaLabel={selectedAreaMeta.label}
+          selectedAreaLabel={selectedAreaLabel}
           selectedScore={selectedScore}
           activeCity={activeCityObj}
           cityOptions={cityOptions}
@@ -1479,7 +1589,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           onSelectCity={(idx) => {
             setSelectedCityIdx(idx);
             const picked = cityOptions[idx];
-            if (picked) toast.success(`Destino atualizado para ${picked.city}!`);
+            if (picked) toast.success(ft(ru.toastCityUpdated, { city: picked.city }));
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           heroPhotoUrl={heroPhotoUrl}
@@ -1506,9 +1616,20 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           }
           onPrint={() => setA4PreviewOpen(true)}
           onCopyPassport={() => {
-            const summary = `✦ Protocolo Solar ${targetYear}\nViajante: ${userName}\nDestino: ${activeCityObj.city}${activeCityObj.country ? `, ${activeCityObj.country}` : ""} (Casa ${house.code})\nFoco: ${selectedAreaMeta.label} (${selectedScore}% sintonia)\nRetorno: ${returnDate}\nMantra: "${dynamicMantra}"`;
+            const cityLine = `${activeCityObj.city}${activeCityObj.country ? `, ${activeCityObj.country}` : ""}`;
+            const summary = ft(ru.passportSummary, {
+              year: targetYear,
+              name: userName,
+              cityLine,
+              code: house.code,
+              cover: house.cover,
+              area: selectedAreaLabel,
+              score: selectedScore,
+              returnDate,
+              mantra: dynamicMantra
+            });
             navigator.clipboard?.writeText(summary);
-            toast.success("Passaporte copiado!");
+            toast.success(ru.toastPassportCopied);
           }}
           isHouseLocked={(hId) =>
             activeRecord ? isHouseLockedByConsultation(activeRecord, hId) : hId !== numericHouse
@@ -1579,13 +1700,13 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                     <span className="w-[2px] h-2.5 rounded-full bg-white animate-pulse [animation-delay:160ms]" />
                     <span className="w-[2px] h-1.5 rounded-full bg-white animate-pulse [animation-delay:320ms]" />
                   </span>
-                  <span>Energia da Casa {house.code}</span>
+                  <span>{ft(ru.energyChipLabel, { code: house.code })}</span>
                 </span>
 
                 <button
                   type="button"
                   onClick={() => setEnergyCinemaOpen(false)}
-                  aria-label="Fechar vídeo da energia"
+                  aria-label={ru.closeEnergyVideoAria}
                   className="w-9 h-9 rounded-full bg-black/45 border border-white/20 backdrop-blur-md text-white text-sm font-bold flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
                 >
                   ✕
@@ -1598,7 +1719,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                   className="text-[10.5px] font-extrabold uppercase tracking-[0.2em]"
                   style={{ color: house.ticket }}
                 >
-                  ✦ É assim que o seu ano em {activeCityObj.city} vibra
+                  {ft(ru.energyOverlayTitle, { city: activeCityObj.city })}
                 </div>
 
                 <h3
@@ -1609,7 +1730,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                 </h3>
 
                 <p className="text-[14px] leading-[1.55]" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
-                  Um ciclo inteiro feito para <strong style={{ color: "#FFFFFF" }}>{HOUSE_CINEMATIC_TEXTS[numericHouse]}</strong> Essa é a frequência viva que a <strong style={{ color: "#FFFFFF" }}>Casa {house.code}</strong> acende nos seus próximos 365 dias.
+                  {ru.energyOverlayBodyStart} <strong style={{ color: "#FFFFFF" }}>{cinematicText}</strong> {ru.energyOverlayBodyEnd}
                 </p>
 
                 <div className="pt-2 flex items-center gap-2.5">
@@ -1619,7 +1740,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                     className="flex-1 h-[46px] rounded-full font-bold text-[13px] cursor-pointer active:scale-[0.98] transition-transform"
                     style={{ backgroundColor: "#FFFDF9", color: "#0B1A33" }}
                   >
-                    Continuar no meu Mapa →
+                    {ru.energyOverlayContinueBtn}
                   </button>
                   <button
                     type="button"
@@ -1630,7 +1751,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                     }}
                     className="h-[46px] px-4 rounded-full bg-white/12 border border-white/20 text-white text-[12px] font-bold cursor-pointer active:scale-[0.98] transition-transform"
                   >
-                    Ver Foto
+                    {ru.viewPhotoBtn}
                   </button>
                 </div>
               </div>
@@ -1643,7 +1764,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         isOpen={a4PreviewOpen}
         onClose={() => setA4PreviewOpen(false)}
         house={house}
-        allHouses={HOUSES_V2}
+        allHouses={housesV2}
         numericHouse={numericHouse}
         targetYear={targetYear}
         userName={userName}
@@ -1659,7 +1780,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         genderId={savedDossierPrefs.gender}
         momentId={savedDossierPrefs.moment}
         selectedAreaId={selectedAreaMeta.id}
-        selectedAreaLabel={selectedAreaMeta.label}
+        selectedAreaLabel={selectedAreaLabel}
         selectedScore={selectedScore}
         rankedFocusAreas={rankedFocusAreas.map((a) => ({ id: a.id, label: a.label, score: a.score }))}
         activeCity={activeCityObj}
@@ -1667,7 +1788,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         heroPhotoUrl={heroPhotoUrl}
         pillars={deckPillarItems}
         dynamicHeadline={dynamicHeadline}
-        destinyLine={HOUSE_CINEMATIC_TEXTS[numericHouse]}
+        destinyLine={cinematicText}
         dynamicTheme={dynamicTheme}
         dynamicSecret={dynamicSecret}
         dynamicMantra={dynamicMantra}

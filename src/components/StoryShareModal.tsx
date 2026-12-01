@@ -2,11 +2,12 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Share2, Download, Check, Instagram, Eye, EyeOff, Image as ImageIcon, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { HOUSE_STORY_METAS } from "@/data/storyHouseMetas";
 import { extractShortCityName } from "@/lib/cityCopy";
 import { resolveRealCityPhoto } from "@/lib/storyCityPhoto";
 import { useIsAffiliate } from "@/hooks/useIsAffiliate";
 import { buildAffiliateLink, formatPartnerIdLabel } from "@/lib/affiliates";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { translateCountry, translateSign } from "@/lib/astroI18n";
 
 export interface StoryShareProps {
   isOpen: boolean;
@@ -188,12 +189,15 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
   const [copied, setCopied] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { isAffiliate, affiliateCode } = useIsAffiliate();
+  const { locale, ui, storyHouseMetas } = useLocalizedData();
+  const ss = ui.storyShare;
 
   const cleanCity = extractShortCityName(city) || "Roma";
-  const cleanCountry =
+  const rawCountry =
     country || (city.includes(",") ? city.split(",").slice(1).join(",").trim() : "");
+  const cleanCountry = rawCountry ? translateCountry(rawCountry, locale) : "";
   const currentHouse = house >= 1 && house <= 12 ? house : 5;
-  const meta = HOUSE_STORY_METAS[currentHouse] || HOUSE_STORY_METAS[5];
+  const meta = storyHouseMetas[currentHouse] || storyHouseMetas[5];
 
   const drawStoryToCanvas = useCallback(async () => {
     const canvas = canvasRef.current;
@@ -280,7 +284,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
       ctx.textBaseline = "middle";
 
       // 2. TOP HOOK — Natural, relatable Instagram trend opener
-      const topPill = `ANIVERSÁRIO ${year}  •  REVOLUÇÃO SOLAR`;
+      const topPill = formatUiTemplate(ss.topPill, { year: String(year) });
       ctx.font = "700 20px 'JetBrains Mono', monospace";
       const pillW = Math.max(460, ctx.measureText(topPill).width + 76);
       ctx.fillStyle = "rgba(5, 6, 10, 0.58)";
@@ -302,16 +306,16 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
       const normalizedMode = (mode || "futuro").toLowerCase();
       const hookLine1 =
         normalizedMode === "passado"
-          ? `Meu aniversário de ${year}`
+          ? formatUiTemplate(ss.hookPast1, { year: String(year) })
           : normalizedMode === "presente"
-            ? "A energia do meu ano atual"
-            : "Meu próximo aniversário";
+            ? ss.hookPresent1
+            : ss.hookFuture1;
       const hookLine2 =
         normalizedMode === "passado"
-          ? "ativou minha virada em..."
+          ? ss.hookPast2
           : normalizedMode === "presente"
-            ? "foi ativada em..."
-            : "deveria ser em...";
+            ? ss.hookPresent2
+            : ss.hookFuture2;
 
       ctx.font = "700 44px 'Syne', 'Inter', sans-serif";
       ctx.fillStyle = "#FFFFFF";
@@ -322,7 +326,8 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
       ctx.shadowBlur = 0;
 
       if (showIdentity && (userName || sunSign)) {
-        const idParts = [userName?.trim(), sunSign ? `Sol em ${sunSign}` : ""].filter(Boolean);
+        const localizedSign = sunSign ? translateSign(sunSign, locale) : "";
+        const idParts = [userName?.trim(), localizedSign ? formatUiTemplate(ss.sunIn, { sun: localizedSign }) : ""].filter(Boolean);
         ctx.font = "500 21px 'JetBrains Mono', monospace";
         ctx.fillStyle = "rgba(255, 243, 209, 0.85)";
         ctx.fillText(idParts.join("  •  ").toUpperCase(), 540, 328);
@@ -362,7 +367,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
 
         ctx.font = "700 18px 'JetBrains Mono', monospace";
         ctx.fillStyle = "rgba(255, 243, 209, 0.72)";
-        ctx.fillText("CASA", 540, emblemY - 26);
+        ctx.fillText(ui.common.houseUpper, 540, emblemY - 26);
 
         ctx.font = "700 58px 'Cinzel', 'Inter', serif";
         ctx.fillStyle = "#F5B041";
@@ -392,7 +397,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
       }
 
       // Crystal-clear House + Energy Pill ("CASA 5  •  AMOR & PAIXÃO")
-      const housePillText = `CASA ${currentHouse}  •  ${meta.shortTheme}`;
+      const housePillText = formatUiTemplate(ss.housePill, { house: String(currentHouse), theme: meta.shortTheme });
       ctx.font = "700 25px 'JetBrains Mono', monospace";
       const housePillW = Math.min(910, Math.max(460, ctx.measureText(housePillText).width + 78));
       const housePillH = 62;
@@ -442,7 +447,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
 
       ctx.font = "500 25px 'Inter', sans-serif";
       ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
-      ctx.fillText("Descubra a cidade ideal para o seu aniversário", 540, footerLineY + 52);
+      ctx.fillText(ss.footerHook, 540, footerLineY + 52);
 
       const ctaW = 510;
       const ctaY = footerLineY + 90;
@@ -471,7 +476,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
     } finally {
       setRendering(false);
     }
-  }, [cardStyle, city, cityImageUrl, cleanCity, cleanCountry, coords, currentHouse, meta, mode, showIdentity, sunSign, userName, year]);
+  }, [cardStyle, city, cityImageUrl, cleanCity, cleanCountry, coords, currentHouse, locale, meta, mode, showIdentity, ss, sunSign, ui.common.houseUpper, userName, year]);
 
   useEffect(() => {
     if (isOpen) {
@@ -510,7 +515,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
     try {
       const blob = await getBlobNow();
       if (!blob) {
-        toast.error("Aguarde um segundo enquanto a imagem carrega.");
+        toast.error(ss.toastWaitImage);
         return;
       }
 
@@ -523,22 +528,26 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: `Meu próximo aniversário em ${cleanCity}`,
-          text: `Descobri que meu próximo aniversário deveria ser em ${cleanCity} (Casa ${currentHouse} — ${meta.shortTheme}). Descubra a sua cidade em protocolosolar.com.br`,
+          title: formatUiTemplate(ss.shareTitle, { city: cleanCity }),
+          text: formatUiTemplate(ss.shareText, {
+            city: cleanCity,
+            house: String(currentHouse),
+            theme: meta.shortTheme,
+          }),
         });
-        toast.success("Pronto para postar nos seus Stories!");
+        toast.success(ss.toastReadyStories);
       } else {
         downloadBlob(blob);
-        toast.success("Imagem 9:16 salva! Agora é só subir nos Stories do Instagram.");
+        toast.success(ss.toastSavedStories);
       }
     } catch (err: any) {
       if (err?.name !== "AbortError") {
         const blob = await getBlobNow();
         if (blob) {
           downloadBlob(blob);
-          toast.success("Imagem 9:16 salva no seu aparelho para postar nos Stories!");
+          toast.success(ss.toastSavedDevice);
         } else {
-          toast.error("Não foi possível exportar a imagem agora.");
+          toast.error(ss.toastExportErr);
         }
       }
     }
@@ -547,11 +556,11 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
   const handleDownload = async () => {
     const blob = await getBlobNow();
     if (!blob) {
-      toast.error("Erro ao gerar a imagem.");
+      toast.error(ss.toastGenerateErr);
       return;
     }
     downloadBlob(blob);
-    toast.success("Imagem dos Stories (1080×1920) salva com sucesso!");
+    toast.success(ss.toastSavedPng);
   };
 
   const handleCopyLink = () => {
@@ -563,8 +572,8 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
     setCopied(true);
     toast.success(
       isAffiliate && affiliateCode
-        ? `Seu link de parceiro (${formatPartnerIdLabel(affiliateCode)}) foi copiado!`
-        : "Link protocolosolar.com.br copiado!"
+        ? formatUiTemplate(ss.toastPartnerLinkCopied, { code: formatPartnerIdLabel(affiliateCode) })
+        : ss.toastSiteLinkCopied
     );
     setTimeout(() => setCopied(false), 2200);
   };
@@ -586,7 +595,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
         >
           <button
             type="button"
-            aria-label="Fechar modal de compartilhamento"
+            aria-label={ss.closeAria}
             onClick={onClose}
             className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 text-white/75 hover:text-white hover:bg-white/20 transition-colors flex items-center justify-center"
           >
@@ -595,13 +604,13 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
 
           <div className="text-left pr-10">
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F5B041] font-bold">
-              Instagram Stories • 9:16
+              {ss.badgeStories}
             </span>
             <h2 className="font-ps-display text-xl sm:text-2xl font-bold text-white mt-1">
-              Compartilhar meu destino
+              {ss.title}
             </h2>
             <p className="text-xs text-white/60 mt-0.5">
-              Escolha entre a foto real de {cleanCity} ou o cartão minimalista neutro.
+              {formatUiTemplate(ss.sub, { city: cleanCity })}
             </p>
           </div>
 
@@ -618,7 +627,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
                 }`}
               >
                 <ImageIcon className="w-3.5 h-3.5" />
-                <span>Foto da Cidade</span>
+                <span>{ss.styleCityPhoto}</span>
               </button>
               <button
                 type="button"
@@ -630,7 +639,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Minimalista Neutro</span>
+                <span>{ss.styleNeutral}</span>
               </button>
             </div>
 
@@ -640,13 +649,13 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
               className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-white/75 hover:text-white flex items-center gap-1.5 transition-colors"
             >
               {showIdentity ? <Eye className="w-3.5 h-3.5 text-[#F5B041]" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span>{showIdentity ? "Com nome" : "Sem nome"}</span>
+              <span>{showIdentity ? ss.withName : ss.withoutName}</span>
             </button>
           </div>
 
           {photoUnavailable && cardStyle === "city" && (
             <p className="text-[11px] text-amber-200/85 bg-amber-500/10 border border-amber-400/20 rounded-xl px-3 py-2">
-              Sem foto verificada para {cleanCity} — exibindo o cartão minimalista com suas coordenadas exatas.
+              {formatUiTemplate(ss.noPhotoHint, { city: cleanCity })}
             </p>
           )}
 
@@ -674,7 +683,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
               className="min-h-[48px] py-3 px-4 rounded-xl font-ps-display text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#F5B041] to-[#E67E22] text-[#050507] flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_6px_24px_rgba(245,176,65,0.35)] disabled:opacity-50"
             >
               <Instagram className="w-4 h-4" />
-              <span>Postar nos Stories</span>
+              <span>{ss.postStoriesBtn}</span>
             </button>
 
             <button
@@ -684,7 +693,7 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
               className="min-h-[48px] py-3 px-4 rounded-xl font-ps-display text-xs font-bold uppercase tracking-wider bg-white/10 hover:bg-white/15 text-white border border-white/15 flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
-              <span>Salvar PNG (9:16)</span>
+              <span>{ss.savePngBtn}</span>
             </button>
           </div>
 
@@ -692,8 +701,8 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
             <div className="flex items-center justify-between gap-2 text-[11px] text-white/55">
               <span>
                 {isAffiliate && affiliateCode
-                  ? `Sticker de link com sua comissão (${formatPartnerIdLabel(affiliateCode)})`
-                  : "Cole também o sticker de link nos Stories"}
+                  ? formatUiTemplate(ss.partnerStickerHint, { code: formatPartnerIdLabel(affiliateCode) })
+                  : ss.defaultStickerHint}
               </span>
               <button
                 type="button"
@@ -703,21 +712,21 @@ export const StoryShareModal: React.FC<StoryShareProps> = ({
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
                 <span>
                   {copied
-                    ? "Link copiado!"
+                    ? ss.linkCopiedBtn
                     : isAffiliate && affiliateCode
-                      ? "Copiar meu link (20%)"
-                      : "Copiar site"}
+                      ? ss.copyPartnerLinkBtn
+                      : ss.copySiteBtn}
                 </span>
               </button>
             </div>
             {!isAffiliate && (
               <p className="text-[11px] text-[#E8D59B]/85 flex items-center justify-between gap-2">
-                <span>Quer ganhar 20% no Pix por cada amigo que clicar no seu Story?</span>
+                <span>{ss.earnPixHint}</span>
                 <a
                   href="/afiliado"
                   className="font-semibold text-[#F5DE98] underline underline-offset-2 shrink-0"
                 >
-                  Ativar link →
+                  {ss.activateLinkCta}
                 </a>
               </p>
             )}

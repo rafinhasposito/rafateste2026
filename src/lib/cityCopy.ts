@@ -1,6 +1,8 @@
+import type { SupportedLocale } from "./i18n";
+
 /**
  * Utilitário para personalizar textos do dossiê com o nome real da cidade calculada,
- * respeitando as preposições naturais do português (ex: "em Roma", "no Rio de Janeiro", "na Cidade do México").
+ * respeitando as preposições naturais de cada idioma suportado (PT, ES, EN, FR, IT).
  */
 
 const MASCULINE_CITIES = new Set([
@@ -58,11 +60,39 @@ export function extractShortCityName(fullCity?: string | null): string {
   return first.replace(/\s*\([^)]*\)\s*/g, "").trim() || first;
 }
 
-export function formatEmCidade(fullCity?: string | null): string {
+export function formatEmCidade(
+  fullCity?: string | null,
+  locale: SupportedLocale = "pt"
+): string {
   const city = extractShortCityName(fullCity);
-  if (!city) return "nessa cidade";
-  const key = normalizeKey(city);
+  if (!city) {
+    if (locale === "es") return "en esa ciudad";
+    if (locale === "en") return "in that city";
+    if (locale === "fr") return "dans cette ville";
+    if (locale === "it") return "in quella città";
+    return "nessa cidade";
+  }
 
+  if (locale === "es") return `en ${city}`;
+  if (locale === "en") return `in ${city}`;
+  if (locale === "fr") {
+    const key = normalizeKey(city);
+    if (PLURAL_FEMININE_CITIES.has(key) || key.startsWith("illes") || key.startsWith("iles")) {
+      return `aux ${city}`;
+    }
+    if (key === "cairo" || key === "caire" || key === "le caire") {
+      return "au Caire";
+    }
+    return `à ${city}`;
+  }
+  if (locale === "it") {
+    const key = normalizeKey(city);
+    if (PLURAL_FEMININE_CITIES.has(key)) return `alle ${city}`;
+    if (key === "cairo") return "al Cairo";
+    return `a ${city}`;
+  }
+
+  const key = normalizeKey(city);
   if (PLURAL_FEMININE_CITIES.has(key) || key.startsWith("ilhas ")) {
     return `nas ${city}`;
   }
@@ -75,10 +105,22 @@ export function formatEmCidade(fullCity?: string | null): string {
   return `em ${city}`;
 }
 
-export function interpolateCityCopy(text: string | undefined | null, fullCity?: string | null): string {
+const DEFAULT_SOLAR_CITY_BY_LOCALE: Record<SupportedLocale, string> = {
+  pt: "sua cidade solar",
+  es: "tu ciudad solar",
+  en: "your solar city",
+  fr: "votre ville solaire",
+  it: "la tua città solare",
+};
+
+export function interpolateCityCopy(
+  text: string | undefined | null,
+  fullCity?: string | null,
+  locale: SupportedLocale = "pt"
+): string {
   if (!text) return "";
-  const city = extractShortCityName(fullCity) || "sua cidade solar";
-  const emCidade = formatEmCidade(fullCity);
+  const city = extractShortCityName(fullCity) || DEFAULT_SOLAR_CITY_BY_LOCALE[locale] || "sua cidade solar";
+  const emCidade = formatEmCidade(fullCity, locale);
   const emCidadeCap = emCidade.charAt(0).toUpperCase() + emCidade.slice(1);
   return text
     .replace(/\bEm \{cidade\}/g, emCidadeCap)

@@ -8,9 +8,10 @@ import { interpolateCityCopy } from "@/lib/cityCopy";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
 import { saveConsultation } from "@/lib/consultations";
 import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnlocks";
-import { FOCUS_MATRIX } from "@/data/focusMatrix";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { getDateLocaleTag, translateSign } from "@/lib/astroI18n";
 import { useAuth } from "@/hooks/useAuth";
-import { AFFINITY_MATRIX_V2, getHouseV2, type HouseV2 } from "../data/housesV2";
+import { AFFINITY_MATRIX_V2, getHouseV2 as getHouseV2Default, type HouseV2 } from "../data/housesV2";
 import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
 import "../v2.css";
@@ -47,14 +48,18 @@ function getSolarSign(isoDate: string): string {
   return "Capricórnio";
 }
 
-function formatBrDate(iso: string) {
+function formatLocalizedDate(iso: string, localeTag: string) {
   if (!iso || !iso.includes("-")) return iso;
-  const [y, m, d] = iso.split("-");
-  return `${d}/${m}/${y}`;
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString(localeTag);
 }
 
 export default function FreeAuditV2() {
   const { user, profile } = useAuth();
+  const { locale, ui, focusMatrix, getHouseV2 } = useLocalizedData();
+  const fa = ui.freeAudit;
+  const dateTag = getDateLocaleTag(locale);
   const availableCredits = profile?.credits ?? 0;
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -102,7 +107,7 @@ export default function FreeAuditV2() {
       if (!raw) return null;
       const p = JSON.parse(raw) as FreeAuditStored;
       if (!p?.houseId || !p?.cityDisplay) return null;
-      return { ...p, house: getHouseV2(p.houseId) };
+      return { ...p, house: getHouseV2Default(p.houseId) };
     } catch {
       return null;
     }
@@ -135,7 +140,13 @@ export default function FreeAuditV2() {
 
   useEffect(() => {
     prewarmSolarApi();
-    document.title = "Consulta Grátis — Protocolo Solar";
+  }, []);
+
+  useEffect(() => {
+    document.title = fa.pageTitle;
+  }, [fa.pageTitle]);
+
+  useEffect(() => {
     const onResize = () => setIsMob(window.innerWidth < 820);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -196,7 +207,7 @@ export default function FreeAuditV2() {
             } satisfies FreeAuditStored)
           );
         } catch { /* ignore */ }
-        toast.success("Resultado grátis salvo no seu histórico!");
+        toast.success(fa.toastSaved);
       }
     } finally {
       setSavingFree(false);
@@ -245,10 +256,10 @@ export default function FreeAuditV2() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!birthDate) { setError("Informe sua data de nascimento."); return; }
+    if (!birthDate) { setError(fa.errBirthDate); return; }
     const targetCityRaw = sameCity ? birthCity : pastCity;
     if (!birthCity.trim() || !targetCityRaw.trim()) {
-      setError("Informe onde nasceu e onde passou seu último aniversário.");
+      setError(fa.errCitiesRequired);
       return;
     }
 
@@ -265,10 +276,10 @@ export default function FreeAuditV2() {
         }
       }
       if (!resolvedPastCoords) {
-        throw new Error("Selecione na lista a cidade onde passou seu último aniversário.");
+        throw new Error(fa.errSelectPastCity);
       }
 
-      const cleanName = name.trim() || "Viajante";
+      const cleanName = name.trim() || fa.travelerDefault;
       const safeTime = normalizeBirthTime(noTime ? "12:00" : birthTime || "12:00") || "12:00";
       const [yyyy, mm, dd] = birthDate.split("-");
       const dob = `${dd}/${mm}/${yyyy}`;
@@ -300,18 +311,18 @@ export default function FreeAuditV2() {
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || "Não foi possível calcular agora. Tente novamente.");
+      if (!res.ok) throw new Error(data?.error || fa.errCalcFailed);
 
       const rawHouseNum = Number(data?.house || data?.sun_house);
       if (!Number.isFinite(rawHouseNum) || rawHouseNum < 1 || rawHouseNum > 12) {
-        throw new Error("Cálculo incompleto: não foi possível identificar sua Casa Solar com os dados enviados. Confira a cidade e tente novamente.");
+        throw new Error(fa.errIncomplete);
       }
 
       const houseId = Math.trunc(rawHouseNum);
       const house = getHouseV2(houseId);
       const cityShort = resolvedPastDisplay.split(",")[0].trim() || resolvedPastDisplay;
       const usedApproximateTime = Boolean(noTime || !birthTime.trim());
-      setCipherText(`CASA ${house.code} · ${house.cover}`);
+      setCipherText(`${ui.common.houseUpper} ${house.code} · ${house.cover}`);
       await new Promise((r) => setTimeout(r, 360));
 
       const nextResult = {
@@ -348,19 +359,20 @@ export default function FreeAuditV2() {
       setResult(nextResult);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
-      setError(err?.message || "Erro ao conectar ao motor astronômico.");
+      setError(err?.message || fa.errConnect);
     } finally {
       setLoading(false);
     }
   };
 
-  const bg1 = result ? result.house.bg1 : "#F4EAE0";
-  const bg2 = result ? result.house.bg2 : "#EADAC8";
-  const deep = result ? result.house.envDark : "#101622";
+  const activeHouse = result ? getHouseV2(result.house.id) : null;
+  const bg1 = activeHouse ? activeHouse.bg1 : "#F4EAE0";
+  const bg2 = activeHouse ? activeHouse.bg2 : "#EADAC8";
+  const deep = activeHouse ? activeHouse.envDark : "#101622";
 
   return (
     <div className="v2-root">
-      <V2TopNav activeTab="free" backTo={{ label: "← Home", to: "/" }} />
+      <V2TopNav activeTab="free" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main
         style={{
@@ -373,13 +385,13 @@ export default function FreeAuditV2() {
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 28px" }}>
             <span style={{ display: "inline-flex", padding: "6px 14px", borderRadius: 999, background: "rgba(255,255,255,0.84)", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: deep, marginBottom: 14 }}>
-              ✦ Consulta Grátis · Cálculo Astronômico Real
+              {fa.heroEyebrow}
             </span>
             <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.8vw, 56px)", lineHeight: 1.03, color: deep, marginBottom: 12 }}>
-              Por Que Seu Ano Está Assim?
+              {fa.heroTitle}
             </h1>
             <p style={{ fontSize: "clamp(15px, 1.5vw, 17px)", lineHeight: 1.48, color: "rgba(16,22,34,0.78)" }}>
-              Descubra grátis qual das 12 Casas você ativou no seu último aniversário — e veja na prática se bate com o que você viveu.
+              {fa.heroSub}
             </p>
           </div>
 
@@ -410,7 +422,7 @@ export default function FreeAuditV2() {
                 <div style={{ position: isMob ? "relative" : "absolute", inset: isMob ? undefined : 0, aspectRatio: isMob ? "16 / 9" : undefined, width: "100%" }}>
                   <img
                     src="/images/abertura/theo-studio.jpg"
-                    alt="Theo no estúdio analisando a órbita solar"
+                    alt={fa.studioImgAlt}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -432,13 +444,13 @@ export default function FreeAuditV2() {
                 </div>
                 <div style={{ position: "relative", zIndex: 2, padding: isMob ? "16px 18px 18px" : "20px 22px", color: "#FFFDF9" }}>
                   <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
-                    ✦ Guia Theo · Prova Real
+                    {fa.studioEyebrow}
                   </div>
                   <div className="v2-serif" style={{ fontSize: isMob ? 20 : 24, lineHeight: 1.15, marginBottom: 6 }}>
-                    O seu último aniversário explica o ano que você está vivendo.
+                    {fa.studioTitle}
                   </div>
                   <p style={{ fontSize: 13, lineHeight: 1.45, color: "rgba(255,253,249,0.82)", margin: 0 }}>
-                    Calculamos a coordenada exata onde você celebrou para mostrar qual Casa foi ativada — antes de você planejar o próximo ciclo.
+                    {fa.studioSub}
                   </p>
                 </div>
               </div>
@@ -456,12 +468,12 @@ export default function FreeAuditV2() {
               >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 16 }}>
                 <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: deep, opacity: 0.7 }}>
-                  {birthDate && birthCity.trim() && !editingNatal ? "Seus dados natais salvos" : "Seus dados natais"}
+                  {birthDate && birthCity.trim() && !editingNatal ? fa.savedDataHeader : ui.chrome.navMyData}
                 </span>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   {sign && (
                     <span style={{ padding: "5px 12px", borderRadius: 999, background: deep, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                      Sol em {sign}
+                      {formatUiTemplate(ui.storyShare.sunIn, { sun: translateSign(sign, locale) })}
                     </span>
                   )}
                   {birthDate && birthCity.trim() && !editingNatal && (
@@ -479,7 +491,7 @@ export default function FreeAuditV2() {
                         cursor: "pointer"
                       }}
                     >
-                      Editar dados
+                      {fa.changeBtn}
                     </button>
                   )}
                 </div>
@@ -497,11 +509,11 @@ export default function FreeAuditV2() {
                     }}
                   >
                     <div style={{ fontSize: 15, fontWeight: 800, color: "#101622", marginBottom: 2 }}>
-                      {name || "Viajante"}
+                      {name || fa.travelerDefault}
                     </div>
                     <div style={{ fontSize: 13.5, color: "rgba(16,22,34,0.74)", lineHeight: 1.45 }}>
-                      Nascido em <strong>{formatBrDate(birthDate)}</strong> ·{" "}
-                      <strong>{noTime ? "12:00 (aprox.)" : birthTime || "12:00"}</strong> ·{" "}
+                      <strong>{formatLocalizedDate(birthDate, dateTag)}</strong> · {fa.bornAtSuffix}{" "}
+                      <strong>{noTime ? "12:00 (~)" : birthTime || "12:00"}</strong> ·{" "}
                       <strong>{birthCity}</strong>
                     </div>
                   </div>
@@ -509,14 +521,14 @@ export default function FreeAuditV2() {
                   <>
                     <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
                       <label htmlFor="v2Name" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                        Seu nome
+                        {fa.labelYourName}
                       </label>
                       <input
                         id="v2Name"
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Ex.: Marina"
+                        placeholder={fa.placeholderName}
                         required
                         style={{ height: 50, padding: "0 15px", borderRadius: 14, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16, fontWeight: 600, background: "#FFFFFF" }}
                       />
@@ -524,7 +536,7 @@ export default function FreeAuditV2() {
 
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       <label htmlFor="v2Date" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                        Data de nascimento
+                        {fa.labelBirthDate}
                       </label>
                       <input
                         id="v2Date"
@@ -538,7 +550,7 @@ export default function FreeAuditV2() {
 
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       <label htmlFor="v2Time" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                        Horário de nascimento
+                        {fa.labelBirthTime}
                       </label>
                       <input
                         id="v2Time"
@@ -550,14 +562,14 @@ export default function FreeAuditV2() {
                       />
                       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: "rgba(16,22,34,0.72)", cursor: "pointer" }}>
                         <input type="checkbox" checked={noTime} onChange={(e) => { setNoTime(e.target.checked); if (e.target.checked) setBirthTime(""); }} />
-                        Não sei a hora exata
+                        {fa.noTimeLabel}
                       </label>
                     </div>
 
                     {/* REUTILIZANDO 100% O CityAutocomplete.tsx REAL DA V1 (COM cityAliases.ts!) */}
                     <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
                       <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                        Cidade onde nasceu
+                        {fa.labelBirthCity}
                       </label>
                       <CityAutocomplete
                         variant="light"
@@ -570,7 +582,7 @@ export default function FreeAuditV2() {
                             setPastCoords(coords);
                           }
                         }}
-                        placeholder="Digite e escolha na lista (ex.: Recife, Nova York...)"
+                        placeholder={fa.placeholderBirthCity}
                         required
                         className="!h-[50px] !rounded-[14px] !text-[16px] !font-semibold"
                       />
@@ -580,7 +592,7 @@ export default function FreeAuditV2() {
 
                 <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
                   <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                    Onde você passou seu último aniversário?
+                    {fa.labelPastCity}
                   </label>
                   {sameCity ? (
                     <input
@@ -597,7 +609,7 @@ export default function FreeAuditV2() {
                         setPastCity(val);
                         setPastCoords(coords);
                       }}
-                      placeholder="Digite a cidade e escolha na lista..."
+                      placeholder={fa.placeholderPastCity}
                       required
                       className="!h-[50px] !rounded-[14px] !text-[16px] !font-semibold"
                     />
@@ -615,7 +627,7 @@ export default function FreeAuditV2() {
                         }
                       }}
                     />
-                    Passei na mesma cidade em que nasci
+                    {fa.sameCityLabel}
                   </label>
                 </div>
               </div>
@@ -627,10 +639,10 @@ export default function FreeAuditV2() {
               )}
 
               <button className="v2-specular-btn" style={{ width: "100%", marginTop: 20 }} type="submit">
-                Descobrir o que ativei no último aniversário →
+                {fa.submitBtn}
               </button>
               <p style={{ marginTop: 14, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.56)" }}>
-                Cálculo astronômico real (Swiss Ephemeris) · 100% gratuito · Sem cadastro obrigatório.
+                {fa.complianceLine}
               </p>
             </form>
             </div>
@@ -639,18 +651,18 @@ export default function FreeAuditV2() {
           {loading && (
             <div style={{ maxWidth: 740, margin: "0 auto", background: "#0B101B", color: "#FFF8E6", borderRadius: 28, padding: "48px 28px", textAlign: "center", boxShadow: "0 32px 72px -20px rgba(11,16,27,0.45)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 14, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase" }}>
-                <SolarLoadingOrb label="Calculando sua Revolução Solar" />
+                <SolarLoadingOrb label={fa.loadingLabel} />
               </div>
               <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 800, letterSpacing: "0.14em", marginBottom: 12 }}>
                 {cipherText}
               </div>
               <p style={{ fontSize: 14, color: "rgba(255,248,230,0.68)" }}>
-                Posicionando o Sol exato do seu último aniversário...
+                {fa.loadingSub}
               </p>
             </div>
           )}
 
-          {result && (
+          {result && activeHouse && (
             <div style={{ maxWidth: 740, margin: "0 auto" }}>
               {/* RESULTADO + VÍDEO REAL DA CASA + DIAGNÓSTICO + PONTE PARA O PRÓXIMO ANO */}
               <div
@@ -665,10 +677,10 @@ export default function FreeAuditV2() {
                   gap: 18
                 }}
               >
-                <div style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: 18, overflow: "hidden", background: result.house.envDark }}>
+                <div style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: 18, overflow: "hidden", background: activeHouse.envDark }}>
                   <video
-                    src={result.house.video}
-                    poster={result.house.poster}
+                    src={activeHouse.video}
+                    poster={activeHouse.poster}
                     autoPlay
                     muted
                     loop
@@ -678,30 +690,30 @@ export default function FreeAuditV2() {
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.env, marginBottom: 6 }}>
-                    DIAGNÓSTICO {result.pastYear} · {result.cityShort.toUpperCase()} · CASA {result.house.code}
+                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.env, marginBottom: 6 }}>
+                    {formatUiTemplate(fa.diagBadge, { year: result.pastYear, city: result.cityShort.toUpperCase(), code: activeHouse.code })}
                   </div>
-                  <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 38px)", lineHeight: 1.06, color: result.house.envDark, marginBottom: 8 }}>
-                    {result.house.title}
+                  <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 38px)", lineHeight: 1.06, color: activeHouse.envDark, marginBottom: 8 }}>
+                    {activeHouse.title}
                   </h2>
                   <p style={{ fontSize: 15, lineHeight: 1.54, color: "#1E293B" }}>
-                    Ao passar seu aniversário de <strong>{result.pastYear}</strong> em <strong>{result.cityShort}</strong>, você ativou a{" "}
-                    <strong>Casa {result.house.code} ({result.house.cover})</strong>. {result.house.copy}
+                    {fa.diagIntroPrefix} <strong>{result.pastYear}</strong> {fa.diagIntroIn} <strong>{result.cityShort}</strong>{fa.diagIntroMiddle}{" "}
+                    <strong>{ui.common.houseWord} {activeHouse.code} ({activeHouse.cover})</strong>. {activeHouse.copy}
                   </p>
                   {result.usedApproximateTime && (
                     <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 12, background: "rgba(217, 119, 6, 0.1)", border: "1px solid rgba(217, 119, 6, 0.25)", fontSize: 12.5, color: "#92400E", fontWeight: 600 }}>
-                      Horário aproximado (12:00) usado no cálculo — para precisão exata das 12 Casas, confirme a hora na certidão.
+                      {fa.approxTimeNote}
                     </div>
                   )}
                 </div>
 
                 {/* SINAIS NA PRÁTICA — BATEU COM O QUE VOCÊ VIVEU? */}
                 <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.envDark, marginBottom: 10 }}>
-                    ✦ É por isso que seu ano tem sido assim · Sinais da Casa {result.house.code}
+                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark, marginBottom: 10 }}>
+                    {formatUiTemplate(fa.signalsEyebrow, { code: activeHouse.code })}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {result.house.signals.map((sig) => (
+                    {activeHouse.signals.map((sig) => (
                       <div
                         key={sig.tag}
                         style={{
@@ -714,7 +726,7 @@ export default function FreeAuditV2() {
                           border: "1px solid rgba(16,22,34,0.06)"
                         }}
                       >
-                        <span style={{ color: result.house.env, fontWeight: 900, fontSize: 14, lineHeight: 1.3 }}>✓</span>
+                        <span style={{ color: activeHouse.env, fontWeight: 900, fontSize: 14, lineHeight: 1.3 }}>✓</span>
                         <div style={{ fontSize: 13.5, lineHeight: 1.4, color: "#1E293B" }}>
                           <strong style={{ color: "#101622" }}>{sig.tag}:</strong> {sig.line}
                         </div>
@@ -725,17 +737,18 @@ export default function FreeAuditV2() {
 
                 {/* TERMÔMETRO DAS 8 ÁREAS NO ÚLTIMO CICLO */}
                 {(() => {
-                  const matrixHouse = (FOCUS_MATRIX as Record<string, any>)[String(result.house.id)] || {};
-                  const aff = AFFINITY_MATRIX_V2[result.house.id] || AFFINITY_MATRIX_V2[1];
+                  const matrixHouse = (focusMatrix as Record<string, any>)[String(activeHouse.id)] || {};
+                  const aff = AFFINITY_MATRIX_V2[activeHouse.id] || AFFINITY_MATRIX_V2[1];
                   return (
                     <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
-                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: result.house.envDark, marginBottom: 10 }}>
-                        ✦ Intensidade desse ciclo nas 8 áreas da sua vida
+                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark, marginBottom: 10 }}>
+                        {fa.areasEyebrow}
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr 1fr" : "repeat(4, 1fr)", gap: 8 }}>
                         {FOCUS_AREA_METADATA.map((area) => {
                           const sc = matrixHouse[area.id]?.match ?? aff[area.id] ?? 80;
                           const isTop = sc >= 88;
+                          const localizedAreaLabel = ui.common.areaLabels[area.id as keyof typeof ui.common.areaLabels] || area.label;
                           return (
                             <div
                               key={area.id}
@@ -743,18 +756,18 @@ export default function FreeAuditV2() {
                                 padding: "10px 12px",
                                 borderRadius: 12,
                                 background: "#FFFFFF",
-                                border: isTop ? `1.5px solid ${result.house.env}` : "1px solid rgba(16,22,34,0.07)"
+                                border: isTop ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.07)"
                               }}
                             >
                               <div style={{ fontSize: 11.5, fontWeight: 700, color: "#384357", marginBottom: 4 }}>
-                                {area.label.split(" ")[0]}
+                                {localizedAreaLabel.split(" ")[0]}
                               </div>
                               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                                <span style={{ fontSize: 15, fontWeight: 800, color: isTop ? result.house.env : "#101622" }}>
+                                <span style={{ fontSize: 15, fontWeight: 800, color: isTop ? activeHouse.env : "#101622" }}>
                                   {sc}%
                                 </span>
                                 <div style={{ flex: 1, height: 5, borderRadius: 999, background: "rgba(16,22,34,0.08)", overflow: "hidden" }}>
-                                  <div style={{ width: `${sc}%`, height: "100%", borderRadius: 999, background: isTop ? result.house.env : "rgba(16,22,34,0.38)" }} />
+                                  <div style={{ width: `${sc}%`, height: "100%", borderRadius: 999, background: isTop ? activeHouse.env : "rgba(16,22,34,0.38)" }} />
                                 </div>
                               </div>
                             </div>
@@ -767,10 +780,10 @@ export default function FreeAuditV2() {
 
                 <div style={{ borderRadius: 18, padding: 18, background: "#0B101B", color: "#FFF8E6" }}>
                   <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
-                    ✦ SEU PRÓXIMO ANIVERSÁRIO ({result.nextYear}) · ESCOLHA CONSCIENTE
+                    {formatUiTemplate(fa.nextYearEyebrow, { year: result.nextYear })}
                   </div>
                   <p style={{ fontSize: 14.5, lineHeight: 1.5, color: "rgba(255,248,230,0.9)" }}>
-                    Se essa leitura bate com o que você viveu em <strong>{result.cityShort}</strong>, você não precisa deixar <strong>{result.nextYear}</strong> no piloto automático — escolha qual Casa quer ativar no seu próximo aniversário e descubra as cidades exatas.
+                    {fa.nextYearBodyStart} <strong>{result.cityShort}</strong>{fa.nextYearBodyMid} <strong>{result.nextYear}</strong> {fa.nextYearBodyEnd}
                   </p>
                 </div>
 
@@ -782,8 +795,8 @@ export default function FreeAuditV2() {
                     onClick={() => navigate("/consultar")}
                   >
                     {user && availableCredits > 0
-                      ? `Escolher meu destino de ${result.nextYear} →`
-                      : `Escolher minha Casa para ${result.nextYear} →`}
+                      ? formatUiTemplate(fa.ctaWithCredits, { year: result.nextYear })
+                      : formatUiTemplate(fa.ctaPickHouse, { year: result.nextYear })}
                   </button>
 
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, paddingTop: 4 }}>
@@ -803,7 +816,7 @@ export default function FreeAuditV2() {
                         cursor: "pointer"
                       }}
                     >
-                      ↺ Testar outra cidade
+                      {fa.tryOtherCity}
                     </button>
 
                     {user && (
@@ -817,11 +830,11 @@ export default function FreeAuditV2() {
                           padding: "6px 4px",
                           fontSize: 13,
                           fontWeight: 700,
-                          color: result.savedId ? "#0A4B37" : result.house.env,
+                          color: result.savedId ? "#0A4B37" : activeHouse.env,
                           cursor: result.savedId ? "default" : "pointer"
                         }}
                       >
-                        {result.savedId ? "✓ Salvo no seu histórico" : savingFree ? "Salvando..." : "Salvar no meu histórico"}
+                        {result.savedId ? fa.savedInHistory : savingFree ? ui.common.saving : fa.saveInHistory}
                       </button>
                     )}
                   </div>

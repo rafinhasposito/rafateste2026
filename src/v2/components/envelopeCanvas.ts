@@ -1,7 +1,9 @@
 import type { HouseV2 } from "../data/housesV2";
+import type { SupportedLocale } from "@/lib/i18n";
+import { getV2UiSync, formatUiTemplate } from "@/i18n/dataLoader";
 
-const cache = new Map<number, string>();
-const backCache = new Map<number, string>();
+const cache = new Map<string, string>();
+const backCache = new Map<string, string>();
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/);
@@ -20,10 +22,12 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return lines;
 }
 
-export function getEnvelopeDataUrl(house: HouseV2): string {
-  const existing = cache.get(house.id);
+export function getEnvelopeDataUrl(house: HouseV2, locale: SupportedLocale = "pt"): string {
+  const cacheKey = `${locale}|${house.id}|${house.cover}`;
+  const existing = cache.get(cacheKey);
   if (existing) return existing;
   if (typeof document === "undefined") return "";
+  const envUi = getV2UiSync(locale).envelope;
 
   const c = document.createElement("canvas");
   const dpr = 2;
@@ -85,13 +89,13 @@ export function getEnvelopeDataUrl(house: HouseV2): string {
   ctx.textAlign = "center";
   ctx.fillStyle = "#F5E7C3";
   ctx.font = "600 11.5px 'DM Sans', sans-serif";
-  ctx.fillText("PROTOCOLO", W / 2, 125);
+  ctx.fillText(envUi.brandTop, W / 2, 125);
   ctx.font = "600 10.5px 'DM Sans', sans-serif";
-  ctx.fillText("SOLAR", W / 2, 140);
+  ctx.fillText(envUi.brandBottom, W / 2, 140);
 
   ctx.font = "400 16px 'Marcellus', Georgia, serif";
   ctx.fillStyle = "rgba(245,231,195,0.88)";
-  ctx.fillText("C A S A", W / 2, 186);
+  ctx.fillText(envUi.houseSpaced, W / 2, 186);
 
   ctx.font = "400 92px 'Marcellus', Georgia, serif";
   ctx.fillStyle = "#FFF4D1";
@@ -121,14 +125,16 @@ export function getEnvelopeDataUrl(house: HouseV2): string {
   ctx.restore();
 
   const url = c.toDataURL("image/png");
-  cache.set(house.id, url);
+  cache.set(cacheKey, url);
   return url;
 }
 
-export function getEnvelopeBackDataUrl(house: HouseV2): string {
-  const existing = backCache.get(house.id);
+export function getEnvelopeBackDataUrl(house: HouseV2, locale: SupportedLocale = "pt"): string {
+  const cacheKey = `${locale}|${house.id}|${house.title}`;
+  const existing = backCache.get(cacheKey);
   if (existing) return existing;
   if (typeof document === "undefined") return "";
+  const envUi = getV2UiSync(locale).envelope;
 
   const c = document.createElement("canvas");
   const dpr = 2;
@@ -184,8 +190,8 @@ export function getEnvelopeBackDataUrl(house: HouseV2): string {
   // Title: RAIO-X DA CASA X
   ctx.font = "400 14px 'Marcellus', Georgia, serif";
   ctx.fillStyle = "#F5E7C3";
-  ctx.fillText("RAIO-X DA", W / 2, topY + 88);
-  ctx.fillText(`CASA ${house.id}`, W / 2, topY + 108);
+  ctx.fillText(envUi.xrayTop, W / 2, topY + 88);
+  ctx.fillText(formatUiTemplate(envUi.xrayBottom, { id: house.id }), W / 2, topY + 108);
 
   // Hairline
   ctx.strokeStyle = "rgba(245,231,195,0.35)";
@@ -210,7 +216,7 @@ export function getEnvelopeBackDataUrl(house: HouseV2): string {
   // "Quando escolher"
   ctx.font = "italic 600 13px Georgia, serif";
   ctx.fillStyle = "#FFF4D1";
-  ctx.fillText("Quando escolher", W / 2, topY + 212);
+  ctx.fillText(envUi.whenToChoose, W / 2, topY + 212);
 
   ctx.font = "400 11.5px 'DM Sans', sans-serif";
   ctx.fillStyle = "rgba(245,231,195,0.9)";
@@ -230,7 +236,7 @@ export function getEnvelopeBackDataUrl(house: HouseV2): string {
   ctx.restore();
 
   const url = c.toDataURL("image/png");
-  backCache.set(house.id, url);
+  backCache.set(cacheKey, url);
   return url;
 }
 
@@ -240,12 +246,14 @@ const lanyardBackCache = new Map<string, string>();
 /** Full-bleed 2x Retina Front artwork (1.6 : 2.25) — MINIMALIST LARGE-TYPE VIP PASS FOR MOBILE */
 export function getLanyardFrontDataUrl(
   house: HouseV2,
-  opts?: { city?: string; firstName?: string; year?: number | string }
+  opts?: { city?: string; firstName?: string; year?: number | string; locale?: SupportedLocale }
 ): string {
-  const key = `v3|${house.id}|${opts?.city || ""}|${opts?.firstName || ""}|${opts?.year || ""}`;
+  const locale = opts?.locale || "pt";
+  const key = `v3|${locale}|${house.id}|${house.cover}|${opts?.city || ""}|${opts?.firstName || ""}|${opts?.year || ""}`;
   const existing = lanyardFrontCache.get(key);
   if (existing) return existing;
   if (typeof document === "undefined") return "";
+  const envUi = getV2UiSync(locale).envelope;
 
   const W = 512;
   const H = 720;
@@ -281,12 +289,12 @@ export function getLanyardFrontDataUrl(
   // Top label (big & readable on phone)
   ctx.fillStyle = "rgba(255, 244, 209, 0.94)";
   ctx.font = "800 32px 'DM Sans', sans-serif";
-  ctx.fillText("✦ PASSE VIP", W / 2, 148);
+  ctx.fillText(envUi.vipPass, W / 2, 148);
 
   // C A S A
   ctx.font = "400 38px 'Marcellus', Georgia, serif";
   ctx.fillStyle = "rgba(245, 231, 195, 0.92)";
-  ctx.fillText("CASA", W / 2, 224);
+  ctx.fillText(envUi.housePlain, W / 2, 224);
 
   // GIANT luminous gold House number
   ctx.font = "400 250px 'Marcellus', Georgia, serif";
@@ -314,14 +322,14 @@ export function getLanyardFrontDataUrl(
   ctx.setLineDash([]);
 
   // HUGE personalized traveler name (fits cleanly even for 10+ char names)
-  const displayName = (opts?.firstName || "VIAJANTE").toUpperCase();
+  const displayName = (opts?.firstName || envUi.travelerDefault).toUpperCase();
   const nameSize = displayName.length > 9 ? 44 : 56;
   ctx.font = `800 ${nameSize}px 'DM Sans', sans-serif`;
   ctx.fillStyle = "#FFFFFF";
   ctx.fillText(displayName, W / 2, 594);
 
   // Big year / city line
-  const yearLabel = opts?.year ? `CICLO ${opts.year}` : house.cover.toUpperCase();
+  const yearLabel = opts?.year ? formatUiTemplate(envUi.cycleYear, { year: opts.year }) : house.cover.toUpperCase();
   ctx.font = "800 30px 'DM Sans', sans-serif";
   ctx.fillStyle = house.ticket;
   ctx.fillText(yearLabel, W / 2, 648);
@@ -340,12 +348,15 @@ export function getLanyardBackDataUrl(
     returnDate?: string;
     solarHash?: string;
     score?: number;
+    locale?: SupportedLocale;
   }
 ): string {
-  const key = `v3|${house.id}|${opts?.firstName || ""}|${opts?.city || ""}|${opts?.returnDate || ""}|${opts?.solarHash || ""}|${opts?.score || ""}`;
+  const locale = opts?.locale || "pt";
+  const key = `v3|${locale}|${house.id}|${opts?.firstName || ""}|${opts?.city || ""}|${opts?.returnDate || ""}|${opts?.solarHash || ""}|${opts?.score || ""}`;
   const existing = lanyardBackCache.get(key);
   if (existing) return existing;
   if (typeof document === "undefined") return "";
+  const envUi = getV2UiSync(locale).envelope;
 
   const W = 512;
   const H = 720;
@@ -373,7 +384,7 @@ export function getLanyardBackDataUrl(
   // Top big label
   ctx.fillStyle = "#FFF4D1";
   ctx.font = "800 32px 'DM Sans', sans-serif";
-  ctx.fillText(`✦ CASA ${house.code}`, W / 2, 152);
+  ctx.fillText(formatUiTemplate(envUi.houseBadge, { code: house.code }), W / 2, 152);
 
   ctx.strokeStyle = "rgba(245, 231, 195, 0.34)";
   ctx.lineWidth = 2.5;
@@ -383,7 +394,7 @@ export function getLanyardBackDataUrl(
   ctx.stroke();
 
   // HUGE Name
-  const name = opts?.firstName || "Viajante";
+  const name = opts?.firstName || envUi.travelerTitle;
   const nameSize = name.length > 9 ? 54 : 68;
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `400 ${nameSize}px 'Marcellus', Georgia, serif`;
@@ -421,7 +432,7 @@ export function getLanyardBackDataUrl(
   // Crisp VIP footer
   ctx.fillStyle = "rgba(255, 244, 209, 0.88)";
   ctx.font = "800 24px 'DM Sans', sans-serif";
-  ctx.fillText("ACESSO LIBERADO", W / 2, 654);
+  ctx.fillText(envUi.accessGranted, W / 2, 654);
 
   const url = c.toDataURL("image/png");
   lanyardBackCache.set(key, url);

@@ -3,9 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useV2Ui } from "@/v2/i18n/useV2Ui";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
+  const { ui } = useV2Ui();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,13 +54,13 @@ const ResetPassword = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirm) { toast.error("As senhas não conferem."); return; }
-    if (password.length < 8) { toast.error("Escolha uma senha com no mínimo 8 caracteres."); return; }
+    if (password !== confirm) { toast.error(ui.resetPassword.errMismatch); return; }
+    if (password.length < 8) { toast.error(ui.resetPassword.errShort); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Senha atualizada com sucesso!");
+    toast.success(ui.resetPassword.toastUpdated);
     navigate("/", { replace: true });
   };
 
@@ -69,34 +71,34 @@ const ResetPassword = () => {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md rounded-3xl bg-[#08111F]/95 border border-[#C9A227]/30 backdrop-blur-xl p-7 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.75)]"
       >
-        <h1 className="font-ps-display text-2xl sm:text-3xl font-bold text-white text-center mb-1.5">Nova Senha</h1>
-        <p className="font-ps-ui text-white/60 text-xs sm:text-sm text-center mb-8">Defina uma nova senha segura para acessar sua conta.</p>
+        <h1 className="font-ps-display text-2xl sm:text-3xl font-bold text-white text-center mb-1.5">{ui.resetPassword.title}</h1>
+        <p className="font-ps-ui text-white/60 text-xs sm:text-sm text-center mb-8">{ui.resetPassword.subtitle}</p>
         {!ready ? (
           expired ? (
             <div className="flex flex-col items-center justify-center py-4 text-center space-y-4">
               <p className="text-amber-300 text-sm font-semibold">
-                Link de recuperação ausente ou expirado.
+                {ui.resetPassword.expiredTitle}
               </p>
               <p className="text-white/60 text-xs leading-relaxed">
-                Solicite um novo e-mail de redefinição de senha na tela de login para continuar.
+                {ui.resetPassword.expiredSub}
               </p>
               <Link
                 to="/entrar"
                 className="w-full py-3.5 rounded-xl bg-[#C9A227] hover:bg-[#E5C158] text-[#02050A] transition-all font-ps-ui text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center"
               >
-                Ir para o Login →
+                {ui.resetPassword.goToLogin}
               </Link>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-6">
               <div className="w-6 h-6 border-2 border-[#C9A227]/30 border-t-[#C9A227] rounded-full animate-spin mb-3" />
-              <p className="text-white/60 text-xs font-ps-ui uppercase tracking-widest">Validando link de recuperação...</p>
+              <p className="text-white/60 text-xs font-ps-ui uppercase tracking-widest">{ui.resetPassword.validatingLink}</p>
             </div>
           )
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="text-left">
-              <label className="font-ps-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5DE98]/85 mb-1.5 block">Nova Senha (mín. 8 caracteres)</label>
+              <label className="font-ps-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5DE98]/85 mb-1.5 block">{ui.resetPassword.labelPassword}</label>
               <input
                 type="password"
                 required
@@ -108,7 +110,7 @@ const ResetPassword = () => {
               />
             </div>
             <div className="text-left">
-              <label className="font-ps-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5DE98]/85 mb-1.5 block">Confirmar Nova Senha</label>
+              <label className="font-ps-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5DE98]/85 mb-1.5 block">{ui.resetPassword.labelConfirm}</label>
               <input
                 type="password"
                 required
@@ -125,7 +127,7 @@ const ResetPassword = () => {
               className="w-full py-4 mt-3 rounded-xl bg-[#C9A227] hover:bg-[#E5C158] text-[#02050A] disabled:opacity-40 transition-all font-ps-ui text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(201,162,39,0.28)]"
             >
               {busy ? <div className="w-4 h-4 border-2 border-[#02050A]/30 border-t-[#02050A] rounded-full animate-spin" /> : null}
-              {busy ? "Atualizando..." : "Salvar Nova Senha"}
+              {busy ? ui.resetPassword.submitting : ui.resetPassword.submitBtn}
             </button>
           </form>
         )}

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { KeyRound, Sparkles } from "lucide-react";
+import { useV2Ui } from "../i18n/useV2Ui";
+import type { SupportedLocale } from "@/lib/i18n";
 
 interface SolarSecretCardProps {
   secret: string;
@@ -10,6 +12,14 @@ interface SolarSecretCardProps {
   focusKey: string;
 }
 
+const SECRET_EXTRA: Record<SupportedLocale, { badge: string; flip: string }> = {
+  pt: { badge: "Chave do seu ciclo", flip: "↻ Virar" },
+  es: { badge: "Llave de tu ciclo", flip: "↻ Voltear" },
+  en: { badge: "Key to your cycle", flip: "↻ Flip" },
+  fr: { badge: "Clé de votre cycle", flip: "↻ Retourner" },
+  it: { badge: "Chiave del tuo ciclo", flip: "↻ Gira" }
+};
+
 export default function SolarSecretCard({
   secret,
   city,
@@ -18,6 +28,9 @@ export default function SolarSecretCard({
   accentDark,
   focusKey
 }: SolarSecretCardProps) {
+  const { locale, ui, fmt } = useV2Ui();
+  const sc = ui.dossierCards.secretCard;
+  const sx = SECRET_EXTRA[locale] || SECRET_EXTRA.pt;
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -75,17 +88,17 @@ export default function SolarSecretCard({
             <KeyRound className="w-6 h-6" />
           </div>
           <div className="relative z-10 text-[10px] font-extrabold uppercase tracking-[0.24em] mb-1.5" style={{ color: "#FFF2C2" }}>
-            ✦ O Segredo da Casa {houseCode} em {city}
+            {fmt(sc.frontHeader, { code: houseCode, city })}
           </div>
           <div
             className="relative z-10 v2-serif text-[23px] leading-[1.15] text-white mb-2.5"
             style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
           >
-            Toque no selo para revelar
+            {sc.tapToReveal}
           </div>
           <span className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.16em] bg-white/15 text-white/95 border border-white/20">
             <Sparkles className="w-3 h-3 text-[#FFF2C2]" />
-            Chave do seu ciclo
+            {sx.badge}
           </span>
         </button>
 
@@ -125,13 +138,13 @@ export default function SolarSecretCard({
                   color: "#4A3104"
                 }}
               >
-                ✦ O Segredo Deste Ano
+                {sc.backHeader}
               </span>
               <span
                 className="text-[10px] font-extrabold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full"
                 style={{ backgroundColor: "rgba(11,26,51,0.06)", color: "#243A59" }}
               >
-                ↻ Virar
+                {sx.flip}
               </span>
             </div>
             <p className="text-[14.5px] leading-[1.62] font-normal" style={{ color: "#1C314F" }}>

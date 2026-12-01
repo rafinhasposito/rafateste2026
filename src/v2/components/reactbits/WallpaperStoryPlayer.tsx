@@ -1,6 +1,85 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Download, Pause, Play, Sparkles } from "lucide-react";
+import { useV2Ui } from "../../i18n/useV2Ui";
+import type { SupportedLocale } from "@/lib/i18n";
+
+const WALL_COPY: Record<
+  SupportedLocale,
+  {
+    lockDate: string;
+    archetypePrefix: string;
+    pauseAria: string;
+    playAria: string;
+    prevAria: string;
+    nextAria: string;
+    viewAria: string;
+    hideClock: string;
+    showClock: string;
+    saveWallpaper: string;
+  }
+> = {
+  pt: {
+    lockDate: "Segunda, 09 de Ago",
+    archetypePrefix: "Arquétipo",
+    pauseAria: "Pausar story",
+    playAria: "Reproduzir story",
+    prevAria: "Story anterior",
+    nextAria: "Próximo story",
+    viewAria: "Ver plano de fundo {n}: {title}",
+    hideClock: "Sem relógio",
+    showClock: "Tela bloqueada",
+    saveWallpaper: "Salvar fundo (9:16)"
+  },
+  es: {
+    lockDate: "Lunes, 09 de Ago",
+    archetypePrefix: "Arquetipo",
+    pauseAria: "Pausar historia",
+    playAria: "Reproducir historia",
+    prevAria: "Historia anterior",
+    nextAria: "Siguiente historia",
+    viewAria: "Ver fondo {n}: {title}",
+    hideClock: "Sin reloj",
+    showClock: "Pantalla bloqueada",
+    saveWallpaper: "Guardar fondo (9:16)"
+  },
+  en: {
+    lockDate: "Monday, Aug 09",
+    archetypePrefix: "Archetype",
+    pauseAria: "Pause story",
+    playAria: "Play story",
+    prevAria: "Previous story",
+    nextAria: "Next story",
+    viewAria: "View wallpaper {n}: {title}",
+    hideClock: "Hide clock",
+    showClock: "Lock screen",
+    saveWallpaper: "Save wallpaper (9:16)"
+  },
+  fr: {
+    lockDate: "Lundi 09 Août",
+    archetypePrefix: "Archétype",
+    pauseAria: "Mettre en pause",
+    playAria: "Lire la story",
+    prevAria: "Story précédente",
+    nextAria: "Story suivante",
+    viewAria: "Voir fond {n} : {title}",
+    hideClock: "Sans horloge",
+    showClock: "Écran verrouillé",
+    saveWallpaper: "Enregistrer (9:16)"
+  },
+  it: {
+    lockDate: "Lunedì, 09 Ago",
+    archetypePrefix: "Archetipo",
+    pauseAria: "Metti in pausa",
+    playAria: "Riproduci story",
+    prevAria: "Story precedente",
+    nextAria: "Prossima story",
+    viewAria: "Vedi sfondo {n}: {title}",
+    hideClock: "Senza orologio",
+    showClock: "Schermo bloccato",
+    saveWallpaper: "Salva sfondo (9:16)"
+  }
+};
 
 export interface WallpaperStoryItem {
   id: string;
@@ -45,6 +124,8 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
   envDark,
   autoAdvanceMs = 5200
 }) => {
+  const { locale, ui, fmt } = useV2Ui();
+  const wc = WALL_COPY[locale] || WALL_COPY.pt;
   const [playing, setPlaying] = useState(true);
   const [showLockClock, setShowLockClock] = useState(true);
   const [direction, setDirection] = useState(1);
@@ -137,7 +218,7 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
     ctx.textAlign = "center";
     ctx.fillStyle = "#F5D993";
     ctx.font = "700 28px 'DM Sans', sans-serif";
-    ctx.fillText(`PROTOCOLO SOLAR · CASA ${houseCode}`, W / 2, H * 0.76);
+    ctx.fillText(`PROTOCOLO SOLAR · ${ui.common.houseUpper} ${houseCode}`, W / 2, H * 0.76);
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "400 78px 'Marcellus', Georgia, serif";
@@ -259,7 +340,7 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
               <button
                 key={s.id}
                 type="button"
-                aria-label={`Ver plano de fundo ${i + 1}: ${s.title}`}
+                aria-label={fmt(wc.viewAria, { n: i + 1, title: s.title })}
                 onClick={() => goTo(i)}
                 className="flex-1 h-[3px] rounded-full bg-white/25 overflow-hidden cursor-pointer"
               >
@@ -285,11 +366,11 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
         {/* Cabeçalho interno: Lockscreen Clock opcional + Play/Pause */}
         <div className="relative z-20 px-4 pt-3 text-center">
           <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.14em] text-white/70">
-            <span>Casa {houseCode} · 0{safeIdx + 1}/0{stories.length}</span>
+            <span>{ui.common.houseWord} {houseCode} · 0{safeIdx + 1}/0{stories.length}</span>
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}
-              aria-label={playing ? "Pausar story" : "Reproduzir story"}
+              aria-label={playing ? wc.pauseAria : wc.playAria}
               className="w-6 h-6 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-white cursor-pointer"
             >
               {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 ml-0.5" />}
@@ -299,7 +380,7 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
           {showLockClock && (
             <div className="mt-2.5 pointer-events-none">
               <div className="text-[10px] font-medium text-white/75 tracking-[0.04em]">
-                Segunda, 09 de Ago
+                {wc.lockDate}
               </div>
               <div
                 className="text-[44px] font-bold leading-none text-white/95 tracking-[-0.04em] mt-0.5"
@@ -314,13 +395,13 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
         {/* Zonas de toque esquerda / direita (estilo Stories) */}
         <button
           type="button"
-          aria-label="Story anterior"
+          aria-label={wc.prevAria}
           onClick={() => handleTapZone("left")}
           className="absolute left-0 top-24 bottom-24 w-1/3 z-20 cursor-pointer bg-transparent"
         />
         <button
           type="button"
-          aria-label="Próximo story"
+          aria-label={wc.nextAria}
           onClick={() => handleTapZone("right")}
           className="absolute right-0 top-24 bottom-24 w-2/3 z-20 cursor-pointer bg-transparent"
         />
@@ -329,7 +410,7 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
         <div className="absolute inset-x-0 bottom-0 z-20 p-3.5 pt-8 bg-gradient-to-t from-[#050811]/90 via-[#050811]/55 to-transparent text-center pointer-events-none">
           <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-[8.5px] font-extrabold uppercase tracking-[0.14em] text-[#F5D993]">
             <Sparkles className="w-2.5 h-2.5" />
-            Arquétipo 0{safeIdx + 1}
+            {wc.archetypePrefix} 0{safeIdx + 1}
           </div>
           <div
             className="v2-serif text-[20px] leading-tight text-white mt-1.5"
@@ -352,7 +433,7 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
           className="h-9 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 bg-[#0B1A33]/[0.05] text-[#243A59] border border-[#0B1A33]/10 cursor-pointer active:scale-[0.98]"
         >
           <Clock className="w-3.5 h-3.5" />
-          {showLockClock ? "Sem relógio" : "Tela bloqueada"}
+          {showLockClock ? wc.hideClock : wc.showClock}
         </button>
 
         <button
@@ -365,7 +446,7 @@ export const WallpaperStoryPlayer: React.FC<WallpaperStoryPlayerProps> = ({
           }}
         >
           <Download className="w-3.5 h-3.5" />
-          Salvar fundo (9:16)
+          {wc.saveWallpaper}
         </button>
       </div>
     </div>

@@ -8,7 +8,10 @@ import { useIsAffiliate } from "@/hooks/useIsAffiliate";
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeBirthTime } from "@/lib/astro";
 import { getUnlockedHousesList } from "@/lib/consultationUnlocks";
-import { getHouseV2 } from "../data/housesV2";
+import { getDateLocaleTag } from "@/lib/astroI18n";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import type { V2UiMessages } from "../i18n/v2UiPt";
+import type { HouseV2 } from "../data/housesV2";
 import { SolarIdentityPhotoCard, type SolarCardStyleId } from "../components/SolarIdentityPhotoCard";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import "../v2.css";
@@ -64,7 +67,8 @@ function parseResultJson(raw: unknown): Record<string, any> | null {
   return typeof raw === "object" ? (raw as Record<string, any>) : null;
 }
 
-function getConsultCardMeta(row: ConsultRow) {
+function getConsultCardMeta(row: ConsultRow, getHouseV2: (id: number) => HouseV2, ui: V2UiMessages) {
+  const fmt = formatUiTemplate;
   const targetHouse = Math.min(12, Math.max(1, Number(row.goal) || 1));
   const house = getHouseV2(targetHouse);
   const resObj = parseResultJson(row.result);
@@ -78,7 +82,7 @@ function getConsultCardMeta(row: ConsultRow) {
       asCleanCityText(bucket?.options?.nacional)
   );
   const originCity = normalizeCityLabel(asCleanCityText(row.origin));
-  const cityTitle = revealedCity || originCity || `Rota da Casa ${house.code}`;
+  const cityTitle = revealedCity || originCity || fmt(ui.account.routeOfHouse, { code: house.code });
   const distinctOrigin = originCity && originCity !== cityTitle ? originCity : "";
 
   const unlockedList = getUnlockedHousesList({
@@ -90,12 +94,12 @@ function getConsultCardMeta(row: ConsultRow) {
   const unlockedCount = Math.max(1, unlockedList.length || Number(row.houses_unlocked) || 1);
   const isFreePastAudit = row.mode === "passado" || Boolean(resObj?.free_past_audit);
   const scopeLabel = isFreePastAudit
-    ? "Teste grátis · Último aniversário"
+    ? ui.account.cardFreeSub
     : unlockedCount >= 12
-      ? "Mapa Completo · 12/12 Casas"
+      ? ui.account.cardFullSub
       : unlockedCount > 1
-        ? `${unlockedCount} de 12 Casas`
-        : "Dossiê · 1 Casa + 8 Áreas";
+        ? `${unlockedCount} / 12`
+        : ui.account.cardSingleSub;
   const returnDate = typeof resObj?.return_date === "string" ? resObj.return_date.trim() : "";
 
   return { targetHouse, house, cityTitle, distinctOrigin, scopeLabel, unlockedCount, returnDate };
@@ -105,6 +109,9 @@ export default function AccountV2() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { isAffiliate } = useIsAffiliate();
+  const { locale, ui, getHouseV2 } = useLocalizedData();
+  const ac = ui.account;
+  const fmt = formatUiTemplate;
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState("");
@@ -127,11 +134,11 @@ export default function AccountV2() {
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
   useEffect(() => {
-    document.title = "Minha Conta — Protocolo Solar";
+    document.title = ac.pageTitle;
     const onResize = () => setIsMob(window.innerWidth < 820);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, []);
+  }, [ac.pageTitle]);
 
   useEffect(() => {
     if (!loading && !user) navigate("/entrar?returnTo=/perfil", { replace: true });
@@ -172,20 +179,20 @@ export default function AccountV2() {
     const latest = consultations[0];
     if (!latest) {
       return {
-        topBadge: "IDENTIDADE SOLAR",
+        topBadge: ui.common.brand.toUpperCase(),
         scoreBadge: "✦",
-        headline: "Viajante",
-        subtitle: "PASSAPORTE · PROTOCOLO SOLAR"
+        headline: ui.envelope.travelerTitle,
+        subtitle: ac.cardFallbackSub
       };
     }
-    const meta = getConsultCardMeta(latest);
+    const meta = getConsultCardMeta(latest, getHouseV2, ui);
     return {
-      topBadge: `CASA ${meta.house.code}`,
+      topBadge: `${ui.common.houseUpper} ${meta.house.code}`,
       scoreBadge: latest.year || "✦",
       headline: meta.house.cover.charAt(0) + meta.house.cover.slice(1).toLowerCase(),
       subtitle: `${meta.cityTitle.split(",")[0]} · ${meta.house.element.toUpperCase()}`
     };
-  }, [consultations]);
+  }, [consultations, getHouseV2, ui, ac.cardFallbackSub]);
 
   const handleChangeCardStyle = (id: SolarCardStyleId) => {
     setCardStyleId(id);
@@ -203,9 +210,9 @@ export default function AccountV2() {
         .eq("user_id", user.id);
       if (error) throw error;
       await refreshProfile();
-      toast.success("Foto salva no seu Cartão Solar!");
+      toast.success(ac.toastPhotoSaved);
     } catch (err: any) {
-      toast.error(err?.message || "Não foi possível salvar a foto.");
+      toast.error(err?.message || ac.toastPhotoErr);
     } finally {
       setUploadingPhoto(false);
     }
@@ -234,9 +241,9 @@ export default function AccountV2() {
       sessionStorage.setItem("ps_natal_time", safeTime);
       if (birthCity) sessionStorage.setItem("ps_natal_place", birthCity.trim());
       await refreshProfile();
-      toast.success("Dados natais salvos com sucesso!");
+      toast.success(ac.toastProfileSaved);
     } catch (err: any) {
-      toast.error(err?.message || "Erro ao salvar perfil.");
+      toast.error(err?.message || ac.toastProfileErr);
     } finally {
       setSaving(false);
     }
@@ -246,7 +253,7 @@ export default function AccountV2() {
 
   return (
     <div className="v2-root">
-      <V2TopNav activeTab="account" backTo={{ label: "← Home", to: "/" }} />
+      <V2TopNav activeTab="account" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main
         style={{
@@ -260,7 +267,7 @@ export default function AccountV2() {
             {/* CARTÃO SOLAR COM FOTO DO USUÁRIO (3 ESTILOS) */}
             <SolarIdentityPhotoCard
               photoUrl={photoPreview || profile?.avatar_url}
-              name={fullName || profile?.display_name || "Viajante"}
+              name={fullName || profile?.display_name || ui.envelope.travelerTitle}
               headline={cardMeta.headline}
               subtitle={cardMeta.subtitle}
               topBadge={cardMeta.topBadge}
@@ -289,7 +296,7 @@ export default function AccountV2() {
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227" }}>
-                      ✦ Minha Conta
+                      {ac.eyebrow}
                     </div>
                     <h1 className="v2-serif" style={{ fontSize: "clamp(26px, 3.2vw, 36px)", color: "#101622" }}>
                       {fullName || profile?.display_name || user.email}
@@ -298,23 +305,23 @@ export default function AccountV2() {
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                     {(profile?.credits ?? 0) > 0 && (
                       <Link to="/consultar" className="v2-specular-btn" style={{ height: 42, padding: "0 18px", fontSize: 13 }}>
-                        Nova consulta →
+                        {ac.newConsultBtn}
                       </Link>
                     )}
                     <Link to="/creditos" className={(profile?.credits ?? 0) > 0 ? "v2-pill-btn" : "v2-specular-btn"} style={{ height: 42, padding: "0 16px", fontSize: 13 }}>
-                      + Comprar créditos
+                      {ac.buyCreditsBtn}
                     </Link>
                   </div>
                 </div>
 
                 <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#384357", marginBottom: 12, paddingTop: 12, borderTop: "1px solid rgba(16,22,34,0.08)" }}>
-                  Atualizar Meus Dados Natais
+                  {ac.updateBirthHeader}
                 </div>
 
                 <form onSubmit={handleSaveProfile} style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 12 }}>
                   <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 5 }}>
                     <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      Nome completo
+                      {ac.labelFullName}
                     </label>
                     <input
                       type="text"
@@ -325,7 +332,7 @@ export default function AccountV2() {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                     <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      Data de nascimento
+                      {ac.labelBirthDate}
                     </label>
                     <input
                       type="date"
@@ -336,7 +343,7 @@ export default function AccountV2() {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                     <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      Horário de nascimento
+                      {ac.labelBirthTime}
                     </label>
                     <input
                       type="time"
@@ -347,7 +354,7 @@ export default function AccountV2() {
                   </div>
                   <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 5 }}>
                     <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.6)" }}>
-                      Cidade de nascimento
+                      {ac.labelBirthCity}
                     </label>
                     <CityAutocomplete
                       value={birthCity}
@@ -355,25 +362,25 @@ export default function AccountV2() {
                         setBirthCity(val);
                         if (coords) setBirthCoords(coords);
                       }}
-                      placeholder="Ex.: São Paulo, SP"
+                      placeholder={ac.placeholderBirthCity}
                       variant="light"
                     />
                   </div>
                   <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", gap: 10, marginTop: 6 }}>
                     <button type="submit" disabled={saving} className="v2-specular-btn" style={{ height: 48, padding: "0 22px" }}>
-                      {saving ? "Salvando..." : "Salvar dados natais"}
+                      {saving ? ui.common.saving : ac.saveBirthBtn}
                     </button>
                     <Link to="/consultar" className="v2-pill-btn" style={{ height: 48, padding: "0 18px" }}>
-                      Nova consulta →
+                      {ac.newConsultBtn}
                     </Link>
                     {isAffiliate && (
                       <Link to="/afiliado" className="v2-pill-btn" style={{ height: 48, padding: "0 18px" }}>
-                        Painel de Parceiro
+                        {ac.partnerBtn}
                       </Link>
                     )}
                     {isAdmin && (
                       <Link to="/admin" className="v2-pill-btn" style={{ height: 48, padding: "0 18px" }}>
-                        Admin
+                        {ac.adminBtn}
                       </Link>
                     )}
                     <button
@@ -385,7 +392,7 @@ export default function AccountV2() {
                         navigate("/");
                       }}
                     >
-                      Sair
+                      {ac.signOutBtn}
                     </button>
                   </div>
                 </form>
@@ -393,7 +400,7 @@ export default function AccountV2() {
             </div>
           </div>
 
-          {/* HISTÓRICO DE CONSULTAS PADRONIZADO — RECIBOS & DOSSIÊS DO ANO */}
+          {/* HISTÓRICO DE CONSULTAS */}
           <section
             style={{
               background: "rgba(255,255,255,0.95)",
@@ -405,13 +412,13 @@ export default function AccountV2() {
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14, marginBottom: 18 }}>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 6 }}>
-                  ✦ Seus Recibos &amp; Mapas Salvos
+                  {ac.historyEyebrow}
                 </div>
                 <h2 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 30px)", color: "#101622", marginBottom: 4 }}>
-                  Histórico de Consultas ({consultations.length})
+                  {fmt(ac.historyTitle, { count: consultations.length })}
                 </h2>
                 <p style={{ fontSize: 13.5, color: "#384357", maxWidth: "56ch", lineHeight: 1.45 }}>
-                  Reabra qualquer consulta durante o ano para acompanhar o guia mês a mês, o ritual 24h e as cidades do seu ciclo.
+                  {ac.historySub}
                 </p>
               </div>
 
@@ -439,7 +446,7 @@ export default function AccountV2() {
                             cursor: "pointer"
                           }}
                         >
-                          {yr === "all" ? "Todos os ciclos" : `Ciclo ${yr}`}
+                          {yr === "all" ? ac.filterAllCycles : fmt(ac.filterCycleYear, { year: yr })}
                         </button>
                       );
                     })}
@@ -451,10 +458,10 @@ export default function AccountV2() {
             {consultations.length === 0 ? (
               <div style={{ padding: 24, borderRadius: 20, background: "#FAF6F0", textAlign: "center" }}>
                 <p style={{ fontSize: 15, color: "#384357", marginBottom: 14 }}>
-                  Você ainda não salvou nenhuma consulta paga nesta conta.
+                  {ac.emptyHistoryTitle}
                 </p>
                 <Link to="/consultar" className="v2-specular-btn">
-                  Fazer minha primeira consulta →
+                  {ac.doPaidConsultBtn}
                 </Link>
               </div>
             ) : (
@@ -462,8 +469,8 @@ export default function AccountV2() {
                 {consultations
                   .filter((row) => yearFilter === "all" || String(row.year) === yearFilter)
                   .map((row) => {
-                    const meta = getConsultCardMeta(row);
-                    const emitDate = new Date(row.created_at).toLocaleDateString("pt-BR");
+                    const meta = getConsultCardMeta(row, getHouseV2, ui);
+                    const emitDate = new Date(row.created_at).toLocaleDateString(getDateLocaleTag(locale));
                     const shortCode = row.id.slice(0, 6).toUpperCase();
                     return (
                       <Link
@@ -494,7 +501,7 @@ export default function AccountV2() {
                               color: meta.house.envDark
                             }}
                           >
-                            Ciclo {row.year} · Casa {meta.house.code} ({meta.house.cover})
+                            {fmt(ac.rowTitleLine, { year: row.year, code: meta.house.code, cover: meta.house.cover })}
                           </span>
                           <span
                             style={{
@@ -534,15 +541,15 @@ export default function AccountV2() {
                           }}
                         >
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 10px" }}>
-                            <span>Viajante: <strong style={{ color: "#101622" }}>{row.name || fullName || "Viajante"}</strong></span>
+                            <span><strong style={{ color: "#101622" }}>{row.name || fullName || ui.envelope.travelerTitle}</strong></span>
                             {meta.distinctOrigin && (
                               <>
                                 <span>•</span>
-                                <span>Origem: <strong style={{ color: "#101622" }}>{meta.distinctOrigin}</strong></span>
+                                <span><strong style={{ color: "#101622" }}>{meta.distinctOrigin}</strong></span>
                               </>
                             )}
                             <span>•</span>
-                            <span>{meta.returnDate ? `Ciclo: ${meta.returnDate}` : `Emitido: ${emitDate}`}</span>
+                            <span>{meta.returnDate ? fmt(ac.rowMetaCycle, { date: meta.returnDate }) : fmt(ac.rowMetaIssued, { date: emitDate })}</span>
                             <span>•</span>
                             <span style={{ fontFamily: "monospace" }}>#{shortCode}</span>
                           </div>
@@ -558,7 +565,7 @@ export default function AccountV2() {
                               flexShrink: 0
                             }}
                           >
-                            Reabrir meu mapa →
+                            {ac.openDossierBtn}
                           </span>
                         </div>
                       </Link>

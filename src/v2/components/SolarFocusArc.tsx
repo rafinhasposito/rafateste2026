@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import type { PrismFocusItem } from "./SolarPrism3D";
+import { useV2Ui } from "../i18n/useV2Ui";
 import SolarCard from "./SolarCard";
 
 interface SolarFocusArcProps {
@@ -15,55 +16,15 @@ interface SolarFocusArcProps {
   cityPhotoUrl?: string;
 }
 
-const SOLAR_CARDS_META: Record<string, { tag: string; name: string; subtitle: string; symbol: string }> = {
-  dinheiro: {
-    tag: "Ouro Solar",
-    name: "Dinheiro",
-    subtitle: "O OURO · ABUNDÂNCIA",
-    symbol: "/v2-assets/focus-symbols/dinheiro.png"
-  },
-  trabalho: {
-    tag: "Coroa de Ascensão",
-    name: "Carreira",
-    subtitle: "O SOBERANO · ASCENSÃO",
-    symbol: "/v2-assets/focus-symbols/trabalho.png"
-  },
-  identidade: {
-    tag: "Prisma de Essência",
-    name: "Identidade",
-    subtitle: "A ESSÊNCIA · PRESENÇA",
-    symbol: "/v2-assets/focus-symbols/identidade.png"
-  },
-  networking: {
-    tag: "Constelação de Alianças",
-    name: "Conexões",
-    subtitle: "ALIANÇAS · INFLUÊNCIA",
-    symbol: "/v2-assets/focus-symbols/networking.png"
-  },
-  rotina: {
-    tag: "Ampulheta do Foco",
-    name: "Rotina",
-    subtitle: "FOCO · REALIZAÇÃO",
-    symbol: "/v2-assets/focus-symbols/rotina.png"
-  },
-  saude: {
-    tag: "Fonte Vital",
-    name: "Vitalidade",
-    subtitle: "EQUILÍBRIO · ENERGIA",
-    symbol: "/v2-assets/focus-symbols/saude.png"
-  },
-  amor: {
-    tag: "Laço de Afinidade",
-    name: "Amor",
-    subtitle: "ADMIRAÇÃO · PARCERIA",
-    symbol: "/v2-assets/focus-symbols/amor.png"
-  },
-  espiritual: {
-    tag: "Bússola da Alma",
-    name: "Propósito",
-    subtitle: "CONSCIÊNCIA · DIREÇÃO",
-    symbol: "/v2-assets/focus-symbols/espiritual.png"
-  }
+const SOLAR_CARDS_SYMBOLS: Record<string, string> = {
+  dinheiro: "/v2-assets/focus-symbols/dinheiro.png",
+  trabalho: "/v2-assets/focus-symbols/trabalho.png",
+  identidade: "/v2-assets/focus-symbols/identidade.png",
+  networking: "/v2-assets/focus-symbols/networking.png",
+  rotina: "/v2-assets/focus-symbols/rotina.png",
+  saude: "/v2-assets/focus-symbols/saude.png",
+  amor: "/v2-assets/focus-symbols/amor.png",
+  espiritual: "/v2-assets/focus-symbols/espiritual.png"
 };
 
 export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
@@ -72,6 +33,8 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
   onSelect,
   accent
 }) => {
+  const { ui } = useV2Ui();
+  const fa = ui.dossierCards.focusArc;
   const N = items.length;
   const activeIdx = Math.max(0, items.findIndex((it) => it.id === selectedId));
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
@@ -160,14 +123,15 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
           const rotY = -offset * (isWide ? 11 : 12);
           const zIndex = 30 - abs * 6;
           const opacity = offset === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.78 : 0.48;
-          const meta = SOLAR_CARDS_META[item.id] || SOLAR_CARDS_META.trabalho;
+          const metaEntry = fa.metas[item.id as keyof typeof fa.metas] || fa.metas.trabalho;
+          const symbol = SOLAR_CARDS_SYMBOLS[item.id] || SOLAR_CARDS_SYMBOLS.trabalho;
 
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => onSelect(item.id)}
-              aria-label={`${meta.name} ${item.score}%`}
+              aria-label={`${metaEntry.name} ${item.score}%`}
               className="absolute left-1/2 top-1/2 cursor-pointer border-0 bg-transparent p-0 focus:outline-none"
               style={{
                 zIndex,
@@ -178,10 +142,10 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
             >
               <SolarCard
                 focusId={item.id}
-                archetypeTag={meta.tag}
-                name={meta.name}
-                subtitle={meta.subtitle}
-                symbolUrl={meta.symbol}
+                archetypeTag={metaEntry.tag}
+                name={metaEntry.name}
+                subtitle={metaEntry.subtitle}
+                symbolUrl={symbol}
                 score={item.score}
                 isTop={item.isTop}
                 holo={offset === 0 ? 0.68 : 0.35}
@@ -202,7 +166,7 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
         <button
           type="button"
           onClick={() => step(-1)}
-          aria-label="Área anterior"
+          aria-label={fa.prevAreaAria}
           className="w-10 h-10 rounded-full flex items-center justify-center bg-[#FFFDF9] text-[#0B1A33] shadow-sm active:scale-95 transition-transform cursor-pointer"
           style={{ border: "1px solid rgba(11,26,51,0.08)" }}
         >
@@ -215,14 +179,14 @@ export const SolarFocusArc: React.FC<SolarFocusArcProps> = ({
         >
           <Sparkles className="w-3.5 h-3.5" style={{ color: accent }} />
           <span>
-            {items[activeIdx]?.short || SOLAR_CARDS_META[items[activeIdx]?.id || ""]?.name || items[activeIdx]?.label} · {items[activeIdx]?.score}%
+            {items[activeIdx]?.short || fa.metas[items[activeIdx]?.id as keyof typeof fa.metas]?.name || items[activeIdx]?.label} · {items[activeIdx]?.score}%
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => step(1)}
-          aria-label="Próxima área"
+          aria-label={fa.nextAreaAria}
           className="w-10 h-10 rounded-full flex items-center justify-center bg-[#FFFDF9] text-[#0B1A33] shadow-sm active:scale-95 transition-transform cursor-pointer"
           style={{ border: "1px solid rgba(11,26,51,0.08)" }}
         >

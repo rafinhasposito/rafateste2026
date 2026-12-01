@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useRef } from "react";
+import { useV2Ui } from "../i18n/useV2Ui";
 import "./SolarCard.css";
 
 const SOLAR_PATTERN = `data:image/svg+xml,${encodeURIComponent(
@@ -116,6 +117,7 @@ const SolarCard: React.FC<SolarCardProps> = ({
   intro = true,
   enableMobileTilt = false
 }) => {
+  const { ui } = useV2Ui();
   const rootRef = useRef<HTMLDivElement>(null);
   const settings = { enableTilt, tiltStrength, parallax, intro };
   const settingsRef = useRef(settings);
@@ -314,7 +316,7 @@ const SolarCard: React.FC<SolarCardProps> = ({
                   : "0 2px 6px rgba(0, 0, 0, 0.14)"
               }}
             >
-              {isTop ? "★ Área mais forte" : `✦ ${archetypeTag}`}
+              {isTop ? ui.dossierCards.solarCard.topAreaBadge : `✦ ${archetypeTag}`}
             </span>
             <span
               className="v2-serif text-[17px] leading-none"

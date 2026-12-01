@@ -3,104 +3,47 @@ import { Link } from "react-router-dom";
 import { Compass, Globe2, MapPin, Sparkles } from "lucide-react";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { useSolarScrollReveal } from "../components/SolarMotion";
-import { getHouseV2 } from "../data/housesV2";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import "../v2.css";
 
-interface SimScenario {
-  id: string;
-  city: string;
-  badge: string;
-  houseId: number;
-  coords: string;
-  angleDeg: number;
-  highlight: string;
-}
-
-const SCENARIOS: SimScenario[] = [
-  {
-    id: "sp",
-    city: "São Paulo",
-    badge: "Mesma cidade",
-    houseId: 4,
-    coords: "23.55°S · 46.63°W",
-    angleDeg: 112,
-    highlight: "O Sol cai na Casa 04: ano voltado para casa, família, base emocional e patrimônio residencial."
-  },
-  {
-    id: "bue",
-    city: "Buenos Aires",
-    badge: "Até 3.000 km",
-    houseId: 2,
-    coords: "34.60°S · 58.38°W",
-    angleDeg: 198,
-    highlight: "Deslocar para oeste move a cúspide para a Casa 02: foco direto em receita, precificação e reserva."
-  },
-  {
-    id: "lis",
-    city: "Lisboa",
-    badge: "Global",
-    houseId: 10,
-    coords: "38.72°N · 9.13°W",
-    angleDeg: 296,
-    highlight: "Em outro meridiano, o Sol sobe para a Casa 10: visibilidade pública, liderança e topo profissional."
-  }
-];
-
-const DISTANCE_RINGS = [
-  {
-    ring: "ATÉ 1.000 KM",
-    tag: "Fins de semana de carro ou voo curto",
-    example: "Mudanças sutis de latitude e longitude já alteram a Casa dominante."
-  },
-  {
-    ring: "ATÉ 3.000 KM",
-    tag: "Viagens regionais no Brasil e América do Sul",
-    example: "Amplia o leque de Casas para áreas como Trabalho, Dinheiro ou Amor."
-  },
-  {
-    ring: "GLOBAL",
-    tag: "Destinos internacionais",
-    example: "Abre opções fora do continente quando você busca um giro completo de eixo."
-  }
-];
-
-const FAQS = [
-  {
-    q: "Por que o lugar onde passo meu aniversário muda o foco do meu ano?",
-    a: "Na Revolução Solar, o instante exato em que o Sol volta ao grau do seu nascimento desenha um novo mapa para os próximos 12 meses. Alterar a latitude e longitude onde você está nesse momento muda qual das 12 Casas ganha protagonismo."
-  },
-  {
-    q: "Preciso viajar para fora do Brasil para ativar a Casa que desejo?",
-    a: "Não. Em muitos casos, uma viagem de carro ou fim de semana dentro do próprio Brasil já muda a Casa ativada no seu mapa. Nossa consulta mostra opções perto de casa, no Brasil e no exterior."
-  },
-  {
-    q: "Quanto tempo preciso permanecer na cidade escolhida?",
-    a: "O ideal é chegar antes do minuto exato do seu Retorno Solar e permanecer pelo menos 24 horas em solo firme na cidade escolhida."
-  },
-  {
-    q: "Como posso testar na prática antes de pagar?",
-    a: "Use nossa Consulta Grátis informando onde você passou seu último aniversário. Você vê imediatamente qual Casa esteve ativa no seu ciclo atual e compara com o que realmente viveu."
-  }
+const SCENARIO_META = [
+  { id: "sp", houseId: 4, coords: "23.55°S · 46.63°W", angleDeg: 112 },
+  { id: "bue", houseId: 2, coords: "34.60°S · 58.38°W", angleDeg: 198 },
+  { id: "lis", houseId: 10, coords: "38.72°N · 9.13°W", angleDeg: 296 }
 ];
 
 export default function HowItWorksV2() {
   const [scenarioIdx, setScenarioIdx] = useState(1);
   const [openIdx, setOpenIdx] = useState<number>(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const { locale, ui, getHouseV2 } = useLocalizedData();
+  const hw = ui.howItWorks;
+  const fmt = formatUiTemplate;
   useSolarScrollReveal(rootRef);
 
   useEffect(() => {
-    document.title = "Como Funciona a Revolução Solar — Protocolo Solar";
-  }, []);
+    document.title = hw.pageTitle;
+  }, [hw.pageTitle]);
 
-  const active = SCENARIOS[scenarioIdx] || SCENARIOS[0];
+  const scenarios = useMemo(
+    () =>
+      SCENARIO_META.map((meta, idx) => ({
+        ...meta,
+        city: hw.scenarios[idx]?.city || "",
+        badge: hw.scenarios[idx]?.badge || "",
+        highlight: hw.scenarios[idx]?.highlight || ""
+      })),
+    [hw.scenarios]
+  );
+
+  const active = scenarios[scenarioIdx] || scenarios[0];
   const house = getHouseV2(active.houseId);
-  const envUrl = useMemo(() => getEnvelopeDataUrl(house), [house]);
+  const envUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
 
   return (
     <div className="v2-root" ref={rootRef}>
-      <V2TopNav activeTab="guide" backTo={{ label: "← Home", to: "/" }} />
+      <V2TopNav activeTab="guide" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "94px min(4vw, 56px) 92px" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 36 }}>
@@ -120,13 +63,13 @@ export default function HowItWorksV2() {
                 marginBottom: 14
               }}
             >
-              ✦ Revolução Solar · Na Prática
+              {hw.eyebrow}
             </span>
             <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 5vw, 54px)", lineHeight: 1.03, color: "#101622", marginBottom: 14 }}>
-              Mesma Pessoa. Outra Coordenada. Outro Ano.
+              {hw.title}
             </h1>
             <p style={{ fontSize: 16.5, lineHeight: 1.54, color: "#384357" }}>
-              Toque nas cidades abaixo e veja como a mudança de latitude e longitude no minuto exato do aniversário reposiciona o Sol para outra das 12 Casas.
+              {hw.sub}
             </p>
           </header>
 
@@ -147,14 +90,14 @@ export default function HowItWorksV2() {
             {/* ESQUERDA: SELETOR DE COORDENADAS */}
             <div>
               <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 8 }}>
-                EXEMPLO REAL · NASCIMENTO 14/05 ÀS 10H30
+                {hw.exampleBadge}
               </div>
               <h2 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.08, marginBottom: 16 }}>
-                Onde você escolhe passar o aniversário?
+                {hw.question}
               </h2>
 
               <div style={{ display: "grid", gap: 10, marginBottom: 20 }}>
-                {SCENARIOS.map((sc, i) => {
+                {scenarios.map((sc, i) => {
                   const scHouse = getHouseV2(sc.houseId);
                   const selected = i === scenarioIdx;
                   return (
@@ -210,7 +153,7 @@ export default function HowItWorksV2() {
                           flexShrink: 0
                         }}
                       >
-                        CASA {scHouse.code}
+                        {ui.common.houseUpper} {scHouse.code}
                       </span>
                     </button>
                   );
@@ -258,7 +201,7 @@ export default function HowItWorksV2() {
                 </svg>
                 <img
                   src={envUrl}
-                  alt={`Casa ${house.code} — ${house.cover}`}
+                  alt={`${ui.common.houseWord} ${house.code} — ${house.cover}`}
                   style={{
                     height: 124,
                     width: "auto",
@@ -271,18 +214,18 @@ export default function HowItWorksV2() {
               </div>
 
               <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 4 }}>
-                CASA {house.code} · {house.cover}
+                {ui.common.houseUpper} {house.code} · {house.cover}
               </span>
               <div className="v2-serif" style={{ fontSize: 24, color: "#FFFFFF", marginBottom: 6 }}>
                 {house.title}
               </div>
               <div style={{ fontSize: 13, color: "rgba(255,248,230,0.72)" }}>
-                Motor Swiss Ephemeris · Cálculo 100% individual por horário natal
+                {hw.swissLine}
               </div>
             </div>
           </section>
 
-          {/* RADAR DE DISTÂNCIAS (VISUAL RING MATRIX SEM PARÁGRAFOS LONGOS) */}
+          {/* RADAR DE DISTÂNCIAS */}
           <section
             className="solar-reveal"
             style={{
@@ -296,20 +239,20 @@ export default function HowItWorksV2() {
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14, marginBottom: 20 }}>
               <div>
                 <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 4 }}>
-                  ✦ NÃO PRECISA DE PASSAPORTE
+                  {hw.noPassportEyebrow}
                 </div>
                 <h2 className="v2-serif" style={{ fontSize: "clamp(24px, 3.2vw, 34px)", color: "#101622" }}>
-                  Sugestões em 3 Raios de Distância
+                  {hw.distanceTitle}
                 </h2>
               </div>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: "#384357" }}>
                 <Compass size={15} color="#C9A227" />
-                Nenhuma cidade pertence a uma Casa fixa
+                {hw.fixedCityRule}
               </span>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
-              {DISTANCE_RINGS.map((item, idx) => (
+              {hw.distanceRings.map((item, idx) => (
                 <div
                   key={item.ring}
                   style={{
@@ -338,13 +281,13 @@ export default function HowItWorksV2() {
           {/* FAQ ACORDEÃO COMPACTO */}
           <section style={{ background: "rgba(255,255,255,0.94)", borderRadius: 28, padding: "26px clamp(18px, 3vw, 34px)" }}>
             <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 6 }}>
-              ✦ Dúvidas Essenciais
+              {hw.faqEyebrow}
             </div>
             <h2 className="v2-serif" style={{ fontSize: 28, color: "#101622", marginBottom: 16 }}>
-              Perguntas Rápidas
+              {hw.faqTitle}
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {FAQS.map((item, idx) => {
+              {hw.faqs.map((item, idx) => {
                 const open = openIdx === idx;
                 return (
                   <div
@@ -400,17 +343,17 @@ export default function HowItWorksV2() {
             }}
           >
             <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3.6vw, 38px)", marginBottom: 10 }}>
-              Quer Provar na Prática Agora?
+              {hw.finalTitle}
             </h2>
             <p style={{ fontSize: 15, color: "rgba(255,248,230,0.78)", maxWidth: "48ch", margin: "0 auto 22px" }}>
-              Teste grátis com o seu último aniversário e confira se a Casa ativada bate com o ciclo que você viveu.
+              {hw.finalSub}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
               <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold">
-                Fazer Consulta Grátis →
+                {hw.finalCtaFree}
               </Link>
               <Link to="/consultar" className="v2-pill-btn" style={{ height: 54, padding: "0 22px" }}>
-                Planejar próximo aniversário
+                {hw.finalCtaPlan}
               </Link>
             </div>
           </section>

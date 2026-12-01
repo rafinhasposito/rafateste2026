@@ -1,17 +1,19 @@
 import { useEffect } from "react";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
+import { useV2Ui } from "../i18n/useV2Ui";
 import "../v2.css";
 
 export default function LegalV2({ doc }: { doc: "terms" | "privacy" }) {
   const isTerms = doc === "terms";
+  const { ui } = useV2Ui();
 
   useEffect(() => {
-    document.title = isTerms ? "Termos de Uso — Protocolo Solar" : "Política de Privacidade — Protocolo Solar";
-  }, [isTerms]);
+    document.title = isTerms ? ui.legal.termsPageTitle : ui.legal.privacyPageTitle;
+  }, [isTerms, ui.legal.termsPageTitle, ui.legal.privacyPageTitle]);
 
   return (
     <div className="v2-root">
-      <V2TopNav activeTab="home" backTo={{ label: "← Home", to: "/" }} />
+      <V2TopNav activeTab="home" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main style={{ background: "#F4EAE0", padding: "96px 20px 84px" }}>
         <article
@@ -28,35 +30,23 @@ export default function LegalV2({ doc }: { doc: "terms" | "privacy" }) {
           }}
         >
           <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 8 }}>
-            ✦ Protocolo Solar · Documentação Oficial
+            {ui.legal.eyebrow}
           </div>
           <h1 className="v2-serif" style={{ fontSize: "clamp(28px, 4vw, 42px)", color: "#101622", marginBottom: 20 }}>
-            {isTerms ? "Termos de Uso" : "Política de Privacidade (LGPD)"}
+            {isTerms ? ui.legal.termsTitle : ui.legal.privacyTitle}
           </h1>
 
           {isTerms ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <p>
-                O <strong>Protocolo Solar</strong> é uma plataforma digital cultural, educativa e informativa voltada a maiores de 18 anos para cálculo astronômico de Revolução Solar (Swiss Ephemeris) e planejamento pessoal de aniversário.
-              </p>
-              <p>
-                <strong>Sem promessa determinística:</strong> as leituras e recomendações de destinos representam tendências simbólicas tradicionais da astrologia de relocalização e não substituem aconselhamento médico, psicológico, financeiro ou jurídico.
-              </p>
-              <p>
-                <strong>Créditos e Pagamento Único:</strong> os pacotes oficiais (1 Crédito — R$ 19,90; 3 Créditos — R$ 49,90; Mapa Completo 12 Casas — R$ 99,90) são cobrados em pagamento único via Mercado Pago (Pix ou Cartão), sem assinatura recorrente. Cada crédito libera 1 Casa ou 1 Cidade completa com todas as 8 áreas da vida abertas.
-              </p>
+              <p dangerouslySetInnerHTML={{ __html: ui.legal.termsP1 }} />
+              <p dangerouslySetInnerHTML={{ __html: ui.legal.termsP2 }} />
+              <p dangerouslySetInnerHTML={{ __html: ui.legal.termsP3 }} />
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <p>
-                Em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018), coletamos apenas os dados estritamente necessários para realizar o cálculo astronômico individual (nome, data, hora e cidade de nascimento) e gerenciar sua conta e histórico de consultas.
-              </p>
-              <p>
-                <strong>Segurança de Pagamentos:</strong> todos os pagamentos são processados diretamente pelo Mercado Pago; nunca armazenamos dados de cartão de crédito em nossos servidores.
-              </p>
-              <p>
-                Você pode atualizar ou solicitar a exclusão definitiva dos seus dados a qualquer momento pela sua conta ou pelos canais oficiais de suporte do Protocolo Solar.
-              </p>
+              <p dangerouslySetInnerHTML={{ __html: ui.legal.privacyP1 }} />
+              <p dangerouslySetInnerHTML={{ __html: ui.legal.privacyP2 }} />
+              <p dangerouslySetInnerHTML={{ __html: ui.legal.privacyP3 }} />
             </div>
           )}
         </article>

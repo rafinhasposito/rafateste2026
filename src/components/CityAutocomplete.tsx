@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { resolveSearchTerm } from "@/lib/cityAliases";
+import { useV2Ui } from "@/v2/i18n/useV2Ui";
 
 export interface CityCoords {
   lat: number;
@@ -27,6 +28,7 @@ interface SuggestionItem {
 }
 
 const CityAutocomplete = ({ value, onChange, placeholder, required, className, invalid, variant = "dark" }: CityAutocompleteProps) => {
+  const { ui } = useV2Ui();
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isValid, setIsValid] = useState(false);
@@ -131,7 +133,7 @@ const CityAutocomplete = ({ value, onChange, placeholder, required, className, i
         </div>
       )}
       {invalid && !isValid && (
-        <p className="text-destructive text-[8px] mt-1">Selecione uma opção na lista.</p>
+        <p className="text-destructive text-[8px] mt-1">{ui.cityAutocomplete.selectOptionError}</p>
       )}
     </div>
   );

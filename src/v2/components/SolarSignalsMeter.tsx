@@ -1,4 +1,14 @@
 import React, { useEffect, useState } from "react";
+import { useV2Ui } from "../i18n/useV2Ui";
+import type { SupportedLocale } from "@/lib/i18n";
+
+const SIGNALS_WORD: Record<SupportedLocale, string> = {
+  pt: "sinais",
+  es: "señales",
+  en: "signals",
+  fr: "signaux",
+  it: "segnali"
+};
 
 export interface SolarSignalItem {
   tag: string;
@@ -39,9 +49,12 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
   onToggleSignal,
   initialChecked = [false, false, false],
   eyebrow,
-  title = "Você Sente Isso?",
+  title,
   fullMatchMessage
 }) => {
+  const { locale, ui, fmt } = useV2Ui();
+  const sm = ui.dossierCards.signalsMeter;
+  const resolvedTitle = title || sm.defaultTitle;
   const [internalSignals, setInternalSignals] = useState<boolean[]>(initialChecked);
 
   useEffect(() => {
@@ -62,14 +75,12 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
 
   const signalCount = checkedSignals.filter(Boolean).length;
   const feelStates = [
-    { pct: 0, msg: `Escolha o que ressoa com você acima para medir sua sintonia com a Casa ${houseCode}.` },
-    { pct: 38, msg: `1 sinal marcado — a Casa ${houseCode} já começou a falar com você.` },
-    { pct: 74, msg: `2 sinais marcados — forte alinhamento com a energia da Casa ${houseCode}.` },
+    { pct: 0, msg: fmt(sm.msg0, { code: houseCode }) },
+    { pct: 38, msg: fmt(sm.msg1, { code: houseCode }) },
+    { pct: 74, msg: fmt(sm.msg2, { code: houseCode }) },
     {
       pct: 98,
-      msg:
-        fullMatchMessage ||
-        `98% de sintonia — a Casa ${houseCode} é exatamente a virada pro seu próximo ano.`
+      msg: fullMatchMessage || fmt(sm.msg3, { code: houseCode })
     }
   ];
   const feel = feelStates[Math.min(signalCount, 3)];
@@ -82,7 +93,7 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
             className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.2em] whitespace-nowrap"
             style={{ color: accentDark }}
           >
-            {eyebrow || `Sinais da Casa ${houseCode}`}
+            {eyebrow || fmt(sm.eyebrow, { code: houseCode })}
           </span>
           <span
             className="px-3 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0"
@@ -95,7 +106,7 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
           className="v2-serif text-[28px] lg:text-[38px] leading-[1.08] mt-1.5 text-[#0B1A33]"
           style={{ fontFamily: "'Marcellus', Georgia, serif" }}
         >
-          {title}
+          {resolvedTitle}
         </h2>
       </div>
 
@@ -162,7 +173,7 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
           <div className="flex lg:hidden items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-80">
-                Sintonia com a Casa {houseCode}
+                {fmt(sm.dialLabel, { code: houseCode })}
               </div>
               <div
                 className="v2-serif text-[46px] leading-none mt-1.5"
@@ -184,7 +195,7 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
             >
               <img
                 src={envelopeUrl}
-                alt={`Carta Casa ${houseCode}`}
+                alt={fmt(sm.cardAlt, { code: houseCode })}
                 className="h-[74px] w-auto pointer-events-none"
                 style={{
                   transform: `scale(${ENV_SCALES[signalCount]}) rotate(${ENV_ROTS[signalCount]}deg)`,
@@ -235,14 +246,14 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
                     {feel.pct}%
                   </span>
                   <span className="text-[8.5px] font-extrabold uppercase tracking-[0.16em] text-white/65 mt-1">
-                    {signalCount}/3 sinais
+                    {signalCount}/3 {SIGNALS_WORD[locale] || "sinais"}
                   </span>
                 </div>
               </div>
 
               <div className="min-w-0 space-y-1.5">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5D993] whitespace-nowrap">
-                  Sintonia com a Casa {houseCode}
+                  {fmt(sm.dialLabel, { code: houseCode })}
                 </div>
                 <p className="text-[14.5px] font-semibold leading-snug text-white/95">
                   {feel.msg}
@@ -262,7 +273,7 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
             >
               <img
                 src={envelopeUrl}
-                alt={`Carta Casa ${houseCode}`}
+                alt={fmt(sm.cardAlt, { code: houseCode })}
                 className="h-[80px] w-auto pointer-events-none"
                 style={{
                   transform: `scale(${ENV_SCALES[signalCount]}) rotate(${ENV_ROTS[signalCount]}deg)`,

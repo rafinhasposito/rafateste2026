@@ -4,32 +4,15 @@ import { ArrowRight, Link2, ShieldCheck, Wallet } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAffiliate } from "@/hooks/useIsAffiliate";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
+import { useV2Ui } from "../i18n/useV2Ui";
 import "../v2.css";
 
-const COMMISSION_PACKAGES = [
-  { id: "single", label: "1 Crédito", price: 19.9 },
-  { id: "combo3", label: "3 Créditos", price: 49.9 },
-  { id: "full12", label: "Mapa 12 Casas", price: 99.9 }
-];
-
-const PARTNER_FAQS = [
-  {
-    q: "Quem pode ser Parceiro do Protocolo Solar?",
-    a: "Astrólogos, terapeutas, consultores de viagem, criadores de conteúdo e leitores que já experimentaram a ferramenta e desejam indicar com transparência."
-  },
-  {
-    q: "O preço muda para quem compra pelo meu link?",
-    a: "Não. O público encontra exatamente os mesmos preços oficiais (R$ 19,90, R$ 49,90 e R$ 99,90), sem nenhum acréscimo."
-  },
-  {
-    q: "Como funciona a comissão?",
-    a: "20% via Pix sobre cada pacote confirmado através do seu link pessoal, com acompanhamento transparente dentro do painel autenticado."
-  }
-];
+const PACKAGE_PRICES = [19.9, 49.9, 99.9];
 
 export default function PartnersV2() {
   const { user } = useAuth();
   const { isAffiliate } = useIsAffiliate();
+  const { ui, fmt } = useV2Ui();
   const navigate = useNavigate();
 
   const [selectedPkg, setSelectedPkg] = useState(1);
@@ -37,20 +20,24 @@ export default function PartnersV2() {
   const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => {
-    document.title = "Programa Oficial de Parceiros — Protocolo Solar";
-  }, []);
+    document.title = ui.partners.pageTitle;
+  }, [ui.partners.pageTitle]);
 
   const handleOpenPanel = () => {
     if (user) navigate("/afiliado");
     else navigate("/entrar?returnTo=/afiliado");
   };
 
-  const pkg = COMMISSION_PACKAGES[selectedPkg] || COMMISSION_PACKAGES[1];
+  const packages = ui.partners.plans.map((p, idx) => ({
+    ...p,
+    price: PACKAGE_PRICES[idx] ?? 19.9
+  }));
+  const pkg = packages[selectedPkg] || packages[1];
   const monthlyCommission = pkg.price * 0.2 * referralsCount;
 
   return (
     <div className="v2-root">
-      <V2TopNav activeTab="home" backTo={{ label: "← Home", to: "/" }} />
+      <V2TopNav activeTab="home" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "94px min(4vw, 56px) 92px" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 32 }}>
@@ -78,16 +65,16 @@ export default function PartnersV2() {
                 marginBottom: 14
               }}
             >
-              ✦ Programa Oficial de Parceiros
+              {ui.partners.eyebrow}
             </span>
             <h1 className="v2-serif" style={{ fontSize: "clamp(30px, 4.6vw, 52px)", lineHeight: 1.04, marginBottom: 14 }}>
-              Indique o Protocolo Solar com Transparência e Receba 20% via Pix
+              {ui.partners.headline}
             </h1>
             <p style={{ fontSize: 16, lineHeight: 1.54, color: "rgba(255,248,230,0.78)", maxWidth: "56ch", margin: "0 auto 24px" }}>
-              Painel dedicado, link curto rastreado automaticamente, materiais prontos e mesmos preços oficiais para sua audiência.
+              {ui.partners.sub}
             </p>
             <button type="button" className="v2-specular-btn v2-specular-gold" onClick={handleOpenPanel}>
-              {isAffiliate ? "Acessar Meu Painel de Parceiro →" : user ? "Ativar Cadastro de Parceiro →" : "Entrar e Ativar Painel →"}
+              {isAffiliate ? ui.partners.ctaPartner : user ? ui.partners.ctaActivate : ui.partners.ctaLoginActivate}
             </button>
           </header>
 
@@ -106,14 +93,14 @@ export default function PartnersV2() {
           >
             <div>
               <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 6 }}>
-                ✦ Simulador Transparente · 20% por venda
+                {ui.partners.simEyebrow}
               </div>
               <h2 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 32px)", color: "#101622", marginBottom: 14 }}>
-                Quanto entra no seu Pix
+                {ui.partners.simTitle}
               </h2>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
-                {COMMISSION_PACKAGES.map((item, idx) => {
+                {packages.map((item, idx) => {
                   const active = idx === selectedPkg;
                   return (
                     <button
@@ -138,8 +125,10 @@ export default function PartnersV2() {
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, fontWeight: 800, color: "#384357", marginBottom: 8 }}>
-                <span>Indicações confirmadas no mês</span>
-                <span style={{ color: "#101622", fontVariantNumeric: "tabular-nums" }}>{referralsCount} vendas</span>
+                <span>{ui.partners.simReferralsLabel}</span>
+                <span style={{ color: "#101622", fontVariantNumeric: "tabular-nums" }}>
+                  {fmt(ui.partners.simSalesCount, { count: referralsCount })}
+                </span>
               </div>
               <input
                 type="range"
@@ -165,29 +154,29 @@ export default function PartnersV2() {
               }}
             >
               <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993" }}>
-                REPASSE ESTIMADO (20%)
+                {ui.partners.simEstimatedPayout}
               </div>
               <div className="v2-serif" style={{ fontSize: "clamp(38px, 5vw, 52px)", lineHeight: 1, color: "#FFF8E6", fontVariantNumeric: "tabular-nums" }}>
                 R$ {monthlyCommission.toFixed(2).replace(".", ",")}
               </div>
               <div style={{ fontSize: 13.5, color: "rgba(255,248,230,0.74)", lineHeight: 1.45 }}>
-                Baseado em {referralsCount} pacotes de {pkg.label} (R$ {(pkg.price * 0.2).toFixed(2).replace(".", ",")} por indicação). Valores reais registrados no seu painel.
+                {fmt(ui.partners.simSummary, {
+                  count: referralsCount,
+                  label: pkg.label,
+                  perUnit: `R$ ${(pkg.price * 0.2).toFixed(2).replace(".", ",")}`
+                })}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.12)", fontSize: 12, color: "rgba(255,248,230,0.8)" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Link2 size={13} color="#F5D993" /> Link /i/SEUCODIGO</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Wallet size={13} color="#F5D993" /> Saldo via Pix</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><ShieldCheck size={13} color="#F5D993" /> 18+ informativo</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Link2 size={13} color="#F5D993" /> {ui.partners.simLinkExample}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Wallet size={13} color="#F5D993" /> {ui.partners.simPixBalance}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><ShieldCheck size={13} color="#F5D993" /> {ui.partners.simInformativeBadge}</span>
               </div>
             </div>
           </section>
 
           {/* 3 PASSOS HORIZONTAIS COMPACTOS */}
           <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
-            {[
-              { step: "01", title: "Teste seu próprio mapa", text: "Valide na prática o último aniversário antes de indicar." },
-              { step: "02", title: "Compartilhe seu link", text: "Qualquer acesso por /i/SEUCODIGO fica vinculado até a compra." },
-              { step: "03", title: "Acompanhe no painel", text: "Cliques, pacotes confirmados e 20% via Pix sem letras miúdas." }
-            ].map((item) => (
+            {ui.partners.steps.map((item) => (
               <div
                 key={item.step}
                 style={{
@@ -210,9 +199,9 @@ export default function PartnersV2() {
 
           {/* FAQ ACORDEÃO COMPACTO */}
           <section style={{ background: "rgba(255,255,255,0.94)", borderRadius: 24, padding: 24 }}>
-            <h2 className="v2-serif" style={{ fontSize: 24, color: "#101622", marginBottom: 14 }}>Perguntas Frequentes</h2>
+            <h2 className="v2-serif" style={{ fontSize: 24, color: "#101622", marginBottom: 14 }}>{ui.partners.faqTitle}</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {PARTNER_FAQS.map((f, i) => {
+              {ui.partners.faqs.map((f, i) => {
                 const open = openFaq === i;
                 return (
                   <div key={i} style={{ borderRadius: 14, border: "1px solid rgba(16,22,34,0.08)", background: open ? "#FAF6F0" : "#FFFFFF" }}>
@@ -249,7 +238,7 @@ export default function PartnersV2() {
             </div>
             <div style={{ marginTop: 18, display: "flex", justifyContent: "flex-end" }}>
               <button type="button" onClick={handleOpenPanel} className="v2-pill-btn">
-                Ir para o Painel de Parceiro <ArrowRight size={14} />
+                {ui.partners.goToPanelBtn} <ArrowRight size={14} />
               </button>
             </div>
           </section>

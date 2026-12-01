@@ -1,6 +1,9 @@
 // @ts-nocheck
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { Home3DPack } from "../i18n/home3dPt";
+import { V2_UI_PT, type V2UiMessages } from "../i18n/v2UiPt";
+import { formatUiTemplate } from "@/i18n/dataLoader";
 
 export interface Home3DCallbacks {
   onOpenHouse: (houseId: number) => void;
@@ -11,9 +14,15 @@ export interface Home3DCallbacks {
     pkg: "single" | "3" | "full",
     houseId: number
   ) => { creditPill: string; savePill: string; title: string; cta: string } | null;
+  home3d?: Home3DPack;
+  ui?: V2UiMessages;
 }
 
 export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): () => void {
+  const ui = callbacks.ui || V2_UI_PT;
+  const envUi = ui.envelope;
+  const homeUi = ui.home;
+  const fmt = formatUiTemplate;
   let disposed = false;
   let rafId = 0;
   let rendererRef: THREE.WebGLRenderer | null = null;
@@ -31,7 +40,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
   (async () => {
 
 
-    const HOUSES = [
+    const HOUSES_PT = [
       {
         id: 1, code: "01", coverTheme: "PROTAGONISMO", title: "Protagonismo, Coragem & Recomeço",
         tagline: "Protagonismo e coragem",
@@ -154,7 +163,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       }
     ];
 
-    const HOUSE_STEPS = {
+    const HOUSE_STEPS_PT = {
       "1": [
         {
           "head": "A energia do Protagonismo, da Coragem e do Recomeço",
@@ -421,6 +430,12 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       ]
     };
 
+    const HOUSES = HOUSES_PT.map((base, idx) => {
+      const ov = callbacks.home3d?.houses?.[idx];
+      return ov ? { ...base, ...ov } : base;
+    });
+    const HOUSE_STEPS = callbacks.home3d?.steps || HOUSE_STEPS_PT;
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
     const N = HOUSES.length;
@@ -560,14 +575,14 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       ctx.textAlign = "center";
       ctx.fillStyle = "#F5E7C3";
       ctx.font = "500 32px 'DM Sans', sans-serif";
-      ctx.fillText("P R O T O C O L O", W / 2, 204);
+      ctx.fillText(envUi.brandTop.split("").join(" "), W / 2, 204);
       ctx.font = "500 28px 'DM Sans', sans-serif";
-      ctx.fillText("S O L A R", W / 2, 244);
+      ctx.fillText(envUi.brandBottom.split("").join(" "), W / 2, 244);
 
       // CASA + Giant Champagne Serif Number
       ctx.fillStyle = "rgba(245,231,195,0.88)";
       ctx.font = "400 44px 'Marcellus', serif";
-      ctx.fillText("C A S A", W / 2, 370);
+      ctx.fillText(envUi.houseSpaced, W / 2, 370);
 
       const numGrad = ctx.createLinearGradient(0, 390, 0, 680);
       numGrad.addColorStop(0, "#FFF8E1");
@@ -641,8 +656,8 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       ctx.textAlign = "center";
       ctx.fillStyle = "#F5E7C3";
       ctx.font = "400 38px 'Marcellus', serif";
-      ctx.fillText("R A I O - X   D A", W / 2, 296);
-      ctx.fillText(`C A S A   ${h.id}`, W / 2, 348);
+      ctx.fillText(envUi.xraySpacedTop, W / 2, 296);
+      ctx.fillText(fmt(envUi.xraySpacedBottom, { id: h.id }), W / 2, 348);
 
       // Divider 1
       ctx.strokeStyle = "rgba(242,226,182,0.45)";
@@ -658,7 +673,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
 
       ctx.fillStyle = "#E8D59B";
       ctx.font = "italic 400 38px Georgia, serif";
-      ctx.fillText("Quando escolher", W / 2, 594);
+      ctx.fillText(envUi.whenToChoose, W / 2, 594);
 
       ctx.fillStyle = "#F2F4F7";
       ctx.font = "400 34px 'DM Sans', sans-serif";
@@ -680,7 +695,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
 
       ctx.fillStyle = "rgba(245,231,195,0.68)";
       ctx.font = "600 18px 'DM Sans', sans-serif";
-      ctx.fillText("SWISS EPHEMERIS · DESTINO INDIVIDUAL", W / 2, 976);
+      ctx.fillText(envUi.swissEphemerisIndividual, W / 2, 976);
 
       return c;
     }
@@ -735,7 +750,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       ctx.fillStyle = "#141923";
       ctx.textAlign = "left";
       ctx.font = "700 18px 'DM Sans', sans-serif";
-      ctx.fillText(`SOLAR PASS · CASA ${h.code} · ${h.element.toUpperCase()}`, 44, 276);
+      ctx.fillText(fmt(envUi.solarPassHeader, { code: h.code, element: h.element.toUpperCase() }), 44, 276);
 
       ctx.font = "400 46px 'Marcellus', serif";
       wrapTextLeft(ctx, h.title, 44, 344, 492, 52);
@@ -774,10 +789,10 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       ctx.textAlign = "center";
       ctx.fillStyle = "#485060";
       ctx.font = "600 20px 'DM Sans', sans-serif";
-      ctx.fillText("DESTINO CALCULADO PELO SEU MAPA", W / 2, 772);
+      ctx.fillText(envUi.destCalcByMap, W / 2, 772);
       ctx.fillStyle = "#8D6914";
       ctx.font = "700 18px 'DM Sans', sans-serif";
-      ctx.fillText("NENHUMA CIDADE É FIXA PARA ESTA CASA", W / 2, 810);
+      ctx.fillText(envUi.noFixedCityForHouse, W / 2, 810);
 
       return c;
     }
@@ -944,7 +959,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       dot.className = "h-dot" + (idx === 0 ? " active" : "");
       dot.type = "button";
       dot.textContent = h.code;
-      dot.title = `Casa ${h.code} · ${h.title}`;
+      dot.title = `${ui.common.houseWord} ${h.code} · ${h.title}`;
       dot.addEventListener("click", () => {
         const curMod = modN(target);
         let diff = idx - curMod;
@@ -961,13 +976,13 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       card.style.background = `linear-gradient(165deg, ${h.cardBg} 0%, ${h.stage} 100%)`;
       card.innerHTML = `
         <div class="h-card-art-slot">
-          <img class="h-card-art" src="${previewUrls[idx]}" alt="Envelope Casa ${h.code} ${h.title}" />
+          <img class="h-card-art" src="${previewUrls[idx]}" alt="${ui.common.houseWord} ${h.code} ${h.title}" />
         </div>
         <div class="h-card-mob-lbl">${h.code} · ${h.coverTheme.split(" & ")[0]}</div>
         <div>
           <p class="h-card-hook">${h.hook}</p>
           <div class="h-card-actions">
-            <a class="trailer-link" href="/casas/${h.id}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">Explorar Casa →</a>
+            <a class="trailer-link" href="/casas/${h.id}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">${homeUi.exploreHouseLink}</a>
           </div>
         </div>
       `;
@@ -993,7 +1008,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       const mImg = document.createElement("img");
       mImg.className = "morph-card";
       mImg.src = previewUrls[idx];
-      mImg.alt = `Passaporte Casa ${h.code}`;
+      mImg.alt = fmt(homeUi.passportAlt, { code: h.code });
       morphDeck.appendChild(mImg);
       morphImgs.push(mImg);
     });
@@ -1371,7 +1386,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
 
       countEl.textContent = h.code;
       rootEl.style.setProperty("--stage-ink", h.envDark);
-      heroTrailerLbl.textContent = `Ver Raio-X da Casa ${h.code}`;
+      heroTrailerLbl.textContent = fmt(homeUi.viewXrayHouse, { code: h.code });
 
       byId("fallbackImg").src = previewUrls[idx];
 
@@ -1412,17 +1427,17 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       const idx = clamp(step, 0, 3);
       const cur = steps[idx];
       const nextLabels = [
-        `02 · ${steps[1].head} →`,
-        h.videoSrc ? `03 · ${steps[2].head} (+ Vídeo) →` : `03 · ${steps[2].head} →`,
-        `04 · ${steps[3].head} →`,
-        "Ver as 12 Casas ↓"
+        fmt(homeUi.stepWithNum, { num: "02", head: steps[1].head }),
+        h.videoSrc ? fmt(homeUi.step3WithVideo, { head: steps[2].head }) : fmt(homeUi.stepWithNum, { num: "03", head: steps[2].head }),
+        fmt(homeUi.stepWithNum, { num: "04", head: steps[3].head }),
+        homeUi.see12HousesDown
       ];
       inPrimaryBtn.textContent = nextLabels[idx];
 
       const apply = () => {
         inHead.classList.toggle("is-pillar", idx > 0);
         if (idx === 0) {
-          const m = cur.head.match(/^(A energia d[aeo]s?)\s+(.+)$/i);
+          const m = cur.head.match(/^(A energia d[aeo]s?|La energ[ií]a d[el]+|The energy of|L['’][ée]nergie d[eu']s?|L['’]energia d(?:i|el(?:la|lo|l['’]|le|gli|i)?))\s+(.+)$/i);
           if (m) {
             const core = m[2]
               .replace(/,\s+d[aeo]s?\s+/gi, ", ")
@@ -1488,38 +1503,29 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       single: {
         idx: 0,
         badge: "",
-        creditPill: "1 CRÉDITO · PRIMEIRO PASSO",
-        savePill: "Acesso imediato",
-        title: "1 Crédito Solar",
-        cta: "Liberar agora →",
-        bullets: [
-          "Libera <strong>1 Casa ou 1 Cidade completa</strong> (todas as 8 áreas da vida)",
-          "Inclui seu <strong>Guia personalizado</strong> (12 meses + 24h)"
-        ]
+        creditPill: homeUi.tiersBuy.single.creditPill,
+        savePill: homeUi.tiersBuy.single.savePill,
+        title: homeUi.tiersBuy.single.title,
+        cta: homeUi.tiersBuy.single.cta,
+        bullets: [homeUi.tiersBuy.single.bullet1, homeUi.tiersBuy.single.bullet2]
       },
       combo3: {
         idx: 1,
         badge: "",
-        creditPill: "3 CRÉDITOS · PARA COMPARAR 3 OPÇÕES",
-        savePill: "Economize R$ 9,80",
-        title: "3 Créditos Solares",
-        cta: "Liberar agora →",
-        bullets: [
-          "Compare <strong>3 Casas ou 3 Cidades completas</strong> lado a lado",
-          "Destinos perto de casa ou fora + <strong>Guia completo</strong>"
-        ]
+        creditPill: homeUi.tiersBuy.combo3.creditPill,
+        savePill: homeUi.tiersBuy.combo3.savePill,
+        title: homeUi.tiersBuy.combo3.title,
+        cta: homeUi.tiersBuy.combo3.cta,
+        bullets: [homeUi.tiersBuy.combo3.bullet1, homeUi.tiersBuy.combo3.bullet2]
       },
       full12: {
         idx: 2,
         badge: "",
-        creditPill: "12 CRÉDITOS · MAPA COMPLETO",
-        savePill: "Todas as 12 Casas",
-        title: "Mapa Completo · 12 Casas",
-        cta: "Liberar mapa completo →",
-        bullets: [
-          "Todas as <strong>12 Casas</strong> do seu próximo ano liberadas",
-          "Explore qualquer cidade do Brasil e do mundo"
-        ]
+        creditPill: homeUi.tiersBuy.full12.creditPill,
+        savePill: homeUi.tiersBuy.full12.savePill,
+        title: homeUi.tiersBuy.full12.title,
+        cta: homeUi.tiersBuy.full12.cta,
+        bullets: [homeUi.tiersBuy.full12.bullet1, homeUi.tiersBuy.full12.bullet2]
       }
     };
     let tierBulletTimer = null;
@@ -1609,7 +1615,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       if (selectedHouseId) {
         const h = HOUSES[selectedHouseId - 1];
         pickedHouseDot.style.background = h.env;
-        pickedHouseText.textContent = `Casa destacada: Casa ${h.code} · ${h.title}`;
+        pickedHouseText.textContent = fmt(homeUi.pickedHouseSelected, { code: h.code, title: h.title });
         pickedHousePill.classList.add("show");
       }
       callbacks.onBuilderChange?.(mappedPkg, selectedHouseId || 1);
@@ -1646,7 +1652,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       const steps = HOUSE_STEPS[h.id];
       drawerCard.style.setProperty("--m-bg1", h.cardBg);
       drawerCard.style.setProperty("--m-bg2", h.stage);
-      drawerEyebrow.textContent = `Casa ${h.code} · Elemento ${h.element}`;
+      drawerEyebrow.textContent = fmt(homeUi.drawerEyebrow, { code: h.code, element: h.element });
       drawerTitle.textContent = h.title;
       drawerSub.textContent = steps[0].head;
 
@@ -1662,8 +1668,8 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       } else {
         drawerMedia.innerHTML = `
           <div class="drawer-placeholder">
-            <img src="${previewUrls[idx]}" alt="Envelope Casa ${h.code}" style="height:152px;filter:drop-shadow(0 16px 22px rgba(16,22,34,0.28));" />
-            <div><strong>Filme cinematográfico da Casa ${h.code} em produção</strong><br/>Assim que for aprovado, o vídeo entra automaticamente neste palco.</div>
+            <img src="${previewUrls[idx]}" alt="${fmt(homeUi.envelopeAltCode, { code: h.code })}" style="height:152px;filter:drop-shadow(0 16px 22px rgba(16,22,34,0.28));" />
+            <div><strong>${fmt(homeUi.drawerVideoProductionTitle, { code: h.code })}</strong><br/>${homeUi.drawerVideoProductionDesc}</div>
           </div>
         `;
       }

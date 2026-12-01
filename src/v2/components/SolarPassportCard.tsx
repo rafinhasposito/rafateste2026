@@ -1,5 +1,7 @@
 import React, { memo, useEffect, useRef } from "react";
 import { Copy, Globe, Printer } from "lucide-react";
+import { useV2Ui } from "../i18n/useV2Ui";
+import { translateSign } from "@/lib/astroI18n";
 import "./SolarPassportCard.css";
 
 interface SolarPassportCardProps {
@@ -45,6 +47,10 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
   onPrint,
   onCopyPassport
 }) => {
+  const { locale, ui, fmt } = useV2Ui();
+  const pc = ui.dossierCards.passportCard;
+  const sunDisplay = translateSign(sunSign, locale) || sunSign;
+  const ascDisplay = translateSign(ascendant, locale) || ascendant;
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -200,7 +206,7 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
               </span>
               <div>
                 <div className="text-[9.5px] font-extrabold uppercase tracking-[0.18em] text-[#F5D993]">
-                  Resumo para Guardar · Ciclo {targetYear}
+                  {fmt(pc.titleCycle, { year: targetYear })}
                 </div>
                 <div className="text-[10px] font-semibold text-white/60 tracking-[0.1em]">
                   {solarHash.startsWith("#") ? solarHash : `#${solarHash}`}
@@ -209,7 +215,7 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
             </div>
           </div>
           <p className="text-[12px] leading-[1.45] text-white/75">
-            Salve ou imprima como lembrete da cidade, do dia exato do seu aniversário solar e do lema que guia seu ano.
+            {pc.subtitle}
           </p>
         </div>
 
@@ -230,13 +236,13 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
             className="absolute top-3 right-3 w-14 h-14 rounded-full border-2 border-dashed flex flex-col items-center justify-center rotate-[-12deg] pointer-events-none"
             style={{ borderColor: "rgba(245, 217, 147, 0.72)", backgroundColor: "rgba(6, 13, 26, 0.35)" }}
           >
-            <span className="text-[8px] font-black tracking-[0.14em] text-[#F5D993]">CASA {houseCode}</span>
+            <span className="text-[8px] font-black tracking-[0.14em] text-[#F5D993]">{fmt(pc.stampHouse, { code: houseCode })}</span>
             <span className="text-[7px] font-bold tracking-[0.1em] text-white/80">{targetYear}</span>
           </div>
 
           <div className="absolute bottom-3 left-3.5 right-3.5">
             <div className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#F5D993]">
-              Seu Destino Solar
+              {pc.destEyebrow}
             </div>
             <div className="v2-serif text-[28px] leading-[1.05] text-white" style={{ fontFamily: "'Marcellus', Georgia, serif" }}>
               {city}
@@ -249,20 +255,20 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
         {/* Grade de Dados */}
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-xl p-2.5 bg-white/[0.08] border border-white/[0.08]">
-            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">Nome</div>
+            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">{pc.fieldName}</div>
             <div className="text-[12.5px] font-bold text-white mt-0.5 truncate">{userName}</div>
           </div>
           <div className="rounded-xl p-2.5 bg-white/[0.08] border border-white/[0.08]">
-            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">Foco Principal</div>
+            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">{pc.fieldMainFocus}</div>
             <div className="text-[12.5px] font-bold text-white mt-0.5 truncate">{selectedAreaLabel}</div>
           </div>
           <div className="rounded-xl p-2.5 bg-white/[0.08] border border-white/[0.08]">
-            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">Retorno Solar</div>
+            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">{pc.fieldReturn}</div>
             <div className="text-[11.5px] font-bold text-white mt-0.5 truncate">{returnDate}</div>
           </div>
           <div className="rounded-xl p-2.5 bg-white/[0.08] border border-white/[0.08]">
-            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">Mapa Natal</div>
-            <div className="text-[11.5px] font-bold text-white mt-0.5 truncate">Sol {sunSign} · Asc. {ascendant}</div>
+            <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/80">{pc.fieldNatalMap}</div>
+            <div className="text-[11.5px] font-bold text-white mt-0.5 truncate">{fmt(pc.natalSummary, { sun: sunDisplay, asc: ascDisplay })}</div>
           </div>
         </div>
 
@@ -270,7 +276,7 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
         {mantra && (
           <div className="px-3.5 py-2.5 rounded-xl bg-black/25 border border-white/[0.08]">
             <div className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#F5D993]/85 mb-1">
-              Mantra para levar na viagem
+              {pc.mantraTitle}
             </div>
             <p className="text-[12px] italic leading-[1.45] text-white/90">“{mantra}”</p>
           </div>
@@ -284,7 +290,7 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
             className="flex-1 inline-flex items-center justify-center gap-2 h-11 rounded-full text-[12.5px] font-bold bg-white text-[#0B1A33] cursor-pointer active:scale-[0.98] transition-transform"
           >
             <Printer className="w-4 h-4" />
-            Salvar / Imprimir
+            {pc.savePrintBtn}
           </button>
           <button
             type="button"
@@ -292,7 +298,7 @@ const SolarPassportCard: React.FC<SolarPassportCardProps> = ({
             className="inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-full text-[12.5px] font-bold bg-white/15 text-white border border-white/25 cursor-pointer active:scale-[0.98] transition-transform"
           >
             <Copy className="w-3.5 h-3.5" />
-            Copiar
+            {pc.copyBtn}
           </button>
         </div>
 

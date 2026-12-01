@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, FileText, Printer, Sparkles, X } from "lucide-react";
-import { ATLAS_DO_DESTINO } from "@/data/atlas";
 import type { DefinitiveHouseGuide } from "@/data/definitiveGuides";
-import { FOCUS_MATRIX } from "@/data/focusMatrix";
-import { HOUSE_MONTHS_PLAN } from "@/data/houseMonths";
-import { HOUSE_RESULTS } from "@/data/houseResults";
-import { cityDatabase } from "@/data/houses";
-import { REAL_HOUSES_DATA } from "@/data/houses_content";
 import { interpolateCityCopy } from "@/lib/cityCopy";
 import { FOCUS_AREA_METADATA } from "@/lib/consultationUnlocks";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { getDateLocaleTag, translateCountry, translateElement, translateSign } from "@/lib/astroI18n";
+import type { SupportedLocale } from "@/lib/i18n";
 import { AFFINITY_MATRIX_V2, type HouseV2 } from "../data/housesV2";
 import {
   buildNarrative,
@@ -73,36 +70,154 @@ export interface SolarA4DocumentProps {
   houseCities?: Record<number, { city: string; country?: string; photoUrl?: string }>;
 }
 
-const MOMENT_LABELS: Record<MomentId, string> = {
-  livre: "Livre para conexões novas",
-  casal: "Com alguém ao lado",
-  carreira: "Foco no negócio",
-  virada: "Virada de vida"
+const A4_EXTRA: Record<
+  SupportedLocale,
+  {
+    exactDestPrefix: string;
+    issuedOn: string;
+    destCoordsField: string;
+    tuneSuffix: string;
+    sameAxisTitle: string;
+    whenCelebratingIn: string;
+    sem1Range: string;
+    goDeeperHeading: string;
+    shieldWord: string;
+    treasureWord: string;
+    yourElementTag: string;
+    otherPathsTitle: string;
+    holderField: string;
+    birthField: string;
+    notInformedDate: string;
+    notInformedTime: string;
+    approxSuffix: string;
+  }
+> = {
+  pt: {
+    exactDestPrefix: "O destino exato para",
+    issuedOn: "Emitido em",
+    destCoordsField: "Destino & Coordenadas",
+    tuneSuffix: "{score}% de sintonia",
+    sameAxisTitle: "Mesmo eixo atual",
+    whenCelebratingIn: "Ao celebrar em {city}",
+    sem1Range: "1º Semestre (Meses 01 a 06)",
+    goDeeperHeading: "Para ir ainda mais fundo.",
+    shieldWord: "Escudo:",
+    treasureWord: "O Tesouro:",
+    yourElementTag: " (Seu Elemento)",
+    otherPathsTitle: "Outros caminhos no seu mapa.",
+    holderField: "Titular",
+    birthField: "Nascimento",
+    notInformedDate: "Não informada",
+    notInformedTime: "Não informado",
+    approxSuffix: "12:00 (aprox.)"
+  },
+  es: {
+    exactDestPrefix: "El destino exacto para",
+    issuedOn: "Emitido el",
+    destCoordsField: "Destino y Coordenadas",
+    tuneSuffix: "{score}% de sintonía",
+    sameAxisTitle: "Mismo eje actual",
+    whenCelebratingIn: "Al celebrar en {city}",
+    sem1Range: "1er Semestre (Meses 01 a 06)",
+    goDeeperHeading: "Para profundizar aún más.",
+    shieldWord: "Escudo:",
+    treasureWord: "El Tesoro:",
+    yourElementTag: " (Tu Elemento)",
+    otherPathsTitle: "Otros caminos en tu mapa.",
+    holderField: "Titular",
+    birthField: "Nacimiento",
+    notInformedDate: "No informada",
+    notInformedTime: "No informado",
+    approxSuffix: "12:00 (aprox.)"
+  },
+  en: {
+    exactDestPrefix: "The exact destination for",
+    issuedOn: "Issued on",
+    destCoordsField: "Destination & Coordinates",
+    tuneSuffix: "{score}% resonance",
+    sameAxisTitle: "Same current axis",
+    whenCelebratingIn: "Celebrating in {city}",
+    sem1Range: "1st Half (Months 01–06)",
+    goDeeperHeading: "Going deeper.",
+    shieldWord: "Shield:",
+    treasureWord: "The Treasure:",
+    yourElementTag: " (Your Element)",
+    otherPathsTitle: "Other routes on your chart.",
+    holderField: "Name",
+    birthField: "Birth",
+    notInformedDate: "Not provided",
+    notInformedTime: "Not provided",
+    approxSuffix: "12:00 (approx.)"
+  },
+  fr: {
+    exactDestPrefix: "La destination exacte pour",
+    issuedOn: "Émis le",
+    destCoordsField: "Destination & Coordonnées",
+    tuneSuffix: "{score}% de résonance",
+    sameAxisTitle: "Même axe actuel",
+    whenCelebratingIn: "En célébrant à {city}",
+    sem1Range: "1er Semestre (Mois 01 à 06)",
+    goDeeperHeading: "Pour aller plus loin.",
+    shieldWord: "Bouclier :",
+    treasureWord: "Le Trésor :",
+    yourElementTag: " (Votre Élément)",
+    otherPathsTitle: "Autres chemins sur votre carte.",
+    holderField: "Titulaire",
+    birthField: "Naissance",
+    notInformedDate: "Non renseignée",
+    notInformedTime: "Non renseigné",
+    approxSuffix: "12:00 (env.)"
+  },
+  it: {
+    exactDestPrefix: "La destinazione esatta per",
+    issuedOn: "Emesso il",
+    destCoordsField: "Destinazione & Coordinate",
+    tuneSuffix: "{score}% di sintonia",
+    sameAxisTitle: "Stesso asse attuale",
+    whenCelebratingIn: "Festeggiando a {city}",
+    sem1Range: "1º Semestre (Mesi 01–06)",
+    goDeeperHeading: "Per andare ancora più a fondo.",
+    shieldWord: "Scudo:",
+    treasureWord: "Il Tesoro:",
+    yourElementTag: " (Il Tuo Elemento)",
+    otherPathsTitle: "Altri percorsi nella tua mappa.",
+    holderField: "Titolare",
+    birthField: "Nascita",
+    notInformedDate: "Non indicata",
+    notInformedTime: "Non indicato",
+    approxSuffix: "12:00 (circa)"
+  }
 };
 
-export function formatBirthDatePt(raw?: string): string {
-  if (!raw) return "Não informada";
+export function formatBirthDatePt(raw?: string, locale: SupportedLocale = "pt"): string {
+  const ax = A4_EXTRA[locale] || A4_EXTRA.pt;
+  if (!raw) return ax.notInformedDate;
   const clean = raw.trim();
   const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+  if (iso) {
+    if (locale === "en") return `${iso[2]}/${iso[3]}/${iso[1]}`;
+    return `${iso[3]}/${iso[2]}/${iso[1]}`;
+  }
   return clean;
 }
 
-export function formatBirthTimePt(raw?: string, approx?: boolean): string {
-  if (approx) return "12:00 (aprox.)";
-  if (!raw || !raw.trim()) return "Não informado";
+export function formatBirthTimePt(raw?: string, approx?: boolean, locale: SupportedLocale = "pt"): string {
+  const ax = A4_EXTRA[locale] || A4_EXTRA.pt;
+  if (approx) return ax.approxSuffix;
+  if (!raw || !raw.trim()) return ax.notInformedTime;
   return raw.trim().slice(0, 5);
 }
 
-function formatTodayPt(): string {
+function formatTodayLocalized(locale: SupportedLocale): string {
+  const tag = getDateLocaleTag(locale);
   try {
-    return new Intl.DateTimeFormat("pt-BR", {
+    return new Intl.DateTimeFormat(tag, {
       day: "2-digit",
       month: "long",
       year: "numeric"
     }).format(new Date());
   } catch {
-    return new Date().toLocaleDateString("pt-BR");
+    return new Date().toLocaleDateString(tag);
   }
 }
 
@@ -227,21 +342,30 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
   isHouseLocked,
   houseCities
 }) => {
-  const firstName = userName.split(" ")[0] || "Viajante";
+  const { locale, ui, atlas: atlasMap, cityDatabase, focusMatrix, houseMonths, houseResults, realHousesData } = useLocalizedData();
+  const a4 = ui.a4;
+  const ds = ui.dossier;
+  const ax = A4_EXTRA[locale] || A4_EXTRA.pt;
+
+  const firstName = userName.split(" ")[0] || ui.freeAudit.travelerDefault;
   const realAge = useMemo(() => computeAgeAtYear(birthDate, targetYear), [birthDate, targetYear]);
-  const cycleMonths = useMemo(() => realCycleMonths(parseReturnDatePt(returnDate, targetYear)), [returnDate, targetYear]);
+  const cycleMonths = useMemo(() => realCycleMonths(parseReturnDatePt(returnDate, targetYear), locale), [returnDate, targetYear, locale]);
   const sunElement = elementOf(sunSign);
   const ascElement = elementOf(ascendant);
-  const emittedAt = useMemo(() => formatTodayPt(), []);
-  const houseEnvelopeUrl = useMemo(() => getEnvelopeDataUrl(house), [house]);
+  const sunSignDisplay = translateSign(sunSign, locale) || sunSign;
+  const ascDisplay = translateSign(ascendant, locale) || ascendant;
+  const sunElDisplay = translateElement(sunElement, locale) || sunElement;
+  const ascElDisplay = translateElement(ascElement, locale) || ascElement;
+  const emittedAt = useMemo(() => formatTodayLocalized(locale), [locale]);
+  const houseEnvelopeUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
 
-  const atlas = ATLAS_DO_DESTINO[numericHouse] || ATLAS_DO_DESTINO[1];
-  const cityDbRich = cityDatabase[numericHouse] || cityDatabase[1];
-  const houseResultRich = (HOUSE_RESULTS as Record<string, any>)[String(numericHouse)] || (HOUSE_RESULTS as Record<string, any>)["1"];
-  const realHouseContent = REAL_HOUSES_DATA.find((r) => r.num === numericHouse) || REAL_HOUSES_DATA[0];
-  const focusByHouse = FOCUS_MATRIX[numericHouse] || FOCUS_MATRIX[1] || {};
+  const atlas = atlasMap[String(numericHouse)] || atlasMap["1"];
+  const cityDbRich = cityDatabase[String(numericHouse)] || cityDatabase["1"];
+  const houseResultRich = (houseResults as Record<string, any>)[String(numericHouse)] || (houseResults as Record<string, any>)["1"];
+  const realHouseContent = realHousesData.find((r) => r.num === numericHouse) || realHousesData[0];
+  const focusByHouse = focusMatrix[String(numericHouse)] || focusMatrix["1"] || {};
 
-  const interp = (txt?: string) => interpolateCityCopy(txt || "", activeCity.city);
+  const interp = (txt?: string) => interpolateCityCopy(txt || "", activeCity.city, locale);
 
   const narrative = useMemo(
     () =>
@@ -257,9 +381,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
         },
         numericHouse,
         selectedAreaId,
-        activeCity.city
+        activeCity.city,
+        locale
       ),
-    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, activeCity.city]
+    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, activeCity.city, locale]
   );
 
   const activeGender =
@@ -289,15 +414,15 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
     const source =
       definitiveGuide?.months && definitiveGuide.months.length >= 12
         ? definitiveGuide.months
-        : HOUSE_MONTHS_PLAN[numericHouse] || HOUSE_MONTHS_PLAN[10] || [];
+        : houseMonths[String(numericHouse)] || houseMonths["10"] || [];
     return source.slice(0, 12).map((m) => ({
       month: m.month,
-      label: cycleMonths[m.month - 1]?.label || `Mês ${m.month}`,
+      label: cycleMonths[m.month - 1]?.label || formatUiTemplate(ui.common.monthShort, { n: m.month }),
       title: m.title,
       action: m.action,
       attention: m.attention
     }));
-  }, [definitiveGuide, numericHouse, cycleMonths]);
+  }, [definitiveGuide, houseMonths, numericHouse, cycleMonths, ui.common.monthShort]);
 
   const quarters = useMemo(() => {
     const focusEntry = focusByHouse[selectedAreaId] || Object.values(focusByHouse)[0] || null;
@@ -310,39 +435,39 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
       {
         short: "Q1",
         range: range(0, 2),
-        check: cycleMonths[2]?.label || "Mês 3",
-        title: focusPhases[0]?.title || fases[0]?.phase || "Fundação & Corte",
+        check: cycleMonths[2]?.label || formatUiTemplate(ui.common.monthShort, { n: 3 }),
+        title: focusPhases[0]?.title || fases[0]?.phase || a4.milestone1Fallback,
         objective: interp(focusPhases[0]?.description) || atlas?.timeline?.m1_3 || fases[0]?.text || ""
       },
       {
         short: "Q2",
         range: range(3, 5),
-        check: cycleMonths[5]?.label || "Mês 6",
-        title: focusPillars[1]?.title || "Tração & Execução",
+        check: cycleMonths[5]?.label || formatUiTemplate(ui.common.monthShort, { n: 6 }),
+        title: focusPillars[1]?.title || a4.milestone2Fallback,
         objective: interp(focusPillars[1]?.description) || atlas?.timeline?.m4_6 || fases[1]?.text || ""
       },
       {
         short: "Q3",
         range: range(6, 8),
-        check: cycleMonths[8]?.label || "Mês 9",
-        title: focusPhases[1]?.title || focusPillars[2]?.title || "Pico & Alavanca",
+        check: cycleMonths[8]?.label || formatUiTemplate(ui.common.monthShort, { n: 9 }),
+        title: focusPhases[1]?.title || focusPillars[2]?.title || a4.milestone3Fallback,
         objective: interp(focusPillars[2]?.description) || atlas?.timeline?.m7_9 || atlas?.bussola?.[sunElement] || ""
       },
       {
         short: "Q4",
         range: range(9, 11),
-        check: cycleMonths[11]?.label || "Mês 12",
-        title: focusPhases[2]?.title || fases[2]?.phase || "Consolidação & Colheita",
-        objective: interp(focusPhases[2]?.description) || atlas?.timeline?.m10_12 || fases[2]?.text || ""
+        check: cycleMonths[11]?.label || formatUiTemplate(ui.common.monthShort, { n: 12 }),
+        title: focusPhases[2]?.title || fases[2]?.phase || a4.milestone4Fallback,
+        objective: interp(focusPillars[2]?.description ? focusPhases[2]?.description : focusPhases[2]?.description) || atlas?.timeline?.m10_12 || fases[2]?.text || ""
       }
     ];
-  }, [focusByHouse, selectedAreaId, houseResultRich, cycleMonths, atlas, sunElement, activeCity.city]);
+  }, [focusByHouse, selectedAreaId, houseResultRich, cycleMonths, atlas, sunElement, activeCity.city, locale, a4, ui.common.monthShort]);
 
   const totalPages = 9;
   const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-  const cleanSunTitle = !sunSign || sunSign.toLowerCase() === "solar" ? "Essência Solar" : `Sol em ${sunSign}`;
-  const cleanAscTitle = !ascendant || ascendant.toLowerCase().includes("mapa") ? "Estilo de Ação" : `Ascendente em ${ascendant}`;
+  const cleanSunTitle = !sunSign || sunSign.toLowerCase() === "solar" ? a4.essenceDefaultTitle : formatUiTemplate(a4.sunTitle, { sign: sunSignDisplay });
+  const cleanAscTitle = !ascendant || ascendant.toLowerCase().includes("mapa") ? a4.ascDefaultTitle : formatUiTemplate(a4.ascTitle, { asc: ascDisplay });
   const destiny = destinyLine || dynamicHeadline;
 
   /* Trimestre humano — fácil de ler, badge grande na cor da Casa e 3 meses em lista limpa */
@@ -404,7 +529,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             >
               <div>
                 <div className="ps-a4-mono" style={{ fontSize: "7.4pt", fontWeight: 800, color: house.env }}>
-                  MÊS {String(m.month).padStart(2, "0")}
+                  {formatUiTemplate(a4.monthPill, { num: String(m.month).padStart(2, "0") })}
                 </div>
                 <div style={{ fontSize: "9.4pt", fontWeight: 800, color: "#0F1B2E", marginTop: "0.4mm" }}>
                   {m.label}
@@ -418,7 +543,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                   {m.action}
                 </p>
                 <p style={{ fontSize: "8pt", lineHeight: 1.38, margin: 0, color: "#9A620A" }}>
-                  <strong>Ponto de atenção:</strong> {m.attention}
+                  <strong>{a4.attentionStrong}</strong> {m.attention}
                 </p>
               </div>
             </div>
@@ -465,7 +590,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               </span>
             </div>
             <span className="ps-a4-mono" style={{ fontSize: "7.8pt", letterSpacing: "0.14em", color: "rgba(255,255,255,0.78)" }}>
-              EDIÇÃO PESSOAL · CICLO {targetYear}
+              {formatUiTemplate(a4.coverEdition, { year: targetYear })}
             </span>
           </div>
 
@@ -513,11 +638,11 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                   textTransform: "uppercase"
                 }}
               >
-                Casa {house.code} · {house.cover}
+                {formatUiTemplate(a4.coverHousePill, { code: house.code, cover: house.cover })}
               </span>
               <img
                 src={houseEnvelopeUrl}
-                alt={`Carta Casa ${house.code}`}
+                alt={formatUiTemplate(ui.dossierCards.signalsMeter.cardAlt, { code: house.code })}
                 style={{ height: "28mm", width: "auto", filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.5))" }}
               />
             </div>
@@ -525,7 +650,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             {/* Cidade Gigante + Destino */}
             <div style={{ position: "absolute", left: "8mm", right: "8mm", bottom: "8mm", zIndex: 2 }}>
               <div style={{ fontSize: "11.5pt", fontWeight: 600, color: "#F5D993", marginBottom: "1.6mm" }}>
-                ✦ {firstName}, o seu próximo aniversário pode ser em...
+                {formatUiTemplate(a4.coverHeadline, { firstName })}
               </div>
               <h1
                 className="ps-a4-serif"
@@ -534,7 +659,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                 {activeCity.city}
               </h1>
               <p style={{ fontSize: "12pt", lineHeight: 1.48, margin: "3.5mm 0 0", color: "rgba(255,255,255,0.94)", maxWidth: "148mm" }}>
-                O destino exato para <strong style={{ color: "#FFFFFF" }}>{destiny}</strong>
+                {ax.exactDestPrefix} <strong style={{ color: "#FFFFFF" }}>{destiny}</strong>
               </p>
             </div>
           </div>
@@ -552,7 +677,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "4mm", paddingBottom: "2.6mm", borderBottom: "0.35mm solid rgba(15,27,46,0.12)" }}>
               <div>
                 <div style={{ fontSize: "7.2pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-                  Dossiê Personalizado Para
+                  {a4.coverForTitle}
                 </div>
                 <div className="ps-a4-serif" style={{ fontSize: "21pt", lineHeight: 1.1, color: "#0F1B2E", marginTop: "0.6mm" }}>
                   {userName}
@@ -560,18 +685,18 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               </div>
               <div style={{ textAlign: "right" }}>
                 <div className="ps-a4-mono" style={{ fontSize: "8.2pt", fontWeight: 800, color: house.envDark }}>{solarHash}</div>
-                <div style={{ fontSize: "7.6pt", color: "#5B6A82", marginTop: "0.4mm" }}>Emitido em {emittedAt}</div>
+                <div style={{ fontSize: "7.6pt", color: "#5B6A82", marginTop: "0.4mm" }}>{ax.issuedOn} {emittedAt}</div>
               </div>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3.2mm 8mm" }}>
               {[
-                { label: "Data & Hora de Nascimento", value: `${formatBirthDatePt(birthDate)} às ${formatBirthTimePt(birthTime, usedApproximateTime)}${birthDate ? ` · ${realAge} anos em ${targetYear}` : ""}` },
-                { label: "Cidade de Nascimento", value: birthPlace || "Não informada" },
-                { label: "Mapa Natal", value: `${cleanSunTitle} (${sunElement}) · ${cleanAscTitle} (${ascElement})` },
-                { label: "Momento do Retorno Solar", value: `${returnDate} · ${returnTimeUtc}` },
-                { label: "Destino & Coordenadas", value: `${activeCity.city}${activeCity.country ? `, ${activeCity.country}` : ""}${activeCity.coords ? ` (${activeCity.coords})` : ""}` },
-                { label: "Foco Principal Ativado", value: `${selectedAreaLabel} · ${selectedScore}% de sintonia` }
+                { label: a4.fieldBirthDateTime, value: `${formatBirthDatePt(birthDate, locale)} ${a4.atConnector} ${formatBirthTimePt(birthTime, usedApproximateTime, locale)}${birthDate ? ` · ${formatUiTemplate(a4.p4SubLinePhase, { age: realAge, year: targetYear })}` : ""}` },
+                { label: a4.fieldBirthCity, value: birthPlace || ax.notInformedDate },
+                { label: a4.fieldNatalMap, value: `${cleanSunTitle} (${sunElDisplay}) · ${cleanAscTitle} (${ascElDisplay})` },
+                { label: a4.fieldReturnDate, value: `${returnDate} · ${returnTimeUtc}` },
+                { label: ax.destCoordsField, value: `${activeCity.city}${activeCity.country ? `, ${translateCountry(activeCity.country, locale)}` : ""}${activeCity.coords ? ` (${activeCity.coords})` : ""}` },
+                { label: a4.fieldFocusChosen, value: `${selectedAreaLabel} · ${formatUiTemplate(ax.tuneSuffix, { score: selectedScore })}` }
               ].map((item) => (
                 <div key={item.label}>
                   <div style={{ fontSize: "6.8pt", fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#64748B" }}>
@@ -595,17 +720,17 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
           {/* Grande Abertura Humana */}
           <div>
             <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-              ✦ 01 · A frequência da Casa {house.code}
+              {formatUiTemplate(a4.p2Eyebrow, { code: house.code })}
             </div>
             <h2 className="ps-a4-serif" style={{ fontSize: "34pt", lineHeight: 1.02, margin: "2.2mm 0 0", color: "#0F1B2E" }}>
-              Você não muda de cidade.
+              {a4.p2Title1}
             </h2>
             <h2 className="ps-a4-serif" style={{ fontSize: "34pt", lineHeight: 1.02, margin: "0 0 3.5mm", color: house.env }}>
-              Você muda de frequência.
+              {a4.p2Title2}
             </h2>
             <p style={{ fontSize: "11pt", lineHeight: 1.56, margin: 0, color: "#435570", maxWidth: "160mm" }}>
-              A atmosfera que a Revolução Solar acende em <strong style={{ color: "#0F1B2E" }}>{activeCity.city}</strong> nos seus próximos 365 dias — colocando{" "}
-              <strong style={{ color: "#0F1B2E" }}>{house.cover.toLowerCase()}</strong> no centro da sua vida.
+              {a4.p2SubPrefix} <strong style={{ color: "#0F1B2E" }}>{activeCity.city}</strong>{" "}
+              {formatUiTemplate(a4.p2SubSuffix, { area: house.cover.toLowerCase() })}
             </p>
           </div>
 
@@ -613,13 +738,13 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5mm" }}>
             <div style={{ background: "#F3F5F8", borderRadius: "4mm", padding: "5.5mm 6mm" }}>
               <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#64748B" }}>
-                Se você escolher não viajar
+                {a4.p2NoTravelTitle}
               </div>
               <div style={{ fontSize: "13pt", fontWeight: 800, color: "#334155", margin: "1.4mm 0 2.2mm" }}>
-                Mesmo eixo atual
+                {ax.sameAxisTitle}
               </div>
               <p style={{ fontSize: "9.6pt", lineHeight: 1.56, margin: 0, color: "#475569" }}>
-                Permanece no mesmo eixo geográfico da sua rotina atual — sem virada de mapa, tendendo a repetir os mesmos papéis no piloto automático durante {targetYear}.
+                {a4.p2NoTravelBody}
               </p>
             </div>
 
@@ -633,13 +758,13 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               }}
             >
               <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993" }}>
-                Ao celebrar em {activeCity.city}
+                {formatUiTemplate(ax.whenCelebratingIn, { city: activeCity.city })}
               </div>
               <div style={{ fontSize: "13pt", fontWeight: 800, color: "#FFFFFF", margin: "1.4mm 0 2.2mm" }}>
-                Casa {house.code} Ativa · Virada de Eixo
+                {formatUiTemplate(a4.p2ActiveTitle, { code: house.code })}
               </div>
               <p style={{ fontSize: "9.6pt", lineHeight: 1.56, margin: 0, color: "rgba(255,255,255,0.93)" }}>
-                Passar o aniversário em <strong>{activeCity.city}</strong> desloca o ângulo do seu Retorno Solar para ativar a <strong>Casa {house.code}</strong> — colocando {house.cover.toLowerCase()} no centro do ciclo.
+                {a4.p2ActiveBodyPrefix} <strong>{activeCity.city}</strong> {a4.p2ActiveBodyMid} <strong>{ui.common.houseWord} {house.code}</strong> {a4.p2ActiveBodySuffix} {house.cover.toLowerCase()} {a4.p2ActiveBodyEnd}
               </p>
             </div>
           </div>
@@ -655,7 +780,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             }}
           >
             <div style={{ fontSize: "7.5pt", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#9A620A" }}>
-              O Tema do Seu Ano
+              {a4.p2ThemeTitle}
             </div>
             <p className="ps-a4-serif" style={{ fontSize: "16pt", lineHeight: 1.35, margin: "2mm 0 4.5mm", color: "#0F1B2E" }}>
               {dynamicTheme}
@@ -663,7 +788,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
 
             <div style={{ paddingTop: "3.8mm", borderTop: "0.3mm solid rgba(201, 140, 26, 0.35)" }}>
               <div style={{ fontSize: "7.5pt", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#9A620A" }}>
-                ✦ O Segredo Deste Ano
+                {a4.p2SecretTitle}
               </div>
               <p style={{ fontSize: "10pt", lineHeight: 1.58, margin: "1.6mm 0 0", color: "#273752" }}>
                 {dynamicSecret}
@@ -674,7 +799,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
           {/* Os 3 Pilares com Cores Próprias */}
           <div>
             <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#64748B", marginBottom: "3.2mm" }}>
-              Os 3 Pilares da Ativação · {selectedAreaLabel}
+              {formatUiTemplate(a4.p2PillarsTitle, { area: selectedAreaLabel })}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "4.5mm" }}>
               {pillars.map((p) => {
@@ -719,22 +844,22 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
         <div className="ps-a4-page-body" style={{ gap: "6mm", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-              ✦ 02 · Na Vida Real & Foco do Ciclo
+              {a4.p3Eyebrow}
             </div>
             <h2 className="ps-a4-serif" style={{ fontSize: "30pt", lineHeight: 1.05, margin: "1.6mm 0 2mm", color: "#0F1B2E" }}>
-              Como esse ano acontece no seu dia a dia.
+              {a4.p3Title}
             </h2>
             <p style={{ fontSize: "10.5pt", lineHeight: 1.5, margin: 0, color: "#475569" }}>
-              O impacto direto da Casa {house.code} em {activeCity.city} no seu trabalho, no seu dinheiro, no amor e nas 8 áreas da vida.
+              {formatUiTemplate(a4.p3Sub, { code: house.code, city: activeCity.city })}
             </p>
           </div>
 
           {/* Trabalho, Dinheiro e Amor — 1 coluna larga, leitura gostosa, cada um com sua cor! */}
           <div style={{ display: "flex", flexDirection: "column", gap: "3.4mm" }}>
             {[
-              { label: "Trabalho", tag: "Carreira & Posicionamento", body: dailyTrabalho, color: house.env, bg: "#FFFFFF" },
-              { label: "Dinheiro", tag: "Ganhos & Prosperidade", body: dailyDinheiro, color: "#B8862D", bg: "#FFFFFF" },
-              { label: "Amor", tag: "Relações & Vínculos", body: dailyAmor, color: "#BE123C", bg: "#FFFFFF" }
+              { label: a4.p3Cards.workLabel, tag: a4.p3Cards.workTag, body: dailyTrabalho, color: house.env, bg: "#FFFFFF" },
+              { label: a4.p3Cards.moneyLabel, tag: a4.p3Cards.moneyTag, body: dailyDinheiro, color: "#B8862D", bg: "#FFFFFF" },
+              { label: a4.p3Cards.loveLabel, tag: a4.p3Cards.loveTag, body: dailyAmor, color: "#BE123C", bg: "#FFFFFF" }
             ].map((b) => (
               <div
                 key={b.label}
@@ -754,7 +879,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                   <div style={{ fontSize: "7.2pt", fontWeight: 600, color: "#64748B", marginTop: "0.8mm" }}>{b.tag}</div>
                 </div>
                 <p style={{ fontSize: "9.5pt", lineHeight: 1.54, margin: 0, color: "#1E293B" }}>
-                  {b.body || "Ativação direta conforme o foco escolhido neste ciclo solar."}
+                  {b.body || a4.p3BodyFallback}
                 </p>
               </div>
             ))}
@@ -765,10 +890,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "3.4mm" }}>
               <div>
                 <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: house.env }}>
-                  Onde a Casa {house.code} brilha mais forte
+                  {formatUiTemplate(a4.p3AreasTitle, { code: house.code })}
                 </div>
                 <div style={{ fontSize: "13pt", fontWeight: 800, color: "#0F1B2E", marginTop: "0.6mm" }}>
-                  Sintonia nas 8 Áreas da Vida em {activeCity.city}
+                  {formatUiTemplate(a4.p3AreasSub, { city: activeCity.city })}
                 </div>
               </div>
               <span
@@ -822,22 +947,22 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
         <div className="ps-a4-page-body" style={{ gap: "6mm", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.envDark }}>
-              ✦ Assinatura Solar · Leitura Individual
+              {a4.p4Eyebrow}
             </div>
             <h2 className="ps-a4-serif" style={{ fontSize: "32pt", lineHeight: 1.04, margin: "1.8mm 0 2mm", color: "#0F1B2E" }}>
-              O DNA do seu novo ciclo.
+              {a4.p4Title}
             </h2>
             <p style={{ fontSize: "10.6pt", lineHeight: 1.52, margin: 0, color: "#273752" }}>
-              Como a sua essência, o seu estilo de ação e a fase atual da sua vida se combinam em <strong>{activeCity.city}</strong>.
+              {a4.p4SubPrefix} <strong>{activeCity.city}</strong>.
             </p>
           </div>
 
           {/* 3 Cartões Brancos Puros sobre a cor da Casa — alto contraste e leitura deliciosa */}
           <div style={{ display: "flex", flexDirection: "column", gap: "3.8mm" }}>
             {[
-              { num: "01", tag: "Sua Essência", title: `${cleanSunTitle}.`, sub: `${selectedAreaLabel} · Elemento ${sunElement}`, body: cap(narrative.essencia.body), color: house.env },
-              { num: "02", tag: "Seu Método", title: `${cleanAscTitle}.`, sub: `Estilo de ação · Elemento ${ascElement}`, body: cap(narrative.metodo.body), color: house.envDark },
-              { num: "03", tag: "Sua Fase Atual", title: `${narrative.phase}.`, sub: `${realAge} anos em ${targetYear}`, body: cap(narrative.fase.body), color: "#B8862D" }
+              { num: "01", tag: ds.dnaCardEssence, title: `${cleanSunTitle}.`, sub: formatUiTemplate(a4.p4SubLineEssence, { area: selectedAreaLabel, element: sunElDisplay }), body: cap(narrative.essencia.body), color: house.env },
+              { num: "02", tag: ds.dnaCardMethod, title: `${cleanAscTitle}.`, sub: formatUiTemplate(a4.p4SubLineMethod, { element: ascElDisplay }), body: cap(narrative.metodo.body), color: house.envDark },
+              { num: "03", tag: ds.dnaCardPhase, title: `${narrative.phase}.`, sub: formatUiTemplate(a4.p4SubLinePhase, { age: realAge, year: targetYear }), body: cap(narrative.fase.body), color: "#B8862D" }
             ].map((card) => (
               <div
                 key={card.num}
@@ -878,13 +1003,13 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "3mm" }}>
               <div>
                 <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: house.env }}>
-                  Sinais da Casa {house.code} · {house.cover}
+                  {formatUiTemplate(ui.dossierCards.signalsMeter.eyebrow, { code: house.code })} · {house.cover}
                 </div>
                 <h3 className="ps-a4-serif" style={{ fontSize: "18pt", margin: "0.6mm 0 0", color: "#0F1B2E" }}>
-                  Você sente isso agora?
+                  {a4.p4SignalsSub}
                 </h3>
               </div>
-              <span style={{ fontSize: "8pt", color: "#64748B" }}>Marque os que fazem sentido</span>
+              <span style={{ fontSize: "8pt", color: "#64748B" }}>{a4.p4SignalsHint}</span>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "2.4mm" }}>
@@ -971,10 +1096,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                     textTransform: "uppercase"
                   }}
                 >
-                  Risco de Autossabotagem
+                  {ds.blindSpotLabel}
                 </span>
                 <h2 className="ps-a4-serif" style={{ fontSize: "26pt", lineHeight: 1.05, margin: "3mm 0 2.5mm", color: "#FFFFFF" }}>
-                  O Ponto Cego.
+                  {ds.blindSpotLabel}
                 </h2>
                 <p style={{ fontSize: "10pt", lineHeight: 1.58, margin: 0, color: "rgba(255,255,255,0.88)" }}>
                   {alertBody}
@@ -983,7 +1108,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
 
               <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
                 <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: "2.4mm" }}>
-                  ✦ Protocolo de Defesa
+                  ✦ {ds.defenseLabel}
                 </div>
                 <p className="ps-a4-serif" style={{ fontSize: "13.5pt", lineHeight: 1.48, margin: 0, color: "#FFFFFF" }}>
                   “{defenseBody}”
@@ -1002,7 +1127,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               }}
             >
               <div style={{ fontSize: "7.6pt", fontWeight: 800, letterSpacing: "0.24em", textTransform: "uppercase", color: "#F5D993", marginBottom: "3mm" }}>
-                ✦ O Mantra de Ativação · Casa {house.code}
+                {formatUiTemplate(a4.p5MantraTitle, { code: house.code })}
               </div>
               <blockquote
                 className="ps-a4-serif"
@@ -1026,13 +1151,13 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
           >
             <div>
               <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-                1º Passo · Primeiras 24 horas do aniversário ({returnDate})
+                {formatUiTemplate(a4.p5RitualStep, { date: returnDate })}
               </div>
               <h2 className="ps-a4-serif" style={{ fontSize: "28pt", lineHeight: 1.06, margin: "1.6mm 0 2mm", color: "#0F1B2E" }}>
-                Ritual 24h em {activeCity.city}.
+                {formatUiTemplate(a4.p5RitualTitle, { city: activeCity.city })}
               </h2>
               <p style={{ fontSize: "10.2pt", lineHeight: 1.54, margin: 0, color: "#475569" }}>
-                Três gestos simples nas primeiras 24 horas do seu aniversário para selar a entrada do ciclo. Leve na viagem e marque quando cumprir.
+                {a4.p5RitualSub}
               </p>
             </div>
 
@@ -1088,13 +1213,13 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
         <div className="ps-a4-page-body" style={{ gap: "5.5mm", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-              2º Passo · Seu Ano Passo a Passo ({cycleMonths[0]?.label} → {cycleMonths[11]?.label})
+              {formatUiTemplate(a4.p6Step, { start: cycleMonths[0]?.label, end: cycleMonths[11]?.label })}
             </div>
             <h2 className="ps-a4-serif" style={{ fontSize: "30pt", lineHeight: 1.05, margin: "1.4mm 0 1.4mm", color: "#0F1B2E" }}>
-              O roteiro dos seus 12 meses.
+              {a4.p6Title}
             </h2>
             <p style={{ fontSize: "10pt", margin: 0, color: "#475569" }}>
-              Foco em <strong style={{ color: "#0F1B2E" }}>{selectedAreaLabel}</strong> na rota de <strong style={{ color: "#0F1B2E" }}>{activeCity.city}</strong> · 1º Semestre (Meses 01 a 06).
+              {formatUiTemplate(a4.p6Sub, { area: selectedAreaLabel, city: activeCity.city })} · {ax.sem1Range}.
             </p>
           </div>
 
@@ -1116,7 +1241,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
           <div style={{ display: "grid", gridTemplateColumns: "1.15fr 0.85fr", gap: "4.5mm", alignItems: "stretch" }}>
             <div className="ps-a4-tinted-bg" style={{ background: "#F5F7FA", borderRadius: "3.4mm", padding: "4mm 4.8mm" }}>
               <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: house.envDark, marginBottom: "2.2mm" }}>
-                Pontos de Conferência · Marque ao Revisar
+                {a4.p7CheckpointsTitle}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2mm 4mm" }}>
                 {quarters.map((q) => (
@@ -1133,7 +1258,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             {atlas?.bussola?.[sunElement] && (
               <div className="ps-a4-tinted-bg" style={{ background: "#FDF8EE", borderRadius: "3.4mm", padding: "4mm 4.8mm", borderLeft: "1.2mm solid #C98C1A" }}>
                 <div style={{ fontSize: "7.2pt", fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9A620A" }}>
-                  Bússola · Sol em {sunSign} ({sunElement})
+                  {formatUiTemplate(a4.p7CompassTitle, { sign: sunSignDisplay, element: sunElDisplay })}
                 </div>
                 <p style={{ fontSize: "8.4pt", lineHeight: 1.44, margin: "1.4mm 0 0", color: "#0F1B2E" }}>
                   {atlas.bussola[sunElement]}
@@ -1152,10 +1277,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
         <div className="ps-a4-page-body" style={{ gap: "4.6mm", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-              Arquivo Profundo · Casa {house.code}
+              {formatUiTemplate(a4.p8Eyebrow, { code: house.code })}
             </div>
             <h2 className="ps-a4-serif" style={{ fontSize: "28pt", lineHeight: 1.04, margin: "1.2mm 0 1.2mm", color: "#0F1B2E" }}>
-              Para ir ainda mais fundo.
+              {ax.goDeeperHeading}
             </h2>
             <p style={{ fontSize: "9.6pt", margin: 0, color: "#475569" }}>
               {definitiveGuide
@@ -1169,8 +1294,8 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {/* Bloco 1 (Cor da Casa): Origem + Os 4 Arquétipos */}
               <div style={{ background: "#FFFFFF", borderRadius: "3.8mm", padding: "4.4mm 5.2mm", borderTop: `1.2mm solid ${house.env}` }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "1.6mm" }}>
-                  <span style={{ fontSize: "10.5pt", fontWeight: 800, color: house.envDark }}>Tradição & Os 4 Arquétipos para Assumir</span>
-                  <span style={{ fontSize: "7.2pt", fontWeight: 700, color: "#9A620A" }}>Fundos 9:16 disponíveis no site</span>
+                  <span style={{ fontSize: "10.5pt", fontWeight: 800, color: house.envDark }}>{a4.p8TraditionTitle}</span>
+                  <span style={{ fontSize: "7.2pt", fontWeight: 700, color: "#9A620A" }}>{a4.p8WallpapersHint}</span>
                 </div>
                 <p style={{ fontSize: "8.4pt", lineHeight: 1.46, margin: "0 0 3mm", color: "#334155" }}>
                   {definitiveGuide.intro}
@@ -1195,7 +1320,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {/* Bloco 2 (Esmeralda): Como Saber Que Está Dando Certo */}
               <div style={{ background: "#FFFFFF", borderRadius: "3.8mm", padding: "4.2mm 5.2mm", borderTop: "1.2mm solid #0F766E" }}>
                 <div style={{ fontSize: "10.5pt", fontWeight: 800, color: "#0F766E", marginBottom: "2.2mm" }}>
-                  Como saber que está dando certo?
+                  {a4.p8ConfirmTitle}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2mm 5mm" }}>
                   {definitiveGuide.activationSigns.map((sig, idx) => (
@@ -1213,7 +1338,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {/* Bloco 3 (Carmesim): Blindagem Ativa */}
               <div style={{ background: "#FFFFFF", borderRadius: "3.8mm", padding: "4.2mm 5.2mm", borderTop: "1.2mm solid #BE123C" }}>
                 <div style={{ fontSize: "10.5pt", fontWeight: 800, color: "#BE123C", marginBottom: "2.2mm" }}>
-                  Blindagem Ativa · Armadilhas & Escudos
+                  {ui.dossierCards.deepLab.eyebrow5}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2.2mm 5mm" }}>
                   {definitiveGuide.blindSpots.map((spot, idx) => {
@@ -1224,7 +1349,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                         <p style={{ fontSize: "7.5pt", lineHeight: 1.34, margin: "0.5mm 0 1mm", color: "#475569" }}>{spot.text}</p>
                         {shield && (
                           <p style={{ fontSize: "7.5pt", lineHeight: 1.34, margin: 0, color: "#0F1B2E" }}>
-                            <strong style={{ color: house.envDark }}>Escudo:</strong> {shield.text}
+                            <strong style={{ color: house.envDark }}>{ax.shieldWord}</strong> {shield.text}
                           </p>
                         )}
                       </div>
@@ -1238,19 +1363,19 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {/* Casas 1–10 e 12 — Mesma clareza visual em 3 blocos coloridos */}
               <div style={{ background: "#FFFFFF", borderRadius: "3.8mm", padding: "5mm 5.6mm", borderTop: `1.2mm solid ${house.env}` }}>
                 <div style={{ fontSize: "11pt", fontWeight: 800, color: house.envDark, marginBottom: "2mm" }}>
-                  O Tesouro & A Profundidade da Casa {house.code}
+                  {formatUiTemplate(a4.p8TreasureTitle, { code: house.code })}
                 </div>
                 <p style={{ fontSize: "9.4pt", lineHeight: 1.54, margin: "0 0 2.6mm", color: "#1E293B" }}>
                   {cityDbRich.deepDive || cityDbRich.realLife}
                 </p>
                 <p style={{ fontSize: "9pt", lineHeight: 1.5, margin: 0, color: "#9A620A", background: "#FDF8EE", padding: "2.8mm 3.6mm", borderRadius: "2.2mm" }}>
-                  <strong>O Tesouro:</strong> {atlas.tesouro}
+                  <strong>{ax.treasureWord}</strong> {atlas.tesouro}
                 </p>
               </div>
 
               <div style={{ background: "#FFFFFF", borderRadius: "3.8mm", padding: "5mm 5.6mm", borderTop: "1.2mm solid #0F766E" }}>
                 <div style={{ fontSize: "11pt", fontWeight: 800, color: "#0F766E", marginBottom: "2.2mm" }}>
-                  Protocolo Prático & Movimentos Favorecidos
+                  {a4.p8ShieldTitle}
                 </div>
                 <p style={{ fontSize: "9.2pt", lineHeight: 1.5, margin: "0 0 3mm", color: "#1E293B" }}>
                   {atlas.protocolo}
@@ -1266,15 +1391,16 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
 
               <div style={{ background: "#FFFFFF", borderRadius: "3.8mm", padding: "5mm 5.6mm", borderTop: "1.2mm solid #B8862D" }}>
                 <div style={{ fontSize: "11pt", fontWeight: 800, color: "#9A620A", marginBottom: "2.4mm" }}>
-                  Bússola dos 4 Elementos · Seu Signo é {sunElement}
+                  {formatUiTemplate(a4.p8Compass4Title, { element: sunElDisplay })}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2.6mm 5mm" }}>
                   {(["Fogo", "Terra", "Ar", "Água"] as const).map((el) => {
                     const mine = el === sunElement;
+                    const elLabel = translateElement(el, locale) || el;
                     return (
                       <div key={el} style={{ padding: "2.6mm 3.2mm", borderRadius: "2.4mm", background: mine ? "#FDF8EE" : "#F6F8FB", border: mine ? "0.4mm solid #D69B2B" : "none" }}>
                         <div style={{ fontSize: "8.2pt", fontWeight: 800, color: mine ? "#9A620A" : house.envDark }}>
-                          {mine ? "★ " : ""}{el}{mine ? " (Seu Elemento)" : ""}
+                          {mine ? "★ " : ""}{elLabel}{mine ? ax.yourElementTag : ""}
                         </div>
                         <p style={{ fontSize: "8.2pt", lineHeight: 1.42, margin: "0.8mm 0 0", color: "#334155" }}>{atlas.bussola[el]}</p>
                       </div>
@@ -1297,10 +1423,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
           <div style={{ padding: "14mm 16mm 6mm", display: "flex", flexDirection: "column", gap: "5.5mm" }}>
             <div>
               <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-                Outros Destinos & Visão 360º
+                {a4.p9Eyebrow}
               </div>
               <h2 className="ps-a4-serif" style={{ fontSize: "28pt", lineHeight: 1.04, margin: "1.4mm 0 0", color: "#0F1B2E" }}>
-                Outros caminhos no seu mapa.
+                {ax.otherPathsTitle}
               </h2>
             </div>
 
@@ -1308,7 +1434,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             {cityOptions.length > 0 && (
               <div>
                 <div style={{ fontSize: "8.2pt", fontWeight: 800, color: "#475569", marginBottom: "2.4mm" }}>
-                  Outras rotas que também ativam a Casa {house.code} em {targetYear}:
+                  {formatUiTemplate(a4.p9OtherRoutesTitle, { code: house.code, year: targetYear })}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(3, cityOptions.length)}, minmax(0, 1fr))`, gap: "4mm" }}>
                   {cityOptions.map((opt) => {
@@ -1347,7 +1473,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                             {opt.city}{cur ? " ★" : ""}
                           </div>
                           <div style={{ fontSize: "7.6pt", color: "#5B6A82", marginTop: "0.4mm" }}>
-                            {opt.country || opt.desc}
+                            {(opt.country ? translateCountry(opt.country, locale) : "") || opt.desc}
                           </div>
                         </div>
                       </div>
@@ -1360,7 +1486,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             {/* Visão 360º — Cada Casa Liberada na SUA Própria Cor! */}
             <div>
               <div style={{ fontSize: "8.2pt", fontWeight: 800, color: "#475569", marginBottom: "2.4mm" }}>
-                Visão 360º · As 12 Dimensões do Seu Ciclo {targetYear}:
+                {formatUiTemplate(a4.p9VisionTitle, { year: targetYear })}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "2.6mm" }}>
                 {allHouses.map((h) => {
@@ -1381,17 +1507,17 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <span className="ps-a4-mono" style={{ fontSize: "7.2pt", fontWeight: 800, color: active ? "#F5D993" : locked ? "#94A3B8" : h.env }}>
-                          CASA {h.code}
+                          {ui.common.houseUpper} {h.code}
                         </span>
                         <span style={{ fontSize: "6.4pt", fontWeight: 800, color: active ? "#F5D993" : locked ? "#94A3B8" : "#15803D" }}>
-                          {active ? "ATIVA" : locked ? "BLOQUEADA" : "LIBERADA"}
+                          {active ? a4.p9BadgeActive : locked ? a4.p9BadgeLocked : a4.p9BadgeOpen}
                         </span>
                       </div>
                       <div style={{ fontSize: "8.2pt", fontWeight: 700, marginTop: "0.7mm", color: active ? "#FFFFFF" : locked ? "#64748B" : "#0F1B2E" }}>
                         {h.cover}
                       </div>
                       <div style={{ fontSize: "8.8pt", fontWeight: 800, marginTop: "0.4mm", color: active ? "#F5D993" : locked ? "#94A3B8" : h.envDark }}>
-                        {locked ? "Liberar no site" : ci?.city || "Ver no mapa"}
+                        {locked ? a4.p9ActionLocked : ci?.city || a4.p9ActionSeeMap}
                       </div>
                     </div>
                   );
@@ -1416,7 +1542,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
 
             <div style={{ position: "relative", zIndex: 2 }}>
               <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: "2.4mm" }}>
-                Suas intenções para o ciclo {targetYear} em {activeCity.city}
+                {formatUiTemplate(a4.p9IntentionsPrompt, { year: targetYear, city: activeCity.city })}
               </div>
               {[0, 1, 2].map((i) => (
                 <div
@@ -1431,10 +1557,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               <div style={{ marginTop: "6mm", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "6mm" }}>
                 <div>
                   <div className="ps-a4-serif" style={{ fontSize: "22pt", lineHeight: 1.05, color: "#FFFFFF" }}>
-                    Boa viagem, {firstName}.
+                    {formatUiTemplate(a4.p9BonVoyage, { firstName })}
                   </div>
                   <div style={{ fontSize: "9.4pt", color: "rgba(255,255,255,0.82)", marginTop: "1.2mm" }}>
-                    O seu novo ciclo começa em <strong style={{ color: "#F5D993" }}>{activeCity.city}</strong> no dia {returnDate}.
+                    {a4.p9CycleBegins} <strong style={{ color: "#F5D993" }}>{activeCity.city}</strong> {formatUiTemplate(a4.p9OnDate, { date: returnDate })}
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
@@ -1470,6 +1596,8 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
   onClose,
   ...docProps
 }) => {
+  const { ui } = useLocalizedData();
+  const a4 = ui.a4;
   const [mode, setMode] = useState<A4PaperMode>("editorial");
   const deskRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -1528,7 +1656,7 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
           className="no-print fixed inset-0 z-[140] flex flex-col"
           role="dialog"
           aria-modal="true"
-          aria-label="Visualização do Dossiê em Modo Papel A4"
+          aria-label={a4.modalAria}
           style={{ backgroundColor: "#14171F" }}
         >
           <div
@@ -1544,10 +1672,10 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
               </span>
               <div className="min-w-0">
                 <div className="text-[13px] font-bold text-white truncate">
-                  Dossiê Oficial A4 · Casa {docProps.house.code} ({docProps.activeCity.city})
+                  {formatUiTemplate(a4.modalHeaderTitle, { code: docProps.house.code, city: docProps.activeCity.city })}
                 </div>
                 <div className="text-[11px] text-white/65 truncate">
-                  {docProps.userName} · 9 páginas A4 · Imprima ou escolha “Salvar como PDF”
+                  {formatUiTemplate(a4.modalHeaderSub, { name: docProps.userName })}
                 </div>
               </div>
             </div>
@@ -1567,7 +1695,7 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
                   }}
                 >
                   <Sparkles className="w-3 h-3 inline mr-1 -mt-0.5" />
-                  Editorial (PDF)
+                  {a4.modeEditorial}
                 </button>
                 <button
                   type="button"
@@ -1579,7 +1707,7 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
                   }}
                 >
                   <Check className="w-3 h-3 inline mr-1 -mt-0.5" />
-                  Econômico (Papel)
+                  {a4.modeEco}
                 </button>
               </div>
 
@@ -1594,13 +1722,13 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
                 }}
               >
                 <Printer className="w-4 h-4" />
-                Imprimir / Salvar PDF
+                {a4.printBtn}
               </button>
 
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Fechar prévia A4"
+                aria-label={a4.closePreviewAria}
                 className="w-10 h-10 rounded-full flex items-center justify-center text-white/85 hover:text-white cursor-pointer"
                 style={{ backgroundColor: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.14)" }}
               >
@@ -1660,15 +1788,19 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
   cityShort,
   sign
 }) => {
+  const { locale, ui, focusMatrix } = useLocalizedData();
+  const a4 = ui.a4;
+  const ax = A4_EXTRA[locale] || A4_EXTRA.pt;
   const [mode, setMode] = useState<A4PaperMode>("editorial");
   const innerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [scaledHeight, setScaledHeight] = useState<number | undefined>(undefined);
 
-  const matrixHouse = (FOCUS_MATRIX as Record<string, any>)[String(house.id)] || {};
+  const matrixHouse = (focusMatrix as Record<string, any>)[String(house.id)] || {};
   const aff = AFFINITY_MATRIX_V2[house.id] || AFFINITY_MATRIX_V2[1];
   const solarHash = `#AUDITORIA-${pastYear}-C${house.code}`;
-  const houseEnvelopeUrl = useMemo(() => getEnvelopeDataUrl(house), [house]);
+  const houseEnvelopeUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
+  const signDisplay = translateSign(sign, locale) || sign;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1728,28 +1860,28 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
             <OrbitWatermark color="#F5D993" opacity={0.2} />
             <div style={{ position: "relative", zIndex: 2, flex: 1 }}>
               <div style={{ fontSize: "7.8pt", fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: "#F5D993" }}>
-                Protocolo Solar · Aniversário {pastYear} em {cityShort}
+                {formatUiTemplate(a4.freeA4Title, { year: pastYear, city: cityShort })}
               </div>
               <h1 className="ps-a4-serif" style={{ fontSize: "30pt", lineHeight: 1.02, margin: "2.2mm 0 2mm", color: "#FFFFFF" }}>
-                Casa {house.code} · {house.title}
+                {formatUiTemplate(a4.freeA4HouseLine, { code: house.code, title: house.title })}
               </h1>
               <p style={{ fontSize: "9.8pt", lineHeight: 1.5, margin: 0, color: "rgba(255,255,255,0.92)" }}>
                 {house.copy}
               </p>
             </div>
-            <img src={houseEnvelopeUrl} alt={`Carta Casa ${house.code}`} style={{ position: "relative", zIndex: 2, height: "32mm", width: "auto", flexShrink: 0 }} />
+            <img src={houseEnvelopeUrl} alt={formatUiTemplate(ui.dossierCards.signalsMeter.cardAlt, { code: house.code })} style={{ position: "relative", zIndex: 2, height: "32mm", width: "auto", flexShrink: 0 }} />
           </div>
 
           <div style={{ flex: 1, padding: "9mm 16mm 10mm", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "5mm" }}>
             {/* Dados Pessoais */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "3mm 6mm", paddingBottom: "4mm", borderBottom: "0.35mm solid rgba(15,27,46,0.12)" }}>
               {[
-                { k: "Titular", v: userName },
-                { k: "Nascimento", v: `${formatBirthDatePt(birthDate)} · ${formatBirthTimePt(birthTime, usedApproximateTime)}` },
-                { k: "Cidade Natal", v: birthCity || "Não informada" },
-                { k: "Signo Solar", v: sign ? `Sol em ${sign}` : "Solar" },
-                { k: `Cidade em ${pastYear}`, v: cityDisplay || cityShort },
-                { k: "Código", v: solarHash }
+                { k: ax.holderField, v: userName },
+                { k: ax.birthField, v: `${formatBirthDatePt(birthDate, locale)} · ${formatBirthTimePt(birthTime, usedApproximateTime, locale)}` },
+                { k: a4.freeA4FieldBirthCity, v: birthCity || ax.notInformedDate },
+                { k: a4.freeA4FieldSunSign, v: sign ? formatUiTemplate(a4.sunTitle, { sign: signDisplay }) : ui.common.solarWord },
+                { k: formatUiTemplate(a4.freeA4FieldCityInYear, { year: pastYear }), v: cityDisplay || cityShort },
+                { k: a4.freeA4FieldCode, v: solarHash }
               ].map((r) => (
                 <div key={r.k}>
                   <div style={{ fontSize: "6.8pt", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.12em", color: "#64748B" }}>{r.k}</div>
@@ -1761,20 +1893,21 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
             {/* 8 Áreas */}
             <div>
               <div style={{ fontSize: "12pt", fontWeight: 800, color: house.envDark, marginBottom: "3mm" }}>
-                Como esse tema apareceu nas 8 áreas da sua vida
+                {a4.freeA4AreasTitle}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2.8mm 6mm" }}>
                 {FOCUS_AREA_METADATA.map((area) => {
                   const entry = matrixHouse[area.id];
                   const sc = entry?.match ?? aff[area.id] ?? 80;
+                  const areaLabel = ui.common.areaLabels[area.id as keyof typeof ui.common.areaLabels] || area.label;
                   return (
                     <div key={area.id} style={{ paddingBottom: "2.2mm", borderBottom: "0.25mm solid rgba(15,27,46,0.1)" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                        <strong style={{ fontSize: "8.8pt", color: "#0F1B2E" }}>{area.label}</strong>
+                        <strong style={{ fontSize: "8.8pt", color: "#0F1B2E" }}>{areaLabel}</strong>
                         <span className="ps-a4-mono" style={{ fontSize: "8.4pt", fontWeight: 800, color: house.env }}>{sc}%</span>
                       </div>
                       <p style={{ fontSize: "7.8pt", lineHeight: 1.4, margin: "0.8mm 0 0", color: "#475569" }}>
-                        {interpolateCityCopy(entry?.headline || "", cityShort)}
+                        {interpolateCityCopy(entry?.headline || "", cityShort, locale)}
                       </p>
                     </div>
                   );
@@ -1785,10 +1918,10 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
             {/* Próximo ciclo */}
             <div className="ps-a4-tinted-bg" style={{ background: "#FDF8EE", borderRadius: "3.4mm", padding: "4.4mm 5.4mm", borderLeft: "1.4mm solid #C98C1A" }}>
               <div style={{ fontSize: "9.8pt", fontWeight: 800, color: "#9A620A" }}>
-                Seu próximo aniversário ({nextYear}) não precisa ficar no acaso
+                {formatUiTemplate(a4.freeA4NextTitle, { year: nextYear })}
               </div>
               <p style={{ fontSize: "8.8pt", lineHeight: 1.5, margin: "1.2mm 0 0", color: "#0F1B2E" }}>
-                Acesse <strong>protocolosolar.com.br</strong> para escolher qual das 12 Casas deseja ativar no seu próximo ciclo.
+                {a4.freeA4NextBody}
               </p>
             </div>
           </div>
@@ -1806,7 +1939,7 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
           className="no-print fixed inset-0 z-[140] flex flex-col"
           role="dialog"
           aria-modal="true"
-          aria-label="Relatório A4 da Auditoria Gratuita"
+          aria-label={a4.freeA4ModalAria}
           style={{ backgroundColor: "#14171F" }}
         >
           <div className="shrink-0 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5" style={{ backgroundColor: "#0B101B", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
@@ -1816,10 +1949,10 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
               </span>
               <div className="min-w-0">
                 <div className="text-[13px] font-bold text-white truncate">
-                  Relatório A4 · Aniversário {pastYear} · Casa {house.code}
+                  {formatUiTemplate(a4.freeA4ModalTitle, { year: pastYear, code: house.code })}
                 </div>
                 <div className="text-[11px] text-white/65 truncate">
-                  {userName} · Imprima ou escolha “Salvar como PDF”
+                  {formatUiTemplate(a4.freeA4ModalSub, { name: userName })}
                 </div>
               </div>
             </div>
@@ -1832,7 +1965,7 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
                   className="px-3 py-1.5 rounded-full text-[11.5px] font-bold cursor-pointer"
                   style={{ backgroundColor: mode === "editorial" ? "#FFFFFF" : "transparent", color: mode === "editorial" ? "#0F1B2E" : "rgba(255,255,255,0.75)" }}
                 >
-                  Editorial (PDF)
+                  {a4.modeEditorial}
                 </button>
                 <button
                   type="button"
@@ -1840,7 +1973,7 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
                   className="px-3 py-1.5 rounded-full text-[11.5px] font-bold cursor-pointer"
                   style={{ backgroundColor: mode === "economico" ? "#FFFFFF" : "transparent", color: mode === "economico" ? "#0F1B2E" : "rgba(255,255,255,0.75)" }}
                 >
-                  Econômico (Papel)
+                  {a4.modeEco}
                 </button>
               </div>
 
@@ -1851,13 +1984,13 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
                 style={{ background: "linear-gradient(135deg, #F5D993 0%, #D69B2B 100%)", color: "#0F1B2E" }}
               >
                 <Printer className="w-4 h-4" />
-                Imprimir / Salvar PDF
+                {a4.printBtn}
               </button>
 
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Fechar prévia A4"
+                aria-label={a4.closePreviewAria}
                 className="w-10 h-10 rounded-full flex items-center justify-center text-white/85 cursor-pointer"
                 style={{ backgroundColor: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.14)" }}
               >

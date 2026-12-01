@@ -1,6 +1,48 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { SupportedLocale } from "@/lib/i18n";
+import { formatUiTemplate, getV2UiSync } from "@/i18n/dataLoader";
 
 export type CouponRewardType = "1_casa" | "expansao" | "full_map";
+
+export const getCouponRewardMeta = (locale: SupportedLocale = "pt"): Record<
+  CouponRewardType,
+  {
+    label: string;
+    shortLabel: string;
+    badge: string;
+    credits: number;
+    valueBrl: string;
+    description: string;
+  }
+> => {
+  const c = getV2UiSync(locale).coupons;
+  return {
+    "1_casa": {
+      label: c.singleLabel,
+      shortLabel: c.singleShort,
+      badge: COUPON_REWARD_META["1_casa"].badge,
+      credits: 1,
+      valueBrl: "R$ 19,90",
+      description: c.singleDesc,
+    },
+    expansao: {
+      label: c.combo3Label,
+      shortLabel: c.combo3Short,
+      badge: COUPON_REWARD_META.expansao.badge,
+      credits: 3,
+      valueBrl: "R$ 49,90",
+      description: c.combo3Desc,
+    },
+    full_map: {
+      label: c.fullMapLabel,
+      shortLabel: c.fullMapShort,
+      badge: COUPON_REWARD_META.full_map.badge,
+      credits: 7,
+      valueBrl: "R$ 99,90",
+      description: c.fullMapDesc,
+    },
+  };
+};
 
 export interface RedeemCouponRow {
   id: string;
@@ -115,15 +157,17 @@ export const createCoupon = async (input: {
   note?: string;
   max_uses?: number;
   expires_at?: string | null;
+  locale?: SupportedLocale;
 }): Promise<{ row: RedeemCouponRow; dbReady: boolean }> => {
+  const c = getV2UiSync(input.locale ?? "pt").coupons;
   const cleanCode = input.code.trim().toUpperCase().replace(/\s+/g, "-");
   if (cleanCode.length < 3) {
-    throw new Error("O código deve ter pelo menos 3 caracteres.");
+    throw new Error(c.errMinCode);
   }
 
-  const meta = COUPON_REWARD_META[input.reward_type];
+  const meta = getCouponRewardMeta(input.locale ?? "pt")[input.reward_type];
   if (!meta) {
-    throw new Error("Tipo de benefício inválido.");
+    throw new Error(c.errInvalidBenefit);
   }
 
   const { data, error } = await (supabase as any).rpc("admin_create_redeem_code_v1", {
@@ -150,15 +194,15 @@ export const createCoupon = async (input: {
 
   if (!isMissingRpcOrTable && error) {
     if (msg.includes("duplicate key") || msg.includes("unique")) {
-      throw new Error("Já existe um cupom com este código.");
+      throw new Error(c.errDuplicateCode);
     }
     throw new Error(msg);
   }
 
   // Fallback local enquanto a migration não foi rodada no Supabase remoto
   const current = readLocalCoupons();
-  if (current.some((c) => c.code.toUpperCase() === cleanCode)) {
-    throw new Error("Já existe um cupom com este código.");
+  if (current.some((row) => row.code.toUpperCase() === cleanCode)) {
+    throw new Error(c.errDuplicateCode);
   }
 
   const newRow: RedeemCouponRow = {
@@ -203,14 +247,18 @@ export const deleteCoupon = async (id: string): Promise<void> => {
 export const redeemCouponCode = async (args: {
   code: string;
   userId: string;
+  locale?: SupportedLocale;
 }): Promise<{
   reward_type: CouponRewardType;
   credits_added: number;
   label: string;
 }> => {
+  const locale = args.locale ?? "pt";
+  const c = getV2UiSync(locale).coupons;
+  const rewardMeta = getCouponRewardMeta(locale);
   const cleanCode = args.code.trim().toUpperCase();
   if (!cleanCode) {
-    throw new Error("Digite um código de cupom válido.");
+    throw new Error(c.errValidCodeRequired);
   }
 
   // 1. Tenta resgatar via RPC segura no Supabase (redeem_code_v1)
@@ -220,12 +268,15 @@ export const redeemCouponCode = async (args: {
 
   if (!error && data) {
     if (data.success === false) {
-      throw new Error(String(data.error || "Não foi possível resgatar este cupom."));
+      throw new Error(String(data.error || c.errRedeemFailed));
     }
+    const rewardType = (data.reward_type || "1_casa") as CouponRewardType;
     return {
-      reward_type: (data.reward_type || "1_casa") as CouponRewardType,
+      reward_type: rewardType,
       credits_added: Number(data.credits_added || 1),
-      label: String(data.label || COUPON_REWARD_META[(data.reward_type || "1_casa") as CouponRewardType].label),
+      label: String(
+        locale === "pt" && data.label ? data.label : rewardMeta[rewardType]?.label || data.label || rewardMeta["1_casa"].label
+      ),
     };
   }
 
@@ -242,39 +293,37 @@ export const redeemCouponCode = async (args: {
 
   // 2. Fallback para cupons criados localmente no mesmo navegador / Admin
   const localCoupons = readLocalCoupons();
-  const found = localCoupons.find((c) => c.code.toUpperCase() === cleanCode);
+  const found = localCoupons.find((row) => row.code.toUpperCase() === cleanCode);
   if (!found) {
-    throw new Error("Cupom não encontrado. Verifique se digitou o código corretamente.");
+    throw new Error(c.errNotFound);
   }
   if (!found.active) {
-    throw new Error("Este cupom foi desativado.");
+    throw new Error(c.errDeactivated);
   }
   if (found.expires_at && new Date(found.expires_at).getTime() < Date.now()) {
-    throw new Error("Este cupom expirou.");
+    throw new Error(c.errExpired);
   }
   if (found.uses_count >= found.max_uses) {
-    throw new Error("Este cupom já atingiu o limite de resgates.");
+    throw new Error(c.errMaxed);
   }
 
   const redeemedRaw = localStorage.getItem(LOCAL_REDEEMED_KEY);
   const redeemedMap: Record<string, string[]> = redeemedRaw ? JSON.parse(redeemedRaw) : {};
   const userRedeemed = redeemedMap[args.userId] || [];
   if (userRedeemed.includes(found.id)) {
-    throw new Error("Você já resgatou este cupom em sua conta.");
+    throw new Error(c.errAlreadyUsed);
   }
 
-  const meta = COUPON_REWARD_META[found.reward_type];
+  const meta = rewardMeta[found.reward_type];
 
   const { error: adjError } = await supabase.rpc("admin_adjust_credits", {
     p_target_user_id: args.userId,
     p_amount: meta.credits,
-    p_reason: `Resgate de Cupom (${found.code}): ${meta.label}`,
+    p_reason: formatUiTemplate(c.redeemReason, { code: found.code, label: meta.label }),
   });
 
   if (adjError) {
-    throw new Error(
-      "Para liberar o resgate público de cupons para todos os usuários, execute a migration SQL de cupons no Supabase."
-    );
+    throw new Error(c.errSqlMigration);
   }
 
   const nextCoupons = localCoupons.map((c) =>

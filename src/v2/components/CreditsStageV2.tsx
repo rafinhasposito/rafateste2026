@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePricing } from "@/hooks/usePricing";
-import { useI18n } from "@/lib/i18n";
-import { HOUSES_V2, V2_UI, getHouseV2 } from "../data/housesV2";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { V2_UI } from "../data/housesV2";
 import { getEnvelopeDataUrl } from "./envelopeCanvas";
 import { SolarCoin, formatCredits } from "./SolarCoin";
 
@@ -17,11 +17,12 @@ interface CreditsStageV2Props {
 }
 
 export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg = "3" }: CreditsStageV2Props) {
-  const { locale } = useI18n();
+  const { locale, ui, housesV2, getHouseV2 } = useLocalizedData();
   const { user, profile } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { getCost } = usePricing();
-  const ui = V2_UI[locale] || V2_UI.pt;
+  const v2Hero = V2_UI[locale] || V2_UI.pt;
+  const fmt = formatUiTemplate;
   const navigate = useNavigate();
   const [pkg, setPkg] = useState<PkgKey>(initialPkg);
   const [isCompact] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
@@ -36,11 +37,15 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
   const heroIdx = heroHouse.id - 1;
   const comboIds = [(heroIdx + 11) % 12, heroIdx, (heroIdx + 1) % 12];
   const comboHousesText = comboIds
-    .map((idx) => `Casa ${HOUSES_V2[idx]?.code || String(idx + 1).padStart(2, "0")}`)
+    .map((idx) => `${ui.common.houseWord} ${housesV2[idx]?.code || String(idx + 1).padStart(2, "0")}`)
     .join(", ");
 
-  const envUrls = useMemo(() => HOUSES_V2.map((h) => getEnvelopeDataUrl(h)), []);
+  const envUrls = useMemo(
+    () => housesV2.map((h) => getEnvelopeDataUrl(h, locale)),
+    [housesV2, locale]
+  );
 
+  const cs = ui.creditsStage;
   const tierMap: Record<
     PkgKey,
     {
@@ -57,40 +62,40 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
     ? {
         single: {
           idx: 0,
-          pill: `${houseCost} CRÉDITO · CONSULTA INDIVIDUAL`,
-          badge: `Casa ${heroHouse.code}`,
-          title: `Consultar Casa ${heroHouse.code}`,
+          pill: fmt(cs.creditsMode.singlePill, { cost: houseCost }),
+          badge: `${ui.common.houseWord} ${heroHouse.code}`,
+          title: fmt(cs.creditsMode.singleTitle, { code: heroHouse.code }),
           bullets: [
-            `Libera imediatamente a Casa ${heroHouse.code} (${heroHouse.title}) + cidades recomendadas`,
-            "Todas as 8 áreas da vida abertas + Guia completo (12 meses e ritual 24h)"
+            fmt(cs.creditsMode.singleBullet1, { code: heroHouse.code, title: heroHouse.title }),
+            cs.creditsMode.singleBullet2
           ],
-          cta: `Consultar Casa ${heroHouse.code} agora →`,
+          cta: fmt(cs.creditsMode.singleCta, { code: heroHouse.code }),
           costCredits: houseCost,
           tierParam: "single"
         },
         "3": {
           idx: 1,
-          pill: `${combo3Cost} CRÉDITOS · COMPARAR 3 CASAS`,
-          badge: "Comparativo de 3 rotas",
-          title: "Consultar 3 Casas no Mesmo Mapa",
+          pill: fmt(cs.creditsMode.combo3Pill, { cost: combo3Cost }),
+          badge: cs.creditsMode.combo3Badge,
+          title: cs.creditsMode.combo3Title,
           bullets: [
-            `Libera ${comboHousesText} (ou escolha outras 2 Casas na próxima tela)`,
-            "Todas as 8 áreas abertas em cada uma das 3 Casas para comparar destinos lado a lado"
+            fmt(cs.creditsMode.combo3Bullet1, { houses: comboHousesText }),
+            cs.creditsMode.combo3Bullet2
           ],
-          cta: "Comparar 3 Casas agora →",
+          cta: cs.creditsMode.combo3Cta,
           costCredits: combo3Cost,
           tierParam: "combo3"
         },
         full: {
           idx: 2,
-          pill: `${fullMapCost} CRÉDITOS · MAPA COMPLETO 360°`,
-          badge: "Todas as 12 Casas",
-          title: "Mapa Completo · 12 Casas",
+          pill: fmt(cs.creditsMode.fullPill, { cost: fullMapCost }),
+          badge: cs.buyMode.fullBadge,
+          title: cs.creditsMode.fullTitle,
           bullets: [
-            "Desbloqueia todas as 12 Casas e todas as 8 áreas do seu próximo aniversário de uma só vez",
-            "Explore destinos perto de casa (300 km), nacionais e internacionais sem restrições"
+            cs.creditsMode.fullBullet1,
+            cs.creditsMode.fullBullet2
           ],
-          cta: "Liberar Mapa das 12 Casas →",
+          cta: cs.creditsMode.fullCta,
           costCredits: fullMapCost,
           tierParam: "full_map"
         }
@@ -98,40 +103,40 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
     : {
         single: {
           idx: 0,
-          pill: "1 CRÉDITO · PRIMEIRO PASSO",
-          badge: "Acesso imediato",
-          title: "1 Crédito Solar",
+          pill: cs.buyMode.singlePill,
+          badge: cs.buyMode.singleBadge,
+          title: cs.buyMode.singleTitle,
           bullets: [
-            `Libera 1 Casa (ex.: Casa ${heroHouse.code}) ou 1 Cidade completa`,
-            "Inclui todas as 8 áreas da vida abertas + Guia personalizado (12 meses + 24h)"
+            fmt(cs.buyMode.singleBullet1, { code: heroHouse.code }),
+            cs.buyMode.singleBullet2
           ],
-          cta: ui.ctaUnlock,
+          cta: v2Hero.ctaUnlock,
           costCredits: houseCost,
           tierParam: "single"
         },
         "3": {
           idx: 1,
-          pill: "3 CRÉDITOS · PARA COMPARAR 3 OPÇÕES",
-          badge: "Economize R$ 9,80",
-          title: "3 Créditos Solares",
+          pill: cs.buyMode.combo3Pill,
+          badge: cs.buyMode.combo3Badge,
+          title: cs.buyMode.combo3Title,
           bullets: [
-            "Compare até 3 Casas ou 3 Cidades lado a lado antes de decidir a viagem",
-            "Todas as 8 áreas da vida abertas em cada consulta + Guia completo"
+            cs.buyMode.combo3Bullet1,
+            cs.buyMode.combo3Bullet2
           ],
-          cta: ui.ctaUnlock,
+          cta: v2Hero.ctaUnlock,
           costCredits: combo3Cost,
           tierParam: "combo3"
         },
         full: {
           idx: 2,
-          pill: "12 CRÉDITOS · MAPA COMPLETO",
-          badge: "Todas as 12 Casas",
-          title: "Mapa Completo · 12 Casas",
+          pill: cs.buyMode.fullPill,
+          badge: cs.buyMode.fullBadge,
+          title: cs.buyMode.fullTitle,
           bullets: [
-            "Libera todas as 12 Casas do seu próximo aniversário com as 8 áreas abertas",
-            "Explore destinos perto de casa (300 km), no Brasil e no mundo"
+            cs.buyMode.fullBullet1,
+            cs.buyMode.fullBullet2
           ],
-          cta: ui.ctaUnlockAll,
+          cta: v2Hero.ctaUnlockAll,
           costCredits: fullMapCost,
           tierParam: "full_map"
         }
@@ -162,23 +167,35 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", opacity: 0.72, marginBottom: 8 }}>
             {hasCreditsMode
-              ? `SALDO DISPONÍVEL · ${isAdmin ? "MODO ADMIN" : `${availableCredits} ${availableCredits === 1 ? "CRÉDITO" : "CRÉDITOS"} NA CONTA`}`
-              : ui.creditsEyebrow}
+              ? fmt(cs.balanceEyebrow, {
+                  status: isAdmin
+                    ? ui.common.adminMode.toUpperCase()
+                    : fmt(
+                        availableCredits === 1 ? cs.balanceInAccountSingle : cs.balanceInAccountPlural,
+                        { count: availableCredits }
+                      )
+                })
+              : v2Hero.creditsEyebrow}
           </div>
           <h2 className="v2-serif" style={{ fontSize: "clamp(30px, 4.2vw, 52px)", lineHeight: 1.02, marginBottom: 10 }}>
-            {hasCreditsMode ? "Consulte Usando Seu Saldo" : ui.creditsTitle}
+            {hasCreditsMode ? cs.balanceTitle : v2Hero.creditsTitle}
           </h2>
           <p style={{ fontSize: 15, color: "rgba(16, 22, 34, 0.76)", maxWidth: "58ch", margin: "0 auto" }}>
             {hasCreditsMode
-              ? `Você já possui ${isAdmin ? "créditos liberados" : `${availableCredits} crédito(s)`} para consultar o seu ano. Escolha se deseja abrir só a Casa ${heroHouse.code}, comparar 3 Casas ou liberar o Mapa Completo:`
-              : ui.creditsRule}
+              ? fmt(cs.balanceSub, {
+                  amount: isAdmin
+                    ? ui.home.creditsReleasedWord
+                    : fmt(ui.home.creditsCountParens, { count: availableCredits }),
+                  code: heroHouse.code
+                })
+              : v2Hero.creditsRule}
           </p>
         </div>
 
         <div
           className="v2-tier-seg"
           role="tablist"
-          aria-label={hasCreditsMode ? "Escolha quantas Casas consultar com seu saldo" : "Escolha o pacote de créditos"}
+          aria-label={hasCreditsMode ? cs.tabAriaCredits : cs.tabAriaBuy}
         >
           <div className="v2-tier-thumb" style={{ transform: `translateX(${t.idx * 100}%)` }} />
           <button
@@ -188,7 +205,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             aria-selected={pkg === "single"}
             onClick={() => setPkg("single")}
           >
-            {hasCreditsMode ? "1 Casa" : ui.tab1}
+            {hasCreditsMode ? cs.tab1House : v2Hero.tab1}
           </button>
           <button
             className={`v2-tier-btn${pkg === "3" ? " active" : ""}`}
@@ -197,7 +214,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             aria-selected={pkg === "3"}
             onClick={() => setPkg("3")}
           >
-            {hasCreditsMode ? "3 Casas" : ui.tab3}
+            {hasCreditsMode ? cs.tab3Houses : v2Hero.tab3}
           </button>
           <button
             className={`v2-tier-btn${pkg === "full" ? " active" : ""}`}
@@ -206,13 +223,13 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
             aria-selected={pkg === "full"}
             onClick={() => setPkg("full")}
           >
-            {hasCreditsMode ? "Mapa 12" : ui.tab12}
+            {hasCreditsMode ? cs.tabMap12 : v2Hero.tab12}
           </button>
         </div>
 
         <div className="v2-pricing-card">
           <div className="v2-morph-deck" aria-hidden="true">
-            {HOUSES_V2.map((h, i) => {
+            {housesV2.map((h, i) => {
               let opacity = 0;
               let zIndex = 1;
               let transform = "scale(0.7)";
@@ -248,7 +265,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                 <img
                   key={h.id}
                   src={envUrls[i]}
-                  alt={`Casa ${h.code}`}
+                  alt={`${ui.common.houseWord} ${h.code}`}
                   className="v2-morph-card"
                   style={{ opacity, zIndex, transform, ["--stagger" as string]: stagger }}
                 />
@@ -277,7 +294,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                   {isAdmin ? "0" : t.costCredits}
                 </span>
                 <span style={{ fontSize: 16, fontWeight: 800, color: "#101622" }}>
-                  {isAdmin ? "modo admin · sem desconto de saldo" : t.costCredits === 1 ? "crédito do seu saldo" : "créditos do seu saldo"}
+                  {isAdmin ? cs.adminNoDeductionLong : t.costCredits === 1 ? ui.home.balanceCreditSingular : ui.home.balanceCreditPlural}
                 </span>
                 {!isAdmin && (
                   <span
@@ -296,8 +313,11 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                     <SolarCoin size={13} />
                     <span>
                       {canCoverSelected
-                        ? `Sobram ${formatCredits(remainingAfterUse)}`
-                        : `Você tem ${formatCredits(availableCredits)} · faltam ${formatCredits(missingCredits)}`}
+                        ? fmt(cs.balanceRemaining, { left: formatCredits(remainingAfterUse, locale) })
+                        : fmt(cs.balanceStatusNeedMore, {
+                            have: formatCredits(availableCredits, locale),
+                            need: formatCredits(missingCredits, locale)
+                          })}
                     </span>
                   </span>
                 )}
@@ -320,7 +340,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                   </span>
                 </span>
                 <span style={{ fontSize: "clamp(32px, 4vw, 46px)", fontWeight: 900, letterSpacing: "-0.04em" }}>,90</span>
-                <span style={{ fontSize: 13.5, fontWeight: 600, color: "rgba(16,22,34,0.62)", marginLeft: 4 }}>pagamento único</span>
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: "rgba(16,22,34,0.62)", marginLeft: 4 }}>{ui.home.oneTimePayment}</span>
               </div>
             )}
 
@@ -335,7 +355,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
 
             <button className="v2-specular-btn" style={{ width: "100%" }} type="button" onClick={handleAction}>
               {hasCreditsMode && !canCoverSelected
-                ? `Completar saldo (faltam ${formatCredits(missingCredits)}) →`
+                ? fmt(cs.topUpMissingCta, { need: formatCredits(missingCredits, locale) })
                 : t.cta}
             </button>
 
@@ -345,7 +365,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
                   to={`/consultar?mode=house&house=${focusHouseId}&tier=single`}
                   style={{ fontSize: 12.5, fontWeight: 700, color: "#101622", textDecoration: "underline" }}
                 >
-                  Ou consultar apenas a Casa {heroHouse.code} agora ({formatCredits(houseCost)}) →
+                  {fmt(cs.orConsultOnlyHouse, { code: heroHouse.code, cost: formatCredits(houseCost, locale) })}
                 </Link>
               </div>
             )}
@@ -353,7 +373,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
         </div>
 
         <p style={{ marginTop: 22, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.62)", maxWidth: "74ch", marginInline: "auto", lineHeight: 1.5 }}>
-          {ui.compliance}
+          {v2Hero.compliance}
         </p>
       </div>
     </section>

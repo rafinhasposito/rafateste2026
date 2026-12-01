@@ -1,6 +1,7 @@
-import { prefixosAscendente, prefixosSol } from "@/data/modifiers";
-import { DNA_MATRIX } from "@/data/dnaMatrix";
 import { DEFINITIVE_GUIDES, type DefinitiveGenderProfile } from "@/data/definitiveGuides";
+import type { SupportedLocale } from "@/lib/i18n";
+import { translateElement, translateSign } from "@/lib/astroI18n";
+import { formatUiTemplate, getLocalizedBundleSync } from "@/i18n/dataLoader";
 
 export type GenderId = DefinitiveGenderProfile["id"];
 export type MomentId = "livre" | "casal" | "carreira" | "virada";
@@ -35,6 +36,20 @@ export const PERSONA_PRESETS: Array<{ id: string; label: string; persona: Person
   }
 ];
 
+export const getPersonaPresets = (
+  locale: SupportedLocale = "pt"
+): Array<{ id: string; label: string; persona: Persona }> => {
+  const presetsUi = getLocalizedBundleSync(locale).ui.personalize.presets;
+  return PERSONA_PRESETS.map((item, idx) => ({
+    ...item,
+    label: presetsUi[idx]?.label || item.label,
+    persona: {
+      ...item.persona,
+      wish: presetsUi[idx]?.wish || item.persona.wish,
+    },
+  }));
+};
+
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const ELEMENT_BY_SIGN: Record<string, ElementId> = {
@@ -46,8 +61,10 @@ const ELEMENT_BY_SIGN: Record<string, ElementId> = {
 
 export const elementOf = (sign: string): ElementId => ELEMENT_BY_SIGN[norm(sign)] || "Ar";
 
-export const phaseOfAge = (age: number): string =>
-  age < 28 ? "Entrada & Afirmação" : age < 38 ? "Virada & Escala" : age < 50 ? "Consolidação & Poder" : "Legado & Soberania";
+export const phaseOfAge = (age: number, locale: SupportedLocale = "pt"): string => {
+  const phases = getLocalizedBundleSync(locale).ui.personalize.phases;
+  return age < 28 ? phases.inicio : age < 38 ? phases.escala : age < 50 ? phases.consolidacao : phases.legado;
+};
 
 const ageBandOf = (age: number): AgeBandId =>
   age < 28 ? "inicio" : age < 38 ? "escala" : age < 50 ? "consolidacao" : "legado";
@@ -144,6 +161,28 @@ export const GENDERS: Array<{ id: GenderId; label: string }> = [
   { id: "neutro", label: "Neutro" }
 ];
 
+export const getMoments = (locale: SupportedLocale = "pt"): Array<{ id: MomentId; label: string }> => {
+  const m = getLocalizedBundleSync(locale).ui.personalize.moments;
+  return (Object.keys(MOMENT_FRAME) as MomentId[]).map((id) => ({ id, label: m[id]?.label || MOMENT_FRAME[id].label }));
+};
+
+export const getGenders = (locale: SupportedLocale = "pt"): Array<{ id: GenderId; label: string }> => {
+  const g = getLocalizedBundleSync(locale).ui.personalize.genders;
+  const neutralWord: Record<SupportedLocale, string> = {
+    pt: "Neutro",
+    es: "Neutro",
+    en: "Neutral",
+    fr: "Neutre",
+    it: "Neutro",
+  };
+  return [
+    { id: "mulher", label: g.mulher.label },
+    { id: "homem", label: g.homem.label },
+    { id: "lgbtqia", label: g.lgbtqia.label },
+    { id: "neutro", label: neutralWord[locale] || "Neutro" },
+  ];
+};
+
 export interface Narrative {
   element: ElementId;
   ascElement: ElementId;
@@ -156,16 +195,69 @@ export interface Narrative {
   oracle: string;
 }
 
-export function buildNarrative(p: Persona, houseId: number, focusId: string, city: string): Narrative {
-  const dna = (DNA_MATRIX[houseId] || DNA_MATRIX[1])[focusId] || (DNA_MATRIX[houseId] || DNA_MATRIX[1]).networking;
-  const guide = DEFINITIVE_GUIDES[houseId];
-  const profile = guide?.genderProfiles.find((g) => g.id === p.gender) || guide?.genderProfiles[0];
-  const phase = phaseOfAge(p.age);
+const ESSENCE_MOVE_CITY: Record<SupportedLocale, string> = {
+  pt: "O que te move em {city}",
+  es: "Lo que te mueve en {city}",
+  en: "What moves you in {city}",
+  fr: "Ce qui vous anime à {city}",
+  it: "Cosa ti muove a {city}",
+};
+
+const RIGHT_MOMENT_TITLE: Record<SupportedLocale, string> = {
+  pt: "O momento certo",
+  es: "El momento justo",
+  en: "The right timing",
+  fr: "Le bon moment",
+  it: "Il momento giusto",
+};
+
+const SUN_LABEL: Record<SupportedLocale, string> = {
+  pt: "Sol",
+  es: "Sol",
+  en: "Sun",
+  fr: "Soleil",
+  it: "Sole",
+};
+
+const ASC_LABEL: Record<SupportedLocale, string> = {
+  pt: "Ascendente",
+  es: "Ascendente",
+  en: "Ascendant",
+  fr: "Ascendant",
+  it: "Ascendente",
+};
+
+export function buildNarrative(
+  p: Persona,
+  houseId: number,
+  focusId: string,
+  city: string,
+  locale: SupportedLocale = "pt"
+): Narrative {
+  const bundle = getLocalizedBundleSync(locale);
+  const pUi = bundle.ui.personalize;
+  const dnaHouse = bundle.dnaMatrix[String(houseId)] || bundle.dnaMatrix["1"];
+  const dna = dnaHouse?.[focusId] || dnaHouse?.networking;
+  const guide =
+    bundle.definitiveGuidesAll[String(houseId)] ||
+    bundle.definitiveGuides[String(houseId)] ||
+    DEFINITIVE_GUIDES[houseId];
+  const profile = guide?.genderProfiles?.find((g) => g.id === p.gender) || guide?.genderProfiles?.[0];
+  const phase = phaseOfAge(p.age, locale);
   const ageBand = ageBandOf(p.age);
-  const houseHooks = AGE_HOUSE_HOOKS[houseId] || AGE_HOUSE_HOOKS[10];
+  const houseHooks = pUi.ageHooks[String(houseId)] || pUi.ageHooks["10"] || AGE_HOUSE_HOOKS[houseId] || AGE_HOUSE_HOOKS[10];
   const rawAgeHook = (houseHooks[ageBand] || "").replace(/\{age\}/g, String(p.age));
   const sunKey = norm(p.sun);
   const ascKey = norm(p.asc);
+  const prefSol = bundle.modifiers.prefixosSol || {};
+  const prefAsc = bundle.modifiers.prefixosAscendente || {};
+
+  const sunDisplay = translateSign(p.sun, locale) || p.sun;
+  const ascDisplay = translateSign(p.asc, locale) || p.asc;
+  const el = elementOf(p.sun);
+  const ascEl = elementOf(p.asc);
+  const elDisplay = translateElement(el, locale);
+  const ascElDisplay = translateElement(ascEl, locale);
 
   const momentText =
     p.moment === "livre" || p.moment === "casal"
@@ -174,30 +266,38 @@ export function buildNarrative(p: Persona, houseId: number, focusId: string, cit
         ? profile?.work
         : profile?.alert;
 
+  const momentFrame = pUi.moments[p.moment]?.frame || MOMENT_FRAME[p.moment].frame;
+
   return {
-    element: elementOf(p.sun),
-    ascElement: elementOf(p.asc),
+    element: el,
+    ascElement: ascEl,
     phase,
     essencia: {
-      eyebrow: `Sol em ${p.sun} · ${elementOf(p.sun)}`,
-      title: "O que te move em " + city,
-      body: `${prefixosSol[sunKey] || ""} ${lowerFirst(dna.essencia)}`.trim()
+      eyebrow: `${SUN_LABEL[locale]} · ${sunDisplay} · ${elDisplay}`,
+      title: formatUiTemplate(ESSENCE_MOVE_CITY[locale], { city }),
+      body: `${prefSol[sunKey] || ""} ${lowerFirst(dna?.essencia || "")}`.trim(),
     },
     metodo: {
-      eyebrow: `Ascendente em ${p.asc} · ${elementOf(p.asc)}`,
-      title: "Como você age lá",
-      body: `${prefixosAscendente[ascKey] || ""} ${lowerFirst(dna.metodo)}`.trim()
+      eyebrow: `${ASC_LABEL[locale]} · ${ascDisplay} · ${ascElDisplay}`,
+      title: pUi.pillars.methodTitle,
+      body: `${prefAsc[ascKey] || ""} ${lowerFirst(dna?.metodo || "")}`.trim(),
     },
     fase: {
-      eyebrow: `${phase} · ${p.age} anos`,
-      title: "O momento certo",
-      body: `${rawAgeHook} ${dna.fase}`.trim()
+      eyebrow: `${phase} · ${formatUiTemplate(bundle.ui.common.ageYears, { age: p.age })}`,
+      title: RIGHT_MOMENT_TITLE[locale],
+      body: `${rawAgeHook} ${dna?.fase || ""}`.trim(),
     },
-    momentLine: `${MOMENT_FRAME[p.moment].frame} ${lowerFirst(momentText || "")}`.trim(),
+    momentLine: `${momentFrame} ${lowerFirst(momentText || "")}`.trim(),
     alert: profile?.alert || "",
     oracle: p.wish
-      ? `${p.name}, você quer "${p.wish.trim()}". Com Sol em ${p.sun} e ${city} ativando a Casa ${houseId}, o primeiro movimento é levar esse desejo para uma pessoa da sua rede nas primeiras 24h do aniversário.`
-      : ""
+      ? formatUiTemplate(pUi.oracleWithWish, {
+          name: p.name,
+          wish: p.wish.trim(),
+          sun: sunDisplay,
+          city,
+          houseId,
+        })
+      : "",
   };
 }
 
@@ -227,12 +327,16 @@ export function computeAgeAtYear(birthDate: string | undefined, targetYear: stri
 }
 
 /** 12 meses reais do ciclo a partir do aniversário (Ago/27 → Jul/28). */
-export function realCycleMonths(returnDate: Date): Array<{ n: number; label: string; phase: 1 | 2 | 3 }> {
+export function realCycleMonths(
+  returnDate: Date,
+  locale: SupportedLocale = "pt"
+): Array<{ n: number; label: string; phase: 1 | 2 | 3 }> {
+  const shortMonths = getLocalizedBundleSync(locale).ui.common.shortMonths || MONTHS_PT;
   return Array.from({ length: 12 }, (_, i) => {
     const d = new Date(returnDate.getFullYear(), returnDate.getMonth() + i, 1);
     return {
       n: i + 1,
-      label: `${MONTHS_PT[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`,
+      label: `${shortMonths[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`,
       phase: (i < 3 ? 1 : i < 8 ? 2 : 3) as 1 | 2 | 3
     };
   });

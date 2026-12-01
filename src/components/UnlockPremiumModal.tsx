@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Sparkles, X, Compass, ChevronRight, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
+import { useV2Ui } from '@/v2/i18n/useV2Ui';
+import { formatCredits } from '@/v2/components/SolarCoin';
 
 export type UnlockTargetType = 'foco' | 'rota' | 'all_focuses' | 'full_map';
 
@@ -30,8 +32,6 @@ interface Props {
   remainingFocusesCount?: number;
 }
 
-const formatCreditsLabel = (count: number) => `${count} ${count === 1 ? 'Crédito' : 'Créditos'}`;
-
 export default function UnlockPremiumModal({
   isOpen,
   onClose,
@@ -48,6 +48,10 @@ export default function UnlockPremiumModal({
   remainingHousesCount,
   remainingFocusesCount,
 }: Props) {
+  const { locale, ui, fmt } = useV2Ui();
+  const um = ui.unlockModal;
+  const formatCreditsLabel = (count: number) => formatCredits(count, locale);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -67,8 +71,8 @@ export default function UnlockPremiumModal({
   const isRota = type === 'rota';
   const isFocusScope = isFoco || isAllFocuses;
 
-  const label = targetArea.label || (isFocusScope ? 'Intenção' : 'Rota de Destino');
-  const houseTag = targetArea.houseNum ? `Casa ${targetArea.houseNum}` : label;
+  const label = targetArea.label || (isFocusScope ? um.intentDefault : um.routeDefault);
+  const houseTag = targetArea.houseNum ? `${ui.common.houseWord} ${targetArea.houseNum}` : label;
 
   const singleCost = isFoco ? focusCost : houseCost;
   const fullCost = isFocusScope ? allFocusesCost : fullMapCost;
@@ -84,27 +88,27 @@ export default function UnlockPremiumModal({
     (isRota && (remainingHousesCount === undefined || remainingHousesCount > 1));
 
   const badgeText = isAllFocuses
-    ? `TODOS OS FOCOS · ${houseTag.toUpperCase()}`
+    ? fmt(um.badgeAllFocuses, { houseTag: houseTag.toUpperCase() })
     : isFullMap
-      ? 'VISÃO 360º COMPLETA'
+      ? um.badgeFullMap
       : isFoco
-        ? 'FOCO EM DESTAQUE'
-        : 'ROTA SELECIONADA';
+        ? um.badgeFoco
+        : um.badgeRota;
 
   const titlePrefix = isAllFocuses
-    ? 'Desbloquear todos os focos da'
+    ? um.prefixAllFocuses
     : isFullMap
-      ? 'Desbloquear o'
+      ? um.prefixFullMap
       : isFoco
-        ? 'Desbloquear foco em'
-        : 'Desbloquear rota da';
+        ? um.prefixFoco
+        : um.prefixRota;
 
   const titleHighlight = isAllFocuses
     ? houseTag
     : isFullMap
-      ? 'Mapa Completo'
-      : isRota && targetArea.houseNum && !label.toLowerCase().includes('casa')
-        ? `Casa ${targetArea.houseNum} · ${label}`
+      ? um.fullMapLabel
+      : isRota && targetArea.houseNum && !label.toLowerCase().includes(ui.common.houseWord.toLowerCase()) && !label.toLowerCase().includes('casa')
+        ? `${ui.common.houseWord} ${targetArea.houseNum} · ${label}`
         : label;
 
   const handleAction = (purchaseType: 'single' | 'full', cost: number) => {
@@ -113,7 +117,7 @@ export default function UnlockPremiumModal({
       if (onBuyCredits) {
         onBuyCredits(cost, purchaseType);
       } else {
-        toast.error(`Você precisa de ${formatCreditsLabel(cost)} para este desbloqueio.`);
+        toast.error(fmt(um.errNeedCredits, { costLabel: formatCreditsLabel(cost) }));
       }
       return;
     }
@@ -121,13 +125,9 @@ export default function UnlockPremiumModal({
     onClose();
     if (!isEmbedded) {
       if (purchaseType === 'single') {
-        toast.success(`${isFoco ? 'Foco em' : 'Rota de'} ${label} desbloqueado com sucesso!`);
+        toast.success(fmt(isFoco ? um.toastSingleFocus : um.toastSingleRoute, { label }));
       } else {
-        toast.success(
-          isFocusScope
-            ? 'Todos os Focos desta Casa foram desbloqueados com sucesso!'
-            : 'Visão 360º desbloqueada! Todas as 12 Casas estão livres.'
-        );
+        toast.success(isFocusScope ? um.toastAllFocuses : um.toastFullMap);
       }
     }
     if (onSuccess) {
@@ -135,19 +135,7 @@ export default function UnlockPremiumModal({
     }
   };
 
-  const includedFeatures = isFocusScope
-    ? [
-        'Dossiê Astrológico Completo do Foco',
-        'As 3 Rotas Alternativas',
-        'Ritual de Imantação 24h',
-        'Mantra de Poder',
-      ]
-    : [
-        '1º Foco de cada Casa já incluso',
-        'Cidade Principal e Dossiê da Casa',
-        'As 3 Rotas Alternativas',
-        'Ritual de Imantação 24h & Mantra',
-      ];
+  const includedFeatures = isFocusScope ? um.featuresFocus : um.featuresRoute;
 
   return (
     <AnimatePresence>
@@ -183,7 +171,7 @@ export default function UnlockPremiumModal({
             type="button"
             onClick={onClose}
             className="absolute top-5 right-5 z-20 w-10 h-10 bg-white/5 hover:bg-white/15 border border-white/10 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-            aria-label="Fechar"
+            aria-label={ui.common.close}
           >
             <X className="w-5 h-5 text-white/70 hover:text-white" />
           </button>
@@ -213,21 +201,27 @@ export default function UnlockPremiumModal({
             <p className="text-white/70 text-sm sm:text-base md:text-lg leading-relaxed mb-6 font-light">
               {isAllFocuses ? (
                 <>
-                  Libera {remainingFocusesCount ? `todos os ${remainingFocusesCount} Focos restantes` : 'todos os Focos restantes'} da{' '}
-                  <strong className="text-white font-semibold">{houseTag}</strong> de uma só vez.
+                  {remainingFocusesCount
+                    ? fmt(um.descAllFocuses, { count: remainingFocusesCount })
+                    : `${um.prefixAllFocuses}`}{' '}
+                  <strong className="text-white font-semibold">{houseTag}</strong> {um.descOfAtOnce}
                 </>
               ) : isFullMap ? (
                 <>
-                  Super Promoção: libera {remainingHousesCount ? `todas as ${remainingHousesCount} Casas restantes` : 'todas as 12 Casas'} da sua Revolução Solar + <strong className="text-white font-semibold">TODOS os Focos de todas as Casas</strong> de uma só vez.
+                  {um.descFullMapStart}{' '}
+                  {remainingHousesCount ? fmt(um.descFullMapCount, { count: remainingHousesCount }) : um.descFullMapAll12}{' '}
+                  {um.descFullMapEnd}{' '}
+                  <strong className="text-white font-semibold">{um.descFullMapStrong}</strong> {um.descOfAtOnce}
                 </>
               ) : isFoco ? (
                 <>
-                  Liberar este Foco revela a cidade exata que destrava o seu potencial máximo em{' '}
-                  <strong className="text-white font-semibold underline decoration-white/30 underline-offset-4">{label}</strong> na {houseTag}.
+                  {um.descFocoPrefix}{' '}
+                  <strong className="text-white font-semibold underline decoration-white/30 underline-offset-4">{label}</strong>{' '}
+                  {um.descFocoIn} {houseTag}.
                 </>
               ) : (
                 <>
-                  A Rota para <strong className="text-white font-semibold">{label}</strong> revela a coordenada geográfica que catalisa esta área no seu ano — e já inclui o 1º Foco desta Casa.
+                  {um.descRotaPrefix} <strong className="text-white font-semibold">{label}</strong> {um.descRotaSuffix}
                 </>
               )}
             </p>
@@ -244,10 +238,10 @@ export default function UnlockPremiumModal({
               </div>
               <div className="text-xs">
                 <p className="text-white/90 font-medium">
-                  {isFocusScope ? 'Ativação exclusiva do ciclo anual' : 'Ancoragem geográfica solar'}
+                  {isFocusScope ? um.sealFocus : um.sealRoute}
                 </p>
                 <p className="text-white/50 text-[11px] leading-tight">
-                  Inclui coordenadas GPS, cálculo astronômico e manual de imantação de 24h.
+                  {um.sealSub}
                 </p>
               </div>
             </div>
@@ -279,7 +273,7 @@ export default function UnlockPremiumModal({
                 <div className="flex justify-between items-start gap-3 mb-3">
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-widest text-white/50 block mb-0.5">
-                      Passe Individual
+                      {um.singlePassLabel}
                     </span>
                     <h4 className="font-bold text-xl md:text-2xl transition-colors" style={{ color }}>
                       {label}
@@ -289,16 +283,14 @@ export default function UnlockPremiumModal({
                     <span className="font-mono font-bold text-lg md:text-xl text-white">
                       {formatCreditsLabel(singleCost)}
                     </span>
-                    <span className="text-[9px] uppercase tracking-wider text-white/40">ativação única</span>
+                    <span className="text-[9px] uppercase tracking-wider text-white/40">{um.oneTimeActivation}</span>
                   </div>
                 </div>
 
                 <p className="text-white/60 text-xs md:text-sm mb-6 leading-relaxed">
-                  {isFoco ? (
-                    <>Desbloqueia apenas a energia de <strong className="text-white font-medium">{label}</strong> para a {houseTag}.</>
-                  ) : (
-                    <>Desbloqueia <strong className="text-white font-medium">{label}</strong> e libera a escolha do seu 1º Foco incluso.</>
-                  )}
+                  {isFoco
+                    ? fmt(um.singleBoxFocusDesc, { label, houseTag })
+                    : fmt(um.singleBoxRouteDesc, { label })}
                 </p>
 
                 <button
@@ -309,14 +301,14 @@ export default function UnlockPremiumModal({
                 >
                   {canAffordSingle ? (
                     <>
-                      <span>Desbloquear {label}</span>
+                      <span>{fmt(um.unlockBtn, { label })}</span>
                       <span className="text-xs font-normal opacity-75">({formatCreditsLabel(singleCost)})</span>
                       <ChevronRight className="w-4 h-4 ml-1" />
                     </>
                   ) : (
                     <>
                       <CreditCard className="w-4 h-4" />
-                      <span>Adquirir Créditos ({formatCreditsLabel(singleCost)})</span>
+                      <span>{fmt(um.buyCreditsBtn, { costLabel: formatCreditsLabel(singleCost) })}</span>
                     </>
                   )}
                 </button>
@@ -330,13 +322,13 @@ export default function UnlockPremiumModal({
               >
                 <div className="absolute -top-3 left-6 px-3 py-1 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full shadow-md">
                   <span className="font-mono text-[9px] uppercase font-bold text-black tracking-widest flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> {isAllFocuses || isFullMap ? 'Pacote Completo' : 'Melhor Custo-Benefício'}
+                    <Sparkles className="w-3 h-3" /> {isAllFocuses || isFullMap ? um.badgeFullPackage : um.badgeBestValue}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-start gap-3 mb-2 mt-2">
                   <h4 className="text-white font-bold text-xl">
-                    {isFocusScope ? `Pacote Expansão (${houseTag})` : 'Mapa Completo (12 Casas + Todos os Focos)'}
+                    {isFocusScope ? fmt(um.upsellTitleExpansion, { houseTag }) : um.upsellTitleFullMap}
                   </h4>
                   <div className="font-mono font-bold shrink-0" style={{ color }}>
                     {formatCreditsLabel(fullCost)}
@@ -346,9 +338,9 @@ export default function UnlockPremiumModal({
                 <p className="text-white/55 text-sm mb-6 leading-relaxed">
                   {isFocusScope
                     ? remainingFocusesCount
-                      ? `Libera todos os ${remainingFocusesCount} Focos restantes desta Casa de uma só vez.`
-                      : 'Libera a Casa escolhida com todos os Focos desbloqueados.'
-                    : 'Super Promoção: libera TODAS as 12 Casas + TODOS os Focos de todas as Casas de uma só vez.'}
+                      ? fmt(um.upsellDescRemainingFocuses, { count: remainingFocusesCount })
+                      : um.upsellDescFocusAll
+                    : um.upsellDescFullMap}
                 </p>
 
                 <button
@@ -365,13 +357,15 @@ export default function UnlockPremiumModal({
                     <>
                       <Compass className="w-4 h-4" />
                       <span>
-                        {isFocusScope ? `Liberar Todos os Focos (${formatCreditsLabel(fullCost)})` : `Liberar 12 Casas + Focos (${formatCreditsLabel(fullCost)})`}
+                        {fmt(isFocusScope ? um.upsellUnlockFocuses : um.upsellUnlockFull, {
+                          costLabel: formatCreditsLabel(fullCost),
+                        })}
                       </span>
                     </>
                   ) : (
                     <>
                       <CreditCard className="w-4 h-4" />
-                      <span>{isFocusScope ? 'Ativar Pacote Expansão (R$ 49,90)' : 'Ativar Mapa Completo (R$ 99,90)'}</span>
+                      <span>{isFocusScope ? um.upsellActivateExpansion : um.upsellActivateFull}</span>
                     </>
                   )}
                 </button>
@@ -382,15 +376,15 @@ export default function UnlockPremiumModal({
             {userCredits !== undefined && (
               <div className="text-center mt-5">
                 <p className="text-white/40 text-xs">
-                  Você possui{' '}
+                  {um.balanceLinePrefix}{' '}
                   <span className="text-white font-bold">
                     {formatCreditsLabel(userCredits)}
                   </span>{' '}
-                  na sua conta{isAdmin ? ' (modo Admin)' : ''}.
+                  {um.balanceLineSuffix}{isAdmin ? um.adminSuffix : ''}.
                 </p>
                 {!canAffordPrimary && !isAdmin && (
                   <p className="text-amber-400 text-[11px] mt-1.5 font-medium">
-                    Saldo insuficiente para esta opção. Clique acima para adquirir créditos.
+                    {um.insufficientLine}
                   </p>
                 )}
               </div>

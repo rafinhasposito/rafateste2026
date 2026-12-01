@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera, Sparkles, Upload } from "lucide-react";
+import { useV2Ui } from "../i18n/useV2Ui";
+import type { SupportedLocale } from "@/lib/i18n";
+import { getV2UiSync } from "@/i18n/dataLoader";
 
 export type SolarCardStyleId = "escultural" | "talisma" | "prisma";
 
@@ -134,13 +137,14 @@ const EmblemSvg: React.FC<{ styleId: SolarCardStyleId }> = ({ styleId }) => {
   );
 };
 
-async function compressAvatarFile(file: File): Promise<string> {
+async function compressAvatarFile(file: File, locale: SupportedLocale = "pt"): Promise<string> {
+  const ic = getV2UiSync(locale).dossierCards.identityCard;
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+    reader.onerror = () => reject(new Error(ic.errReadImage));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error("Formato de imagem não suportado."));
+      img.onerror = () => reject(new Error(ic.errUnsupportedFormat));
       img.onload = () => {
         const size = 560;
         const canvas = document.createElement("canvas");
@@ -178,6 +182,7 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
   onUploadPhoto,
   uploading = false
 }) => {
+  const { locale, ui } = useV2Ui();
   const cfg = STYLE_CONFIG[styleId];
   const fileRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -200,7 +205,7 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressAvatarFile(file);
+      const compressed = await compressAvatarFile(file, locale);
       onUploadPhoto(compressed);
     } catch {
       // erro tratado no pai se necessário
@@ -412,14 +417,14 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
                   marginTop: 8
                 }}
               >
-                {name} · {credits} {credits === 1 ? "crédito" : "créditos"}
+                {name} · {credits} {credits === 1 ? ui.common.creditSingular : ui.common.creditPlural}
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Controles abaixo do cartão: Trocar Estilo (Escultural · Talismã · Prisma) + Subir Foto */}
+      {/* Controles abaixo do cartão */}
       <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 10 }}>
         <div
           style={{
@@ -433,6 +438,12 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
         >
           {(["escultural", "talisma", "prisma"] as SolarCardStyleId[]).map((id) => {
             const active = styleId === id;
+            const styleLabel =
+              id === "escultural"
+                ? ui.dossierCards.identityCard.styleEscultural
+                : id === "talisma"
+                  ? ui.dossierCards.identityCard.styleTalisma
+                  : ui.dossierCards.identityCard.stylePrisma;
             return (
               <button
                 key={id}
@@ -450,7 +461,7 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
                   transition: "all 180ms ease"
                 }}
               >
-                {STYLE_CONFIG[id].label}
+                {styleLabel}
               </button>
             );
           })}
@@ -479,7 +490,11 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
           }}
         >
           {hasPhoto ? <Camera className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
-          {uploading ? "Salvando foto..." : hasPhoto ? "Trocar foto do meu cartão" : "Subir minha foto no cartão"}
+          {uploading
+            ? ui.dossierCards.identityCard.savingPhoto
+            : hasPhoto
+              ? ui.dossierCards.identityCard.changePhoto
+              : ui.dossierCards.identityCard.uploadPhoto}
         </button>
       </div>
     </div>

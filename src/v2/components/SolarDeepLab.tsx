@@ -6,6 +6,7 @@ import { getHouseWallpapers } from "@/data/houseWallpapers";
 import Folder, { type FolderSheetItem } from "./reactbits/Folder";
 import GooeyNav from "./reactbits/GooeyNav";
 import WallpaperStoryPlayer, { type WallpaperStoryItem } from "./reactbits/WallpaperStoryPlayer";
+import { useV2Ui } from "../i18n/useV2Ui";
 
 interface SolarDeepLabProps {
   guide: DefinitiveHouseGuide;
@@ -16,12 +17,6 @@ interface SolarDeepLabProps {
   envDark: string;
 }
 
-const FOLDER_TABS = [
-  { id: "origem", label: "A Origem" },
-  { id: "codigo", label: "O Código" },
-  { id: "perfil", label: "Seu Perfil" }
-] as const;
-
 export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
   guide,
   genderProfile,
@@ -30,20 +25,31 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
   env,
   envDark
 }) => {
+  const { ui, fmt } = useV2Ui();
+  const dl = ui.dossierCards.deepLab;
+  const folderTabs = useMemo(
+    () => [
+      { id: "origem", label: dl.tabOrigin },
+      { id: "codigo", label: dl.tabCode },
+      { id: "perfil", label: dl.tabProfile }
+    ] as const,
+    [dl.tabOrigin, dl.tabCode, dl.tabProfile]
+  );
+
   const [folderTabIdx, setFolderTabIdx] = useState<number>(0);
   const [pickedArch, setPickedArch] = useState<number>(0);
   const [storyIdx, setStoryIdx] = useState<number>(0);
   const [selectedTrap, setSelectedTrap] = useState<number>(0);
 
-  const activeFolderId = FOLDER_TABS[folderTabIdx]?.id || "origem";
+  const activeFolderId = folderTabs[folderTabIdx]?.id || "origem";
 
   const folderItems: FolderSheetItem[] = useMemo(
     () => [
-      { id: "origem", tag: "01", title: "A Origem", subtitle: `${guide.latinTitle} · ${guide.vedicTitle}` },
-      { id: "codigo", tag: "02", title: "O Código", subtitle: "Como a tradição lê este ano" },
-      { id: "perfil", tag: "03", title: "Seu Perfil", subtitle: "Trabalho & Amor no ciclo" }
+      { id: "origem", tag: "01", title: dl.tabOrigin, subtitle: `${guide.latinTitle} · ${guide.vedicTitle}` },
+      { id: "codigo", tag: "02", title: dl.tabCode, subtitle: dl.codeSubtitle },
+      { id: "perfil", tag: "03", title: dl.tabProfile, subtitle: dl.profileSubtitle }
     ],
-    [guide.latinTitle, guide.vedicTitle]
+    [guide.latinTitle, guide.vedicTitle, dl]
   );
 
   const wallpaperStories: WallpaperStoryItem[] = useMemo(() => {
@@ -77,13 +83,13 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       <section className="rounded-[26px] p-5 lg:p-8 space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
-            01 · Arquivo Profundo · Casa {houseCode}
+            {fmt(dl.eyebrow1, { code: houseCode })}
           </div>
           <h3
             className="v2-serif text-[24px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
-            Tradição & Leitura de Perfil
+            {dl.title1}
           </h3>
           <p className="text-[13px] leading-[1.45] text-[#5B708E]">
             {guide.latinTitle} · {guide.vedicTitle}
@@ -93,12 +99,12 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
         <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
           <div className="lg:col-span-5">
             <Folder
-              label={`Arquivo · Casa ${houseCode}`}
+              label={fmt(dl.folderLabel, { code: houseCode })}
               color={env}
               items={folderItems}
               activeId={activeFolderId}
               onSelect={(item) => {
-                const idx = FOLDER_TABS.findIndex((t) => t.id === item.id);
+                const idx = folderTabs.findIndex((t) => t.id === item.id);
                 if (idx >= 0) setFolderTabIdx(idx);
               }}
               defaultOpen
@@ -110,7 +116,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
           <div className="lg:col-span-7 space-y-4">
             <div className="flex justify-center lg:justify-start">
               <GooeyNav
-                items={FOLDER_TABS.map((t) => ({ label: t.label }))}
+                items={folderTabs.map((t) => ({ label: t.label }))}
                 activeIndex={folderTabIdx}
                 onChange={(idx) => setFolderTabIdx(idx)}
                 theme="light"
@@ -140,7 +146,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
                 {activeFolderId === "origem" && (
                   <div className="space-y-2">
                     <div className="text-[10.5px] font-extrabold uppercase tracking-[0.14em]" style={{ color: envDark }}>
-                      Tradição Helenística & Védica
+                      {dl.traditionLabel}
                     </div>
                     <p className="text-[13.5px] lg:text-[14.5px] leading-[1.6] text-[#243A59]">{guide.intro}</p>
                   </div>
@@ -164,13 +170,13 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
                   <div className="space-y-3">
                     <div>
                       <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] mb-1" style={{ color: envDark }}>
-                        No Trabalho
+                        {dl.workLabel}
                       </div>
                       <p className="text-[13.5px] lg:text-[14px] leading-[1.58] text-[#243A59]">{genderProfile.work}</p>
                     </div>
                     <div className="pt-3 border-t border-[#0B1A33]/[0.08]">
                       <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] mb-1" style={{ color: "#9E6E14" }}>
-                        No Amor & Alianças
+                        {dl.loveLabel}
                       </div>
                       <p className="text-[13.5px] lg:text-[14px] leading-[1.58] text-[#243A59]">{genderProfile.love}</p>
                     </div>
@@ -188,16 +194,16 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       <section className="rounded-[26px] p-5 lg:p-8 space-y-4 lg:space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
-            02 · Forças Vivas · Escolha 1
+            {dl.eyebrow2}
           </div>
           <h3
             className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
-            Qual Arquétipo Você Assume?
+            {dl.title2}
           </h3>
           <p className="text-[13px] lg:text-[14px] leading-[1.48] text-[#5B708E]">
-            Quatro posturas para viver este ciclo. Escolha a que mais traduz o seu momento.
+            {dl.sub2}
           </p>
         </header>
 
@@ -230,7 +236,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
                   </span>
                   {active && (
                     <span className="px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold uppercase bg-[#F5D993] text-[#0B1A33]">
-                      Ativo
+                      {dl.activeBadge}
                     </span>
                   )}
                 </div>
@@ -276,16 +282,16 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       <section className="rounded-[26px] p-5 lg:p-8 space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-8 md:items-center" style={cardSurfaceStyle}>
         <header className="space-y-2 md:col-span-5">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
-            03 · Ancoragem Visual · 3 Modelos
+            {dl.eyebrow3}
           </div>
           <h3
             className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
-            Seu Arquétipo na Tela do Celular
+            {dl.title3}
           </h3>
           <p className="text-[13px] lg:text-[14.5px] leading-[1.58] text-[#5B708E]">
-            Três variações para sua tela de bloqueio, para levar o arquétipo do ciclo com você todos os dias.
+            {dl.sub3}
           </p>
         </header>
 
@@ -310,18 +316,18 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       <section className="rounded-[26px] p-5 lg:p-8 space-y-4 lg:space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
-            04 · Sinais de Confirmação
+            {dl.eyebrow4}
           </div>
           <h3
             className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
-            Como Saber Que Está Dando Certo?
+            {dl.title4}
           </h3>
           <p className="text-[13px] lg:text-[14px] leading-[1.52] text-[#5B708E]">
             {cityName
-              ? `Quatro sinais práticos que mostram na rotina quando a energia da Casa ${houseCode} entra em movimento a partir de ${cityName}.`
-              : `Quatro sinais práticos que mostram na rotina quando a energia da Casa ${houseCode} entra em movimento.`}
+              ? fmt(dl.sub4WithCity, { code: houseCode, city: cityName })
+              : fmt(dl.sub4NoCity, { code: houseCode })}
           </p>
         </header>
 
@@ -357,16 +363,16 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
       <section className="rounded-[26px] p-5 lg:p-8 space-y-4 lg:space-y-5" style={cardSurfaceStyle}>
         <header className="space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: envDark }}>
-            05 · Blindagem Ativa
+            {dl.eyebrow5}
           </div>
           <h3
             className="v2-serif text-[24px] lg:text-[28px] leading-[1.12] text-[#0B1A33]"
             style={{ fontFamily: "'Marcellus', Georgia, serif" }}
           >
-            Qual Risco Pode Te Atrapalhar?
+            {dl.title5}
           </h3>
           <p className="text-[13px] lg:text-[14px] leading-[1.48] text-[#5B708E]">
-            Todo ciclo favorável tem seus excessos. Veja onde mora o tropeço e como se proteger.
+            {dl.sub5}
           </p>
         </header>
 
@@ -406,7 +412,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
             <div className="p-4 lg:p-6 bg-[#FFFDF9] space-y-2 flex flex-col justify-center">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#BE123C]">
                 <TriangleAlert className="w-3.5 h-3.5" />
-                Armadilha · {activeTrap.title}
+                {fmt(dl.trapLabel, { title: activeTrap.title })}
               </div>
               <p className="text-[13.5px] lg:text-[14.5px] leading-[1.58] text-[#243A59]">
                 {activeTrap.text}
@@ -423,7 +429,7 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
               >
                 <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5D993]">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Escudo · {matchingShield.title}
+                  {fmt(dl.shieldLabel, { title: matchingShield.title })}
                 </div>
                 <p className="text-[13.5px] lg:text-[14.5px] leading-[1.58] text-white/90">
                   {matchingShield.text}

@@ -18,6 +18,9 @@ import {
 import type { DefinitiveHouseGuide } from "@/data/definitiveGuides";
 import type { HouseV2 } from "../data/housesV2";
 import { getEnvelopeDataUrl } from "./envelopeCanvas";
+import { useV2Ui } from "../i18n/useV2Ui";
+import type { SupportedLocale } from "@/lib/i18n";
+import { translateElement, translateSign } from "@/lib/astroI18n";
 import CardSwap, { SwapCard } from "./CardSwap";
 import SolarPassportCard from "./SolarPassportCard";
 import SolarProjectRoadmap from "./SolarProjectRoadmap";
@@ -104,11 +107,112 @@ interface SolarDossierIosProps {
 
 type DailyTabId = "trabalho" | "dinheiro" | "amor";
 
-const DAILY_TAB_OPTIONS: ReadonlyArray<{ id: DailyTabId; label: string }> = [
-  { id: "trabalho", label: "Trabalho" },
-  { id: "dinheiro", label: "Dinheiro" },
-  { id: "amor", label: "Amor" }
-];
+const DOSSIER_EXTRA: Record<
+  SupportedLocale,
+  {
+    contrastChoice: string;
+    axisShift: string;
+    sameAxis: string;
+    whenCelebratingIn: string;
+    inRealLife: string;
+    riskOfSabotage: string;
+    blindSpotTitle: string;
+    firstStep24h: string;
+    gesture: string;
+    activatedInCycle: string;
+    solarRoute: string;
+    activeCheck: string;
+    selectBtn: string;
+    openWord: string;
+    blockedWord: string;
+  }
+> = {
+  pt: {
+    contrastChoice: "Contraste da Sua Escolha",
+    axisShift: "Virada de Eixo",
+    sameAxis: "Mesmo eixo",
+    whenCelebratingIn: "Ao celebrar em {city}",
+    inRealLife: "Na Vida Real",
+    riskOfSabotage: "Risco de Autossabotagem",
+    blindSpotTitle: "O Ponto Cego.",
+    firstStep24h: "1º Passo · Primeiras 24h",
+    gesture: "Gesto",
+    activatedInCycle: "✓ Ativado no seu ciclo",
+    solarRoute: "Rota Solar",
+    activeCheck: "Ativa ✓",
+    selectBtn: "Selecionar",
+    openWord: "Aberta",
+    blockedWord: "Bloqueado"
+  },
+  es: {
+    contrastChoice: "Contraste de Tu Elección",
+    axisShift: "Giro de Eje",
+    sameAxis: "Mismo eje",
+    whenCelebratingIn: "Al celebrar en {city}",
+    inRealLife: "En la Vida Real",
+    riskOfSabotage: "Riesgo de Autosabotaje",
+    blindSpotTitle: "El Punto Ciego.",
+    firstStep24h: "1er Paso · Primeras 24h",
+    gesture: "Gesto",
+    activatedInCycle: "✓ Activado en tu ciclo",
+    solarRoute: "Ruta Solar",
+    activeCheck: "Activa ✓",
+    selectBtn: "Seleccionar",
+    openWord: "Abierta",
+    blockedWord: "Bloqueado"
+  },
+  en: {
+    contrastChoice: "Your Choice Contrast",
+    axisShift: "Axis Shift",
+    sameAxis: "Same axis",
+    whenCelebratingIn: "When celebrating in {city}",
+    inRealLife: "In Real Life",
+    riskOfSabotage: "Self-Sabotage Risk",
+    blindSpotTitle: "The Blind Spot.",
+    firstStep24h: "Step 1 · First 24h",
+    gesture: "Step",
+    activatedInCycle: "✓ Activated in your cycle",
+    solarRoute: "Solar Route",
+    activeCheck: "Active ✓",
+    selectBtn: "Select",
+    openWord: "Open",
+    blockedWord: "Locked"
+  },
+  fr: {
+    contrastChoice: "Contraste de Votre Choix",
+    axisShift: "Basculer d'Axe",
+    sameAxis: "Même axe",
+    whenCelebratingIn: "En célébrant à {city}",
+    inRealLife: "Dans la Vraie Vie",
+    riskOfSabotage: "Risque d'Auto-sabotage",
+    blindSpotTitle: "L'Angle Mort.",
+    firstStep24h: "Étape 1 · Premières 24h",
+    gesture: "Geste",
+    activatedInCycle: "✓ Activé dans votre cycle",
+    solarRoute: "Route Solaire",
+    activeCheck: "Active ✓",
+    selectBtn: "Sélectionner",
+    openWord: "Ouverte",
+    blockedWord: "Verrouillé"
+  },
+  it: {
+    contrastChoice: "Contrasto della Tua Scelta",
+    axisShift: "Cambio d'Asse",
+    sameAxis: "Stesso asse",
+    whenCelebratingIn: "Festeggiando a {city}",
+    inRealLife: "Nella Vita Reale",
+    riskOfSabotage: "Rischio di Autosabotaggio",
+    blindSpotTitle: "Il Punto Cieco.",
+    firstStep24h: "1° Passo · Prime 24h",
+    gesture: "Gesto",
+    activatedInCycle: "✓ Attivato nel tuo ciclo",
+    solarRoute: "Rotta Solare",
+    activeCheck: "Attiva ✓",
+    selectBtn: "Seleziona",
+    openWord: "Aperta",
+    blockedWord: "Bloccato"
+  }
+};
 
 const PREFS_KEY = "ps_dossier_personal_prefs";
 
@@ -288,6 +392,10 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
   houseCities,
   onSelectHouse
 }) => {
+  const { locale, ui, fmt } = useV2Ui();
+  const ds = ui.dossier;
+  const dx = DOSSIER_EXTRA[locale] || DOSSIER_EXTRA.pt;
+  const dailyTabOptions = ds.dailyTabs as ReadonlyArray<{ id: DailyTabId; label: string }>;
   const [dailyTab, setDailyTab] = useState<DailyTabId>("trabalho");
 
   // Sinais de sintonia vivos (sincronizados com o Dossiê A4 quando controlado pelo ResultV2)
@@ -322,9 +430,12 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
     setInternalSignals([true, false, false]);
   }, [numericHouse]);
 
-  const firstName = userName.split(" ")[0] || "Viajante";
+  const firstName = userName.split(" ")[0] || ui.freeAudit.travelerDefault;
   const realAge = useMemo(() => computeAgeAtYear(birthDate, targetYear), [birthDate, targetYear]);
-  const cycleMonths = useMemo(() => realCycleMonths(parseReturnDatePt(returnDate, targetYear)), [returnDate, targetYear]);
+  const cycleMonths = useMemo(
+    () => realCycleMonths(parseReturnDatePt(returnDate, targetYear), locale),
+    [returnDate, targetYear, locale]
+  );
 
   const narrative = useMemo(
     () =>
@@ -340,23 +451,27 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
         },
         numericHouse,
         selectedAreaId,
-        activeCity.city
+        activeCity.city,
+        locale
       ),
-    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, activeCity.city]
+    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, activeCity.city, locale]
   );
 
   const sunElement = elementOf(sunSign);
+  const sunDisplay = translateSign(sunSign, locale) || sunSign;
+  const ascDisplay = translateSign(ascendant, locale) || ascendant;
+  const ascElDisplay = translateElement(narrative.ascElement, locale);
   const activeGender = definitiveGuide?.genderProfiles.find((g) => g.id === genderId) || definitiveGuide?.genderProfiles[0];
   const alertBody = activeGender?.alert || pillars[2]?.body || "";
 
-  const houseEnvelopeUrl = useMemo(() => getEnvelopeDataUrl(house), [house]);
+  const houseEnvelopeUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
   const houseEnvelopesMap = useMemo(() => {
     const map: Record<number, string> = {};
     allHouses.forEach((h) => {
-      map[h.id] = getEnvelopeDataUrl(h);
+      map[h.id] = getEnvelopeDataUrl(h, locale);
     });
     return map;
-  }, [allHouses]);
+  }, [allHouses, locale]);
 
   const cardSurfaceStyle: React.CSSProperties = {
     backgroundColor: "#FFFDF9",
@@ -410,7 +525,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                     className="v2-serif text-[23px] lg:text-[38px] leading-[1.12] text-white"
                     style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                   >
-                    Sua Casa {house.code} em {activeCity.city}.
+                    {fmt(ds.yourHouseInCity, { code: house.code, city: activeCity.city })}
                   </h2>
                   <div className="text-[10.5px] lg:text-[12px] font-mono text-white/80 mt-1.5 tracking-[0.06em]">
                     {returnDate} · {returnTimeUtc}{activeCity.coords ? ` · ${activeCity.coords}` : ""}
@@ -425,11 +540,11 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: house.envDark }}>
-                  Contraste da Sua Escolha
+                  {dx.contrastChoice}
                 </div>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#0B1A33]/[0.06] text-[#435978]">
                   <Compass className="w-3 h-3" style={{ color: house.env }} />
-                  Virada de Eixo
+                  {dx.axisShift}
                 </span>
               </div>
 
@@ -437,12 +552,12 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               <div className="rounded-2xl p-3.5 border border-dashed border-[#0B1A33]/15 bg-[#0B1A33]/[0.025]">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5B708E]">
-                    Se você escolher não viajar
+                    {ds.ifNoTravelTitle}
                   </span>
-                  <span className="text-[9.5px] font-bold text-[#64748B]">Mesmo eixo</span>
+                  <span className="text-[9.5px] font-bold text-[#64748B]">{dx.sameAxis}</span>
                 </div>
                 <p className="text-[13px] leading-[1.52] text-[#435978]">
-                  Permanece no mesmo eixo geográfico da sua rotina atual — sem virada de mapa, tendendo a repetir os mesmos papéis no piloto automático.
+                  {ds.ifNoTravelBody}
                 </p>
               </div>
 
@@ -461,17 +576,17 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 />
                 <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.14em]" style={{ color: house.ticket }}>
-                    Ao celebrar em {activeCity.city}
+                    {fmt(dx.whenCelebratingIn, { city: activeCity.city })}
                   </span>
                   <span
                     className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-[0.1em]"
                     style={{ backgroundColor: `${house.ticket}22`, color: house.ticket, border: `1px solid ${house.ticket}55` }}
                   >
-                    Casa {house.code} Ativa
+                    {fmt(ds.activeHouseTitle, { code: house.code })}
                   </span>
                 </div>
                 <p className="relative z-10 text-[13.5px] leading-[1.54] text-white/95">
-                  Passar o aniversário em {activeCity.city} desloca o ângulo do seu Retorno Solar para ativar a Casa {house.code} — colocando {house.cover.toLowerCase()} no centro do ciclo.
+                  {fmt(ds.activeHouseBodyPrefix, { city: activeCity.city, code: house.code })} {house.cover.toLowerCase()} {ds.activeHouseBodySuffix}
                 </p>
               </div>
               </div>
@@ -486,7 +601,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                   style={{ background: `linear-gradient(180deg, ${house.env} 0%, ${house.ticket} 100%)` }}
                 />
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: house.env }}>
-                  O Tema do Seu Ano
+                  {ds.themeOfYearLabel}
                 </div>
                 <p className="text-[15.5px] lg:text-[17px] font-medium leading-[1.55] mt-1.5 text-[#0B1A33]">
                   {dynamicTheme}
@@ -503,7 +618,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               >
                 <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5207]">
                   <KeyRound className="w-3.5 h-3.5" />
-                  O Segredo Deste Ano
+                  {ds.secretOfYearLabel}
                 </div>
                 <p className="text-[14.5px] leading-[1.6] mt-1.5 text-[#0B1A33]">
                   {dynamicSecret}
@@ -515,14 +630,14 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               <div className="pt-3.5 space-y-3" style={{ borderTop: "1px solid rgba(11, 26, 51, 0.08)" }}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.15em]" style={{ color: house.envDark }}>
-                    Na Vida Real
+                    {dx.inRealLife}
                   </span>
                 </div>
 
                 {/* Mesmo efeito líquido WebGL2 (GooeyNav) usado em Q1 · Q2 · Q3 · Q4 */}
                 <div className="flex justify-center">
                   <GooeyNav
-                    items={DAILY_TAB_OPTIONS.map((t) => ({
+                    items={dailyTabOptions.map((t) => ({
                       label: t.label,
                       icon:
                         t.id === "trabalho" ? (
@@ -535,9 +650,9 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                     }))}
                     activeIndex={Math.max(
                       0,
-                      DAILY_TAB_OPTIONS.findIndex((t) => t.id === dailyTab)
+                      dailyTabOptions.findIndex((t) => t.id === dailyTab)
                     )}
-                    onChange={(idx) => setDailyTab(DAILY_TAB_OPTIONS[idx]?.id || "trabalho")}
+                    onChange={(idx) => setDailyTab(dailyTabOptions[idx]?.id || "trabalho")}
                     theme="light"
                     color={house.envDark}
                     activeTextColor="#FFFDF9"
@@ -578,23 +693,31 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           ===================================================================== */}
       <div className="py-4 space-y-12 lg:hidden">
         <ChoreoBeat
-          eyebrow={`01 · Sua Essência · ${selectedAreaLabel}`}
+          eyebrow={fmt(ds.dnaEssenceEyebrow, { area: selectedAreaLabel })}
           eyebrowColor={house.env}
-          title={`Sol em ${sunSign}.`}
+          title={
+            !sunSign || sunSign.toLowerCase() === "solar"
+              ? ds.dnaSunFallback
+              : fmt(ds.dnaSunTitle, { sign: sunDisplay })
+          }
           body={narrative.essencia.body}
           accent={house.env}
           align="left"
         />
         <ChoreoBeat
-          eyebrow={`02 · Seu Método · ${narrative.ascElement}`}
+          eyebrow={fmt(ds.dnaMethodEyebrow, { element: ascElDisplay })}
           eyebrowColor={house.envDark}
-          title={`Ascendente em ${ascendant}.`}
+          title={
+            !ascendant || ascendant.toLowerCase().includes("mapa")
+              ? ds.dnaAscFallback
+              : fmt(ds.dnaAscTitle, { asc: ascDisplay })
+          }
           body={narrative.metodo.body}
           accent={house.envDark}
           align="right"
         />
         <ChoreoBeat
-          eyebrow={`03 · Fase Atual · ${realAge} Anos`}
+          eyebrow={fmt(ds.dnaPhaseEyebrow, { age: realAge })}
           eyebrowColor="#9E6E14"
           title={`${narrative.phase}.`}
           body={narrative.fase.body}
@@ -610,16 +733,16 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               className="text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.24em] mb-2"
               style={{ color: house.envDark }}
             >
-              ✦ Assinatura Solar · Leitura 3D do Mapa
+              {ds.dnaEyebrow}
             </div>
             <h2
               className="v2-serif text-[30px] lg:text-[46px] leading-[1.08] tracking-[-0.025em] text-[#0B1A33]"
               style={{ fontFamily: "'Marcellus', Georgia, serif" }}
             >
-              O DNA do Seu Novo Ciclo.
+              {ds.dnaTitle}
             </h2>
             <p className="text-[13.5px] lg:text-[16px] text-[#1E3250]/80 mt-2 leading-[1.6]">
-              Como a sua essência, o seu estilo de ação e o momento atual da sua vida se combinam em{" "}
+              {ds.dnaSubPrefix}{" "}
               <strong className="text-[#0B1A33]">{activeCity.city}</strong>.
             </p>
           </div>
@@ -629,17 +752,17 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
               const cleanSunTitle =
                 !sunSign || sunSign.toLowerCase() === "solar"
-                  ? "Essência Solar."
-                  : `Sol em ${sunSign}.`;
+                  ? ds.dnaSunFallback
+                  : fmt(ds.dnaSunTitle, { sign: sunDisplay });
               const cleanAscTitle =
                 !ascendant || ascendant.toLowerCase().includes("mapa")
-                  ? "Estilo de Ação."
-                  : `Ascendente em ${ascendant}.`;
+                  ? ds.dnaAscFallback
+                  : fmt(ds.dnaAscTitle, { asc: ascDisplay });
               const dnaCards = [
                 {
                   key: "essencia",
                   num: "01",
-                  eyebrow: "Sua Essência",
+                  eyebrow: ds.dnaCardEssence,
                   pill: selectedAreaLabel,
                   title: cleanSunTitle,
                   body: cap(narrative.essencia.body),
@@ -651,8 +774,8 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 {
                   key: "metodo",
                   num: "02",
-                  eyebrow: "Seu Método",
-                  pill: `Elemento ${narrative.ascElement}`,
+                  eyebrow: ds.dnaCardMethod,
+                  pill: ascElDisplay,
                   title: cleanAscTitle,
                   body: cap(narrative.metodo.body),
                   accent: house.envDark,
@@ -663,8 +786,8 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 {
                   key: "fase",
                   num: "03",
-                  eyebrow: "Fase Atual",
-                  pill: `${realAge} Anos`,
+                  eyebrow: ds.dnaCardPhase,
+                  pill: fmt(ui.common.ageYearsCap, { age: realAge }),
                   title: `${narrative.phase}.`,
                   body: cap(narrative.fase.body),
                   accent: "#D69B2B",
@@ -744,7 +867,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                       <div className="mt-7 pt-4 border-t border-white/10 flex items-center justify-between text-[10.5px] font-mono uppercase tracking-[0.14em] text-white/60">
                         <span>{card.pill}</span>
                         <span style={{ color: card.key === "fase" ? "#F5D993" : "#93C5FD" }}>
-                          Casa {house.code}
+                          {ui.common.houseWord} {house.code}
                         </span>
                       </div>
                     </div>
@@ -770,7 +893,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           envelopeUrl={houseEnvelopeUrl}
           checkedSignals={checkedSignals}
           onToggleSignal={toggleSignal}
-          fullMatchMessage={`98% de sintonia — ${activeCity.city} é exatamente a virada do seu novo ciclo.`}
+          fullMatchMessage={fmt(ds.signalsFullMatch, { city: activeCity.city })}
         />
       </RevealOnce>
 
@@ -805,14 +928,14 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                     }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FB7185]" />
-                    Risco de Autossabotagem
+                    {dx.riskOfSabotage}
                   </span>
 
                   <h3
                     className="v2-serif text-[32px] lg:text-[46px] leading-[1.08] text-white mt-4"
                     style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                   >
-                    O Ponto Cego.
+                    {dx.blindSpotTitle}
                   </h3>
 
                   <p className="text-[14.5px] lg:text-[17px] leading-[1.68] text-white/80 mt-4">
@@ -830,7 +953,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                   >
                     <div className="flex items-center gap-1.5 text-[9.5px] lg:text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#FB7185] mb-1.5">
                       <ShieldAlert className="w-3.5 h-3.5" />
-                      Protocolo de Defesa
+                      {ds.defenseLabel}
                     </div>
                     <p className="text-[13.5px] lg:text-[15.5px] italic leading-[1.6] text-white/90">
                       “{definitiveGuide.shieldProtocol[0].text}”
@@ -866,7 +989,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 }}
               >
                 <Sparkles className="w-3 h-3" />
-                O Mantra de Ativação
+                {fmt(ds.mantraLabel, { code: house.code })}
               </span>
               <blockquote
                 className="v2-serif mt-6 max-w-[26ch] mx-auto tracking-[-0.02em] leading-[1.16]"
@@ -897,7 +1020,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: house.envDark }}>
                   <Flame className="w-3.5 h-3.5" style={{ color: house.env }} />
-                  1º Passo · Primeiras 24h
+                  {dx.firstStep24h}
                 </span>
                 <span
                   className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold"
@@ -914,10 +1037,10 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                 className="v2-serif text-[23px] leading-[1.15] text-[#0B1A33]"
                 style={{ fontFamily: "'Marcellus', Georgia, serif" }}
               >
-                Ritual 24h em {activeCity.city}
+                {fmt(ds.ritualTitle, { city: activeCity.city })}
               </h3>
               <p className="text-[12.5px] text-[#5B708E] mt-1 leading-[1.5]">
-                Três gestos simples nas primeiras 24h do seu aniversário em {activeCity.city} para marcar o início do ciclo.
+                {fmt(ds.ritualSub, { city: activeCity.city })}
               </p>
 
               <div className="mt-4 lg:mt-6 space-y-2.5 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-4">
@@ -949,7 +1072,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                           {done && <Check className="w-3 h-3 stroke-[3]" />}
                         </span>
                         <span className="hidden lg:inline-block text-[10px] font-mono font-extrabold uppercase tracking-[0.16em] text-[#5B708E]">
-                          Gesto 0{idx + 1}
+                          {dx.gesture} 0{idx + 1}
                         </span>
                       </div>
                       <div className="min-w-0 flex-1 lg:w-full">
@@ -958,7 +1081,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                         </span>
                         {done && (
                           <span className="inline-block mt-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-[#15803D]">
-                            ✓ Ativado no seu ciclo
+                            {dx.activatedInCycle}
                           </span>
                         )}
                       </div>
@@ -996,7 +1119,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
               }}
             >
               <Printer className="w-4 h-4" style={{ color: house.envDark }} />
-              Abrir Dossiê A4 · Imprimir / Salvar PDF
+              {ds.printA4Action}
             </button>
           </div>
 
@@ -1024,7 +1147,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           ticket={house.ticket}
           houseCode={house.code}
           city={activeCity.city}
-          country={activeCity.country || "Rota Solar"}
+          country={activeCity.country || dx.solarRoute}
           score={selectedScore}
           photoUrl={heroPhotoUrl}
           userName={userName}
@@ -1049,16 +1172,16 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             <div className="lg:col-span-5 px-1 space-y-4">
               <div>
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.18em]" style={{ color: house.envDark }}>
-                  Outras Rotas · Casa {house.code}
+                  {fmt(ds.otherRoutesEyebrow, { code: house.code })}
                 </div>
                 <h2
                   className="v2-serif text-[24px] lg:text-[32px] leading-[1.08] mt-1 text-[#0B1A33]"
                   style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                 >
-                  Outros Destinos no Seu Mapa
+                  {ds.otherRoutesTitle}
                 </h2>
                 <p className="hidden lg:block text-[14.5px] leading-[1.58] text-[#243A59] mt-2">
-                  Cada opção abaixo ativa a mesma Casa {house.code} em um raio de viagem diferente — perto de casa, regional ou global.
+                  {fmt(ds.otherRoutesSub, { code: house.code })}
                 </p>
               </div>
 
@@ -1152,7 +1275,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                                   color: "#0B1A33"
                                 }}
                               >
-                                {active ? "Ativa ✓" : "Selecionar"}
+                                {active ? dx.activeCheck : dx.selectBtn}
                               </span>
                             </div>
                           </div>
@@ -1196,18 +1319,18 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
         <div>
           <div className="px-1 mb-4">
             <div className="text-[10px] font-extrabold uppercase tracking-[0.18em]" style={{ color: house.envDark }}>
-              Visão 360º · 12 Dimensões do Seu Ciclo
+              {ds.vision360Eyebrow}
             </div>
             <h2
               className="v2-serif text-[28px] leading-[1.08] mt-1 text-[#0B1A33]"
               style={{ fontFamily: "'Marcellus', Georgia, serif" }}
             >
-              Expanda o Seu Mapa.
+              {ds.vision360Title}
             </h2>
             <p className="text-[13.5px] leading-[1.55] mt-1.5" style={{ color: "#243A59" }}>
               {allHouses.every((h) => !isHouseLocked(h.id))
-                ? "Todas as 12 rotas do seu mapa estão liberadas. Toque em qualquer cidade abaixo para abrir o dossiê completo daquela casa."
-                : `Você desbloqueou a rota principal da Casa ${house.code} em ${activeCity.city}. Descubra quais cidades do mundo ativam a sua saúde, seu amor e as outras 11 dimensões da sua vida.`}
+                ? ds.vision360SubAllOpen
+                : fmt(ds.vision360SubLocked, { code: house.code, city: activeCity.city })}
             </p>
           </div>
 
@@ -1272,7 +1395,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                       className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] shrink-0"
                       style={{ color: current ? house.ticket : locked ? "rgba(255,255,255,0.45)" : "#F5D993" }}
                     >
-                      Casa {h.code}
+                      {ui.common.houseWord} {h.code}
                     </span>
                     {locked ? (
                       <span className="w-6 h-6 rounded-full flex items-center justify-center bg-white/[0.06] text-white/45 shrink-0">
@@ -1287,7 +1410,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                           border: current ? "none" : "1px solid rgba(255,255,255,0.22)"
                         }}
                       >
-                        {current ? activeCity.city : tileCity?.city || "Aberta"}
+                        {current ? activeCity.city : tileCity?.city || dx.openWord}
                       </span>
                     )}
                   </div>
@@ -1322,8 +1445,8 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                         color: current ? house.ticket : locked ? "rgba(255,255,255,0.48)" : "rgba(255,255,255,0.88)"
                       }}
                     >
-                      <span>{locked ? "Destino Restrito" : current ? "Rota Ativa" : "Ver Rota"}</span>
-                      <span>{locked ? "Bloqueado" : "→"}</span>
+                      <span>{locked ? ds.statusRestricted : current ? ds.statusActiveRoute : ds.statusSeeRoute}</span>
+                      <span>{locked ? dx.blockedWord : "→"}</span>
                     </div>
                   </div>
                 </button>
@@ -1348,7 +1471,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                   boxShadow: "0 14px 30px -12px rgba(214, 155, 43, 0.7)"
                 }}
               >
-                Descobrir as Cidades das 12 Casas →
+                {ds.unlockAll12Cta}
               </button>
             </div>
           )}

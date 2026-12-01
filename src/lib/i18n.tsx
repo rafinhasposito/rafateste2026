@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { preloadLocaleBundle } from "@/i18n/dataLoader";
 
 export type SupportedLocale = "pt" | "es" | "en" | "fr" | "it";
 
@@ -1205,11 +1206,14 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Update <html lang="..."> whenever locale changes
+  // Update <html lang="..."> and preload localized data bundle whenever locale changes
   useEffect(() => {
     const meta = LOCALE_OPTIONS.find((item) => item.code === locale);
     if (meta && typeof document !== "undefined") {
       document.documentElement.lang = meta.htmlLang;
+    }
+    if (locale !== "pt") {
+      void preloadLocaleBundle(locale);
     }
   }, [locale]);
 

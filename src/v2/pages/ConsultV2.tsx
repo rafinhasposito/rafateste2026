@@ -10,7 +10,8 @@ import { usePricing } from "@/hooks/usePricing";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
-import { HOUSES_V2, getHouseV2 } from "../data/housesV2";
+import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { getDateLocaleTag } from "@/lib/astroI18n";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
@@ -20,26 +21,26 @@ import "../v2.css";
 type ConsultMode = "city" | "house" | "intent";
 type ConsultScope = "single" | "combo3" | "full_map";
 
-const INTENTIONS = [
-  { id: "dinheiro", label: "Dinheiro & Caixa Forte", sub: "Prosperidade, receita e valorização pessoal", houseId: 2, icon: "✦" },
-  { id: "carreira", label: "Carreira, Status & Topo", sub: "Autoridade, liderança e visibilidade", houseId: 10, icon: "▲" },
-  { id: "amor", label: "Amor & Parceria Madura", sub: "Relacionamento sério, casamento ou sociedades", houseId: 7, icon: "♥" },
-  { id: "conexoes", label: "Networking & Aliados", sub: "Novos grupos, clientes, indicações e futuro", houseId: 11, icon: "◈" },
-  { id: "protagonismo", label: "Coragem & Novo Começo", sub: "Autonomia, imagem pessoal e virada de fase", houseId: 1, icon: "☀" },
-  { id: "saude", label: "Saúde, Corpo & Rotina", sub: "Energia diária, disciplina e produtividade leve", houseId: 6, icon: "●" },
-  { id: "lar", label: "Lar, Raízes & Família", sub: "Imóvel, paz emocional e base sólida", houseId: 4, icon: "⌂" },
-  { id: "viagens", label: "Viagens & Expansão", sub: "Liberdade, exterior, estudos e novos horizontes", houseId: 9, icon: "✈" },
-  { id: "comunicacao", label: "Comunicação & Vendas", sub: "Voz ativa, cursos, contratos e negociação", houseId: 3, icon: "◎" },
-  { id: "prazer", label: "Criatividade & Romance", sub: "Leveza, paixão, projetos autorais e brilho", houseId: 5, icon: "✧" },
-  { id: "renascimento", label: "Transformação Profunda", sub: "Poder pessoal, investimentos e cortar excessos", houseId: 8, icon: "❖" },
-  { id: "paz", label: "Paz, Cura & Recarga", sub: "Intuição, calma interior e fechamento de ciclo", houseId: 12, icon: "☾" }
-];
+const INTENT_HOUSE_MAP: Record<string, { houseId: number; icon: string }> = {
+  dinheiro: { houseId: 2, icon: "✦" },
+  carreira: { houseId: 10, icon: "▲" },
+  amor: { houseId: 7, icon: "♥" },
+  conexoes: { houseId: 11, icon: "◈" },
+  protagonismo: { houseId: 1, icon: "☀" },
+  saude: { houseId: 6, icon: "●" },
+  lar: { houseId: 4, icon: "⌂" },
+  viagens: { houseId: 9, icon: "✈" },
+  comunicacao: { houseId: 3, icon: "◎" },
+  prazer: { houseId: 5, icon: "✧" },
+  renascimento: { houseId: 8, icon: "❖" },
+  paz: { houseId: 12, icon: "☾" },
+};
 
-function formatBrDate(iso: string): string {
+function formatLocalizedDate(iso: string, localeTag: string): string {
   if (!iso || !iso.includes("-")) return iso;
-  const [y, m, d] = iso.split("-");
+  const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;
-  return `${d}/${m}/${y}`;
+  return new Date(y, m - 1, d).toLocaleDateString(localeTag);
 }
 
 export default function ConsultV2() {
@@ -47,10 +48,23 @@ export default function ConsultV2() {
   const [searchParams] = useSearchParams();
   const { user, profile, refreshProfile } = useAuth();
   const { isAdmin } = useIsAdmin();
+  const { locale, ui, housesV2, getHouseV2 } = useLocalizedData();
+  const cn = ui.consult;
+  const dateTag = getDateLocaleTag(locale);
   const { getCost } = usePricing();
   const houseCost = getCost("cost_house_1", 1);
   const fullMapCost = getCost("cost_full_map", 7);
   const combo3Cost = houseCost * 3;
+
+  const intentions = useMemo(
+    () =>
+      cn.intents12.map((item) => ({
+        ...item,
+        houseId: INTENT_HOUSE_MAP[item.id]?.houseId || 2,
+        icon: INTENT_HOUSE_MAP[item.id]?.icon || "✦",
+      })),
+    [cn.intents12]
+  );
 
   const initialMode = (searchParams.get("mode") as ConsultMode) || "house";
   const initialHouse = Number(searchParams.get("house")) || 2;
@@ -71,8 +85,9 @@ export default function ConsultV2() {
     return [prev, next];
   });
   const [selectedIntent, setSelectedIntent] = useState<string>(() => {
-    const found = INTENTIONS.find((i) => i.houseId === Math.min(12, Math.max(1, initialHouse)));
-    return found ? found.id : "dinheiro";
+    const clamped = Math.min(12, Math.max(1, initialHouse));
+    const foundId = Object.entries(INTENT_HOUSE_MAP).find(([, v]) => v.houseId === clamped)?.[0];
+    return foundId || "dinheiro";
   });
 
   const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || profile?.full_name || profile?.display_name || "");
@@ -97,10 +112,10 @@ export default function ConsultV2() {
   const [error, setError] = useState("");
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
-  const envUrls = useMemo(() => HOUSES_V2.map((h) => getEnvelopeDataUrl(h)), []);
+  const envUrls = useMemo(() => housesV2.map((h) => getEnvelopeDataUrl(h, locale)), [housesV2, locale]);
   const desiredHouse =
     mode === "intent"
-      ? INTENTIONS.find((i) => i.id === selectedIntent)?.houseId || 2
+      ? intentions.find((i) => i.id === selectedIntent)?.houseId || 2
       : selectedHouse;
   const activeHouseObj = getHouseV2(desiredHouse);
   const availableCredits = profile?.credits ?? 0;
@@ -146,11 +161,14 @@ export default function ConsultV2() {
 
   useEffect(() => {
     prewarmSolarApi();
-    document.title = "Consultar Meu Próximo Ano — Protocolo Solar";
     const onResize = () => setIsMob(window.innerWidth < 820);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  useEffect(() => {
+    document.title = cn.pageTitle;
+  }, [cn.pageTitle]);
 
   useEffect(() => {
     if (birthDate) setTargetYear(getNextBirthdayYear(birthDate));
@@ -183,16 +201,22 @@ export default function ConsultV2() {
     setError("");
     if (!birthDate || !birthCity.trim()) {
       setEditingNatal(true);
-      setError("Informe sua data e cidade de nascimento.");
+      setError(cn.errBirthMissing);
       return;
     }
     if (mode === "city" && !targetCity.trim()) {
-      setError("Digite a cidade onde você pensa em passar seu aniversário.");
+      setError(cn.errTargetCityMissing);
       return;
     }
 
-    const cleanName = name.trim() || "Viajante";
+    const cleanName = name.trim() || ui.freeAudit.travelerDefault;
     const safeTime = normalizeBirthTime(noTime ? "12:00" : birthTime || "12:00") || "12:00";
+    const derivedMode =
+      Number(targetYear) < currentCalYear
+        ? "passado"
+        : Number(targetYear) === currentCalYear
+          ? "presente"
+          : "futuro";
 
     try {
       sessionStorage.setItem("ps_natal_name", cleanName);
@@ -234,7 +258,7 @@ export default function ConsultV2() {
           const fb = await resolveCityFallback(cityDisplay);
           if (fb) { coords = fb.coords; cityDisplay = fb.display; }
         }
-        if (!coords) throw new Error("Selecione uma cidade válida na lista de sugestões.");
+        if (!coords) throw new Error(cn.errSelectSuggestion);
 
         const auditResp = await fetch(`${API_URL}/audit_past`, {
           method: "POST",
@@ -251,7 +275,7 @@ export default function ConsultV2() {
           })
         });
         const auditData = await auditResp.json().catch(() => ({}));
-        if (!auditResp.ok) throw new Error(auditData?.error || "Não foi possível calcular esta cidade agora.");
+        if (!auditResp.ok) throw new Error(auditData?.error || cn.errCityCalc);
 
         const houseNum = Math.min(12, Math.max(1, Number(auditData?.house || auditData?.sun_house || 1)));
 
@@ -301,7 +325,7 @@ export default function ConsultV2() {
               birthtime: safeTime,
               birth_place: birthCity.trim(),
               year: targetYear,
-              mode: "presente",
+              mode: derivedMode,
               goal: houseNum,
               origin: cityDisplay,
               result: payload
@@ -314,11 +338,11 @@ export default function ConsultV2() {
             isAdmin,
             description:
               effectiveScope === "full_map"
-                ? `Mapa Completo (12 Casas) — ${cityDisplay} em ${targetYear}`
-                : `Consulta por Cidade — ${cityDisplay} em ${targetYear}`,
+                ? formatUiTemplate(cn.descCityFull, { city: cityDisplay, year: targetYear })
+                : formatUiTemplate(cn.descCitySingle, { city: cityDisplay, year: targetYear }),
             amount: requiredCredits
           });
-          if (!charge.ok) throw new Error("Créditos insuficientes para esta consulta.");
+          if (!charge.ok) throw new Error(cn.errNoCredits);
           consultationId =
             (await saveConsultation({
               id: crypto.randomUUID(),
@@ -328,7 +352,7 @@ export default function ConsultV2() {
               birthtime: safeTime,
               birth_place: birthCity.trim(),
               year: targetYear,
-              mode: "presente",
+              mode: derivedMode,
               goal: houseNum,
               origin: cityDisplay,
               result: payload,
@@ -369,7 +393,7 @@ export default function ConsultV2() {
         })
       });
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data?.error || "Não foi possível calcular seu mapa agora.");
+      if (!resp.ok) throw new Error(data?.error || cn.errMapCalc);
 
       const payload = enrichResultForTier(
         {
@@ -396,7 +420,7 @@ export default function ConsultV2() {
             birthtime: safeTime,
             birth_place: birthCity.trim(),
             year: targetYear,
-            mode: "futuro",
+            mode: derivedMode,
             goal: desiredHouse,
             intent: mode === "intent" ? selectedIntent : null,
             result: payload
@@ -409,13 +433,13 @@ export default function ConsultV2() {
           isAdmin,
           description:
             effectiveScope === "full_map"
-              ? `Mapa Completo (12 Casas) — Casa ${desiredHouse} em ${targetYear}`
+              ? formatUiTemplate(cn.descHouseFull, { house: desiredHouse, year: targetYear })
               : effectiveScope === "combo3"
-                ? `Combo 3 Casas (${selectedThreeHouses.join(", ")}) em ${targetYear}`
-                : `Consulta Solar — Casa ${desiredHouse} em ${targetYear}`,
+                ? `${cn.scopeHouseComboTitle} (${selectedThreeHouses.join(", ")}) — ${targetYear}`
+                : formatUiTemplate(cn.descHouseSingle, { house: desiredHouse, year: targetYear }),
           amount: requiredCredits
         });
-        if (!charge.ok) throw new Error("Créditos insuficientes para esta consulta.");
+        if (!charge.ok) throw new Error(cn.errNoCredits);
         consultationId =
           (await saveConsultation({
             id: crypto.randomUUID(),
@@ -425,7 +449,7 @@ export default function ConsultV2() {
             birthtime: safeTime,
             birth_place: birthCity.trim(),
             year: targetYear,
-            mode: "futuro",
+            mode: derivedMode,
             goal: desiredHouse,
             intent: mode === "intent" ? selectedIntent : null,
             result: payload,
@@ -454,7 +478,7 @@ export default function ConsultV2() {
         }
       });
     } catch (err: any) {
-      setError(err?.message || "Erro ao consultar o motor astronômico.");
+      setError(err?.message || cn.errAstroConnect);
     } finally {
       setLoading(false);
     }
@@ -471,18 +495,18 @@ export default function ConsultV2() {
   const shortTargetCity = targetCity.split(",")[0]?.trim();
 
   const submitLabel = !user
-    ? "Entrar e calcular meu ano →"
+    ? cn.submitLogin
     : !isAdmin && availableCredits < requiredCredits
-      ? "Liberar créditos e consultar →"
+      ? cn.submitBuyCredits
       : mode === "city"
         ? effectiveScope === "full_map"
-          ? `Testar ${shortTargetCity || "cidade"} + Abrir 12 Casas →`
-          : `Descobrir a Casa de ${shortTargetCity || "sua cidade"} →`
+          ? cn.submitCityFull
+          : formatUiTemplate(cn.submitCitySingle, { city: shortTargetCity || cn.submitCityFallback })
         : effectiveScope === "full_map"
-          ? "Liberar Mapa das 12 Casas →"
+          ? cn.submitFullMap
           : effectiveScope === "combo3"
-            ? "Comparar 3 Casas agora →"
-            : `Consultar Casa ${activeHouseObj.code} agora →`;
+            ? cn.submitCombo3
+            : formatUiTemplate(cn.submitHouseSingle, { code: activeHouseObj.code });
 
   const inputStyle: React.CSSProperties = {
     height: 50,
@@ -497,7 +521,7 @@ export default function ConsultV2() {
 
   return (
     <div className="v2-root" ref={rootRef}>
-      <V2TopNav activeTab="consult" backTo={{ label: "← Home", to: "/" }} />
+      <V2TopNav activeTab="consult" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main
         style={{
@@ -527,13 +551,13 @@ export default function ConsultV2() {
                 marginBottom: 14
               }}
             >
-              <span>✦ Ciclo Solar {targetYear}</span>
+              <span>{formatUiTemplate(cn.eyebrowYear, { year: targetYear })}</span>
               {user && !isAdmin && (
                 <>
                   <span style={{ opacity: 0.3 }}>·</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#7A4C05" }}>
                     <SolarCoin size={14} />
-                    <span>{formatCredits(availableCredits)}</span>
+                    <span>{formatCredits(availableCredits, locale)}</span>
                   </span>
                 </>
               )}
@@ -547,17 +571,17 @@ export default function ConsultV2() {
 
             <h1 className="v2-serif" style={{ fontSize: "clamp(30px, 4.4vw, 50px)", lineHeight: 1.04, color: stageInk, marginBottom: 10 }}>
               {mode === "city"
-                ? "Descubra o Que Uma Cidade Ativa no Seu Ano"
+                ? cn.titleCity
                 : mode === "intent"
-                  ? "Comece Pelo Que Você Quer Viver"
-                  : "Escolha Onde Passar Seu Aniversário"}
+                  ? cn.titleIntent
+                  : cn.titleHouse}
             </h1>
             <p style={{ fontSize: "clamp(14.5px, 1.35vw, 16.5px)", lineHeight: 1.5, color: "rgba(16,22,34,0.76)" }}>
               {mode === "city"
-                ? "Informe a cidade que você tem em mente — calculamos exatamente qual Casa Solar ela acende na sua virada."
+                ? cn.subCity
                 : mode === "intent"
-                  ? "Escolha seu foco principal para este ciclo e encontre as melhores cidades do mundo para ativá-lo."
-                  : "Selecione a Casa Solar desejada e descubra as cidades exatas do planeta que ativam esse tema no seu mapa."}
+                  ? cn.subIntent
+                  : cn.subHouse}
             </p>
           </div>
 
@@ -578,9 +602,9 @@ export default function ConsultV2() {
             }}
           >
             {[
-              { id: "house" as const, label: "Por Casa" },
-              { id: "city" as const, label: "Por Cidade" },
-              { id: "intent" as const, label: "Por Intenção" }
+              { id: "house" as const, label: cn.tabHouse },
+              { id: "city" as const, label: cn.tabCity },
+              { id: "intent" as const, label: cn.tabIntent }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -620,8 +644,8 @@ export default function ConsultV2() {
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
                   <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent }}>
                     {effectiveScope === "full_map"
-                      ? `1. Todas as 12 Casas serão liberadas — por qual abrir primeiro em ${targetYear}?`
-                      : `1. Qual Casa você quer ativar em ${targetYear}?`}
+                      ? formatUiTemplate(cn.step1HouseFullMap, { year: targetYear })
+                      : formatUiTemplate(cn.step1HouseSingle, { year: targetYear })}
                   </div>
                 </div>
                 <div
@@ -631,7 +655,7 @@ export default function ConsultV2() {
                     gap: 8
                   }}
                 >
-                  {HOUSES_V2.map((h, i) => {
+                  {housesV2.map((h, i) => {
                     const active = h.id === selectedHouse;
                     return (
                       <button
@@ -651,7 +675,7 @@ export default function ConsultV2() {
                           transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease"
                         }}
                       >
-                        <img src={envUrls[i]} alt={`Casa ${h.code}`} style={{ height: 52, width: "auto" }} />
+                        <img src={envUrls[i]} alt={`${ui.common.houseWord} ${h.code}`} style={{ height: 52, width: "auto" }} />
                         <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.06em", color: h.envDark }}>
                           {h.code} · {h.cover.split(" & ")[0]}
                         </span>
@@ -676,7 +700,7 @@ export default function ConsultV2() {
                   }}
                 >
                   <div style={{ fontSize: 13.5, color: activeHouseObj.envDark, lineHeight: 1.45 }}>
-                    <strong>Casa {activeHouseObj.code} · {activeHouseObj.title}:</strong>{" "}
+                    <strong>{ui.common.houseWord} {activeHouseObj.code} · {activeHouseObj.title}:</strong>{" "}
                     <span style={{ opacity: 0.85 }}>{activeHouseObj.oneLiner}</span>
                   </div>
                   <Link
@@ -689,7 +713,7 @@ export default function ConsultV2() {
                       whiteSpace: "nowrap"
                     }}
                   >
-                    Ver detalhes da Casa {activeHouseObj.code} →
+                    {formatUiTemplate(cn.viewHouseDetails, { code: activeHouseObj.code })}
                   </Link>
                 </div>
               </div>
@@ -698,10 +722,10 @@ export default function ConsultV2() {
             {mode === "intent" && (
               <div style={{ marginBottom: 26 }}>
                 <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent, marginBottom: 12 }}>
-                  1. Qual é o seu principal desejo para {targetYear}? (12 caminhos)
+                  {formatUiTemplate(cn.step1Intent, { year: targetYear })}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 9 }}>
-                  {INTENTIONS.map((item) => {
+                  {intentions.map((item) => {
                     const active = selectedIntent === item.id;
                     return (
                       <button
@@ -736,7 +760,7 @@ export default function ConsultV2() {
                               whiteSpace: "nowrap"
                             }}
                           >
-                            Casa {String(item.houseId).padStart(2, "0")}
+                            {ui.common.houseWord} {String(item.houseId).padStart(2, "0")}
                           </span>
                         </div>
                         <div style={{ fontSize: 12.5, opacity: active ? 0.8 : 0.72, lineHeight: 1.38 }}>{item.sub}</div>
@@ -750,7 +774,7 @@ export default function ConsultV2() {
             {mode === "city" && (
               <div style={{ marginBottom: 26 }}>
                 <label style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent, marginBottom: 8 }}>
-                  1. Qual cidade você quer testar para o seu aniversário de {targetYear}?
+                  {formatUiTemplate(cn.step1City, { year: targetYear })}
                 </label>
                 <CityAutocomplete
                   value={targetCity}
@@ -758,11 +782,11 @@ export default function ConsultV2() {
                     setTargetCity(val);
                     setTargetCoords(coords);
                   }}
-                  placeholder="Ex.: Nova York, Lisboa, Buenos Aires, Florianópolis..."
+                  placeholder={cn.placeholderCityTarget}
                   variant="light"
                 />
                 <div style={{ fontSize: 12.5, color: "rgba(16,22,34,0.62)", marginTop: 7 }}>
-                  Calculamos o mapa da sua Revolução Solar exata nessa coordenada e revelamos qual das 12 Casas ela ativa para você.
+                  {cn.cityHelpText}
                 </div>
               </div>
             )}
@@ -771,7 +795,7 @@ export default function ConsultV2() {
             <div style={{ paddingTop: 20, borderTop: "1px solid rgba(16,22,34,0.08)" }}>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
                 <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                  2. Seus dados natais &amp; ano da virada
+                  {cn.step2Header}
                 </div>
                 {hasSavedNatal && !editingNatal && (
                   <button
@@ -788,7 +812,7 @@ export default function ConsultV2() {
                       cursor: "pointer"
                     }}
                   >
-                    Editar dados
+                    {cn.changeBtn}
                   </button>
                 )}
               </div>
@@ -809,18 +833,18 @@ export default function ConsultV2() {
                 >
                   <div>
                     <div style={{ fontSize: 15, fontWeight: 800, color: "#101622", marginBottom: 3 }}>
-                      {name || "Viajante"}
+                      {name || ui.freeAudit.travelerDefault}
                     </div>
                     <div style={{ fontSize: 13.5, color: "rgba(16,22,34,0.74)", lineHeight: 1.45 }}>
-                      Nascido em <strong>{formatBrDate(birthDate)}</strong> ·{" "}
-                      <strong>{noTime ? "12:00 (aprox.)" : birthTime || "12:00"}</strong> ·{" "}
+                      <strong>{formatLocalizedDate(birthDate, dateTag)}</strong> · {ui.freeAudit.bornAtSuffix}{" "}
+                      <strong>{noTime ? "12:00 (~)" : birthTime || "12:00"}</strong> ·{" "}
                       <strong>{birthCity}</strong>
                     </div>
                   </div>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.58)" }}>
-                      Ano do aniversário
+                      {cn.birthdayYearLabel}
                     </span>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {quickYears.map((yr) => (
@@ -850,14 +874,14 @@ export default function ConsultV2() {
                 <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 14 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="cName" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                      Seu nome
+                      {cn.labelYourName}
                     </label>
                     <input
                       id="cName"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Ex.: Marina"
+                      placeholder={cn.placeholderYourName}
                       required
                       style={inputStyle}
                     />
@@ -865,7 +889,7 @@ export default function ConsultV2() {
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="cYear" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                      Ano do aniversário
+                      {cn.birthdayYearLabel}
                     </label>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       <input
@@ -904,7 +928,7 @@ export default function ConsultV2() {
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="cDate" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                      Data de nascimento
+                      {cn.labelBirthDate}
                     </label>
                     <input
                       id="cDate"
@@ -918,7 +942,7 @@ export default function ConsultV2() {
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <label htmlFor="cTime" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                      Horário de nascimento
+                      {cn.labelBirthTime}
                     </label>
                     <input
                       id="cTime"
@@ -930,13 +954,13 @@ export default function ConsultV2() {
                     />
                     <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, color: "#384357", cursor: "pointer" }}>
                       <input type="checkbox" checked={noTime} onChange={(e) => setNoTime(e.target.checked)} />
-                      Não sei a hora exata (usa 12:00)
+                      {cn.noTimeLabel}
                     </label>
                   </div>
 
                   <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 6 }}>
                     <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                      Cidade onde você nasceu
+                      {cn.labelBirthCity}
                     </label>
                     <CityAutocomplete
                       value={birthCity}
@@ -944,7 +968,7 @@ export default function ConsultV2() {
                         setBirthCity(val);
                         setBirthCoords(coords);
                       }}
-                      placeholder="Ex.: São Paulo, Rio de Janeiro, Recife..."
+                      placeholder={cn.placeholderBirthCity}
                       variant="light"
                     />
                   </div>
@@ -962,7 +986,7 @@ export default function ConsultV2() {
             <div style={{ marginTop: 22, padding: 16, borderRadius: 18, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
                 <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(16,22,34,0.62)" }}>
-                  3. Quanto você quer abrir agora?
+                  {cn.step3Header}
                 </div>
                 {user && !isAdmin && (
                   <span
@@ -980,7 +1004,7 @@ export default function ConsultV2() {
                     }}
                   >
                     <SolarCoin size={14} />
-                    <span>Seu saldo: {formatCredits(availableCredits)}</span>
+                    <span>{formatUiTemplate(cn.balanceNote, { amount: formatCredits(availableCredits, locale) })}</span>
                   </span>
                 )}
               </div>
@@ -1001,13 +1025,13 @@ export default function ConsultV2() {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 3 }}>
-                      <span style={{ fontSize: 14, fontWeight: 800 }}>Só esta cidade</span>
+                      <span style={{ fontSize: 14, fontWeight: 800 }}>{cn.scopeCitySingleTitle}</span>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800 }}>
                         <SolarCoin size={14} />
-                        <span>{formatCredits(houseCost)}</span>
+                        <span>{formatCredits(houseCost, locale)}</span>
                       </span>
                     </div>
-                    <div style={{ fontSize: 12.5, opacity: 0.78 }}>Revela a Casa ativada por esta cidade + 8 Áreas abertas</div>
+                    <div style={{ fontSize: 12.5, opacity: 0.78 }}>{cn.scopeCitySingleDesc}</div>
                   </button>
 
                   <button
@@ -1024,13 +1048,13 @@ export default function ConsultV2() {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 3 }}>
-                      <span style={{ fontSize: 14, fontWeight: 800 }}>Cidade + Mapa 12 Casas</span>
+                      <span style={{ fontSize: 14, fontWeight: 800 }}>{cn.scopeCityFullTitle}</span>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800 }}>
                         <SolarCoin size={14} />
-                        <span>{formatCredits(fullMapCost)}</span>
+                        <span>{formatCredits(fullMapCost, locale)}</span>
                       </span>
                     </div>
-                    <div style={{ fontSize: 12.5, opacity: 0.78 }}>Testa esta cidade e já abre todas as outras 11 Casas do ano</div>
+                    <div style={{ fontSize: 12.5, opacity: 0.78 }}>{cn.scopeCityFullDesc}</div>
                   </button>
                 </div>
               ) : (
@@ -1049,13 +1073,13 @@ export default function ConsultV2() {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>Só a Casa {activeHouseObj.code}</span>
+                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>{formatUiTemplate(cn.scopeHouseSingleTitle, { code: activeHouseObj.code })}</span>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800 }}>
                         <SolarCoin size={13} />
-                        <span>{formatCredits(houseCost)}</span>
+                        <span>{formatCredits(houseCost, locale)}</span>
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, opacity: 0.76 }}>Cidades desta Casa + 8 Áreas abertas</div>
+                    <div style={{ fontSize: 12, opacity: 0.76 }}>{cn.scopeHouseSingleDesc}</div>
                   </button>
 
                   <button
@@ -1072,13 +1096,13 @@ export default function ConsultV2() {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>Comparar 3 Casas</span>
+                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>{cn.scopeHouseComboTitle}</span>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800 }}>
                         <SolarCoin size={13} />
-                        <span>{formatCredits(combo3Cost)}</span>
+                        <span>{formatCredits(combo3Cost, locale)}</span>
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, opacity: 0.76 }}>Casa {activeHouseObj.code} + 2 Casas à sua escolha</div>
+                    <div style={{ fontSize: 12, opacity: 0.76 }}>{formatUiTemplate(cn.scopeHouseComboDesc, { code: activeHouseObj.code })}</div>
                   </button>
 
                   <button
@@ -1095,13 +1119,13 @@ export default function ConsultV2() {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 2 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>Mapa 12 Casas</span>
+                      <span style={{ fontSize: 13.5, fontWeight: 800 }}>{cn.scopeHouseFullTitle}</span>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 800 }}>
                         <SolarCoin size={13} />
-                        <span>{formatCredits(fullMapCost)}</span>
+                        <span>{formatCredits(fullMapCost, locale)}</span>
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, opacity: 0.76 }}>Todas as 12 Casas + 8 Áreas liberadas</div>
+                    <div style={{ fontSize: 12, opacity: 0.76 }}>{cn.scopeHouseFullDesc}</div>
                   </button>
                 </div>
               )}
@@ -1109,10 +1133,10 @@ export default function ConsultV2() {
               {effectiveScope === "combo3" && mode !== "city" && (
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px dashed rgba(16,22,34,0.12)" }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#101622", marginBottom: 8 }}>
-                    Além da Casa {String(desiredHouse).padStart(2, "0")}, escolha mais 2 Casas para comparar:
+                    {formatUiTemplate(cn.comboPickLabel, { code: String(desiredHouse).padStart(2, "0") })}
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {HOUSES_V2.filter((h) => h.id !== desiredHouse).map((h) => {
+                    {housesV2.filter((h) => h.id !== desiredHouse).map((h) => {
                       const picked = extraComboHouses.filter((x) => x !== desiredHouse).slice(0, 2).includes(h.id);
                       return (
                         <button
@@ -1138,7 +1162,7 @@ export default function ConsultV2() {
                             cursor: "pointer"
                           }}
                         >
-                          Casa {h.code} · {h.cover.split(" & ")[0]}
+                          {ui.common.houseWord} {h.code} · {h.cover.split(" & ")[0]}
                         </button>
                       );
                     })}
@@ -1156,7 +1180,7 @@ export default function ConsultV2() {
                 style={{ width: "100%", height: 56, fontSize: 15.5, justifyContent: "center", gap: 10 }}
               >
                 {loading ? (
-                  <SolarLoadingOrb label="Calculando seu mapa solar..." />
+                  <SolarLoadingOrb label={cn.submitWait} />
                 ) : (
                   <>
                     <span>{submitLabel}</span>
@@ -1174,7 +1198,7 @@ export default function ConsultV2() {
                         }}
                       >
                         <SolarCoin size={13} />
-                        <span>{formatCredits(requiredCredits)}</span>
+                        <span>{formatCredits(requiredCredits, locale)}</span>
                       </span>
                     )}
                   </>
@@ -1192,7 +1216,7 @@ export default function ConsultV2() {
                     textUnderlineOffset: 3
                   }}
                 >
-                  Prefere testar seu último aniversário de graça antes?
+                  {cn.preferFreeAudit}
                 </Link>
               </div>
             </div>

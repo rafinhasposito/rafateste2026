@@ -64,8 +64,12 @@ export const SolarCoin: React.FC<SolarCoinProps> = ({ size = 16, className = "" 
   );
 };
 
-export function formatCredits(count: number): string {
-  return count === 1 ? "1 crédito" : `${count} créditos`;
+import type { SupportedLocale } from "@/lib/i18n";
+import { getV2UiSync } from "@/i18n/dataLoader";
+
+export function formatCredits(count: number, locale: SupportedLocale = "pt"): string {
+  const { common } = getV2UiSync(locale);
+  return `${count} ${count === 1 ? common.creditSingular : common.creditPlural}`;
 }
 
 export default SolarCoin;
