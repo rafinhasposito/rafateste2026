@@ -165,21 +165,41 @@ export default function HowItWorksV2() {
               </p>
             </div>
 
-            {/* DIREITA: ORBITAL DIAL + ENVELOPE DINÂMICO */}
+            {/* DIREITA: ORBITAL DIAL + VÍDEO ORBITAL DA TERRA + ENVELOPE DINÂMICO */}
             <div
               style={{
                 borderRadius: 24,
-                padding: "26px 20px",
-                background: `radial-gradient(circle at 50% 35%, ${house.env}55 0%, rgba(255,255,255,0.03) 72%)`,
-                border: "1px solid rgba(255,255,255,0.1)",
+                padding: "28px 20px",
+                background: `radial-gradient(circle at 50% 35%, ${house.env}55 0%, rgba(11,16,27,0.92) 72%)`,
+                border: "1px solid rgba(245,217,147,0.18)",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
                 textAlign: "center",
-                position: "relative"
+                position: "relative",
+                overflow: "hidden"
               }}
             >
-              <div style={{ position: "relative", width: 220, height: 220, display: "grid", placeItems: "center", marginBottom: 16 }}>
+              <video
+                src="/bg-earth-web.mp4"
+                poster="/assets/earth-blue.jpg"
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  opacity: 0.28,
+                  mixBlendMode: "screen",
+                  pointerEvents: "none"
+                }}
+              />
+              <div style={{ position: "relative", zIndex: 2, width: 220, height: 220, display: "grid", placeItems: "center", marginBottom: 16 }}>
                 <svg
                   viewBox="0 0 220 220"
                   aria-hidden="true"

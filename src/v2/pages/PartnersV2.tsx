@@ -43,39 +43,96 @@ export default function PartnersV2() {
         <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 32 }}>
           <header
             style={{
-              borderRadius: 30,
-              padding: "clamp(28px, 4vw, 48px) clamp(20px, 4vw, 48px)",
-              background: "radial-gradient(circle at 80% 15%, rgba(245,217,147,0.16) 0%, #0B101B 64%)",
+              borderRadius: 32,
+              overflow: "hidden",
+              background: "linear-gradient(135deg, #0B101B 0%, #141E33 65%, #0B101B 100%)",
+              border: "1px solid rgba(245,217,147,0.22)",
+              boxShadow: "0 32px 72px -28px rgba(11,16,27,0.48)",
               color: "#FFF8E6",
-              textAlign: "center"
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+              alignItems: "center"
             }}
           >
-            <span
+            <div style={{ padding: "clamp(28px, 4vw, 48px)", textAlign: "left" }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  background: "rgba(245,217,147,0.12)",
+                  border: "1px solid rgba(245,217,147,0.34)",
+                  color: "#F5D993",
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  letterSpacing: "0.16em",
+                  textTransform: "uppercase",
+                  marginBottom: 16
+                }}
+              >
+                {ui.partners.eyebrow}
+              </span>
+              <h1 className="v2-serif" style={{ fontSize: "clamp(30px, 4vw, 48px)", lineHeight: 1.05, marginBottom: 14, color: "#FFFFFF" }}>
+                {ui.partners.headline}
+              </h1>
+              <p style={{ fontSize: 15.5, lineHeight: 1.56, color: "rgba(255,248,230,0.78)", maxWidth: "46ch", marginBottom: 24 }}>
+                {ui.partners.sub}
+              </p>
+              <button type="button" className="v2-specular-btn v2-specular-gold" onClick={handleOpenPanel}>
+                {isAffiliate ? ui.partners.ctaPartner : user ? ui.partners.ctaActivate : ui.partners.ctaLoginActivate}
+              </button>
+            </div>
+
+            <div
               style={{
-                display: "inline-flex",
-                padding: "6px 14px",
-                borderRadius: 999,
-                background: "rgba(11,16,27,0.75)",
-                border: "1px solid rgba(245,217,147,0.35)",
-                color: "#F5D993",
-                fontSize: 10.5,
-                fontWeight: 800,
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
-                marginBottom: 14
+                position: "relative",
+                minHeight: 360,
+                height: "100%",
+                alignSelf: "stretch",
+                background: "#0B101B",
+                overflow: "hidden"
               }}
             >
-              {ui.partners.eyebrow}
-            </span>
-            <h1 className="v2-serif" style={{ fontSize: "clamp(30px, 4.6vw, 52px)", lineHeight: 1.04, marginBottom: 14 }}>
-              {ui.partners.headline}
-            </h1>
-            <p style={{ fontSize: 16, lineHeight: 1.54, color: "rgba(255,248,230,0.78)", maxWidth: "56ch", margin: "0 auto 24px" }}>
-              {ui.partners.sub}
-            </p>
-            <button type="button" className="v2-specular-btn v2-specular-gold" onClick={handleOpenPanel}>
-              {isAffiliate ? ui.partners.ctaPartner : user ? ui.partners.ctaActivate : ui.partners.ctaLoginActivate}
-            </button>
+              <img
+                src="/images/abertura/theo-midia-kit.png"
+                alt={ui.partners.eyebrow}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "50% 15%",
+                  display: "block"
+                }}
+              />
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(90deg, #0B101B 0%, rgba(11,16,27,0.12) 24%, transparent 60%), linear-gradient(0deg, rgba(11,16,27,0.72) 0%, transparent 45%)"
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: 18,
+                  left: 18,
+                  right: 18,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8
+                }}
+              >
+                <span style={{ padding: "5px 12px", borderRadius: 999, background: "rgba(11,16,27,0.78)", border: "1px solid rgba(245,217,147,0.34)", backdropFilter: "blur(10px)", fontSize: 11, fontWeight: 800, color: "#F5D993" }}>
+                  {ui.partners.simPixBalance}
+                </span>
+                <span style={{ padding: "5px 12px", borderRadius: 999, background: "rgba(11,16,27,0.78)", border: "1px solid rgba(255,255,255,0.16)", backdropFilter: "blur(10px)", fontSize: 11, fontWeight: 700, color: "#FFF8E6" }}>
+                  {ui.partners.simLinkExample}
+                </span>
+              </div>
+            </div>
           </header>
 
           {/* SIMULADOR INTERATIVO DE COMISSÃO 20% VIA PIX */}
@@ -99,7 +156,7 @@ export default function PartnersV2() {
                 {ui.partners.simTitle}
               </h2>
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginBottom: 18 }}>
                 {packages.map((item, idx) => {
                   const active = idx === selectedPkg;
                   return (
@@ -108,17 +165,25 @@ export default function PartnersV2() {
                       type="button"
                       onClick={() => setSelectedPkg(idx)}
                       style={{
-                        padding: "9px 14px",
-                        borderRadius: 999,
+                        padding: "10px 8px",
+                        borderRadius: 16,
                         border: `1.5px solid ${active ? "#101622" : "rgba(16,22,34,0.12)"}`,
                         background: active ? "#101622" : "#FAF6F0",
                         color: active ? "#FFF8E6" : "#101622",
-                        fontSize: 13,
+                        fontSize: 12.5,
                         fontWeight: 800,
-                        cursor: "pointer"
+                        cursor: "pointer",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: 2,
+                        textAlign: "center"
                       }}
                     >
-                      {item.label} · R$ {item.price.toFixed(2).replace(".", ",")}
+                      <span>{item.label}</span>
+                      <span style={{ fontSize: 11.5, opacity: active ? 0.85 : 0.65, fontVariantNumeric: "tabular-nums" }}>
+                        R$ {item.price.toFixed(2).replace(".", ",")}
+                      </span>
                     </button>
                   );
                 })}

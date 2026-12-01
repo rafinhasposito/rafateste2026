@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useV2Ui } from "@/v2/i18n/useV2Ui";
+import { V2TopNav, V2IosTabBar, V2Footer } from "@/v2/components/V2Chrome";
+import "@/v2/v2.css";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -65,73 +67,140 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center px-4 pt-20 pb-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md rounded-3xl bg-[#08111F]/95 border border-[#C9A227]/30 backdrop-blur-xl p-7 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.75)]"
+    <div className="v2-root">
+      <V2TopNav activeTab="account" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
+
+      <main
+        style={{
+          background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
+          padding: "102px 20px 96px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center"
+        }}
       >
-        <h1 className="font-ps-display text-2xl sm:text-3xl font-bold text-white text-center mb-1.5">{ui.resetPassword.title}</h1>
-        <p className="font-ps-ui text-white/60 text-xs sm:text-sm text-center mb-8">{ui.resetPassword.subtitle}</p>
-        {!ready ? (
-          expired ? (
-            <div className="flex flex-col items-center justify-center py-4 text-center space-y-4">
-              <p className="text-amber-300 text-sm font-semibold">
-                {ui.resetPassword.expiredTitle}
-              </p>
-              <p className="text-white/60 text-xs leading-relaxed">
-                {ui.resetPassword.expiredSub}
-              </p>
-              <Link
-                to="/entrar"
-                className="w-full py-3.5 rounded-xl bg-[#C9A227] hover:bg-[#E5C158] text-[#02050A] transition-all font-ps-ui text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center"
-              >
-                {ui.resetPassword.goToLogin}
-              </Link>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          style={{
+            width: "100%",
+            maxWidth: 460,
+            borderRadius: 30,
+            background: "#FFFDF9",
+            border: "1px solid rgba(16,22,34,0.08)",
+            padding: "36px clamp(22px, 4vw, 38px)",
+            boxShadow: "0 26px 64px -26px rgba(16,22,34,0.22)"
+          }}
+        >
+          <div style={{ textAlign: "center", marginBottom: 24 }}>
+            <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 8 }}>
+              {ui.auth.eyebrow}
             </div>
+            <h1 className="v2-serif" style={{ fontSize: "clamp(28px, 3.6vw, 34px)", lineHeight: 1.08, color: "#101622", marginBottom: 8 }}>
+              {ui.resetPassword.title}
+            </h1>
+            <p style={{ fontSize: 14, lineHeight: 1.55, color: "#54637F" }}>
+              {ui.resetPassword.subtitle}
+            </p>
+          </div>
+
+          {!ready ? (
+            expired ? (
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 14, padding: "8px 0" }}>
+                <div
+                  style={{
+                    width: "100%",
+                    padding: "14px 16px",
+                    borderRadius: 16,
+                    background: "#FEF6E7",
+                    border: "1px solid rgba(201,162,39,0.34)",
+                    color: "#7A5208",
+                    fontSize: 13.5,
+                    fontWeight: 700
+                  }}
+                >
+                  {ui.resetPassword.expiredTitle}
+                </div>
+                <p style={{ fontSize: 13.5, color: "#54637F", lineHeight: 1.55 }}>
+                  {ui.resetPassword.expiredSub}
+                </p>
+                <Link
+                  to="/entrar"
+                  className="v2-specular-btn"
+                  style={{ width: "100%", height: 50, fontSize: 14 }}
+                >
+                  {ui.resetPassword.goToLogin}
+                </Link>
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 0", gap: 12 }}>
+                <div className="w-6 h-6 border-2 border-[#C9A227]/30 border-t-[#101622] rounded-full animate-spin" />
+                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "#54637F" }}>
+                  {ui.resetPassword.validatingLink}
+                </p>
+              </div>
+            )
           ) : (
-            <div className="flex flex-col items-center justify-center py-6">
-              <div className="w-6 h-6 border-2 border-[#C9A227]/30 border-t-[#C9A227] rounded-full animate-spin mb-3" />
-              <p className="text-white/60 text-xs font-ps-ui uppercase tracking-widest">{ui.resetPassword.validatingLink}</p>
-            </div>
-          )
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="text-left">
-              <label className="font-ps-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5DE98]/85 mb-1.5 block">{ui.resetPassword.labelPassword}</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                placeholder="••••••••"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                className="w-full bg-[#040914]/90 border border-white/15 text-white px-4 py-3.5 rounded-xl focus:outline-none focus:border-[#C9A227] transition-all font-ps-ui text-base sm:text-sm placeholder:text-white/30"
-              />
-            </div>
-            <div className="text-left">
-              <label className="font-ps-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5DE98]/85 mb-1.5 block">{ui.resetPassword.labelConfirm}</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                placeholder="••••••••"
-                value={confirm}
-                onChange={e => setConfirm(e.target.value)}
-                className="w-full bg-[#040914]/90 border border-white/15 text-white px-4 py-3.5 rounded-xl focus:outline-none focus:border-[#C9A227] transition-all font-ps-ui text-base sm:text-sm placeholder:text-white/30"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full py-4 mt-3 rounded-xl bg-[#C9A227] hover:bg-[#E5C158] text-[#02050A] disabled:opacity-40 transition-all font-ps-ui text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(201,162,39,0.28)]"
-            >
-              {busy ? <div className="w-4 h-4 border-2 border-[#02050A]/30 border-t-[#02050A] rounded-full animate-spin" /> : null}
-              {busy ? ui.resetPassword.submitting : ui.resetPassword.submitBtn}
-            </button>
-          </form>
-        )}
-      </motion.div>
+            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#54637F", marginBottom: 6 }}>
+                  {ui.resetPassword.labelPassword}
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  style={{
+                    width: "100%",
+                    height: 50,
+                    padding: "0 16px",
+                    borderRadius: 14,
+                    border: "1.5px solid rgba(16,22,34,0.14)",
+                    fontSize: 15,
+                    outline: "none"
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#54637F", marginBottom: 6 }}>
+                  {ui.resetPassword.labelConfirm}
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="••••••••"
+                  value={confirm}
+                  onChange={e => setConfirm(e.target.value)}
+                  style={{
+                    width: "100%",
+                    height: 50,
+                    padding: "0 16px",
+                    borderRadius: 14,
+                    border: "1.5px solid rgba(16,22,34,0.14)",
+                    fontSize: 15,
+                    outline: "none"
+                  }}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="v2-specular-btn"
+                style={{ width: "100%", height: 52, marginTop: 6, opacity: busy ? 0.65 : 1 }}
+              >
+                {busy ? ui.resetPassword.submitting : ui.resetPassword.submitBtn}
+              </button>
+            </form>
+          )}
+        </motion.div>
+      </main>
+
+      <V2Footer />
+      <V2IosTabBar activeTab="account" />
     </div>
   );
 };

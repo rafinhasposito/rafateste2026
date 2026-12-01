@@ -189,9 +189,12 @@ const App = () => (
             <Route path="/resultado/:houseId" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />
             <Route path="/creditos" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
             <Route path="/credits" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
+            <Route path="/checkout-cartao" element={<Suspense fallback={v2Fallback}><CreditsV2 defaultMethod="card" /></Suspense>} />
             <Route path="/resgatar" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
             <Route path="/entrar" element={<Suspense fallback={v2Fallback}><AuthV2 /></Suspense>} />
             <Route path="/auth" element={<Suspense fallback={v2Fallback}><AuthV2 /></Suspense>} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/afiliado" element={<AffiliateDashboard />} />
             <Route path="/perfil" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
             <Route path="/minha-conta" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
             <Route path="/dashboard" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
@@ -233,7 +236,6 @@ const App = () => (
 
             {/* 3. Fluxos dedicados & Backup completo da V1 (/v1-arquivo/*) */}
             <Route element={<ConsumerShell />}>
-              <Route path="/afiliado" element={<AffiliateDashboard />} />
               <Route path="/app/trailer" element={<HouseTrailerApp />} />
               <Route path="/v1-arquivo" element={<LandingV3 embeddedInShell />} />
               <Route path="/v1-arquivo/consultar" element={<Index skipAutoOnboarding />} />
@@ -248,8 +250,7 @@ const App = () => (
             </Route>
 
             <Route element={<FocusedShell />}>
-              <Route path="/checkout-cartao" element={<Credits />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/v1-arquivo/checkout-cartao" element={<Credits />} />
               <Route path="/app/onboarding" element={<MobileOnboarding />} />
               <Route path="/v1-arquivo/auth" element={<Auth />} />
               <Route path="/v1-arquivo/termos" element={<Terms />} />

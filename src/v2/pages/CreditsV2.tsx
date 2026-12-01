@@ -26,6 +26,78 @@ interface PixState {
 }
 
 type TierKey = "single" | "combo3" | "full12";
+type PayMethod = "pix" | "card";
+
+const CARD_UI_COPY: Record<
+  "pt" | "es" | "en" | "fr" | "it",
+  {
+    pixTab: string;
+    cardTab: string;
+    cardTitle: string;
+    cardLoginCta: string;
+    cardLoading: string;
+    cardApproved: string;
+    cardPending: string;
+    cardRefused: string;
+    cardErr: string;
+  }
+> = {
+  pt: {
+    pixTab: "Pix · Instantâneo",
+    cardTab: "Cartão de Crédito",
+    cardTitle: "Pagamento seguro no Cartão via Mercado Pago",
+    cardLoginCta: "Entrar e pagar com Cartão →",
+    cardLoading: "Carregando formulário seguro...",
+    cardApproved: "Pagamento com cartão aprovado! Créditos liberados.",
+    cardPending: "Pagamento em análise pela operadora. Seus créditos entram assim que aprovado.",
+    cardRefused: "Cartão recusado pelo banco emissor. Verifique os dados ou pague via Pix.",
+    cardErr: "Não foi possível processar o cartão agora."
+  },
+  es: {
+    pixTab: "Pix · Instantáneo",
+    cardTab: "Tarjeta de Crédito",
+    cardTitle: "Pago seguro con tarjeta vía Mercado Pago",
+    cardLoginCta: "Entrar y pagar con tarjeta →",
+    cardLoading: "Cargando formulario seguro...",
+    cardApproved: "¡Pago con tarjeta aprobado! Créditos liberados.",
+    cardPending: "Pago en análisis por el emisor. Tus créditos entrarán en cuanto se apruebe.",
+    cardRefused: "Tarjeta rechazada por el banco emisor. Revisa los datos o paga con Pix.",
+    cardErr: "No se pudo procesar la tarjeta ahora."
+  },
+  en: {
+    pixTab: "Pix · Instant",
+    cardTab: "Credit Card",
+    cardTitle: "Secure card checkout via Mercado Pago",
+    cardLoginCta: "Sign in & pay by Card →",
+    cardLoading: "Loading secure card form...",
+    cardApproved: "Card payment approved! Credits unlocked.",
+    cardPending: "Payment under issuer review. Your credits will unlock once approved.",
+    cardRefused: "Card declined by issuing bank. Check details or pay via Pix.",
+    cardErr: "Could not process card payment right now."
+  },
+  fr: {
+    pixTab: "Pix · Instantané",
+    cardTab: "Carte Bancaire",
+    cardTitle: "Paiement sécurisé par carte via Mercado Pago",
+    cardLoginCta: "Se connecter et payer par carte →",
+    cardLoading: "Chargement du formulaire sécurisé...",
+    cardApproved: "Paiement par carte approuvé ! Crédits débloqués.",
+    cardPending: "Paiement en cours de vérification. Vos crédits seront ajoutés dès validation.",
+    cardRefused: "Carte refusée par la banque. Vérifiez les données ou payez par Pix.",
+    cardErr: "Impossible de traiter la carte pour le moment."
+  },
+  it: {
+    pixTab: "Pix · Istantaneo",
+    cardTab: "Carta di Credito",
+    cardTitle: "Pagamento sicuro con carta via Mercado Pago",
+    cardLoginCta: "Accedi e paga con carta →",
+    cardLoading: "Caricamento modulo sicuro...",
+    cardApproved: "Pagamento con carta approvato! Crediti sbloccati.",
+    cardPending: "Pagamento in verifica. I crediti saranno aggiunti appena approvato.",
+    cardRefused: "Carta rifiutata dalla banca. Controlla i dati o paga via Pix.",
+    cardErr: "Impossibile elaborare la carta ora."
+  }
+};
 
 const TIER_META: Record<
   TierKey,
@@ -34,18 +106,20 @@ const TIER_META: Record<
     pkgParam: "single" | "3" | "full";
     creditsTarget: number;
     price: string;
+    amountBrl: number;
   }
 > = {
-  single: { idx: 0, pkgParam: "single", creditsTarget: 1, price: "19,90" },
-  combo3: { idx: 1, pkgParam: "3", creditsTarget: 3, price: "49,90" },
-  full12: { idx: 2, pkgParam: "full", creditsTarget: 7, price: "99,90" }
+  single: { idx: 0, pkgParam: "single", creditsTarget: 1, price: "19,90", amountBrl: 19.9 },
+  combo3: { idx: 1, pkgParam: "3", creditsTarget: 3, price: "49,90", amountBrl: 49.9 },
+  full12: { idx: 2, pkgParam: "full", creditsTarget: 7, price: "99,90", amountBrl: 99.9 }
 };
 
-export default function CreditsV2() {
+export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod } = {}) {
   const { user, profile, session, refreshProfile } = useAuth();
   const { packages } = usePricing();
   const { locale, ui, housesV2 } = useLocalizedData();
   const cp = ui.creditsPage;
+  const cardCopy = CARD_UI_COPY[locale] || CARD_UI_COPY.pt;
   const ft = formatUiTemplate;
   const navigate = useNavigate();
   const location = useLocation();
@@ -90,12 +164,17 @@ export default function CreditsV2() {
         : "combo3";
 
   const [tier, setTier] = useState<TierKey>(initialTier);
+  const initialPayMethod: PayMethod =
+    defaultMethod || (searchParams.get("tab") === "card" || location.pathname.includes("checkout-cartao") ? "card" : "pix");
+  const [payMethod, setPayMethod] = useState<PayMethod>(initialPayMethod);
   const [loadingPix, setLoadingPix] = useState(false);
   const [pixError, setPixError] = useState<string | null>(null);
   const [pixData, setPixData] = useState<PixState | null>(null);
   const [copied, setCopied] = useState(false);
   const [checking, setChecking] = useState(false);
   const [approved, setApproved] = useState(false);
+  const [cardReady, setCardReady] = useState(false);
+  const cardBrickRef = useRef<any>(null);
 
   const isRedeem = location.pathname.includes("resgatar") || Boolean(searchParams.get("code") || searchParams.get("redeem"));
   const [couponCode, setCouponCode] = useState(() =>
@@ -163,6 +242,111 @@ export default function CreditsV2() {
     const { data } = await supabase.auth.getSession();
     return data?.session?.access_token ?? null;
   }, [session?.access_token]);
+
+  // Monta o Mercado Pago Card Brick diretamente no shell V2 quando aba "Cartão" estiver ativa e usuário logado
+  useEffect(() => {
+    if (isRedeem || payMethod !== "card" || !user || approved || !activePricingItem) {
+      setCardReady(false);
+      return;
+    }
+
+    let cancelled = false;
+    setCardReady(false);
+
+    const mountBrick = async () => {
+      const MP =
+        (window as any).MercadoPago ||
+        (await new Promise<any>((resolve) => {
+          const script = document.createElement("script");
+          script.src = "https://sdk.mercadopago.com/js/v2";
+          script.onload = () => resolve((window as any).MercadoPago);
+          script.onerror = () => resolve(null);
+          document.body.appendChild(script);
+        }));
+
+      if (!MP || cancelled) return;
+
+      const publicKey = "APP_USR-696a532b-8901-4941-9361-8ce2722c133b";
+      const mpLocale =
+        locale === "es" ? "es-AR" : locale === "en" ? "en-US" : "pt-BR";
+      const mp = new MP(publicKey, { locale: mpLocale });
+      const bricksBuilder = mp.bricks();
+      const container = document.getElementById("v2-mp-card-brick");
+      if (!container || cancelled) return;
+      container.innerHTML = "";
+
+      try {
+        cardBrickRef.current = await bricksBuilder.create("cardPayment", "v2-mp-card-brick", {
+          initialization: {
+            amount: Number(activePricingItem.price_brl || TIER_META[tier].amountBrl),
+            payer: { email: session?.user?.email || "" }
+          },
+          customization: {
+            visual: {
+              style: { theme: "default" },
+              hidePaymentButton: false
+            },
+            paymentMethods: { maxInstallments: 12 }
+          },
+          callbacks: {
+            onReady: () => {
+              if (!cancelled) setCardReady(true);
+            },
+            onSubmit: async (cardFormData: any) => {
+              try {
+                const token = await resolveToken();
+                if (!token) throw new Error(cp.buy.errPixCreate);
+                await syncAffiliateRefForUser();
+                const affiliateCode = getStoredAffiliateRef();
+                const { data, error } = await supabase.functions.invoke("create-mercadopago-checkout", {
+                  body: {
+                    action: "process_card",
+                    pricing_config_id: activePricingItem.key,
+                    card_data: cardFormData,
+                    ...(affiliateCode ? { affiliate_code: affiliateCode } : {})
+                  },
+                  headers: { Authorization: `Bearer ${token}` }
+                });
+                if (error) throw new Error(error.message || cardCopy.cardErr);
+                if (data?.error) throw new Error(data.error);
+                if (data?.status === "approved") {
+                  setApproved(true);
+                  await refreshProfile();
+                  toast.success(cardCopy.cardApproved);
+                } else if (data?.status === "in_process" || data?.status === "pending") {
+                  toast.info(cardCopy.cardPending);
+                } else {
+                  toast.error(cardCopy.cardRefused);
+                }
+              } catch (err: any) {
+                toast.error(err?.message || cardCopy.cardErr);
+                throw err;
+              }
+            },
+            onError: (err: any) => {
+              console.error("[V2 Card Brick] Error:", err);
+            }
+          }
+        });
+      } catch (err) {
+        console.error("[V2 Card Brick] Mount error:", err);
+      }
+    };
+
+    void mountBrick();
+
+    return () => {
+      cancelled = true;
+      if (cardBrickRef.current) {
+        try {
+          cardBrickRef.current.unmount();
+        } catch {
+          // ignore unmount error
+        }
+        cardBrickRef.current = null;
+      }
+    };
+  }, [isRedeem, payMethod, user, approved, activePricingItem, tier, locale, session?.user?.email, resolveToken, refreshProfile, cardCopy, cp.buy.errPixCreate]);
 
   const handleGeneratePix = async () => {
     const t = TIERS[tier];
@@ -361,8 +545,8 @@ export default function CreditsV2() {
                     maxWidth: 560,
                     aspectRatio: "16 / 10",
                     overflow: "hidden",
-                    WebkitMaskImage: "radial-gradient(closest-side at 50% 50%, #000 66%, rgba(0,0,0,0.55) 83%, transparent 99%)",
-                    maskImage: "radial-gradient(closest-side at 50% 50%, #000 66%, rgba(0,0,0,0.55) 83%, transparent 99%)"
+                    WebkitMaskImage: "radial-gradient(ellipse 44% 48% at 50% 46%, #000 52%, rgba(0,0,0,0.45) 72%, transparent 94%)",
+                    maskImage: "radial-gradient(ellipse 44% 48% at 50% 46%, #000 52%, rgba(0,0,0,0.45) 72%, transparent 94%)"
                   }}
                 >
                   <video
@@ -655,7 +839,66 @@ export default function CreditsV2() {
                 ))}
               </ul>
 
-              {!pixData && (
+              {/* SELETOR LIMPO PIX | CARTÃO DE CRÉDITO DENTRO DO PRÓPRIO SHELL V2 */}
+              {!approved && (
+                <div
+                  style={{
+                    display: "inline-grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 4,
+                    padding: 4,
+                    borderRadius: 999,
+                    background: "rgba(16,22,34,0.06)",
+                    marginBottom: 16,
+                    width: "100%",
+                    maxWidth: 380
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPayMethod("pix");
+                      setPixError(null);
+                    }}
+                    style={{
+                      height: 38,
+                      borderRadius: 999,
+                      border: 0,
+                      fontSize: 12.5,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      background: payMethod === "pix" ? "#101622" : "transparent",
+                      color: payMethod === "pix" ? "#FFFDF9" : "#384357",
+                      transition: "all 180ms ease"
+                    }}
+                  >
+                    {cardCopy.pixTab}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPayMethod("card");
+                      setPixData(null);
+                      setPixError(null);
+                    }}
+                    style={{
+                      height: 38,
+                      borderRadius: 999,
+                      border: 0,
+                      fontSize: 12.5,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      background: payMethod === "card" ? "#101622" : "transparent",
+                      color: payMethod === "card" ? "#FFFDF9" : "#384357",
+                      transition: "all 180ms ease"
+                    }}
+                  >
+                    {cardCopy.cardTab}
+                  </button>
+                </div>
+              )}
+
+              {payMethod === "pix" && !pixData && !approved && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <button type="button" disabled={loadingPix} className="v2-specular-btn" style={{ width: "100%" }} onClick={handleGeneratePix}>
                     {loadingPix ? <SolarLoadingOrb label={cp.buy.generatingPix} /> : user ? current.cta : cp.buy.loginAndPayPix}
@@ -664,9 +907,58 @@ export default function CreditsV2() {
                     type="button"
                     className="v2-pill-btn"
                     style={{ width: "100%", height: 48, justifyContent: "center" }}
-                    onClick={() => navigate(`/checkout-cartao?pkg=${current.pkgParam}&tab=card&returnTo=${encodeURIComponent(safeReturnTo)}`)}
+                    onClick={() => setPayMethod("card")}
                   >
                     {cp.buy.preferCreditCard}
+                  </button>
+                </div>
+              )}
+
+              {payMethod === "card" && !approved && (
+                <div style={{ textAlign: "left" }}>
+                  {!user ? (
+                    <button
+                      type="button"
+                      className="v2-specular-btn"
+                      style={{ width: "100%" }}
+                      onClick={() =>
+                        navigate(
+                          `/entrar?returnTo=${encodeURIComponent(
+                            `/checkout-cartao?pkg=${current.pkgParam}&tab=card&returnTo=${encodeURIComponent(safeReturnTo)}`
+                          )}`
+                        )
+                      }
+                    >
+                      {cardCopy.cardLoginCta}
+                    </button>
+                  ) : (
+                    <div
+                      style={{
+                        padding: 16,
+                        borderRadius: 20,
+                        background: "#FAF6F0",
+                        border: "1px solid rgba(16,22,34,0.1)"
+                      }}
+                    >
+                      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#54637F", marginBottom: 10, textAlign: "center" }}>
+                        {cardCopy.cardTitle}
+                      </div>
+                      {!cardReady && (
+                        <div style={{ padding: "20px 0", display: "flex", justifyContent: "center" }}>
+                          <SolarLoadingOrb label={cardCopy.cardLoading} />
+                        </div>
+                      )}
+                      <div id="v2-mp-card-brick" />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {approved && !pixData && (
+                <div style={{ marginTop: 12, padding: 18, borderRadius: 20, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.1)", textAlign: "center" }}>
+                  <SolarSuccessCheck title={cp.buy.pixApprovedTitle} subtitle={cp.buy.pixApprovedSub} />
+                  <button type="button" className="v2-specular-btn" style={{ marginTop: 12 }} onClick={() => navigate(safeReturnTo)}>
+                    {cp.buy.useCreditsCta}
                   </button>
                 </div>
               )}

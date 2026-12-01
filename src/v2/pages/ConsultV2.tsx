@@ -484,12 +484,12 @@ export default function ConsultV2() {
     }
   };
 
-  // Atmosfera neutra solar (#F4EAE0) no modo Por Cidade; cor da Casa em Por Casa / Por Intenção
+  // Atmosfera editorial creme com aura suave da Casa selecionada no topo (unificada ao Design System V2)
   const stageBg =
     mode === "city"
       ? "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)"
-      : `linear-gradient(155deg, ${activeHouseObj.bg1} 0%, ${activeHouseObj.bg2} 100%)`;
-  const stageInk = mode === "city" ? "#101622" : activeHouseObj.envDark;
+      : `radial-gradient(ellipse 92% 40% at 50% 0%, ${activeHouseObj.bg1} 0%, #F4EAE0 56%, #EADAC8 100%)`;
+  const stageInk = "#101622";
   const stageAccent = mode === "city" ? "#8B5E12" : activeHouseObj.env;
 
   const shortTargetCity = targetCity.split(",")[0]?.trim();
@@ -684,37 +684,80 @@ export default function ConsultV2() {
                   })}
                 </div>
 
-                {/* Micro-resumo humano da Casa selecionada */}
+                {/* Palco Cinema ao Vivo da Casa selecionada (vídeo real casa-01..12.mp4 + resumo editorial) */}
                 <div
                   style={{
-                    marginTop: 12,
-                    padding: "12px 16px",
-                    borderRadius: 14,
-                    background: activeHouseObj.bg1,
-                    border: `1px solid ${activeHouseObj.env}26`,
-                    display: "flex",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8
+                    marginTop: 14,
+                    borderRadius: 22,
+                    overflow: "hidden",
+                    background: "#0B101B",
+                    border: `1px solid ${activeHouseObj.env}55`,
+                    boxShadow: "0 20px 44px -22px rgba(11,16,27,0.45)",
+                    display: "grid",
+                    gridTemplateColumns: isMob ? "1fr" : "240px 1fr",
+                    alignItems: "stretch"
                   }}
                 >
-                  <div style={{ fontSize: 13.5, color: activeHouseObj.envDark, lineHeight: 1.45 }}>
-                    <strong>{ui.common.houseWord} {activeHouseObj.code} · {activeHouseObj.title}:</strong>{" "}
-                    <span style={{ opacity: 0.85 }}>{activeHouseObj.oneLiner}</span>
+                  <div style={{ position: "relative", aspectRatio: isMob ? "16 / 9" : undefined, minHeight: isMob ? undefined : 136, background: "#060D1A", overflow: "hidden" }}>
+                    <video
+                      key={`consult-preview-${activeHouseObj.id}`}
+                      src={activeHouseObj.video}
+                      poster={activeHouseObj.poster}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
+                    <span
+                      style={{
+                        position: "absolute",
+                        top: 10,
+                        left: 10,
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        background: activeHouseObj.env,
+                        color: "#FFFDF9",
+                        fontSize: 9.5,
+                        fontWeight: 800,
+                        letterSpacing: "0.14em",
+                        textTransform: "uppercase"
+                      }}
+                    >
+                      {ui.common.houseUpper} {activeHouseObj.code} · {activeHouseObj.cover}
+                    </span>
                   </div>
-                  <Link
-                    to={`/casas/${activeHouseObj.id}`}
+                  <div
                     style={{
-                      fontSize: 12,
-                      fontWeight: 800,
-                      color: activeHouseObj.envDark,
-                      textDecoration: "underline",
-                      whiteSpace: "nowrap"
+                      padding: isMob ? "14px 16px" : "18px 22px",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "center",
+                      gap: 6,
+                      color: "#FFF8E6"
                     }}
                   >
-                    {formatUiTemplate(cn.viewHouseDetails, { code: activeHouseObj.code })}
-                  </Link>
+                    <div className="v2-serif" style={{ fontSize: isMob ? 19 : 22, lineHeight: 1.15, color: "#FFFFFF" }}>
+                      {activeHouseObj.title}
+                    </div>
+                    <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.48, color: "rgba(255,248,230,0.8)" }}>
+                      {activeHouseObj.oneLiner}
+                    </p>
+                    <div style={{ marginTop: 4 }}>
+                      <Link
+                        to={`/casas/${activeHouseObj.id}`}
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 800,
+                          color: "#F5D993",
+                          textDecoration: "underline",
+                          whiteSpace: "nowrap"
+                        }}
+                      >
+                        {formatUiTemplate(cn.viewHouseDetails, { code: activeHouseObj.code })}
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

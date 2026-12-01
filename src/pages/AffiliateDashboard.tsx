@@ -20,9 +20,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import PageLoader from "@/components/PageLoader";
-import { BackButton } from "@/components/ui/BackButton";
 import AffiliatePromoKit from "@/components/AffiliatePromoKit";
-import PartnersLanding from "@/pages/PartnersLanding";
+import PartnersV2 from "@/v2/pages/PartnersV2";
+import { V2TopNav, V2IosTabBar, V2Footer } from "@/v2/components/V2Chrome";
+import "@/v2/v2.css";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { clearAffiliateCache } from "@/hooks/useIsAffiliate";
@@ -256,22 +257,22 @@ const AffiliateDashboard = () => {
     return <PageLoader label={af.loadingLabel} />;
   }
 
-  // Visitante deslogado vê a Landing Page oficial completa
+  // Visitante deslogado vê a Landing Page oficial V2 unificada
   if (!user) {
-    return <PartnersLanding />;
+    return <PartnersV2 />;
   }
 
   const affiliate = dashboard?.affiliate;
   const stats = dashboard?.stats;
   const commissions = dashboard?.commissions ?? [];
 
-  // Usuário autenticado ainda sem cadastro de parceiro: ativação limpa em 1 passo
+  // Usuário autenticado ainda sem cadastro de parceiro: ativação limpa em 1 passo no shell V2
   if (!dbReady || !dashboard?.is_affiliate || !affiliate || !stats) {
     return (
-      <div className="min-h-[100svh] px-4 sm:px-6 pt-20 lg:pt-10 pb-24 lg:pb-16 max-w-2xl mx-auto relative z-10 overflow-x-hidden">
-        <div className="mb-6 hidden lg:flex">
-          <BackButton label={af.backLabel} to="/" />
-        </div>
+      <div className="v2-root">
+        <V2TopNav activeTab="account" backTo={{ label: af.backLabel, to: "/parceiros" }} />
+        <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "98px 20px 96px" }}>
+      <div className="max-w-2xl mx-auto relative z-10 overflow-x-hidden">
 
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -461,6 +462,10 @@ const AffiliateDashboard = () => {
           )}
         </motion.div>
       </div>
+        </main>
+        <V2Footer />
+        <V2IosTabBar activeTab="account" />
+      </div>
     );
   }
 
@@ -473,9 +478,11 @@ const AffiliateDashboard = () => {
       : "0.0";
 
   return (
-    <div className="min-h-[100svh] px-4 sm:px-6 pt-20 lg:pt-10 pb-24 lg:pb-16 max-w-6xl mx-auto relative z-10 overflow-x-hidden">
-      <div className="hidden lg:flex items-center justify-between mb-6">
-        <BackButton label={af.backLabel} to="/" />
+    <div className="v2-root">
+      <V2TopNav activeTab="account" backTo={{ label: af.backLabel, to: "/parceiros" }} />
+      <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "96px 20px 96px" }}>
+    <div className="max-w-[1120px] mx-auto relative z-10 overflow-x-hidden rounded-[32px] bg-[#0B101B] text-white p-5 sm:p-8 lg:p-10 shadow-[0_28px_68px_-24px_rgba(11,16,27,0.45)] border border-[#F5D993]/20">
+      <div className="hidden lg:flex items-center justify-end mb-4">
         <button
           type="button"
           onClick={() => loadDashboard(true)}
@@ -849,6 +856,10 @@ const AffiliateDashboard = () => {
           </>
         )}
       </section>
+    </div>
+      </main>
+      <V2Footer />
+      <V2IosTabBar activeTab="account" />
     </div>
   );
 };

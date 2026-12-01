@@ -427,7 +427,7 @@ export default function FreeAuditV2() {
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
-                      objectPosition: "52% 16%",
+                      objectPosition: "50% 12%",
                       display: "block"
                     }}
                   />
@@ -437,7 +437,7 @@ export default function FreeAuditV2() {
                       style={{
                         position: "absolute",
                         inset: 0,
-                        background: "linear-gradient(180deg, rgba(11,16,27,0.05) 38%, rgba(11,16,27,0.9) 100%)"
+                        background: "linear-gradient(180deg, rgba(11,16,27,0) 48%, rgba(11,16,27,0.82) 78%, rgba(11,16,27,0.97) 100%)"
                       }}
                     />
                   )}

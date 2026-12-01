@@ -13,6 +13,7 @@ import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import type { V2UiMessages } from "../i18n/v2UiPt";
 import type { HouseV2 } from "../data/housesV2";
 import { SolarIdentityPhotoCard, type SolarCardStyleId } from "../components/SolarIdentityPhotoCard";
+import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import "../v2.css";
 
@@ -477,20 +478,32 @@ export default function AccountV2() {
                         key={row.id}
                         to={`/resultado/${meta.targetHouse}?consultationId=${row.id}`}
                         style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "space-between",
-                          gap: 12,
-                          padding: "18px 20px",
-                          borderRadius: 20,
-                          background: "#FAF6F0",
-                          border: "1.5px solid rgba(16,22,34,0.09)",
-                          borderTop: `4px solid ${meta.house.env}`,
+                          display: "grid",
+                          gridTemplateColumns: "60px 1fr",
+                          gap: 14,
+                          alignItems: "center",
+                          padding: "16px 18px",
+                          borderRadius: 22,
+                          background: "#FFFDF9",
+                          border: "1px solid rgba(16,22,34,0.09)",
+                          borderLeft: `4px solid ${meta.house.env}`,
+                          boxShadow: "0 14px 32px -22px rgba(16,22,34,0.22)",
                           textDecoration: "none",
                           color: "#101622",
                           transition: "transform 180ms ease, box-shadow 180ms ease"
                         }}
                       >
+                        <img
+                          src={getEnvelopeDataUrl(meta.house, locale)}
+                          alt={`${ui.common.houseWord} ${meta.house.code}`}
+                          style={{
+                            width: 56,
+                            height: "auto",
+                            borderRadius: 8,
+                            filter: "drop-shadow(0 8px 14px rgba(16,22,34,0.18))"
+                          }}
+                        />
+                        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                           <span
                             style={{
@@ -567,6 +580,7 @@ export default function AccountV2() {
                           >
                             {ac.openDossierBtn}
                           </span>
+                        </div>
                         </div>
                       </Link>
                     );

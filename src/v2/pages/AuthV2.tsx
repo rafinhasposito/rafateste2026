@@ -5,13 +5,58 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { useV2Ui } from "../i18n/useV2Ui";
+import type { SupportedLocale } from "@/lib/i18n";
 import "../v2.css";
+
+const AUTH_STAGE_COPY: Record<
+  SupportedLocale,
+  { badge: string; headline: string; sub: string; perks: [string, string, string] }
+> = {
+  pt: {
+    badge: "✦ Passaporte Solar · 12 Casas",
+    headline: "Seu mapa, suas cidades e seus créditos em um só lugar.",
+    sub: "Reabra seus dossiês em qualquer aparelho, baixe o PDF A4 e compare destinos do seu próximo aniversário.",
+    perks: ["Dossiês e PDF A4 salvos na nuvem", "Créditos sem prazo de validade", "Acesso imediato no celular e desktop"]
+  },
+  es: {
+    badge: "✦ Pasaporte Solar · 12 Casas",
+    headline: "Tu mapa, tus ciudades y tus créditos en un solo lugar.",
+    sub: "Reabre tus dossiers en cualquier dispositivo, descarga el PDF A4 y compara destinos de tu próximo cumpleaños.",
+    perks: ["Dossiers y PDF A4 guardados en la nube", "Créditos sin fecha de vencimiento", "Acceso inmediato en móvil y escritorio"]
+  },
+  en: {
+    badge: "✦ Solar Passport · 12 Houses",
+    headline: "Your chart, your cities, and your credits in one place.",
+    sub: "Reopen your dossiers on any device, export your A4 PDF, and compare destinations for your next birthday.",
+    perks: ["Dossiers & A4 PDFs saved in the cloud", "Credits never expire", "Instant access on mobile & desktop"]
+  },
+  fr: {
+    badge: "✦ Passeport Solaire · 12 Maisons",
+    headline: "Votre carte, vos villes et vos crédits au même endroit.",
+    sub: "Rouvrez vos dossiers sur tout appareil, téléchargez le PDF A4 et comparez vos destinations d'anniversaire.",
+    perks: ["Dossiers et PDF A4 sauvegardés", "Crédits sans date d'expiration", "Accès immédiat sur mobile et ordinateur"]
+  },
+  it: {
+    badge: "✦ Passaporto Solare · 12 Case",
+    headline: "La tua mappa, le tue città e i tuoi crediti in un unico posto.",
+    sub: "Riapri i tuoi dossier su ogni dispositivo, scarica il PDF A4 e confronta le mete del tuo prossimo compleanno.",
+    perks: ["Dossier e PDF A4 salvati nel cloud", "Crediti senza scadenza", "Accesso immediato su mobile e desktop"]
+  }
+};
 
 export default function AuthV2() {
   const { user } = useAuth();
-  const { ui } = useV2Ui();
+  const { locale, ui } = useV2Ui();
+  const stageCopy = AUTH_STAGE_COPY[locale] || AUTH_STAGE_COPY.pt;
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== "undefined" && window.innerWidth >= 920);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 920);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const rawReturnTo = searchParams.get("returnTo");
   const safeReturnTo = rawReturnTo && rawReturnTo.startsWith("/") && !rawReturnTo.startsWith("//") ? rawReturnTo : "/perfil";
@@ -97,9 +142,8 @@ export default function AuthV2() {
 
       <main
         style={{
-          minHeight: "100svh",
           background: "linear-gradient(155deg, #F4EAE0 0%, #E9DAC9 100%)",
-          padding: "96px 20px 84px",
+          padding: isDesktop ? "96px min(4vw, 56px) 84px" : "80px 18px 96px",
           display: "grid",
           placeItems: "center"
         }}
@@ -107,19 +151,101 @@ export default function AuthV2() {
         <div
           style={{
             width: "100%",
-            maxWidth: 460,
-            background: "rgba(255,255,255,0.95)",
-            border: "1.5px solid rgba(255,255,255,0.99)",
-            borderRadius: 28,
-            padding: "30px 24px",
-            boxShadow: "0 30px 70px -24px rgba(16,22,34,0.22)"
+            maxWidth: isDesktop ? 1020 : 460,
+            background: "#FFFDF9",
+            border: "1px solid rgba(16,22,34,0.08)",
+            borderRadius: 32,
+            overflow: "hidden",
+            boxShadow: "0 34px 80px -28px rgba(16,22,34,0.26)",
+            display: "grid",
+            gridTemplateColumns: isDesktop ? "1.05fr 1fr" : "1fr"
           }}
         >
-          <div style={{ textAlign: "center", marginBottom: 22 }}>
-            <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#C9A227", marginBottom: 8 }}>
+          {/* PALCO CINEMA EDITORIAL ESQUERDO (DESKTOP) / BANNER COMPACTO (MOBILE) */}
+          <div
+            style={{
+              position: "relative",
+              background: "#0B101B",
+              color: "#FFF8E6",
+              padding: isDesktop ? "42px 38px" : "24px 22px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              minHeight: isDesktop ? 560 : 184,
+              overflow: "hidden"
+            }}
+          >
+            <video
+              src="/assets/roma.mp4"
+              poster="/images/abertura/roma.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                opacity: 0.44
+              }}
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "linear-gradient(180deg, rgba(11,16,27,0.48) 0%, rgba(11,16,27,0.72) 55%, rgba(11,16,27,0.96) 100%)"
+              }}
+            />
+            <div style={{ position: "relative", zIndex: 2 }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  padding: "6px 13px",
+                  borderRadius: 999,
+                  background: "rgba(11,16,27,0.72)",
+                  border: "1px solid rgba(245,217,147,0.38)",
+                  color: "#F5D993",
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase"
+                }}
+              >
+                {stageCopy.badge}
+              </span>
+            </div>
+
+            <div style={{ position: "relative", zIndex: 2, marginTop: isDesktop ? 0 : 14 }}>
+              <h2 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 24, lineHeight: 1.08, color: "#FFFFFF", marginBottom: isDesktop ? 12 : 4 }}>
+                {stageCopy.headline}
+              </h2>
+              {isDesktop && (
+                <>
+                  <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,248,230,0.8)", marginBottom: 22, maxWidth: "40ch" }}>
+                    {stageCopy.sub}
+                  </p>
+                  <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 9 }}>
+                    {stageCopy.perks.map((perk) => (
+                      <li key={perk} style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 13.5, fontWeight: 600, color: "rgba(255,248,230,0.92)" }}>
+                        <span style={{ color: "#F5D993", fontWeight: 900 }}>✦</span>
+                        <span>{perk}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div style={{ padding: isDesktop ? "38px 36px" : "26px 22px" }}>
+          <div style={{ textAlign: isDesktop ? "left" : "center", marginBottom: 22 }}>
+            <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 8 }}>
               {ui.auth.eyebrow}
             </div>
-            <h1 className="v2-serif" style={{ fontSize: 32, lineHeight: 1.06, color: "#101622", marginBottom: 6 }}>
+            <h1 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 30, lineHeight: 1.06, color: "#101622", marginBottom: 6 }}>
               {mode === "login" ? ui.auth.titleLogin : mode === "signup" ? ui.auth.titleSignup : ui.auth.titleReset}
             </h1>
             <p style={{ fontSize: 14, color: "#384357" }}>
@@ -306,6 +432,7 @@ export default function AuthV2() {
             <Link to="/consulta-gratis" style={{ fontSize: 13, fontWeight: 800, color: "#101622", textDecoration: "none" }}>
               {ui.auth.preferFreeTest}
             </Link>
+          </div>
           </div>
         </div>
       </main>

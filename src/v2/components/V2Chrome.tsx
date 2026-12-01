@@ -50,7 +50,7 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
             <span className="v2-back-text">{backTo.label.replace(/^←\s*/, "")}</span>
           </Link>
         )}
-        {!backTo && BrandEl}
+        <div className={backTo ? "v2-brand-desktop" : undefined}>{BrandEl}</div>
       </div>
 
       {backTo && <div className="v2-brand-center">{BrandEl}</div>}
@@ -60,11 +60,7 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
         <Link className={`v2-nav-link${activeTab === "consult" ? " active" : ""}`} to="/consultar">{ui.chrome.navConsult}</Link>
         <Link className={`v2-nav-link${activeTab === "free" ? " active" : ""}`} to="/consulta-gratis">{ui.chrome.navFree}</Link>
         <Link className={`v2-nav-link${activeTab === "credits" ? " active" : ""}`} to="/creditos">{ui.chrome.navCredits}</Link>
-        {user ? (
-          <Link className={`v2-nav-link${activeTab === "account" ? " active" : ""}`} to="/perfil">{ui.chrome.navMyData}</Link>
-        ) : (
-          <Link className={`v2-nav-link${activeTab === "guide" ? " active" : ""}`} to="/como-funciona">{ui.chrome.footerHowItWorks}</Link>
-        )}
+        <Link className={`v2-nav-link${activeTab === "guide" ? " active" : ""}`} to="/como-funciona">{ui.chrome.footerHowItWorks}</Link>
       </div>
 
       <div className="v2-nav-right" style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -113,9 +109,16 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
             )}
           </Link>
         ) : (
-          <Link className="v2-pill-btn v2-pill-dark" to="/entrar">
-            {ui.chrome.navSignIn}
-          </Link>
+          <>
+            <Link className={`v2-pill-btn${activeTab === "free" ? " v2-pill-dark" : " v2-nav-login-btn"}`} to="/entrar">
+              {ui.chrome.navSignIn}
+            </Link>
+            {activeTab !== "free" && (
+              <Link className="v2-pill-btn v2-pill-dark v2-nav-cta-desktop" to="/consulta-gratis">
+                {ui.chrome.navFree}
+              </Link>
+            )}
+          </>
         )}
       </div>
     </nav>
@@ -175,6 +178,7 @@ export function V2Footer() {
   return (
     <footer
       style={{
+        marginTop: "auto",
         background: "#0B101B",
         color: "rgba(255,248,230,0.76)",
         padding: "44px min(4vw, 56px) calc(96px + env(safe-area-inset-bottom, 0px))",
