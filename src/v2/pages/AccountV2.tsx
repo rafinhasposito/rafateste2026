@@ -197,12 +197,22 @@ function getConsultCardMeta(row: ConsultRow, getHouseV2: (id: number) => HouseV2
   });
   const unlockedCount = Math.max(1, unlockedList.length || Number(row.houses_unlocked) || 1);
   const isFreePastAudit = row.mode === "passado" || Boolean(resObj?.free_past_audit);
+  const comboLabel =
+    ui.account.cardSingleSub.includes("Reading")
+      ? `${unlockedCount}-House Pack`
+      : ui.account.cardSingleSub.includes("Maison")
+        ? `Pack ${unlockedCount} Maisons`
+        : ui.account.cardSingleSub.includes("Consulenza")
+          ? `Pacchetto ${unlockedCount} Case`
+          : ui.account.cardFullSub.includes("Paquete")
+            ? `Paquete ${unlockedCount} Casas`
+            : `Pacote ${unlockedCount} Casas`;
   const scopeLabel = isFreePastAudit
     ? ui.account.cardFreeSub
     : unlockedCount >= 12
       ? ui.account.cardFullSub
       : unlockedCount > 1
-        ? `${unlockedCount} / 12`
+        ? comboLabel
         : ui.account.cardSingleSub;
   const returnDate = typeof resObj?.return_date === "string" ? resObj.return_date.trim() : "";
 

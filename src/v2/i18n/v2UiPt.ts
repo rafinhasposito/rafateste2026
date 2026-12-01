@@ -583,9 +583,9 @@ export const V2_UI_PT = {
   account: {
     pageTitle: "Minha Conta — Protocolo Solar",
     routeOfHouse: "Rota da Casa {code}",
-    cardFreeSub: "Teste grátis · Último aniversário",
-    cardFullSub: "Mapa Completo · 12/12 Casas",
-    cardSingleSub: "Dossiê · 1 Casa + 8 Áreas",
+    cardFreeSub: "Teste Grátis · Passado",
+    cardFullSub: "Pacote Mapa Completo",
+    cardSingleSub: "Consulta 1 Casa",
     cardFallbackTitle: "Meu Cartão Solar",
     cardFallbackSub: "Identidade · 12 Casas",
     eyebrow: "✦ Minha Conta",
