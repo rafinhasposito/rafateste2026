@@ -712,7 +712,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                   </span>
                   <span style={{ fontSize: 28, fontFamily: "'Marcellus', Georgia, serif", color: "#101622", marginLeft: 1 }}>,90</span>
                 </div>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#54637F" }}>{ui.creditsStage.oneTime}</span>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#54637F" }}>{ui.creditsStage.oneTimePayment}</span>
               </div>
 
               <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, marginBottom: 22, padding: 0, textAlign: "left", maxWidth: 420, marginInline: "auto" }}>

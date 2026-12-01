@@ -42,6 +42,7 @@ import {
   buildFullMapUnlockedFocuses,
   buildHouseAllFocuses,
   computeRemainingFullMapCost,
+  getConsultationGoalHouse,
   getUnlockedHousesList,
   isHouseLockedByConsultation,
   type ConsultationUnlockRecord
@@ -947,7 +948,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const dynamicHeadline = cityInterp(activeFocusEntry?.headline) || cinematicText;
   const dynamicTheme = activeFocusEntry?.theme
     ? `${activeFocusEntry.theme} — ${cityInterp(activeFocusEntry?.pillars?.[0]?.description) || houseResultRich.tema}`
-    : houseResultRich.tema || realHouseContent.oTema;
+    : houseResultRich.tema || realHouseContent.tema;
   const dynamicSecret = cityInterp(activeFocusEntry?.secret) || houseResultRich.segredo;
   const dynamicMantra = houseResultRich.mantra || realHouseContent.mantra || definitiveGuide?.mantra || activeFocusEntry?.mantra;
   const dynamicBlindSpot = cityInterp(activeFocusEntry?.blindSpot) || definitiveGuide?.blindSpots?.[0]?.text || cityDbRich.cuidadoCom;

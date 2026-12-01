@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-12-01T19:04:00-03:00 — Correção da rota /resultado/ (antes 404 sem houseId) e da extração de Cidades/Rotas Alternativas em ResultV2.tsx (antes lia só options.nacional/acessivel/highticket, descartando 100% das opções por continente retornadas pela API /find_all_cities e ocultando o bloco em /resultado/4). Corrigido também selectedCityIdx inicial para 0 (destino principal) e houseCitiesMap para payloads por continente.",
+  "last_verification": "2026-12-01T19:52:00-03:00 — Corrigido crash ReferenceError 'getConsultationGoalHouse is not defined' em ResultV2.tsx quando usuário autenticado carrega consulta salva (dbRow != null), corrigido realHouseContent.tema e ui.creditsStage.oneTimePayment em CreditsV2.tsx, além da checagem estrita via tsc -p tsconfig.app.json garantindo zero TS2304 em todo o src/. Rotas /resultado/, cidades alternativas por continente e A4 PDF validados.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
