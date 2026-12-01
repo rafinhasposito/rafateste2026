@@ -215,6 +215,32 @@ export default function ConsultV2() {
   const requiredCredits =
     effectiveScope === "full_map" ? fullMapCost : effectiveScope === "combo3" ? combo3Cost : houseCost;
 
+  const chosenThreeIds = useMemo(() => {
+    const extras = extraComboHouses.filter((x) => x !== desiredHouse);
+    const out = [desiredHouse, ...extras];
+    for (let h = 1; h <= 12 && out.length < 3; h++) {
+      if (!out.includes(h)) out.push(h);
+    }
+    return out.slice(0, 3);
+  }, [desiredHouse, extraComboHouses]);
+
+  const handlePickEnvelope = (houseId: number) => {
+    if (effectiveScope !== "combo3") {
+      setSelectedHouse(houseId);
+      return;
+    }
+    if (houseId === selectedHouse) return;
+    setExtraComboHouses((prev) => {
+      const clean = prev.filter((x) => x !== selectedHouse).slice(0, 2);
+      if (clean.includes(houseId)) {
+        // Promove esta Casa como principal para visualizar o vídeo dela
+        setSelectedHouse(houseId);
+        return [selectedHouse, ...clean.filter((x) => x !== houseId)].slice(0, 2);
+      }
+      return clean.length >= 2 ? [clean[1], houseId] : [...clean, houseId];
+    });
+  };
+
   const hasSavedNatal = Boolean(birthDate && birthCity.trim());
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -661,13 +687,30 @@ export default function ConsultV2() {
           >
             {/* PASSO 1 · ESCOLHA CONTEXTUAL */}
             {mode === "house" && (
-              <div style={{ marginBottom: 26 }}>
+              <div id="consult-step1" style={{ marginBottom: 26, scrollMarginTop: 88 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
                   <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent }}>
                     {effectiveScope === "full_map"
                       ? formatUiTemplate(cn.step1HouseFullMap, { year: targetYear })
-                      : formatUiTemplate(cn.step1HouseSingle, { year: targetYear })}
+                      : effectiveScope === "combo3"
+                        ? formatUiTemplate(cn.comboPickLabel, { code: String(desiredHouse).padStart(2, "0") })
+                        : formatUiTemplate(cn.step1HouseSingle, { year: targetYear })}
                   </div>
+                  {effectiveScope === "combo3" && (
+                    <span
+                      style={{
+                        padding: "3px 10px",
+                        borderRadius: 999,
+                        background: "#101622",
+                        color: "#F5D993",
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                        letterSpacing: "0.08em"
+                      }}
+                    >
+                      {chosenThreeIds.length}/3
+                    </span>
+                  )}
                 </div>
                 <div
                   style={{
@@ -677,13 +720,16 @@ export default function ConsultV2() {
                   }}
                 >
                   {housesV2.map((h, i) => {
-                    const active = h.id === selectedHouse;
+                    const isPrimary = h.id === selectedHouse;
+                    const comboSlot = effectiveScope === "combo3" ? chosenThreeIds.indexOf(h.id) : -1;
+                    const active = effectiveScope === "combo3" ? comboSlot !== -1 : isPrimary;
                     return (
                       <button
                         key={h.id}
                         type="button"
-                        onClick={() => setSelectedHouse(h.id)}
+                        onClick={() => handlePickEnvelope(h.id)}
                         style={{
+                          position: "relative",
                           padding: "10px 6px",
                           borderRadius: 16,
                           border: active ? `2px solid ${h.env}` : "1.5px solid rgba(16,22,34,0.08)",
@@ -696,6 +742,27 @@ export default function ConsultV2() {
                           transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease"
                         }}
                       >
+                        {effectiveScope === "combo3" && comboSlot !== -1 && (
+                          <span
+                            style={{
+                              position: "absolute",
+                              top: 6,
+                              right: 6,
+                              width: 19,
+                              height: 19,
+                              borderRadius: 999,
+                              background: h.env,
+                              color: "#FFFDF9",
+                              fontSize: 10,
+                              fontWeight: 900,
+                              display: "grid",
+                              placeItems: "center",
+                              boxShadow: "0 4px 10px rgba(0,0,0,0.22)"
+                            }}
+                          >
+                            {comboSlot + 1}
+                          </span>
+                        )}
                         <img src={envUrls[i]} alt={`${ui.common.houseWord} ${h.code}`} style={{ height: 52, width: "auto" }} />
                         <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.06em", color: h.envDark }}>
                           {h.code} · {h.cover.split(" & ")[0]}
@@ -1153,84 +1220,136 @@ export default function ConsultV2() {
                       ))}
                     </div>
 
+                    {/* PALCO MORPHING 1 → 3 → 12 ENVELOPES IGUAL À HOME & CRÉDITOS */}
                     <div
                       style={{
-                        display: "flex",
-                        flexWrap: "wrap",
+                        display: "grid",
+                        gridTemplateColumns: isMob ? "1fr" : "1.05fr 0.95fr",
+                        gap: isMob ? 14 : 24,
                         alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 10,
-                        padding: "12px 16px",
-                        borderRadius: 14,
+                        padding: isMob ? "18px 14px" : "22px 26px",
+                        borderRadius: 22,
                         background: "#FFFFFF",
-                        border: "1px solid rgba(16,22,34,0.08)"
+                        border: "1px solid rgba(16,22,34,0.08)",
+                        boxShadow: "0 16px 36px -24px rgba(16,22,34,0.16)"
                       }}
                     >
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 14, fontWeight: 800, color: "#101622" }}>{activeOpt.title}</div>
-                        <div style={{ fontSize: 12.5, color: "#54637F", marginTop: 2 }}>{activeOpt.desc}</div>
+                      <div className="v2-morph-deck" aria-hidden="true" style={{ height: isMob ? 176 : 228 }}>
+                        {housesV2.map((h, i) => {
+                          let opacity = 0;
+                          let transform = "translate3d(0, 24px, 0) scale(0.72)";
+                          let zIndex = 1;
+                          if (effectiveScope === "single") {
+                            if (h.id === desiredHouse) {
+                              opacity = 1;
+                              zIndex = 15;
+                              transform = `translate3d(0, 0, 0) scale(${isMob ? 1.02 : 1.06}) rotate(-3deg)`;
+                            }
+                          } else if (effectiveScope === "combo3") {
+                            // Coloca a Casa principal no centro (slot 1) e as outras 2 nas laterais (slots 0 e 2)
+                            const ordered = [chosenThreeIds[1], chosenThreeIds[0], chosenThreeIds[2]];
+                            const slot = ordered.indexOf(h.id);
+                            if (slot !== -1) {
+                              opacity = 1;
+                              zIndex = slot === 1 ? 16 : 10 + slot;
+                              transform = `translate3d(${(slot - 1) * (isMob ? 50 : 76)}px, ${slot === 1 ? -10 : 8}px, 0) scale(${slot === 1 ? 1.02 : 0.9}) rotate(${(slot - 1) * 14}deg)`;
+                            }
+                          } else {
+                            const angle = -28 + i * (56 / 11);
+                            const dx = (i - 5.5) * (isMob ? 11.5 : 16);
+                            const dy = Math.abs(i - 5.5) * (isMob ? 2 : 2.6) - 4;
+                            opacity = 1;
+                            zIndex = 10 + i;
+                            transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${isMob ? 0.76 : 0.84}) rotate(${angle.toFixed(1)}deg)`;
+                          }
+                          return (
+                            <img
+                              key={h.id}
+                              src={envUrls[i]}
+                              alt={`${ui.common.houseWord} ${h.code}`}
+                              className="v2-morph-card"
+                              style={{ opacity, transform, zIndex }}
+                            />
+                          );
+                        })}
                       </div>
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 5,
-                          padding: "5px 12px 5px 8px",
-                          borderRadius: 999,
-                          background: "#101622",
-                          color: "#FFF8E6",
-                          fontSize: 12,
-                          fontWeight: 800,
-                          whiteSpace: "nowrap"
-                        }}
-                      >
-                        <SolarCoin size={14} />
-                        <span>{formatCredits(activeOpt.cost, locale)}</span>
-                      </span>
+
+                      <div style={{ display: "flex", flexDirection: "column", gap: 10, textAlign: isMob ? "center" : "left", alignItems: isMob ? "center" : "flex-start" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 5,
+                            padding: "5px 12px 5px 8px",
+                            borderRadius: 999,
+                            background: "#101622",
+                            color: "#FFF8E6",
+                            fontSize: 12,
+                            fontWeight: 800,
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          <SolarCoin size={14} />
+                          <span>{formatCredits(activeOpt.cost, locale)}</span>
+                        </span>
+
+                        <div>
+                          <div className="v2-serif" style={{ fontSize: isMob ? 22 : 26, lineHeight: 1.08, color: "#101622" }}>
+                            {activeOpt.title}
+                          </div>
+                          <div style={{ fontSize: 13.5, color: "#54637F", marginTop: 4, lineHeight: 1.45 }}>
+                            {activeOpt.desc}
+                          </div>
+                        </div>
+
+                        {effectiveScope === "combo3" && mode !== "city" && (
+                          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: isMob ? "center" : "flex-start", gap: 6, marginTop: 2 }}>
+                            {chosenThreeIds.map((hid) => {
+                              const hObj = getHouseV2(hid);
+                              return (
+                                <span
+                                  key={`sel-chip-${hid}`}
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 5,
+                                    padding: "4px 10px",
+                                    borderRadius: 999,
+                                    background: hObj.bg1,
+                                    color: hObj.envDark,
+                                    fontSize: 11,
+                                    fontWeight: 800
+                                  }}
+                                >
+                                  {ui.common.houseWord} {hObj.code}
+                                </span>
+                              );
+                            })}
+                            {mode === "house" && (
+                              <button
+                                type="button"
+                                onClick={() => document.getElementById("consult-step1")?.scrollIntoView({ behavior: "smooth" })}
+                                style={{
+                                  border: 0,
+                                  background: "none",
+                                  padding: "4px 6px",
+                                  fontSize: 11.5,
+                                  fontWeight: 800,
+                                  color: "#101622",
+                                  textDecoration: "underline",
+                                  cursor: "pointer"
+                                }}
+                              >
+                                {ui.freeAudit.changeBtn} ↑
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
               })()}
-
-              {effectiveScope === "combo3" && mode !== "city" && (
-                <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px dashed rgba(16,22,34,0.12)" }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#101622", marginBottom: 8 }}>
-                    {formatUiTemplate(cn.comboPickLabel, { code: String(desiredHouse).padStart(2, "0") })}
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {housesV2.filter((h) => h.id !== desiredHouse).map((h) => {
-                      const picked = extraComboHouses.filter((x) => x !== desiredHouse).slice(0, 2).includes(h.id);
-                      return (
-                        <button
-                          key={h.id}
-                          type="button"
-                          onClick={() => {
-                            setExtraComboHouses((prev) => {
-                              const clean = prev.filter((x) => x !== desiredHouse).slice(0, 2);
-                              if (clean.includes(h.id)) {
-                                return clean.filter((x) => x !== h.id);
-                              }
-                              return clean.length >= 2 ? [clean[1], h.id] : [...clean, h.id];
-                            });
-                          }}
-                          style={{
-                            padding: "6px 11px",
-                            borderRadius: 999,
-                            fontSize: 11.5,
-                            fontWeight: 800,
-                            border: picked ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.14)",
-                            background: picked ? "#101622" : "#FFFFFF",
-                            color: picked ? "#FFF8E6" : "#101622",
-                            cursor: "pointer"
-                          }}
-                        >
-                          {ui.common.houseWord} {h.code} · {h.cover.split(" & ")[0]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* BARRA FINAL DE AÇÃO TRANSPARENTE */}
