@@ -14,10 +14,65 @@ import type { SupportedLocale } from "@/lib/i18n";
 import type { V2UiMessages } from "../i18n/v2UiPt";
 import type { HouseV2 } from "../data/housesV2";
 import { SolarIdentityPhotoCard } from "../components/SolarIdentityPhotoCard";
+import { SOLAR_CARD_THEMES } from "../components/SolarCard";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import "../v2.css";
+
+export type SolarFocusId =
+  | "dinheiro"
+  | "trabalho"
+  | "identidade"
+  | "amor"
+  | "saude"
+  | "networking"
+  | "rotina"
+  | "espiritual";
+
+const FOCUS_ORDER: SolarFocusId[] = [
+  "identidade",
+  "dinheiro",
+  "trabalho",
+  "amor",
+  "saude",
+  "networking",
+  "rotina",
+  "espiritual"
+];
+
+const FOCUS_SYMBOL_URLS: Record<SolarFocusId, string> = {
+  dinheiro: "/v2-assets/focus-symbols/dinheiro.png",
+  trabalho: "/v2-assets/focus-symbols/trabalho.png",
+  identidade: "/v2-assets/focus-symbols/identidade.png",
+  amor: "/v2-assets/focus-symbols/amor.png",
+  saude: "/v2-assets/focus-symbols/saude.png",
+  networking: "/v2-assets/focus-symbols/networking.png",
+  rotina: "/v2-assets/focus-symbols/rotina.png",
+  espiritual: "/v2-assets/focus-symbols/espiritual.png"
+};
+
+const FOCUS_DOT_COLORS: Record<SolarFocusId, string> = {
+  dinheiro: "#8C6429",
+  trabalho: "#294A80",
+  identidade: "#C9A227",
+  amor: "#9E1953",
+  saude: "#11753F",
+  networking: "#5A288E",
+  rotina: "#0D6B73",
+  espiritual: "#343496"
+};
+
+const FOCUS_TO_CONSULT: Record<SolarFocusId, { house: number; intent: string }> = {
+  dinheiro: { house: 2, intent: "dinheiro" },
+  trabalho: { house: 10, intent: "carreira" },
+  identidade: { house: 1, intent: "protagonismo" },
+  amor: { house: 7, intent: "amor" },
+  saude: { house: 6, intent: "saude" },
+  networking: { house: 11, intent: "conexoes" },
+  rotina: { house: 6, intent: "saude" },
+  espiritual: { house: 12, intent: "paz" }
+};
 
 const FOCUS_PREF_COPY: Record<
   SupportedLocale,
@@ -25,65 +80,45 @@ const FOCUS_PREF_COPY: Record<
     header: string;
     helper: string;
     savedToast: string;
-    defaultBadge: string;
   }
 > = {
   pt: {
-    header: "✦ SEU FOCO SOLAR PADRÃO",
-    helper: "Já fica pré-selecionado nas suas próximas consultas.",
-    savedToast: "Foco padrão salvo: Casa {code} ({cover})",
-    defaultBadge: "FOCO PADRÃO"
+    header: "✦ SUA ENERGIA DO ANO",
+    helper: "Escolha a energia principal que deseja vibrar — ela tinge seu cartão de perfil e já fica pré-selecionada nas consultas.",
+    savedToast: "Energia do perfil salva: {name}"
   },
   es: {
-    header: "✦ TU ENFOQUE SOLAR PREDETERMINADO",
-    helper: "Queda preseleccionado en tus próximas consultas.",
-    savedToast: "Enfoque guardado: Casa {code} ({cover})",
-    defaultBadge: "ENFOQUE"
+    header: "✦ TU ENERGÍA DEL AÑO",
+    helper: "Elige la energía que deseas vivir — personaliza tu tarjeta y queda preseleccionada en tus consultas.",
+    savedToast: "Energía guardada: {name}"
   },
   en: {
-    header: "✦ YOUR DEFAULT SOLAR FOCUS",
-    helper: "Pre-selected automatically in your upcoming consultations.",
-    savedToast: "Default focus saved: House {code} ({cover})",
-    defaultBadge: "DEFAULT FOCUS"
+    header: "✦ YOUR ENERGY FOR THE YEAR",
+    helper: "Pick the focus energy you want next — it styles your portrait card and pre-selects your consultations.",
+    savedToast: "Focus energy saved: {name}"
   },
   fr: {
-    header: "✦ VOTRE OBJECTIF SOLAIRE PAR DÉFAUT",
-    helper: "Pré-sélectionné automatiquement lors de vos prochaines consultations.",
-    savedToast: "Objectif enregistré : Maison {code} ({cover})",
-    defaultBadge: "OBJECTIF"
+    header: "✦ VOTRE ÉNERGIE DE L'ANNÉE",
+    helper: "Choisissez l'énergie que vous souhaitez vivre — elle habille votre carte et pré-sélectionne vos consultations.",
+    savedToast: "Énergie enregistrée : {name}"
   },
   it: {
-    header: "✦ IL TUO FOCUS SOLARE PREDEFINITO",
-    helper: "Preselezionato automaticamente nelle tue prossime consulenze.",
-    savedToast: "Focus salvato: Casa {code} ({cover})",
-    defaultBadge: "FOCUS"
+    header: "✦ LA TUA ENERGIA DELL'ANNO",
+    helper: "Scegli l'energia che vuoi vivere — personalizza la tua card e pre-imposta le tue consulenze.",
+    savedToast: "Energia salvata: {name}"
   }
 };
 
-function readInitialPreferredHouse(userMetaHouse: unknown): number {
-  const fromMeta = Number(userMetaHouse);
-  if (Number.isFinite(fromMeta) && fromMeta >= 1 && fromMeta <= 12) return fromMeta;
+function readInitialPreferredFocus(userMetaFocus: unknown): SolarFocusId {
+  if (typeof userMetaFocus === "string" && FOCUS_ORDER.includes(userMetaFocus as SolarFocusId)) {
+    return userMetaFocus as SolarFocusId;
+  }
   try {
-    const fromLs = Number(localStorage.getItem("ps_preferred_house"));
-    if (Number.isFinite(fromLs) && fromLs >= 1 && fromLs <= 12) return fromLs;
+    const fromLs = localStorage.getItem("ps_preferred_focus");
+    if (fromLs && FOCUS_ORDER.includes(fromLs as SolarFocusId)) return fromLs as SolarFocusId;
   } catch { /* ignore */ }
-  return 2;
+  return "dinheiro";
 }
-
-const HOUSE_SYMBOL_URLS: Record<number, string> = {
-  1: "/v2-assets/focus-symbols/identidade.png",
-  2: "/v2-assets/focus-symbols/dinheiro.png",
-  3: "/v2-assets/focus-symbols/networking.png",
-  4: "/v2-assets/focus-symbols/rotina.png",
-  5: "/v2-assets/focus-symbols/amor.png",
-  6: "/v2-assets/focus-symbols/saude.png",
-  7: "/v2-assets/focus-symbols/amor.png",
-  8: "/v2-assets/focus-symbols/espiritual.png",
-  9: "/v2-assets/focus-symbols/trabalho.png",
-  10: "/v2-assets/focus-symbols/trabalho.png",
-  11: "/v2-assets/focus-symbols/networking.png",
-  12: "/v2-assets/focus-symbols/espiritual.png"
-};
 
 interface ConsultRow {
   id: string;
@@ -178,9 +213,10 @@ export default function AccountV2() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { isAffiliate } = useIsAffiliate();
-  const { locale, ui, housesV2, getHouseV2 } = useLocalizedData();
+  const { locale, ui, getHouseV2 } = useLocalizedData();
   const ac = ui.account;
   const focusCopy = FOCUS_PREF_COPY[locale] || FOCUS_PREF_COPY.pt;
+  const focusMetas = ui.dossierCards.focusArc.metas as Record<SolarFocusId, { tag: string; name: string; subtitle: string }>;
   const fmt = formatUiTemplate;
   const navigate = useNavigate();
 
@@ -189,8 +225,8 @@ export default function AccountV2() {
   const [birthTime, setBirthTime] = useState("");
   const [birthCity, setBirthCity] = useState("");
   const [birthCoords, setBirthCoords] = useState<{ lat: number; lon: number } | undefined>();
-  const [preferredHouse, setPreferredHouse] = useState<number>(() =>
-    readInitialPreferredHouse(user?.user_metadata?.preferred_house)
+  const [preferredFocus, setPreferredFocus] = useState<SolarFocusId>(() =>
+    readInitialPreferredFocus(user?.user_metadata?.preferred_focus)
   );
   const [saving, setSaving] = useState(false);
   const [savingFocus, setSavingFocus] = useState(false);
@@ -245,48 +281,31 @@ export default function AccountV2() {
   }, [user, profile?.display_name]);
 
   useEffect(() => {
-    const metaHouse = Number(user?.user_metadata?.preferred_house);
-    if (Number.isFinite(metaHouse) && metaHouse >= 1 && metaHouse <= 12) {
-      setPreferredHouse(metaHouse);
-      try { localStorage.setItem("ps_preferred_house", String(metaHouse)); } catch { /* ignore */ }
+    const metaFocus = user?.user_metadata?.preferred_focus;
+    if (typeof metaFocus === "string" && FOCUS_ORDER.includes(metaFocus as SolarFocusId)) {
+      setPreferredFocus(metaFocus as SolarFocusId);
+      try { localStorage.setItem("ps_preferred_focus", metaFocus); } catch { /* ignore */ }
     }
-  }, [user?.user_metadata?.preferred_house]);
+  }, [user?.user_metadata?.preferred_focus]);
 
-  const preferredHouseObj = getHouseV2(preferredHouse);
+  const activeFocusMeta = focusMetas[preferredFocus] || focusMetas.dinheiro;
+  const activeFocusConsult = FOCUS_TO_CONSULT[preferredFocus] || FOCUS_TO_CONSULT.dinheiro;
 
-  const cardMeta = useMemo(() => {
-    const latest = consultations[0];
-    const focusHeadline =
-      preferredHouseObj.cover.charAt(0) + preferredHouseObj.cover.slice(1).toLowerCase();
-    if (!latest) {
-      return {
-        topBadge: `${ui.common.houseUpper} ${preferredHouseObj.code}`,
-        scoreBadge: String(new Date().getFullYear() + 1),
-        headline: focusHeadline,
-        subtitle: `${focusCopy.defaultBadge} · ${preferredHouseObj.element.toUpperCase()}`
-      };
-    }
-    const latestMeta = getConsultCardMeta(latest, getHouseV2, ui);
-    return {
-      topBadge: `${ui.common.houseUpper} ${preferredHouseObj.code}`,
-      scoreBadge: latest.year || "✦",
-      headline: focusHeadline,
-      subtitle: `${latestMeta.cityTitle.split(",")[0]} · ${preferredHouseObj.element.toUpperCase()}`
-    };
-  }, [consultations, getHouseV2, ui, preferredHouseObj, focusCopy.defaultBadge]);
-
-  const handleSelectPreferredHouse = async (houseId: number) => {
-    setPreferredHouse(houseId);
+  const handleSelectPreferredFocus = async (focusId: SolarFocusId) => {
+    setPreferredFocus(focusId);
     setEditingFocus(false);
-    try { localStorage.setItem("ps_preferred_house", String(houseId)); } catch { /* ignore */ }
-    const chosen = getHouseV2(houseId);
-    const chosenCover = chosen.cover.charAt(0) + chosen.cover.slice(1).toLowerCase();
+    const mapped = FOCUS_TO_CONSULT[focusId] || FOCUS_TO_CONSULT.dinheiro;
+    try {
+      localStorage.setItem("ps_preferred_focus", focusId);
+      localStorage.setItem("ps_preferred_house", String(mapped.house));
+    } catch { /* ignore */ }
+    const chosenName = focusMetas[focusId]?.name || focusId;
     setSavingFocus(true);
     try {
-      await supabase.auth.updateUser({ data: { preferred_house: houseId } });
+      await supabase.auth.updateUser({ data: { preferred_focus: focusId, preferred_house: mapped.house } });
     } catch { /* fallback localStorage já salvo */ } finally {
       setSavingFocus(false);
-      toast.success(fmt(focusCopy.savedToast, { code: chosen.code, cover: chosenCover }));
+      toast.success(fmt(focusCopy.savedToast, { name: chosenName }));
     }
   };
 
@@ -376,16 +395,11 @@ export default function AccountV2() {
             <SolarIdentityPhotoCard
               photoUrl={photoPreview || profile?.avatar_url}
               name={displayTitleName}
-              headline={cardMeta.headline}
-              subtitle={cardMeta.subtitle}
-              topBadge={cardMeta.topBadge}
-              scoreBadge={cardMeta.scoreBadge}
-              credits={creditsCount}
-              styleId="escultural"
-              accentColor={preferredHouseObj.env}
-              accentDark={preferredHouseObj.envDark}
-              accentTicket={preferredHouseObj.ticket}
-              symbolUrl={HOUSE_SYMBOL_URLS[preferredHouse] || HOUSE_SYMBOL_URLS[2]}
+              headline={activeFocusMeta.name}
+              subtitle={activeFocusMeta.subtitle}
+              topBadge={activeFocusMeta.tag}
+              focusId={preferredFocus}
+              symbolUrl={FOCUS_SYMBOL_URLS[preferredFocus] || FOCUS_SYMBOL_URLS.dinheiro}
               onUploadPhoto={handleUploadPhoto}
               uploading={uploadingPhoto}
               hideExternalControls
@@ -482,7 +496,11 @@ export default function AccountV2() {
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {(creditsCount > 0 || isAdmin) && (
-                    <Link to={`/consultar?house=${preferredHouse}`} className="v2-specular-btn v2-specular-gold" style={{ height: 42, padding: "0 18px", fontSize: 13 }}>
+                    <Link
+                      to={`/consultar?mode=intent&intent=${activeFocusConsult.intent}&house=${activeFocusConsult.house}`}
+                      className="v2-specular-btn v2-specular-gold"
+                      style={{ height: 42, padding: "0 18px", fontSize: 13 }}
+                    >
                       {ac.newConsultBtn}
                     </Link>
                   )}
@@ -607,7 +625,7 @@ export default function AccountV2() {
                 )}
               </div>
 
-              {/* Faixa compacta de Foco Solar Padrão (pré-cadastrado igual aos dados natais) */}
+              {/* Faixa compacta da Energia / Foco do Ano (pré-cadastrada igual aos dados natais) */}
               <div
                 style={{
                   borderRadius: 18,
@@ -622,19 +640,14 @@ export default function AccountV2() {
                       {focusCopy.header}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 600, color: "#101622", lineHeight: 1.4 }}>
-                      <span
+                      <img
+                        src={FOCUS_SYMBOL_URLS[preferredFocus]}
+                        alt=""
                         aria-hidden="true"
-                        style={{
-                          width: 9,
-                          height: 9,
-                          borderRadius: "50%",
-                          background: preferredHouseObj.env,
-                          flexShrink: 0,
-                          boxShadow: `0 0 0 3px ${preferredHouseObj.env}26`
-                        }}
+                        style={{ width: 20, height: 20, objectFit: "contain", flexShrink: 0 }}
                       />
                       <span>
-                        {ui.common.houseWord} {preferredHouseObj.code} · {preferredHouseObj.title}
+                        {activeFocusMeta.name} · {activeFocusMeta.tag}
                       </span>
                     </div>
                   </div>
@@ -663,27 +676,29 @@ export default function AccountV2() {
                     <div
                       style={{
                         display: "grid",
-                        gridTemplateColumns: isMob ? "repeat(2, minmax(0, 1fr))" : "repeat(3, minmax(0, 1fr))",
+                        gridTemplateColumns: isMob ? "repeat(2, minmax(0, 1fr))" : "repeat(4, minmax(0, 1fr))",
                         gap: 8
                       }}
                     >
-                      {housesV2.map((h) => {
-                        const active = h.id === preferredHouse;
-                        const label = h.cover.charAt(0) + h.cover.slice(1).toLowerCase();
+                      {FOCUS_ORDER.map((id) => {
+                        const meta = focusMetas[id];
+                        const active = id === preferredFocus;
+                        const themeBg = SOLAR_CARD_THEMES[id]?.bg;
+                        const dotColor = FOCUS_DOT_COLORS[id];
                         return (
                           <button
-                            key={h.id}
+                            key={id}
                             type="button"
-                            onClick={() => void handleSelectPreferredHouse(h.id)}
+                            onClick={() => void handleSelectPreferredFocus(id)}
                             style={{
                               display: "flex",
                               alignItems: "center",
                               gap: 8,
-                              padding: "9px 11px",
+                              padding: "8px 10px",
                               borderRadius: 12,
-                              border: active ? `1.5px solid #101622` : "1px solid rgba(16,22,34,0.12)",
-                              background: active ? "#101622" : "#FFFFFF",
-                              color: active ? "#FFF8E6" : "#101622",
+                              border: active ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                              background: active ? (id === "identidade" ? "#101622" : themeBg) : "#FFFFFF",
+                              color: active ? "#FFFDF9" : "#101622",
                               fontSize: 12,
                               fontWeight: 700,
                               cursor: "pointer",
@@ -691,18 +706,27 @@ export default function AccountV2() {
                               transition: "all 150ms ease"
                             }}
                           >
-                            <span
+                            <img
+                              src={FOCUS_SYMBOL_URLS[id]}
+                              alt=""
                               aria-hidden="true"
                               style={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: "50%",
-                                background: active ? "#F5D993" : h.env,
-                                flexShrink: 0
+                                width: 22,
+                                height: 22,
+                                objectFit: "contain",
+                                flexShrink: 0,
+                                filter: active ? "drop-shadow(0 2px 6px rgba(0,0,0,0.4))" : undefined
                               }}
                             />
-                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                              {h.code} · {label}
+                            <span
+                              style={{
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                                color: active ? "#FFFDF9" : dotColor === "#C9A227" ? "#101622" : "#101622"
+                              }}
+                            >
+                              {meta.name}
                             </span>
                           </button>
                         );

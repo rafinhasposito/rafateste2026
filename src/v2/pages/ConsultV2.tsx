@@ -95,7 +95,9 @@ export default function ConsultV2() {
     const next = base === 12 ? 1 : base + 1;
     return [prev, next];
   });
+  const urlIntentRaw = searchParams.get("intent");
   const [selectedIntent, setSelectedIntent] = useState<string>(() => {
+    if (urlIntentRaw && INTENT_HOUSE_MAP[urlIntentRaw]) return urlIntentRaw;
     const clamped = Math.min(12, Math.max(1, initialHouse));
     const foundId = Object.entries(INTENT_HOUSE_MAP).find(([, v]) => v.houseId === clamped)?.[0];
     return foundId || "dinheiro";

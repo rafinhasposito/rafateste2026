@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Camera, Sparkles, Upload } from "lucide-react";
+import { Camera } from "lucide-react";
 import { useV2Ui } from "../i18n/useV2Ui";
 import type { SupportedLocale } from "@/lib/i18n";
 import { getV2UiSync } from "@/i18n/dataLoader";
+import { SOLAR_CARD_THEMES } from "./SolarCard";
+import "./SolarCard.css";
 
 export type SolarCardStyleId = "escultural" | "talisma" | "prisma";
 
@@ -12,9 +14,10 @@ interface SolarIdentityPhotoCardProps {
   headline: string;
   subtitle: string;
   topBadge: string;
-  scoreBadge: string;
-  credits: number;
+  scoreBadge?: string;
+  credits?: number;
   styleId?: SolarCardStyleId;
+  focusId?: string;
   accentColor?: string;
   accentDark?: string;
   accentTicket?: string;
@@ -180,34 +183,17 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
   headline,
   subtitle,
   topBadge,
-  scoreBadge,
-  credits,
   styleId = "escultural",
-  accentColor,
-  accentDark,
-  accentTicket,
+  focusId = "dinheiro",
   symbolUrl,
-  onChangeStyle,
   onUploadPhoto,
   uploading = false,
   hideExternalControls = true
 }) => {
   const { locale, ui } = useV2Ui();
-  const baseCfg = STYLE_CONFIG[styleId];
-  const cfg = accentColor && accentDark
-    ? {
-        ...baseCfg,
-        bg: `radial-gradient(ellipse at 50% 24%, ${accentColor} 0%, ${accentDark} 58%, #050811 100%)`,
-        border: `1.5px solid ${accentTicket || "rgba(245, 217, 147, 0.48)"}55`,
-        glow: `0 28px 64px -18px ${accentDark}CC, inset 0 1px 0 rgba(255,255,255,0.22)`,
-        badgeBg: `${accentDark}B8`,
-        badgeBorder: `1px solid ${accentTicket || "#F5D993"}66`,
-        badgeColor: accentTicket || "#F5D993",
-        subColor: accentTicket || "#F5D993",
-        photoFade: `linear-gradient(180deg, rgba(6,10,18,0.06) 0%, rgba(6,10,18,0.16) 44%, ${accentDark}EB 67%, ${accentDark} 75%, ${accentDark} 100%)`,
-        ringColor: `${accentTicket || "#F5D993"}58`
-      }
-    : baseCfg;
+  const focusTheme = SOLAR_CARD_THEMES[focusId] || SOLAR_CARD_THEMES.dinheiro;
+  const isLightTheme = focusTheme.theme === "light";
+  const cfg = STYLE_CONFIG[styleId];
   const fileRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 30 });
@@ -262,308 +248,227 @@ export const SolarIdentityPhotoCard: React.FC<SolarIdentityPhotoCardProps> = ({
         style={{ display: "none" }}
       />
 
-      {/* Cartão Solar Pessoal integrado */}
+      {/* Cartão Solar Pessoal — estética fiel aos cards prismáticos dos Focos */}
       <div
         ref={cardRef}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setTilt({ rx: 0, ry: 0, gx: 50, gy: 30 })}
-        style={{
-          position: "relative",
-          width: "100%",
-          maxWidth: hideExternalControls ? "100%" : 340,
-          aspectRatio: "3 / 4.25",
-          borderRadius: 24,
-          overflow: "hidden",
-          background: cfg.bg,
-          border: cfg.border,
-          boxShadow: cfg.glow,
-          transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-          transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 320ms ease",
-          willChange: "transform"
-        }}
+        style={
+          {
+            "--sc-frame": focusTheme.frame,
+            "--sc-bg": focusTheme.bg,
+            "--sc-glow": focusTheme.glow,
+            "--sc-rim": focusTheme.rim,
+            "--sc-shadow": focusTheme.shadow,
+            "--sc-prism-blend": isLightTheme ? "multiply" : "screen",
+            "--pc-active": 0.65,
+            position: "relative",
+            width: "100%",
+            maxWidth: hideExternalControls ? "100%" : 340,
+            aspectRatio: "3 / 4.2",
+            padding: 1.5,
+            borderRadius: 24,
+            background: focusTheme.frame,
+            boxShadow: isLightTheme
+              ? "0 24px 52px -18px rgba(34, 42, 66, 0.25)"
+              : "0 28px 60px -18px rgba(8, 14, 28, 0.56)",
+            transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+            willChange: "transform"
+          } as React.CSSProperties
+        }
       >
-        {/* Halo orbital sutil */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "33%",
-            width: 248,
-            height: 248,
-            transform: "translate(-50%, -50%)",
-            borderRadius: "50%",
-            border: `1px solid ${cfg.ringColor}`,
-            pointerEvents: "none",
-            zIndex: 1
-          }}
-        />
-
-        {/* Foto da pessoa ocupando a metade superior com fusão suave */}
-        {hasPhoto ? (
-          <img
-            src={photoUrl!}
-            alt={name}
-            onError={() => setImgError(true)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "76%",
-              objectFit: "cover",
-              objectPosition: "center top",
-              display: "block"
-            }}
-          />
-        ) : (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "33%",
-              transform: "translate(-50%, -50%)",
-              width: 132,
-              height: 132,
-              borderRadius: "50%",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              background: styleId === "prisma" ? "rgba(14,29,59,0.07)" : "rgba(255,255,255,0.08)",
-              border: `1.5px dashed ${cfg.ringColor}`,
-              color: cfg.titleColor,
-              zIndex: 2
-            }}
-          >
-            <span className="v2-serif" style={{ fontSize: 38, lineHeight: 1 }}>{initials}</span>
-            <span style={{ fontSize: 10, fontWeight: 700, opacity: 0.75, marginTop: 4 }}>Sua foto aqui</span>
-          </div>
-        )}
-
-        {/* Fusão cinematográfica da foto com o cartão */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: cfg.photoFade,
-            pointerEvents: "none",
-            zIndex: 2
-          }}
-        />
-
-        {/* Brilho holográfico dinâmico no mouse */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,244,204,0.22) 0%, transparent 56%)`,
-            mixBlendMode: styleId === "prisma" ? "soft-light" : "screen",
-            pointerEvents: "none",
-            zIndex: 3
-          }}
-        />
-
-        {/* Camada de Conteúdo */}
         <div
           style={{
             position: "relative",
-            zIndex: 4,
+            width: "100%",
             height: "100%",
-            padding: "18px 20px 22px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between"
+            borderRadius: 22.5,
+            overflow: "hidden",
+            isolation: "isolate",
+            background: focusTheme.bg
           }}
         >
-          {/* Topo: Badge + Score / Créditos */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
-                padding: "5px 12px",
-                borderRadius: 999,
-                background: cfg.badgeBg,
-                border: cfg.badgeBorder,
-                color: cfg.badgeColor,
-                fontSize: 9.5,
-                fontWeight: 800,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                backdropFilter: "blur(10px)"
-              }}
-            >
-              <Sparkles className="w-3 h-3" />
-              {topBadge}
-            </span>
-            <span
-              className="v2-serif"
-              style={{
-                fontSize: 22,
-                color: cfg.scoreColor,
-                textShadow: styleId === "prisma" ? "none" : "0 2px 12px rgba(0,0,0,0.45)"
-              }}
-            >
-              {scoreBadge}
-            </span>
-          </div>
+          {/* Camadas prismáticas idênticas ao SolarCard (aura + refração) */}
+          <span className="solar-card__aura" aria-hidden="true" />
+          <span className="solar-card__prism-edge" aria-hidden="true" />
 
-          {/* Base: Emblema 3D do Foco + Título + Subtítulo */}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 8 }}>
-            <div style={{ position: "relative", display: "grid", placeItems: "center" }}>
-              {accentTicket && (
-                <span
-                  aria-hidden="true"
+          {/* Foto do usuário derretendo na sombra do próprio card do Foco */}
+          {hasPhoto ? (
+            <img
+              src={photoUrl!}
+              alt={name}
+              onError={() => setImgError(true)}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "84%",
+                objectFit: "cover",
+                objectPosition: "center top",
+                display: "block",
+                zIndex: 2,
+                WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 50%, rgba(0,0,0,0.45) 70%, transparent 94%)",
+                maskImage: "linear-gradient(180deg, #000 0%, #000 50%, rgba(0,0,0,0.45) 70%, transparent 94%)"
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "38%",
+                transform: "translate(-50%, -50%)",
+                width: 132,
+                height: 132,
+                borderRadius: "50%",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                background: isLightTheme ? "rgba(14,29,59,0.06)" : "rgba(255,255,255,0.08)",
+                border: `1.5px dashed ${isLightTheme ? "rgba(14,29,59,0.28)" : "rgba(255,255,255,0.34)"}`,
+                color: isLightTheme ? "#0B1A33" : "#FFFFFF",
+                zIndex: 2
+              }}
+            >
+              <span className="v2-serif" style={{ fontSize: 38, lineHeight: 1 }}>{initials}</span>
+              <span style={{ fontSize: 10, fontWeight: 700, opacity: 0.78, marginTop: 4 }}>Sua foto aqui</span>
+            </div>
+          )}
+
+          {/* Brilho holográfico sutil no hover */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,244,204,0.22) 0%, transparent 56%)`,
+              mixBlendMode: isLightTheme ? "soft-light" : "screen",
+              pointerEvents: "none",
+              zIndex: 3
+            }}
+          />
+
+          {/* Camada de conteúdo: só o arquétipo no topo + botão discreto de câmera + título + símbolo no canto */}
+          <div
+            style={{
+              position: "relative",
+              zIndex: 4,
+              height: "100%",
+              padding: "16px 16px 18px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between"
+            }}
+          >
+            {/* Topo: Selo dourado fiel ao SolarCard + Ícone discreto de câmera */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                  background: "linear-gradient(135deg, #F6DF9F 0%, #DFB357 100%)",
+                  color: "#3D2702",
+                  boxShadow: "0 3px 10px rgba(0, 0, 0, 0.16)",
+                  fontSize: 9,
+                  fontWeight: 800,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  whiteSpace: "nowrap"
+                }}
+              >
+                ✦ {topBadge}
+              </span>
+
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+                aria-label={hasPhoto ? ui.dossierCards.identityCard.changePhoto : ui.dossierCards.identityCard.uploadPhoto}
+                title={hasPhoto ? ui.dossierCards.identityCard.changePhoto : ui.dossierCards.identityCard.uploadPhoto}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 5,
+                  height: 32,
+                  padding: hasPhoto ? "0 9px" : "0 11px",
+                  borderRadius: 999,
+                  border: isLightTheme ? "1px solid rgba(11,26,51,0.16)" : "1px solid rgba(255,255,255,0.28)",
+                  background: isLightTheme ? "rgba(255,255,255,0.72)" : "rgba(10,16,30,0.48)",
+                  color: isLightTheme ? "#0B1A33" : "#FFFFFF",
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  cursor: uploading ? "wait" : "pointer",
+                  backdropFilter: "blur(10px)",
+                  transition: "transform 160ms ease, background 160ms ease"
+                }}
+              >
+                <Camera className="w-3.5 h-3.5" />
+                {!hasPhoto && <span>Foto</span>}
+              </button>
+            </div>
+
+            {/* Base limpa: Título do Foco + subtítulo à esquerda e símbolo 3D PNG no canto direito */}
+            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
+              <div style={{ minWidth: 0, textAlign: "left" }}>
+                <h2
+                  className="v2-serif"
                   style={{
-                    position: "absolute",
-                    width: 72,
-                    height: 72,
-                    borderRadius: "50%",
-                    background: `radial-gradient(circle, ${accentTicket}55 0%, transparent 72%)`,
-                    filter: "blur(8px)",
-                    pointerEvents: "none"
+                    fontSize: 31,
+                    lineHeight: 1.0,
+                    letterSpacing: "-0.015em",
+                    color: isLightTheme ? "#0B1A33" : "#FFFFFF",
+                    margin: 0,
+                    textShadow: isLightTheme ? "none" : "0 2px 14px rgba(0,0,0,0.35)"
                   }}
-                />
-              )}
+                >
+                  {headline}
+                </h2>
+                <div
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 800,
+                    letterSpacing: "0.16em",
+                    textTransform: "uppercase",
+                    color: isLightTheme ? "#7A5512" : "#F5D993",
+                    marginTop: 4
+                  }}
+                >
+                  {subtitle}
+                </div>
+              </div>
+
               {symbolUrl ? (
                 <img
                   src={symbolUrl}
                   alt={headline}
                   draggable={false}
                   style={{
-                    position: "relative",
-                    width: 82,
-                    height: 82,
+                    width: 62,
+                    height: 62,
                     objectFit: "contain",
-                    filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.48))"
+                    flexShrink: 0,
+                    filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.35))"
                   }}
                 />
               ) : (
-                <div style={{ filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.38))" }}>
+                <div style={{ width: 54, height: 54, flexShrink: 0, filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.35))" }}>
                   <EmblemSvg styleId={styleId} />
                 </div>
               )}
             </div>
-
-            <div>
-              <h2
-                className="v2-serif"
-                style={{
-                  fontSize: 34,
-                  lineHeight: 1.02,
-                  color: cfg.titleColor,
-                  margin: 0
-                }}
-              >
-                {headline}
-              </h2>
-              <div
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  letterSpacing: "0.2em",
-                  textTransform: "uppercase",
-                  color: cfg.subColor,
-                  marginTop: 6
-                }}
-              >
-                {subtitle}
-              </div>
-              <div
-                style={{
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                  color: styleId === "prisma" ? "rgba(14,29,59,0.72)" : "rgba(255,255,255,0.72)",
-                  marginTop: 7
-                }}
-              >
-                {name} · {credits} {credits === 1 ? ui.common.creditSingular : ui.common.creditPlural}
-              </div>
-
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileRef.current?.click()}
-                style={{
-                  marginTop: 12,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                  height: 32,
-                  padding: "0 14px",
-                  borderRadius: 999,
-                  background: "rgba(255, 255, 255, 0.09)",
-                  border: "1px solid rgba(245, 217, 147, 0.32)",
-                  color: "#F5D993",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  cursor: uploading ? "wait" : "pointer",
-                  backdropFilter: "blur(8px)",
-                  transition: "background 180ms ease, border-color 180ms ease"
-                }}
-              >
-                {hasPhoto ? <Camera className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />}
-                <span>
-                  {uploading
-                    ? ui.dossierCards.identityCard.savingPhoto
-                    : hasPhoto
-                      ? ui.dossierCards.identityCard.changePhoto
-                      : ui.dossierCards.identityCard.uploadPhoto}
-                </span>
-              </button>
-            </div>
           </div>
+
+          <span className="solar-card__rim" aria-hidden="true" />
         </div>
       </div>
 
-      {!hideExternalControls && onChangeStyle && (
-        <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 10 }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 6,
-              padding: 4,
-              borderRadius: 999,
-              background: "rgba(16, 22, 34, 0.08)"
-            }}
-          >
-            {(["escultural", "talisma", "prisma"] as SolarCardStyleId[]).map((id) => {
-              const active = styleId === id;
-              const styleLabel =
-                id === "escultural"
-                  ? ui.dossierCards.identityCard.styleEscultural
-                  : id === "talisma"
-                    ? ui.dossierCards.identityCard.styleTalisma
-                    : ui.dossierCards.identityCard.stylePrisma;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onChangeStyle(id)}
-                  style={{
-                    height: 34,
-                    borderRadius: 999,
-                    border: "none",
-                    cursor: "pointer",
-                    fontSize: 11.5,
-                    fontWeight: 800,
-                    background: active ? "#101622" : "transparent",
-                    color: active ? "#F5D993" : "#384357",
-                    transition: "all 180ms ease"
-                  }}
-                >
-                  {styleLabel}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <span className="sr-only">{cfg.label}</span>
     </div>
   );
 };
