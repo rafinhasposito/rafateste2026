@@ -118,7 +118,25 @@ export default function CreditsV2() {
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
   const envUrls = useMemo(() => HOUSES_V2.map((h) => getEnvelopeDataUrl(h)), []);
   const rootRef = useRef<HTMLDivElement>(null);
+  const giftVideoRef = useRef<HTMLVideoElement>(null);
   useSolarScrollReveal(rootRef);
+
+  useEffect(() => {
+    if (!isRedeem) return;
+    const vid = giftVideoRef.current;
+    if (!vid) return;
+    if (redeemSuccess) {
+      try {
+        vid.currentTime = 5.6;
+        void vid.play();
+      } catch { /* ignore */ }
+    } else {
+      try {
+        if (vid.currentTime > 5) vid.currentTime = 0;
+        void vid.play();
+      } catch { /* ignore */ }
+    }
+  }, [isRedeem, redeemSuccess]);
 
   const rawReturnTo = searchParams.get("returnTo");
   const safeReturnTo = rawReturnTo && rawReturnTo.startsWith("/") && !rawReturnTo.startsWith("//") ? rawReturnTo : "/consultar";
@@ -336,39 +354,55 @@ export default function CreditsV2() {
             </div>
 
             <div style={{ maxWidth: 620, width: "100%", margin: "0 auto", position: "relative" }}>
-              {/* THEO ANCORADO DIRETAMENTE ATRÁS DA BORDA SUPERIOR DO VOUCHER (ZERO CINTURA CORTADA FLUTUANDO) */}
+              {/* VÍDEO DO THEO INTEGRADO AO FUNDO #F4EAE0 (0-4.8s ESPERA · 5.6-12.4s ENTREGA DO PRESENTE) */}
               <div
                 style={{
                   position: "relative",
                   display: "flex",
                   justifyContent: "center",
-                  marginBottom: -14,
+                  marginBottom: -26,
                   zIndex: 1,
                   pointerEvents: "none"
                 }}
               >
                 <div
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    width: isMob ? 220 : 280,
-                    height: isMob ? 220 : 280,
-                    borderRadius: "50%",
-                    background: "radial-gradient(circle, rgba(245,217,147,0.45) 0%, rgba(245,217,147,0) 70%)",
-                    top: "8%"
-                  }}
-                />
-                <img
-                  src="/images/abertura/theo-kraft-cutout.png"
-                  alt="Theo entregando seu vale-presente do Protocolo Solar"
                   style={{
                     position: "relative",
-                    zIndex: 1,
-                    width: isMob ? 236 : 290,
-                    height: "auto",
-                    display: "block"
+                    width: isMob ? "100%" : 560,
+                    maxWidth: 560,
+                    aspectRatio: "16 / 10",
+                    overflow: "hidden",
+                    WebkitMaskImage: "radial-gradient(closest-side at 50% 50%, #000 66%, rgba(0,0,0,0.55) 83%, transparent 99%)",
+                    maskImage: "radial-gradient(closest-side at 50% 50%, #000 66%, rgba(0,0,0,0.55) 83%, transparent 99%)"
                   }}
-                />
+                >
+                  <video
+                    ref={giftVideoRef}
+                    src="/images/abertura/theo-gift.mp4"
+                    poster="/images/abertura/theo-kraft-cutout.png"
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    onTimeUpdate={(e) => {
+                      const v = e.currentTarget;
+                      if (!redeemSuccess && v.currentTime >= 4.75) {
+                        v.currentTime = 0.05;
+                      } else if (redeemSuccess && v.currentTime >= 12.4) {
+                        v.pause();
+                      }
+                    }}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: "50% 0%",
+                      transform: redeemSuccess ? "scale(1.06)" : "scale(1)",
+                      transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      display: "block"
+                    }}
+                  />
+                </div>
               </div>
 
               <section
