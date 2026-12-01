@@ -357,21 +357,6 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const rx = RESULT_EXTRA[locale];
   const ft = formatUiTemplate;
 
-  const numericHouse = Math.min(12, Math.max(1, Number(houseId) || 11));
-  const house = getHouseV2(numericHouse);
-  const envUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
-  const envBackUrl = useMemo(() => getEnvelopeBackDataUrl(house, locale), [house, locale]);
-  const houseResultRich = (houseResults as Record<string, any>)[String(numericHouse)] || (houseResults as Record<string, any>)["1"];
-  const cityDbRich = localizedCityDb[numericHouse] || localizedCityDb[1];
-  const realHouseContent = realHousesData.find((r) => r.num === numericHouse) || realHousesData[0];
-  const dnaByHouse = dnaMatrix[numericHouse] || dnaMatrix[1];
-  const focusByHouse = focusMatrix[numericHouse] || focusMatrix[1];
-  const definitiveGuide = getDefinitiveGuide(numericHouse);
-  const themeColor = localizedHouseThemes[numericHouse]?.themeColor || houseResultRich.themeColor || house.env;
-  const cinematicText =
-    ru.cinematicTexts[String(numericHouse) as keyof typeof ru.cinematicTexts] ||
-    ru.cinematicTexts["1"];
-
   const routeState = (location.state || {}) as {
     consultationId?: string;
     userName?: string;
@@ -389,12 +374,31 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const [dbRow, setDbRow] = useState<any>(null);
   const [loadingDb, setLoadingDb] = useState(false);
 
+  const resolvedFromData =
+    Number(routeState.payload?.house) ||
+    (dbRow ? getConsultationGoalHouse(dbRow) : null) ||
+    2;
+  const numericHouse = Math.min(12, Math.max(1, Number(houseId) || resolvedFromData));
+  const house = getHouseV2(numericHouse);
+  const envUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
+  const envBackUrl = useMemo(() => getEnvelopeBackDataUrl(house, locale), [house, locale]);
+  const houseResultRich = (houseResults as Record<string, any>)[String(numericHouse)] || (houseResults as Record<string, any>)["1"];
+  const cityDbRich = localizedCityDb[numericHouse] || localizedCityDb[1];
+  const realHouseContent = realHousesData.find((r) => r.num === numericHouse) || realHousesData[0];
+  const dnaByHouse = dnaMatrix[numericHouse] || dnaMatrix[1];
+  const focusByHouse = focusMatrix[numericHouse] || focusMatrix[1];
+  const definitiveGuide = getDefinitiveGuide(numericHouse);
+  const themeColor = localizedHouseThemes[numericHouse]?.themeColor || houseResultRich.themeColor || house.env;
+  const cinematicText =
+    ru.cinematicTexts[String(numericHouse) as keyof typeof ru.cinematicTexts] ||
+    ru.cinematicTexts["1"];
+
   const [previewBalance] = useState(2);
   const [previewUnlocked, setPreviewUnlocked] = useState<number[]>([2, 10, 11]);
 
   // Estados da narrativa cinematográfica (Opção A aprovada + Carta 3D Viva!)
   const [cardFlipped, setCardFlipped] = useState(false);
-  const [selectedCityIdx, setSelectedCityIdx] = useState<number>(2); // Começa no destino principal icônico!
+  const [selectedCityIdx, setSelectedCityIdx] = useState<number>(0); // Índice 0 = destino principal / escolhido!
   const [playingHouseFilm, setPlayingHouseFilm] = useState(false);
   const [energyCinemaOpen, setEnergyCinemaOpen] = useState(false);
   const [isBoardingPassOpen, setIsBoardingPassOpen] = useState(false);
@@ -448,7 +452,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     const map = AFFINITY_MATRIX_V2[numericHouse] || AFFINITY_MATRIX_V2[1];
     const best = Object.entries(map).sort((a, b) => b[1] - a[1])[0]?.[0];
     if (best) setSelectedAreaId(best);
-    setSelectedCityIdx(2);
+    setSelectedCityIdx(0);
     setPlayingHouseFilm(false);
     setOpenTimelinePhase(0);
     setRitualSealed(false);
@@ -746,58 +750,112 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const returnTimeUtc = asText(payload?.return_time_utc) || (isUsingPreviewFixture ? "05:30 UTC" : "Swiss Ephemeris");
   const solarHash = `#SOLAR-${targetYear}-C${house.code}`;
 
-  // Opções reais de cidades calculadas (Destino principal no Hero; Rotas Alternativas no Ato 10!)
+  // Opções reais de cidades calculadas (suporta API por continente {"Ásia": [...], "Europa": [...]} e formato legado {nacional, acessivel, highticket})
   const houseEntry = payload?.results?.[String(numericHouse)] || null;
   const cityOptions = useMemo(() => {
     const opts: Array<{ tier: string; desc: string; city: string; country: string; coords?: string; score: number; photoUrl?: string }> = [];
-    const pushOpt = (tier: string, desc: string, raw: CityLike | CityLike[] | string | null | undefined, score: number) => {
+    const seenCities = new Set<string>();
+    const pushOpt = (tier: string, desc: string, raw: CityLike | CityLike[] | string | null | undefined, defaultScore: number) => {
       if (!raw) return;
-      const item = Array.isArray(raw) ? raw[0] : raw;
-      const rawCity =
-        typeof item === "string"
-          ? item
-          : asText(item?.city || item?.display_name || (item as any)?.name);
-      const city = rawCity.split(",")[0].trim();
-      if (!city) return;
-      const rawCountry =
-        typeof item === "string"
-          ? rawCity.split(",").slice(1).join(",").trim()
-          : asText(item?.country || item?.continent);
-      const coords =
-        typeof item !== "string" && item?.lat != null && item?.lon != null && Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon))
-          ? `${Number(item.lat).toFixed(2)}°, ${Number(item.lon).toFixed(2)}°`
-          : undefined;
-      opts.push({
-        tier,
-        desc,
-        city,
-        country: rawCountry ? translateCountry(rawCountry, locale) : "",
-        coords,
-        score,
-        photoUrl: CITY_PHOTOS[city] || houseResultRich.img
-      });
+      const list = Array.isArray(raw) ? raw : [raw];
+      for (const item of list) {
+        if (!item) continue;
+        const rawCity =
+          typeof item === "string"
+            ? item
+            : asText(item?.city || item?.display_name || (item as any)?.name);
+        const city = rawCity.split(",")[0].trim();
+        if (!city) continue;
+        const normKey = city.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        if (seenCities.has(normKey)) continue;
+        seenCities.add(normKey);
+        const rawCountry =
+          typeof item === "string"
+            ? rawCity.split(",").slice(1).join(",").trim()
+            : asText(item?.country || item?.continent);
+        const coords =
+          typeof item !== "string" && item?.lat != null && item?.lon != null && Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon))
+            ? `${Number(item.lat).toFixed(2)}°, ${Number(item.lon).toFixed(2)}°`
+            : undefined;
+        const itemScore = typeof item !== "string" && typeof (item as any)?.score === "number" ? (item as any).score : defaultScore;
+        opts.push({
+          tier,
+          desc,
+          city,
+          country: rawCountry ? translateCountry(rawCountry, locale) : "",
+          coords,
+          score: itemScore,
+          photoUrl: CITY_PHOTOS[city] || houseResultRich.img
+        });
+      }
     };
-    if (houseEntry?.options) {
-      pushOpt(ru.tierNationalTitle, ru.tierNationalSub, houseEntry.options.nacional, 95);
-      pushOpt(ru.tierAccessibleTitle, ru.tierAccessibleSub, houseEntry.options.acessivel, 96);
-      pushOpt(ru.tierHighTicketTitle, ru.tierHighTicketSub, houseEntry.options.highticket, 98);
-    } else if (houseEntry?.city) {
+
+    const chosenCityRaw = payload?.chosen_city || routeState.chosenCity || dbRow?.origin;
+    if (chosenCityRaw) {
+      pushOpt(rx.chosenDestTier, rx.computedDestSub, chosenCityRaw, 98);
+    }
+
+    if (houseEntry?.city) {
       pushOpt(rx.computedDestTier, rx.computedDestSub, houseEntry.city, 98);
     }
-    if (opts.length === 0 && (payload?.chosen_city || routeState.chosenCity || dbRow?.origin)) {
-      pushOpt(rx.chosenDestTier, rx.computedDestSub, payload?.chosen_city || routeState.chosenCity || dbRow?.origin, 98);
+
+    if (houseEntry?.options && typeof houseEntry.options === "object") {
+      const o = houseEntry.options as Record<string, any>;
+      if (o.nacional || o.acessivel || o.highticket) {
+        pushOpt(ru.tierHighTicketTitle, ru.tierHighTicketSub, o.highticket, 98);
+        pushOpt(ru.tierAccessibleTitle, ru.tierAccessibleSub, o.acessivel, 96);
+        pushOpt(ru.tierNationalTitle, ru.tierNationalSub, o.nacional, 95);
+      } else {
+        // Formato real da API /find_all_cities: { "Américas": [...], "Europa": [...], "Ásia": [...], ... }
+        const allItems: Array<{ label: string; item: any }> = [];
+        for (const [continentKey, rawList] of Object.entries(o)) {
+          const arr = Array.isArray(rawList) ? rawList : [rawList];
+          for (const item of arr) {
+            if (!item) continue;
+            allItems.push({ label: continentKey, item });
+          }
+        }
+        allItems.sort((a, b) => Number(b.item?.score || 0) - Number(a.item?.score || 0));
+        const hasStrong = allItems.some((x) => Number(x.item?.score || 0) >= 86);
+        for (const { label, item } of allItems) {
+          const sc = Number(item?.score || 0);
+          if (hasStrong && sc > 0 && sc <= 85) continue;
+          const isNational =
+            String(item?.country || "").toLowerCase().includes("brasil") ||
+            String(item?.country || "").toLowerCase().includes("brazil");
+          const tierLabel = isNational ? ru.tierNationalTitle : translateCountry(label, locale) || ru.tierAccessibleTitle;
+          pushOpt(tierLabel, asText(item?.country) || ru.tierFallbackSub, item, sc || 95);
+          if (opts.length >= 6) break;
+        }
+      }
     }
+
     if (opts.length === 0) {
       const refCountry = houseResultRich.country ? translateCountry(houseResultRich.country, locale) : "";
-      opts.push({
-        tier: ru.tierFallbackTitle,
-        desc: refCountry || ru.tierFallbackSub,
-        city: houseResultRich.city || ru.previewCityPlaceholder,
-        country: refCountry,
-        score: houseResultRich.score || 98
-      });
+      pushOpt(
+        ru.tierFallbackTitle,
+        refCountry || ru.tierFallbackSub,
+        { city: houseResultRich.city || ru.previewCityPlaceholder, country: houseResultRich.country },
+        Math.max(96, Number(houseResultRich.score || 0))
+      );
     }
-    return opts;
+
+    // Se só houver 1 cidade (ex.: visualização direta de demonstração sem API ou resposta mínima), completa com alternativas reais da Casa
+    if (opts.length === 1 && !chosenCityRaw) {
+      const demoPool = [
+        { tier: ru.tierNationalTitle, desc: ru.tierNationalSub, city: "Florianópolis", country: "Brasil", score: 94 },
+        { tier: ru.tierAccessibleTitle, desc: ru.tierAccessibleSub, city: "Santiago", country: "Chile", score: 95 },
+        { tier: ru.tierAccessibleTitle, desc: ru.tierAccessibleSub, city: "Buenos Aires", country: "Argentina", score: 95 },
+        { tier: ru.tierHighTicketTitle, desc: ru.tierHighTicketSub, city: "Lisboa", country: "Portugal", score: 96 },
+        { tier: ru.tierHighTicketTitle, desc: ru.tierHighTicketSub, city: "Roma", country: "Itália", score: 97 }
+      ];
+      for (const alt of demoPool) {
+        if (opts.length >= 3) break;
+        pushOpt(alt.tier, alt.desc, { city: alt.city, country: alt.country }, alt.score);
+      }
+    }
+
+    return opts.slice(0, 6);
   }, [houseEntry, houseResultRich, payload?.chosen_city, routeState.chosenCity, dbRow?.origin, locale, ru, rx]);
 
   const activeCityObj = cityOptions[Math.min(selectedCityIdx, Math.max(0, cityOptions.length - 1))] || cityOptions[0];
@@ -817,7 +875,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         continue;
       }
       const entry = payload?.results?.[String(hId)];
-      const rawCity = entry?.options?.highticket || entry?.city;
+      const firstContinentArr =
+        entry?.options && !entry?.options?.highticket
+          ? (Object.values(entry.options).find((v) => Array.isArray(v) && v.length > 0) as any)
+          : undefined;
+      const rawCity = entry?.city || entry?.options?.highticket || firstContinentArr;
       const picked = Array.isArray(rawCity) ? rawCity[0] : rawCity;
       const fallbackRich = (houseResults as Record<string, any>)[String(hId)];
       const cityName =

@@ -1,7 +1,7 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-12-01T10:42:00Z — Harmonização Desktop (1120px base / 740px cards) e Paleta V2 (#F4EAE0 -> #EADAC8 em telas sem Casa definida; cor da Casa apenas com Casa escolhida/revelada). Corrigido className v2-pricing-card em CreditsV2 (/creditos) e contraste do input em /resgatar. Validado: tsc PASS, vite build PASS, 43/43 testes PASS, Playwright 0 overflows (Desktop 1440x900 e Mobile 390x844).",
+  "last_verification": "2026-12-01T19:04:00-03:00 — Correção da rota /resultado/ (antes 404 sem houseId) e da extração de Cidades/Rotas Alternativas em ResultV2.tsx (antes lia só options.nacional/acessivel/highticket, descartando 100% das opções por continente retornadas pela API /find_all_cities e ocultando o bloco em /resultado/4). Corrigido também selectedCityIdx inicial para 0 (destino principal) e houseCitiesMap para payloads por continente.",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
