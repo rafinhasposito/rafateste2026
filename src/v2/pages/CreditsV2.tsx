@@ -301,63 +301,11 @@ export default function CreditsV2() {
           style={{
             minHeight: "100svh",
             background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
-            padding: isMob ? "82px 20px 96px" : "104px min(4vw, 56px) 96px",
-            display: "flex",
-            alignItems: "center"
+            padding: isMob ? "78px 20px 104px" : "96px min(4vw, 56px) 96px"
           }}
         >
-          <div
-            style={{
-              maxWidth: 1120,
-              width: "100%",
-              margin: "0 auto",
-              display: "grid",
-              gridTemplateColumns: isMob ? "1fr" : "0.86fr 1.14fr",
-              gap: isMob ? 20 : 36,
-              alignItems: "center"
-            }}
-          >
-            {/* THEO TRANSPARENTE INTEGRADO DIRETO NO FUNDO #F4EAE0 DO SITE */}
-            <div
-              style={{
-                position: "relative",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "flex-end",
-                marginBottom: isMob ? -8 : 0
-              }}
-            >
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  width: isMob ? 260 : 380,
-                  height: isMob ? 260 : 380,
-                  borderRadius: "50%",
-                  background: "radial-gradient(circle, rgba(245,217,147,0.42) 0%, rgba(245,217,147,0) 70%)",
-                  top: "12%",
-                  pointerEvents: "none"
-                }}
-              />
-              <img
-                src="/images/abertura/theo-kraft-cutout.png"
-                alt="Theo segurando seu presente do Protocolo Solar"
-                style={{
-                  position: "relative",
-                  zIndex: 1,
-                  width: isMob ? "min(76vw, 290px)" : "min(100%, 440px)",
-                  height: "auto",
-                  display: "block",
-                  filter: "drop-shadow(0 24px 36px rgba(16, 22, 34, 0.14))",
-                  WebkitMaskImage: "linear-gradient(180deg, #000 82%, transparent 100%)",
-                  maskImage: "linear-gradient(180deg, #000 82%, transparent 100%)"
-                }}
-              />
-            </div>
-
-            <div style={{ width: "100%" }}>
-            <div style={{ textAlign: isMob ? "center" : "left", marginBottom: 22 }}>
+          <div style={{ maxWidth: 1120, width: "100%", margin: "0 auto" }}>
+            <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto 14px" }}>
               <span
                 style={{
                   display: "inline-flex",
@@ -378,40 +326,71 @@ export default function CreditsV2() {
               </span>
               <h1
                 className="v2-serif"
-                style={{ fontSize: "clamp(32px, 4.4vw, 48px)", lineHeight: 1.04, color: "#101622", marginBottom: 10 }}
+                style={{ fontSize: "clamp(32px, 4.6vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 10 }}
               >
                 {couponCode ? "Seu Presente Solar está pronto." : "Resgate seu Vale-Presente."}
               </h1>
-              <p style={{ fontSize: 15.5, lineHeight: 1.55, color: "#384357", maxWidth: "48ch", margin: isMob ? "0 auto" : 0 }}>
+              <p style={{ fontSize: 15.5, lineHeight: 1.55, color: "#384357", maxWidth: "48ch", margin: "0 auto" }}>
                 Digite o código do seu voucher para liberar seus créditos imediatamente — sem custo e sem cartão.
               </p>
             </div>
 
-            <section
-              style={{
-                background: "#0B101B",
-                borderRadius: 28,
-                padding: isMob ? "24px 20px" : "34px 36px",
-                border: "1.5px solid rgba(245, 217, 147, 0.34)",
-                boxShadow: "0 28px 64px -22px rgba(11, 16, 27, 0.45)",
-                color: "#FFFFFF"
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 18 }}>
-                <div>
+            <div style={{ maxWidth: 620, width: "100%", margin: "0 auto", position: "relative" }}>
+              {/* THEO ANCORADO DIRETAMENTE ATRÁS DA BORDA SUPERIOR DO VOUCHER (ZERO CINTURA CORTADA FLUTUANDO) */}
+              <div
+                style={{
+                  position: "relative",
+                  display: "flex",
+                  justifyContent: "center",
+                  marginBottom: -14,
+                  zIndex: 1,
+                  pointerEvents: "none"
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    width: isMob ? 220 : 280,
+                    height: isMob ? 220 : 280,
+                    borderRadius: "50%",
+                    background: "radial-gradient(circle, rgba(245,217,147,0.45) 0%, rgba(245,217,147,0) 70%)",
+                    top: "8%"
+                  }}
+                />
+                <img
+                  src="/images/abertura/theo-kraft-cutout.png"
+                  alt="Theo entregando seu vale-presente do Protocolo Solar"
+                  style={{
+                    position: "relative",
+                    zIndex: 1,
+                    width: isMob ? 236 : 290,
+                    height: "auto",
+                    display: "block"
+                  }}
+                />
+              </div>
+
+              <section
+                style={{
+                  position: "relative",
+                  zIndex: 2,
+                  background: "#0B101B",
+                  borderRadius: 28,
+                  padding: isMob ? "24px 20px" : "30px 34px",
+                  border: "1.5px solid rgba(245, 217, 147, 0.42)",
+                  boxShadow: "0 28px 64px -20px rgba(11, 16, 27, 0.48)",
+                  color: "#FFFFFF"
+                }}
+              >
+                <div style={{ textAlign: "center", marginBottom: 18 }}>
                   <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
-                    Voucher Oficial
+                    ✦ Voucher Oficial · Código do Presente
                   </div>
-                  <div className="v2-serif" style={{ fontSize: 22, color: "#FFFFFF", marginTop: 2 }}>
+                  <div className="v2-serif" style={{ fontSize: 23, color: "#FFFFFF", marginTop: 4 }}>
                     Digite seu código abaixo
                   </div>
                 </div>
-                <img
-                  src={envUrls[9] || envUrls[0]}
-                  alt="Envelope Presente Protocolo Solar"
-                  style={{ height: 54, width: "auto", filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.45))" }}
-                />
-              </div>
 
               {redeemSuccess ? (
                 <div
@@ -427,7 +406,7 @@ export default function CreditsV2() {
                   <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
                     <button
                       type="button"
-                      className="v2-specular-btn"
+                      className="v2-specular-btn v2-specular-gold"
                       style={{ height: 50, padding: "0 26px" }}
                       onClick={() => navigate("/consultar")}
                     >
@@ -455,7 +434,7 @@ export default function CreditsV2() {
                       height: 56,
                       padding: "0 18px",
                       borderRadius: 16,
-                      border: "1.5px solid rgba(245, 217, 147, 0.55)",
+                      border: "1.5px solid rgba(245, 217, 147, 0.65)",
                       background: "#FFFFFF",
                       color: "#101622",
                       fontSize: 17,
@@ -468,8 +447,14 @@ export default function CreditsV2() {
                   <button
                     type="submit"
                     disabled={redeeming || !couponCode.trim()}
-                    className="v2-specular-btn gold"
-                    style={{ width: "100%", height: 54, justifyContent: "center", fontSize: 15 }}
+                    className="v2-specular-btn v2-specular-gold"
+                    style={{
+                      width: "100%",
+                      height: 54,
+                      justifyContent: "center",
+                      fontSize: 15,
+                      opacity: redeeming ? 0.72 : 1
+                    }}
                   >
                     {redeeming
                       ? "Validando seu voucher..."
@@ -478,7 +463,7 @@ export default function CreditsV2() {
                         : "Entrar para receber meu presente →"}
                   </button>
                   {!user && (
-                    <p style={{ margin: "2px 0 0", textAlign: "center", fontSize: 12.5, color: "rgba(255,255,255,0.68)" }}>
+                    <p style={{ margin: "2px 0 0", textAlign: "center", fontSize: 12.5, color: "rgba(255,255,255,0.72)" }}>
                       Seu código fica guardado automaticamente enquanto você entra ou cria sua conta gratuita.
                     </p>
                   )}
@@ -486,7 +471,7 @@ export default function CreditsV2() {
               )}
             </section>
 
-            <div style={{ marginTop: 22, textAlign: isMob ? "center" : "left", fontSize: 13.5, color: "#384357" }}>
+            <div style={{ marginTop: 22, textAlign: "center", fontSize: 13.5, color: "#384357" }}>
               Não recebeu um código de presente?{" "}
               <Link to="/creditos" style={{ color: "#101622", fontWeight: 800, textDecoration: "underline" }}>
                 Ver pacotes de Créditos Solares →
