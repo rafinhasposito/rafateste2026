@@ -102,8 +102,8 @@ export default function HowItWorksV2() {
     <div className="v2-root" ref={rootRef}>
       <V2TopNav activeTab="guide" backTo={{ label: "← Home", to: "/" }} />
 
-      <main style={{ background: "#F4EAE0", padding: "94px min(4vw, 56px) 92px" }}>
-        <div style={{ maxWidth: 1080, margin: "0 auto", display: "flex", flexDirection: "column", gap: 36 }}>
+      <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "94px min(4vw, 56px) 92px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 36 }}>
           {/* HERO */}
           <header className="solar-hero-in" style={{ textAlign: "center", maxWidth: 740, margin: "0 auto" }}>
             <span

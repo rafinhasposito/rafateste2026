@@ -306,7 +306,7 @@ export default function CreditsV2() {
             alignItems: "center"
           }}
         >
-          <div style={{ maxWidth: 640, width: "100%", margin: "0 auto" }}>
+          <div style={{ maxWidth: 740, width: "100%", margin: "0 auto" }}>
             <div style={{ textAlign: "center", marginBottom: 24 }}>
               <span
                 style={{
@@ -339,11 +339,11 @@ export default function CreditsV2() {
 
             <section
               style={{
-                background: "linear-gradient(155deg, #10192D 0%, #09101E 100%)",
+                background: "#0B101B",
                 borderRadius: 28,
                 padding: isMob ? "24px 20px" : "34px 36px",
                 border: "1.5px solid rgba(245, 217, 147, 0.34)",
-                boxShadow: "0 28px 64px -22px rgba(10, 18, 36, 0.45)",
+                boxShadow: "0 28px 64px -22px rgba(11, 16, 27, 0.45)",
                 color: "#FFFFFF"
               }}
             >
@@ -405,9 +405,9 @@ export default function CreditsV2() {
                       height: 56,
                       padding: "0 18px",
                       borderRadius: 16,
-                      border: "1.5px solid rgba(245, 217, 147, 0.35)",
-                      background: "rgba(255,255,255,0.08)",
-                      color: "#FFFFFF",
+                      border: "1.5px solid rgba(245, 217, 147, 0.55)",
+                      background: "#FFFFFF",
+                      color: "#101622",
                       fontSize: 17,
                       fontWeight: 800,
                       letterSpacing: "0.12em",
@@ -418,7 +418,7 @@ export default function CreditsV2() {
                   <button
                     type="submit"
                     disabled={redeeming || !couponCode.trim()}
-                    className="v2-specular-btn"
+                    className="v2-specular-btn gold"
                     style={{ width: "100%", height: 54, justifyContent: "center", fontSize: 15 }}
                   >
                     {redeeming
@@ -458,11 +458,11 @@ export default function CreditsV2() {
       <main
         style={{
           minHeight: "100svh",
-          background: "linear-gradient(155deg, #F4EAE0 0%, #EFE1D0 100%)",
+          background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
           padding: isMob ? "78px 20px 64px" : "96px min(4vw, 56px) 84px"
         }}
       >
-        <div style={{ maxWidth: 1020, margin: "0 auto" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <div style={{ marginBottom: 16 }}>
             <AffiliateReferralBanner />
           </div>
@@ -545,7 +545,7 @@ export default function CreditsV2() {
           </div>
 
           {/* STAGE WITH 1 -> 3 -> 12 ENVELOPES + REAL PIX CHECKOUT */}
-          <div className="v2-pricing-stage">
+          <div className="v2-pricing-card">
             <div className="v2-morph-deck" aria-hidden="true">
               {HOUSES_V2.map((h, i) => {
                 let opacity = 0;

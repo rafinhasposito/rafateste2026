@@ -1,24 +1,20 @@
 {
   "ready": false,
   "human_blocker": false,
-  "last_verification": "2026-11-30T21:33:00-03:00 — Varredura profunda E2E + reteste Playwright em 25 rotas (mobile 390, tablet 768, desktop 1440) e API real Render: corrigido blocker P0 em FreeAuditV2 (/consulta-gratis: ReferenceError interpolateCityCopy ao exibir resultado), corrigido CreditsV2 (pacote full12 alinhado para 7 créditos = cost_full_map e match por p.credits), corrigido fluxo Cartão (/creditos -> /checkout-cartao?tab=card abrindo direto a aba Cartão e preservando /entrar no returnTo), corrigido /reset-password (sai de spinner infinito com fallback + link de login em link ausente/expirado), adicionado role=dialog/aria-modal/Escape em UnlockPremiumModal e blindado useDesktopSolarChoreography contra cartões ocultos após saltos de scroll (0/30 ocultos). tsc, 11 suites Vitest (43 testes) e vite build PASS.",
+  "last_verification": "2026-12-01T10:42:00Z — Harmonização Desktop (1120px base / 740px cards) e Paleta V2 (#F4EAE0 -> #EADAC8 em telas sem Casa definida; cor da Casa apenas com Casa escolhida/revelada). Corrigido className v2-pricing-card em CreditsV2 (/creditos) e contraste do input em /resgatar. Validado: tsc PASS, vite build PASS, 43/43 testes PASS, Playwright 0 overflows (Desktop 1440x900 e Mobile 390x844).",
   "build_status": "PASS",
   "deploy_target": "GitHub Pages (protocolosolar.com.br) + Render Python API + Supabase Edge Functions",
   "blockers_open": [
     "Alinhar tema escuro legado em rotas secundárias (/checkout-cartao, /afiliado, /reset-password, /app/onboarding)",
-    "Smoke test final em produção autenticado com usuário real (Login Google, Pix/Cartão, desbloqueio atômico + Mapa Completo 12 Casas e salvar resultado grátis)"
+    "Smoke test final em produção autenticado com usuário real (Login Google, Pix/Cartão, upload de foto em /perfil, desbloqueio atômico + Mapa Completo 12 Casas)"
   ],
   "blockers_fixed": [
-    "Login com Google OAuth reintegrado em AuthV2 (/entrar) preservando returnTo via /auth",
-    "Conteúdo rico de Casas (Para quem é, Na Prática, A Energia do Ano, Perfil Ideal) restaurado em HouseV2 (/casas/:id) com lógica inteligente de Saldo vs Compra",
-    "ResultV2 Desktop Web e Mobile unificados no dossiê reformado (SolarDossierIos, Hero Split Lanyard3D, Ato 2 16:10, SolarFocusArc, Grid 4-col 12 Casas)",
-    "Desbloqueio atômico via RPCs unlock_full_map_v1 / unlock_consultation_houses e carregamento garantido de dbRow no ResultV2",
-    "FreeAuditV2 (/consulta-gratis): 8 áreas da vida da V1, disclosure de horário 12:00, erro se Casa ausente, persistência em sessão e Salvar resultado grátis",
-    "AccountV2 (/perfil): distinção clara entre Teste grátis e Dossiê anual + prioridade ao destino revelado (chosen_city)",
-    "FreeAuditV2 (/consulta-gratis): corrigido ReferenceError interpolateCityCopy ao renderizar resultado",
-    "CreditsV2 + /checkout-cartao: alinhamento Mapa Completo para 7 créditos (p.credits), abertura direta na aba Cartão (?tab=card) e returnTo em /entrar",
-    "ResetPassword (/reset-password): fallback claro quando link ausente/expirado + navegação para /entrar",
-    "UnlockPremiumModal + useDesktopSolarChoreography: fechamento por Escape/role=dialog e zero cartões presos em opacity 0 após salto de scroll"
+    "Harmonização Desktop (maxWidth 1120px) e paleta #F4EAE0 em FreeAuditV2, ConsultV2, CreditsV2, HowItWorksV2 e PartnersV2 + fix v2-pricing-card em /creditos e contraste em /resgatar",
+    "FreeAuditV2 (/consulta-gratis): hidratação de perfil + card compacto, remoção do crachá 3D, diagnóstico em 3 sinais + 8 áreas, CTA único para 2027 e remoção de DecryptedText duplicado",
+    "AccountV2 (/perfil): integração do SolarIdentityPhotoCard (3 estilos + upload de foto em profiles.avatar_url) no lugar do crachá 3D",
+    "CreditsV2 (/resgatar vs /creditos): separação total da tela de resgate de vale-presente e página de compra de créditos",
+    "SolarA4Document (/resultado/:houseId): dossiê A4 de 9 páginas em formato livro com dados natais reais e sinais sincronizados",
+    "Login com Google OAuth reintegrado em AuthV2 (/entrar) preservando returnTo via /auth"
   ],
   "v1_1_backlog": [
     "Tradução completa dos textos editoriais das páginas internas para ES/EN/FR/IT",

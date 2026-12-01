@@ -460,13 +460,13 @@ export default function ConsultV2() {
     }
   };
 
-  // Atmosfera neutra solar no modo Por Cidade; cor da Casa em Por Casa / Por Intenção
+  // Atmosfera neutra solar (#F4EAE0) no modo Por Cidade; cor da Casa em Por Casa / Por Intenção
   const stageBg =
     mode === "city"
-      ? "linear-gradient(155deg, #EAF1FA 0%, #D9E6F5 100%)"
+      ? "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)"
       : `linear-gradient(155deg, ${activeHouseObj.bg1} 0%, ${activeHouseObj.bg2} 100%)`;
-  const stageInk = mode === "city" ? "#0B1A33" : activeHouseObj.envDark;
-  const stageAccent = mode === "city" ? "#1E4B8F" : activeHouseObj.env;
+  const stageInk = mode === "city" ? "#101622" : activeHouseObj.envDark;
+  const stageAccent = mode === "city" ? "#8B5E12" : activeHouseObj.env;
 
   const shortTargetCity = targetCity.split(",")[0]?.trim();
 
@@ -507,7 +507,7 @@ export default function ConsultV2() {
           transition: "background 420ms cubic-bezier(0.22, 1, 0.36, 1)"
         }}
       >
-        <div style={{ maxWidth: 980, margin: "0 auto" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           {/* CABEÇALHO EDITORIAL */}
           <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 24px" }}>
             <div

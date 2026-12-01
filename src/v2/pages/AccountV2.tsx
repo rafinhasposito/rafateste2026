@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { normalizeBirthTime } from "@/lib/astro";
 import { getUnlockedHousesList } from "@/lib/consultationUnlocks";
 import { getHouseV2 } from "../data/housesV2";
-import { Lanyard3D } from "../components/Lanyard3D";
+import { SolarIdentityPhotoCard, type SolarCardStyleId } from "../components/SolarIdentityPhotoCard";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import "../v2.css";
 
@@ -101,71 +101,6 @@ function getConsultCardMeta(row: ConsultRow) {
   return { targetHouse, house, cityTitle, distinctOrigin, scopeLabel, unlockedCount, returnDate };
 }
 
-function makeAccountCard(name: string, credits: number, city: string, isFront: boolean) {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 1440;
-  const ctx = c.getContext("2d")!;
-  const grad = ctx.createLinearGradient(0, 0, 1024, 1440);
-  grad.addColorStop(0, isFront ? "#0E2D6B" : "#101624");
-  grad.addColorStop(1, "#060D1E");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 1440);
-
-  ctx.strokeStyle = "rgba(245, 217, 147, 0.36)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(48, 175, 928, 1212, 42);
-  ctx.stroke();
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "700 28px 'DM Sans', sans-serif";
-  ctx.fillText(isFront ? "PASSAPORTE DO MEMBRO" : "PROTOCOLO SOLAR · OFICIAL", 512, 260);
-
-  if (isFront) {
-    ctx.fillStyle = "#FFF4D1";
-    ctx.font = "400 240px 'Marcellus', Georgia, serif";
-    ctx.fillText(String(credits), 512, 650);
-    ctx.fillStyle = "#F5D993";
-    ctx.font = "800 32px 'DM Sans', sans-serif";
-    ctx.fillText(credits === 1 ? "CRÉDITO DISPONÍVEL" : "CRÉDITOS DISPONÍVEIS", 512, 740);
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "800 46px 'DM Sans', sans-serif";
-    ctx.fillText((name || "Viajante").slice(0, 20), 512, 1020);
-    ctx.fillStyle = "rgba(255,248,230,0.7)";
-    ctx.font = "600 30px 'DM Sans', sans-serif";
-    ctx.fillText((city || "Dados natais salvos no perfil").slice(0, 32), 512, 1090);
-  } else {
-    ctx.fillStyle = "#FFF4D1";
-    ctx.font = "400 92px 'Marcellus', Georgia, serif";
-    ctx.fillText("✦", 512, 540);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 36px 'DM Sans', sans-serif";
-    ctx.fillText("SWISS EPHEMERIS · 365D", 512, 740);
-    ctx.fillStyle = "rgba(255,248,230,0.7)";
-    ctx.font = "500 28px 'DM Sans', sans-serif";
-    ctx.fillText("Seu histórico e créditos nunca expiram.", 512, 830);
-  }
-  return c;
-}
-
-function makeStrap() {
-  const c = document.createElement("canvas");
-  c.width = 768;
-  c.height = 192;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#10141F";
-  ctx.fillRect(0, 0, 768, 192);
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "700 34px 'DM Sans', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("✦   PROTOCOLO SOLAR   ✦", 384, 98);
-  return c;
-}
-
 export default function AccountV2() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
@@ -178,6 +113,15 @@ export default function AccountV2() {
   const [birthCity, setBirthCity] = useState("");
   const [birthCoords, setBirthCoords] = useState<{ lat: number; lon: number } | undefined>();
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [cardStyleId, setCardStyleId] = useState<SolarCardStyleId>(() => {
+    try {
+      const saved = localStorage.getItem("ps_solar_card_style") as SolarCardStyleId | null;
+      if (saved === "escultural" || saved === "talisma" || saved === "prisma") return saved;
+    } catch { /* ignore */ }
+    return "escultural";
+  });
   const [consultations, setConsultations] = useState<ConsultRow[]>([]);
   const [yearFilter, setYearFilter] = useState<string>("all");
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
@@ -224,14 +168,48 @@ export default function AccountV2() {
     return () => { alive = false; };
   }, [user, profile?.display_name]);
 
-  const lanyardCanvases = useMemo(() => {
-    const credits = profile?.credits ?? 0;
+  const cardMeta = useMemo(() => {
+    const latest = consultations[0];
+    if (!latest) {
+      return {
+        topBadge: "IDENTIDADE SOLAR",
+        scoreBadge: "✦",
+        headline: "Viajante",
+        subtitle: "PASSAPORTE · PROTOCOLO SOLAR"
+      };
+    }
+    const meta = getConsultCardMeta(latest);
     return {
-      front: makeAccountCard(fullName || profile?.display_name || "Viajante", credits, birthCity, true),
-      back: makeAccountCard(fullName || profile?.display_name || "Viajante", credits, birthCity, false),
-      strap: makeStrap()
+      topBadge: `CASA ${meta.house.code}`,
+      scoreBadge: latest.year || "✦",
+      headline: meta.house.cover.charAt(0) + meta.house.cover.slice(1).toLowerCase(),
+      subtitle: `${meta.cityTitle.split(",")[0]} · ${meta.house.element.toUpperCase()}`
     };
-  }, [fullName, profile?.display_name, profile?.credits, birthCity]);
+  }, [consultations]);
+
+  const handleChangeCardStyle = (id: SolarCardStyleId) => {
+    setCardStyleId(id);
+    try { localStorage.setItem("ps_solar_card_style", id); } catch { /* ignore */ }
+  };
+
+  const handleUploadPhoto = async (dataUrl: string) => {
+    if (!user) return;
+    setPhotoPreview(dataUrl);
+    setUploadingPhoto(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ avatar_url: dataUrl })
+        .eq("user_id", user.id);
+      if (error) throw error;
+      await refreshProfile();
+      toast.success("Foto salva no seu Cartão Solar!");
+    } catch (err: any) {
+      toast.error(err?.message || "Não foi possível salvar a foto.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -278,39 +256,21 @@ export default function AccountV2() {
         }}
       >
         <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 28 }}>
-          <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "0.85fr 1.15fr", gap: 24, alignItems: "stretch" }}>
-            {/* PERSONAL 3D LANYARD PASS */}
-            <div
-              style={{
-                background: "radial-gradient(circle at 50% 35%, rgba(245,217,147,0.16) 0%, #0B101B 64%)",
-                borderRadius: 28,
-                minHeight: isMob ? 430 : 520,
-                display: "flex",
-                flexDirection: "column",
-                overflow: "hidden",
-                boxShadow: "0 28px 64px -20px rgba(11,16,27,0.42)"
-              }}
-            >
-              <div style={{ flex: 1, height: isMob ? 380 : 470 }}>
-                <Lanyard3D
-                  frontImage={lanyardCanvases.front}
-                  backImage={lanyardCanvases.back}
-                  strapImage={lanyardCanvases.strap}
-                  cardColor="#0E2D6B"
-                  finish="holographic"
-                  metal="gold"
-                  size={isMob ? 0.6 : 0.52}
-                  strapLength={0.34}
-                  damping={0.6}
-                  breeze={0.45}
-                  interactive
-                  intro
-                />
-              </div>
-              <div style={{ padding: "0 16px 18px", textAlign: "center", fontSize: 11.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,248,230,0.62)" }}>
-                Arraste ou clique para virar seu passaporte
-              </div>
-            </div>
+          <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "0.85fr 1.15fr", gap: 24, alignItems: "center" }}>
+            {/* CARTÃO SOLAR COM FOTO DO USUÁRIO (3 ESTILOS) */}
+            <SolarIdentityPhotoCard
+              photoUrl={photoPreview || profile?.avatar_url}
+              name={fullName || profile?.display_name || "Viajante"}
+              headline={cardMeta.headline}
+              subtitle={cardMeta.subtitle}
+              topBadge={cardMeta.topBadge}
+              scoreBadge={cardMeta.scoreBadge}
+              credits={profile?.credits ?? 0}
+              styleId={cardStyleId}
+              onChangeStyle={handleChangeCardStyle}
+              onUploadPhoto={handleUploadPhoto}
+              uploading={uploadingPhoto}
+            />
 
             {/* NATAL DATA + QUICK ACTIONS */}
             <div

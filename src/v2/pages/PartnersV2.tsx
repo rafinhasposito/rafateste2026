@@ -52,8 +52,8 @@ export default function PartnersV2() {
     <div className="v2-root">
       <V2TopNav activeTab="home" backTo={{ label: "← Home", to: "/" }} />
 
-      <main style={{ background: "#F4EAE0", padding: "94px min(4vw, 56px) 92px" }}>
-        <div style={{ maxWidth: 1020, margin: "0 auto", display: "flex", flexDirection: "column", gap: 32 }}>
+      <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "94px min(4vw, 56px) 92px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 32 }}>
           <header
             style={{
               borderRadius: 30,

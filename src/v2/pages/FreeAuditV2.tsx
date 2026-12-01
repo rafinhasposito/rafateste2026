@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
@@ -10,9 +10,7 @@ import { saveConsultation } from "@/lib/consultations";
 import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnlocks";
 import { FOCUS_MATRIX } from "@/data/focusMatrix";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/lib/i18n";
-import { AFFINITY_MATRIX_V2, V2_UI, getHouseV2, type HouseV2 } from "../data/housesV2";
-import { Lanyard3D } from "../components/Lanyard3D";
+import { AFFINITY_MATRIX_V2, getHouseV2, type HouseV2 } from "../data/housesV2";
 import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
 import "../v2.css";
@@ -49,156 +47,6 @@ function getSolarSign(isoDate: string): string {
   return "Capricórnio";
 }
 
-function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lineH: number, maxLines = 2) {
-  const words = String(text).split(/\s+/);
-  let line = "";
-  const lines: string[] = [];
-  for (const w of words) {
-    const test = line ? `${line} ${w}` : w;
-    if (ctx.measureText(test).width > maxW && line) {
-      lines.push(line);
-      line = w;
-    } else line = test;
-  }
-  if (line) lines.push(line);
-  lines.slice(0, maxLines).forEach((ln, i) => ctx.fillText(ln, x, y + i * lineH));
-}
-
-function makeStrapCanvas() {
-  const c = document.createElement("canvas");
-  c.width = 768; c.height = 192;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#10141F";
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = "rgba(245, 217, 147, 0.16)";
-  ctx.fillRect(0, 14, c.width, 3);
-  ctx.fillRect(0, c.height - 17, c.width, 3);
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "700 34px 'DM Sans', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("✦   PROTOCOLO SOLAR   ✦", c.width / 2, c.height / 2 + 2);
-  return c;
-}
-
-function makeFrontBadge(h: HouseV2, sign: string, name: string, pastYear: string, nextYear: string, city: string) {
-  const c = document.createElement("canvas");
-  c.width = 1024; c.height = 1440;
-  const ctx = c.getContext("2d")!;
-  const grad = ctx.createLinearGradient(0, 0, 1024, 1440);
-  grad.addColorStop(0, h.env);
-  grad.addColorStop(1, h.envDark);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 1440);
-
-  const rad = ctx.createRadialGradient(512, 540, 40, 512, 540, 520);
-  rad.addColorStop(0, "rgba(245, 217, 147, 0.22)");
-  rad.addColorStop(1, "rgba(245, 217, 147, 0)");
-  ctx.fillStyle = rad;
-  ctx.fillRect(0, 0, 1024, 1440);
-
-  ctx.strokeStyle = "rgba(245, 217, 147, 0.34)";
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(48, 175, 928, 1212, 42); ctx.stroke();
-
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "700 28px 'DM Sans', sans-serif";
-  ctx.textAlign = "left";
-  ctx.fillText("PASSAPORTE SOLAR", 96, 250);
-  ctx.textAlign = "right";
-  ctx.fillText(`SOL EM ${sign.toUpperCase()}`, 928, 250);
-
-  ctx.strokeStyle = "rgba(245, 217, 147, 0.28)";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.ellipse(512, 595, 260, 74, -0.18, 0, Math.PI * 2); ctx.stroke();
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(245, 231, 195, 0.85)";
-  ctx.font = "400 44px 'Marcellus', Georgia, serif";
-  ctx.fillText("C A S A", 512, 470);
-
-  ctx.fillStyle = "#FFF4D1";
-  ctx.font = "400 320px 'Marcellus', Georgia, serif";
-  ctx.fillText(String(h.id), 512, 748);
-
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "800 34px 'DM Sans', sans-serif";
-  ctx.fillText(`—  ${h.cover}  —`, 512, 845);
-
-  ctx.save();
-  ctx.setLineDash([12, 12]);
-  ctx.strokeStyle = "rgba(255, 248, 230, 0.28)";
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(96, 945); ctx.lineTo(928, 945); ctx.stroke();
-  ctx.restore();
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(255, 248, 230, 0.6)";
-  ctx.font = "700 24px 'DM Sans', sans-serif";
-  ctx.fillText("VIAJANTE", 96, 1018);
-  ctx.fillText("CICLO ATIVO", 560, 1018);
-
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "800 44px 'DM Sans', sans-serif";
-  ctx.fillText(name.slice(0, 16), 96, 1076);
-  ctx.fillText(`${pastYear} → ${nextYear}`, 560, 1076);
-
-  ctx.fillStyle = "rgba(255, 248, 230, 0.6)";
-  ctx.font = "700 24px 'DM Sans', sans-serif";
-  ctx.fillText("CIDADE DO ANIVERSÁRIO", 96, 1172);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "700 38px 'DM Sans', sans-serif";
-  wrapText(ctx, city, 96, 1228, 832, 48, 2);
-  return c;
-}
-
-function makeLockedBackBadge(h: HouseV2, nextYear: string) {
-  const c = document.createElement("canvas");
-  c.width = 1024; c.height = 1440;
-  const ctx = c.getContext("2d")!;
-  const grad = ctx.createLinearGradient(0, 0, 1024, 1440);
-  grad.addColorStop(0, "#101624");
-  grad.addColorStop(1, "#070B13");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 1440);
-
-  ctx.strokeStyle = "rgba(245, 217, 147, 0.36)";
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(48, 175, 928, 1212, 42); ctx.stroke();
-
-  ctx.strokeStyle = "#C9A227";
-  ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(512, 410, 86, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "400 92px 'Marcellus', Georgia, serif";
-  ctx.textAlign = "center";
-  ctx.fillText("✦", 512, 442);
-
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "700 28px 'DM Sans', sans-serif";
-  ctx.fillText("PROTOCOLO SOLAR · VERSO", 512, 565);
-
-  ctx.fillStyle = "rgba(255, 248, 230, 0.68)";
-  ctx.font = "700 26px 'DM Sans', sans-serif";
-  ctx.fillText(`PRÓXIMO ANIVERSÁRIO · ${nextYear}`, 512, 710);
-
-  ctx.fillStyle = "#FFF4D1";
-  ctx.font = "400 104px 'Marcellus', Georgia, serif";
-  ctx.fillText("BLOQUEADO", 512, 855);
-  ctx.fillStyle = "#F5D993";
-  ctx.font = "800 30px 'DM Sans', sans-serif";
-  ctx.fillText("ESCOLHA A ENERGIA DO SEU ANO", 512, 930);
-
-  ctx.fillStyle = "rgba(255, 248, 230, 0.72)";
-  ctx.font = "500 32px 'DM Sans', sans-serif";
-  wrapText(ctx, `Libere seu mapa para descobrir exatamente quais cidades ativam a Casa que você deseja em ${nextYear}.`, 512, 1060, 760, 48, 3);
-
-  ctx.fillStyle = "rgba(245, 217, 147, 0.65)";
-  ctx.font = "700 24px ui-monospace, monospace";
-  ctx.fillText(`SWISS EPHEMERIS · PS-${h.code} · 365D`, 512, 1320);
-  return c;
-}
-
 function formatBrDate(iso: string) {
   if (!iso || !iso.includes("-")) return iso;
   const [y, m, d] = iso.split("-");
@@ -206,10 +54,8 @@ function formatBrDate(iso: string) {
 }
 
 export default function FreeAuditV2() {
-  const { locale } = useI18n();
   const { user, profile } = useAuth();
   const availableCredits = profile?.credits ?? 0;
-  const ui = V2_UI[locale] || V2_UI.pt;
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -380,15 +226,6 @@ export default function FreeAuditV2() {
 
   const sign = getSolarSign(birthDate);
 
-  const badgeCanvases = useMemo(() => {
-    if (!result) return null;
-    return {
-      front: makeFrontBadge(result.house, result.sign, result.userName, result.pastYear, result.nextYear, result.cityDisplay),
-      back: makeLockedBackBadge(result.house, result.nextYear),
-      strap: makeStrapCanvas()
-    };
-  }, [result]);
-
   async function resolveFallback(raw: string): Promise<{ display: string; coords: CityCoords } | null> {
     const q = resolveSearchTerm(raw.trim());
     if (q.length < 2) return null;
@@ -517,9 +354,9 @@ export default function FreeAuditV2() {
     }
   };
 
-  const bg1 = result ? result.house.bg1 : "#C7DFF8";
-  const bg2 = result ? result.house.bg2 : "#9EC2EB";
-  const deep = result ? result.house.envDark : "#061844";
+  const bg1 = result ? result.house.bg1 : "#F4EAE0";
+  const bg2 = result ? result.house.bg2 : "#EADAC8";
+  const deep = result ? result.house.envDark : "#101622";
 
   return (
     <div className="v2-root">
@@ -533,7 +370,7 @@ export default function FreeAuditV2() {
           transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)"
         }}
       >
-        <div style={{ maxWidth: 1080, margin: "0 auto" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 28px" }}>
             <span style={{ display: "inline-flex", padding: "6px 14px", borderRadius: 999, background: "rgba(255,255,255,0.84)", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: deep, marginBottom: 14 }}>
               ✦ Consulta Grátis · Cálculo Astronômico Real
@@ -550,7 +387,7 @@ export default function FreeAuditV2() {
             <form
               onSubmit={handleSubmit}
               style={{
-                maxWidth: 640,
+                maxWidth: 740,
                 margin: "0 auto",
                 background: "rgba(255,255,255,0.94)",
                 border: "1.5px solid rgba(255,255,255,0.98)",
@@ -741,7 +578,7 @@ export default function FreeAuditV2() {
           )}
 
           {loading && (
-            <div style={{ maxWidth: 640, margin: "0 auto", background: "#0B101B", color: "#FFF8E6", borderRadius: 28, padding: "48px 28px", textAlign: "center", boxShadow: "0 32px 72px -20px rgba(11,16,27,0.45)" }}>
+            <div style={{ maxWidth: 740, margin: "0 auto", background: "#0B101B", color: "#FFF8E6", borderRadius: 28, padding: "48px 28px", textAlign: "center", boxShadow: "0 32px 72px -20px rgba(11,16,27,0.45)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 14, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase" }}>
                 <SolarLoadingOrb label="Calculando sua Revolução Solar" />
               </div>
@@ -754,50 +591,9 @@ export default function FreeAuditV2() {
             </div>
           )}
 
-          {result && badgeCanvases && (
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: isMob ? "1fr" : "0.9fr 1.1fr",
-                gap: 24,
-                alignItems: "stretch"
-              }}
-            >
-              {/* CRACHÁ LANYARD 3D REAL (REACT BITS THREE.JS PHYSICS) */}
-              <div
-                style={{
-                  background: "radial-gradient(circle at 50% 38%, rgba(245,217,147,0.14) 0%, #0B101B 64%)",
-                  border: "1.5px solid rgba(255,255,255,0.14)",
-                  borderRadius: isMob ? 24 : 28,
-                  minHeight: isMob ? 450 : 560,
-                  display: "flex",
-                  flexDirection: "column",
-                  overflow: "hidden",
-                  boxShadow: "0 30px 70px -20px rgba(11,16,27,0.48)"
-                }}
-              >
-                <div style={{ flex: 1, height: isMob ? 410 : 510 }}>
-                  <Lanyard3D
-                    frontImage={badgeCanvases.front}
-                    backImage={badgeCanvases.back}
-                    strapImage={badgeCanvases.strap}
-                    cardColor={result.house.env}
-                    finish="holographic"
-                    metal="gold"
-                    size={isMob ? 0.62 : 0.54}
-                    strapLength={isMob ? 0.36 : 0.32}
-                    damping={0.6}
-                    breeze={0.45}
-                    interactive
-                    intro
-                  />
-                </div>
-                <span style={{ padding: "0 16px 18px", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(255,248,230,0.58)", textAlign: "center" }}>
-                  Arraste, jogue ou clique para virar o crachá 3D
-                </span>
-              </div>
-
-              {/* RESULTADO + VÍDEO REAL DA CASA + BLOQUEIO DO PRÓXIMO ANO (SEM SPOILER!) */}
+          {result && (
+            <div style={{ maxWidth: 740, margin: "0 auto" }}>
+              {/* RESULTADO + VÍDEO REAL DA CASA + DIAGNÓSTICO + PONTE PARA O PRÓXIMO ANO */}
               <div
                 style={{
                   background: "rgba(255,255,255,0.94)",
