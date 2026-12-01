@@ -560,31 +560,6 @@ export default function CreditsV2() {
             <p style={{ fontSize: 15.5, lineHeight: 1.5, color: "#384357", margin: "0 auto" }}>
               Cada crédito libera <strong>1 Casa ou 1 Cidade completa</strong> (8 áreas da vida + Dossiê A4 em PDF).
             </p>
-            {user && (profile?.credits ?? 0) > 0 && (
-              <div style={{ marginTop: 14, display: "flex", justifyContent: "center" }}>
-                <Link
-                  to="/consultar"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 10,
-                    padding: "7px 14px 7px 16px",
-                    borderRadius: 999,
-                    background: "#101622",
-                    color: "#FFFDF9",
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    boxShadow: "0 12px 26px -12px rgba(16,22,34,0.35)"
-                  }}
-                >
-                  <span style={{ color: "#F5D993" }}>✦ Saldo atual: {profile?.credits} crédito(s)</span>
-                  <span style={{ padding: "4px 10px", borderRadius: 999, background: "#F5D993", color: "#0B101B", fontSize: 11.5, fontWeight: 800 }}>
-                    Usar agora →
-                  </span>
-                </Link>
-              </div>
-            )}
           </div>
 
           {/* KINETIC TIER SELECTOR */}
