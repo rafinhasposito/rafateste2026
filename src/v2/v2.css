@@ -616,28 +616,33 @@
   .v2-footer-menu-mobile-btn {
     display: inline-flex !important;
   }
+  .v2-specular-btn {
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 13.5px;
+  }
   .v2-credits-sec {
-    padding: 64px 20px calc(108px + env(safe-area-inset-bottom, 0px));
+    padding: 44px 16px calc(92px + env(safe-area-inset-bottom, 0px));
     scroll-margin-top: 60px;
   }
   .v2-pricing-card {
     grid-template-columns: 1fr;
-    padding: 26px 20px 24px;
-    gap: 20px;
-    border-radius: 26px;
+    padding: 18px 16px;
+    gap: 14px;
+    border-radius: 22px;
   }
   .v2-morph-deck {
-    height: 184px;
+    height: 158px;
   }
   .v2-morph-card {
-    height: 134px;
+    height: 118px;
   }
   .v2-odo-win {
-    font-size: 46px;
+    font-size: 38px;
   }
   .v2-tier-btn {
-    font-size: 12.5px;
-    height: 42px;
+    font-size: 12px;
+    height: 38px;
   }
   .v2-lang-select {
     display: none;

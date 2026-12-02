@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import CityAutocomplete from "@/components/CityAutocomplete";
@@ -246,6 +246,8 @@ export default function AccountV2() {
   const [yearFilter, setYearFilter] = useState<string>("all");
   const [editingBirth, setEditingBirth] = useState(false);
   const [editingFocus, setEditingFocus] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"consults" | "natal" | "energy">("consults");
+  const mobilePhotoInputRef = useRef<HTMLInputElement>(null);
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
   useEffect(() => {
@@ -375,6 +377,773 @@ export default function AccountV2() {
   const creditsCount = profile?.credits ?? 0;
   const displayTitleName = fullName || profile?.display_name || user.email?.split("@")[0] || ui.envelope.travelerTitle;
   const hasSavedNatal = Boolean(birthDate || birthCity.trim());
+  const avatarSrc = photoPreview || profile?.avatar_url || null;
+  const initials = displayTitleName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((s) => s[0])
+    .join("")
+    .toUpperCase() || "PS";
+  const mobileTabLabels = {
+    pt: { consults: "Consultas", natal: "Dados", energy: "Energia", open: "Abrir", buyShort: "+ Créditos", consultShort: "Nova consulta" },
+    es: { consults: "Consultas", natal: "Datos", energy: "Energía", open: "Abrir", buyShort: "+ Créditos", consultShort: "Nueva consulta" },
+    en: { consults: "Readings", natal: "Birth Data", energy: "Energy", open: "Open", buyShort: "+ Credits", consultShort: "New reading" },
+    fr: { consults: "Lectures", natal: "Naissance", energy: "Énergie", open: "Ouvrir", buyShort: "+ Crédits", consultShort: "Nouvelle lecture" },
+    it: { consults: "Letture", natal: "Dati", energy: "Energia", open: "Apri", buyShort: "+ Crediti", consultShort: "Nuova lettura" }
+  }[locale];
+
+  // ── MOBILE NATIVE APP ARCHITECTURE (< 820px: Instagram / Apple Wallet density) ──
+  if (isMob) {
+    const years = Array.from(new Set(consultations.map((c) => String(c.year || "")).filter(Boolean))).sort((a, b) =>
+      b.localeCompare(a)
+    );
+    const filteredConsults = consultations.filter(
+      (row) => yearFilter === "all" || String(row.year) === yearFilter
+    );
+
+    return (
+      <div className="v2-root">
+        <V2TopNav activeTab="account" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
+
+        <main
+          style={{
+            minHeight: "100dvh",
+            background: "linear-gradient(165deg, #F6EEE4 0%, #EDE1D2 100%)",
+            padding: "66px 14px calc(86px + env(safe-area-inset-bottom, 0px))"
+          }}
+        >
+          <div style={{ maxWidth: 480, margin: "0 auto", display: "flex", flexDirection: "column", gap: 10 }}>
+            {/* 1. COMPACT NATIVE PROFILE HEADER (Instagram / Apple Account style) */}
+            <section
+              style={{
+                background: "#FFFDF9",
+                borderRadius: 20,
+                border: "1px solid rgba(16,22,34,0.08)",
+                padding: "13px 14px",
+                boxShadow: "0 10px 26px -18px rgba(16,22,34,0.2)",
+                display: "flex",
+                flexDirection: "column",
+                gap: 11
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                {/* Compact 58px circular avatar with 1-tap photo upload */}
+                <button
+                  type="button"
+                  onClick={() => mobilePhotoInputRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  aria-label="Alterar foto de perfil"
+                  style={{
+                    position: "relative",
+                    width: 58,
+                    height: 58,
+                    borderRadius: 999,
+                    padding: 2,
+                    border: "none",
+                    background: SOLAR_CARD_THEMES[preferredFocus]?.bg || "linear-gradient(135deg, #C9A227, #8B5E12)",
+                    cursor: "pointer",
+                    flexShrink: 0
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: 999,
+                      overflow: "hidden",
+                      background: "#101622",
+                      color: "#FFF8E6",
+                      display: "grid",
+                      placeItems: "center",
+                      fontSize: 18,
+                      fontWeight: 800,
+                      border: "2px solid #FFFDF9"
+                    }}
+                  >
+                    {avatarSrc ? (
+                      <img src={avatarSrc} alt={displayTitleName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ) : (
+                      <span>{initials}</span>
+                    )}
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      right: -2,
+                      bottom: -2,
+                      width: 20,
+                      height: 20,
+                      borderRadius: 999,
+                      background: "#101622",
+                      color: "#F5D993",
+                      border: "1.5px solid #FFFDF9",
+                      display: "grid",
+                      placeItems: "center",
+                      fontSize: 10
+                    }}
+                  >
+                    +
+                  </span>
+                </button>
+                <input
+                  ref={mobilePhotoInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === "string") {
+                          void handleUploadPhoto(reader.result);
+                        }
+                      };
+                      reader.readAsDataURL(f);
+                    }
+                    e.currentTarget.value = "";
+                  }}
+                />
+
+                {/* Name + Email + Compact Focus Pill */}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                    <h1
+                      className="v2-serif"
+                      style={{
+                        fontSize: 19,
+                        lineHeight: 1.12,
+                        color: "#101622",
+                        margin: 0,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap"
+                      }}
+                    >
+                      {displayTitleName}
+                    </h1>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
+                      {isAffiliate && (
+                        <Link
+                          to="/afiliado"
+                          style={{
+                            height: 26,
+                            padding: "0 9px",
+                            borderRadius: 999,
+                            background: "#F5EFE6",
+                            border: "1px solid rgba(16,22,34,0.1)",
+                            color: "#101622",
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            textDecoration: "none"
+                          }}
+                        >
+                          {ac.partnerBtn}
+                        </Link>
+                      )}
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          style={{
+                            height: 26,
+                            padding: "0 9px",
+                            borderRadius: 999,
+                            background: "#F5EFE6",
+                            border: "1px solid rgba(16,22,34,0.1)",
+                            color: "#101622",
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            textDecoration: "none"
+                          }}
+                        >
+                          {ac.adminBtn}
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await signOut();
+                          navigate("/");
+                        }}
+                        style={{
+                          height: 26,
+                          padding: "0 9px",
+                          borderRadius: 999,
+                          background: "transparent",
+                          border: "1px solid rgba(16,22,34,0.14)",
+                          color: "#54637F",
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          cursor: "pointer"
+                        }}
+                      >
+                        {ac.signOutBtn}
+                      </button>
+                    </div>
+                  </div>
+                  {user.email && (
+                    <div
+                      style={{
+                        fontSize: 11.5,
+                        color: "#54637F",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        marginTop: 2
+                      }}
+                    >
+                      {user.email}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setMobileTab("energy")}
+                    style={{
+                      marginTop: 5,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      padding: "3px 8px",
+                      borderRadius: 999,
+                      background: "#FAF5EB",
+                      border: "1px solid rgba(184,138,30,0.28)",
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      color: "#8B5E12",
+                      cursor: "pointer"
+                    }}
+                  >
+                    <img
+                      src={FOCUS_SYMBOL_URLS[preferredFocus]}
+                      alt=""
+                      aria-hidden="true"
+                      style={{ width: 13, height: 13, objectFit: "contain" }}
+                    />
+                    <span>{activeFocusMeta.name}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 2. SLIM HORIZONTAL WALLET STRIP (Nubank / Apple Wallet style) */}
+              <div
+                style={{
+                  borderRadius: 15,
+                  padding: "10px 12px",
+                  background: "linear-gradient(135deg, #0B101B 0%, #162238 100%)",
+                  color: "#FFF8E6",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
+                  <div
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 10,
+                      background: "rgba(245,217,147,0.12)",
+                      border: "1px solid rgba(245,217,147,0.3)",
+                      display: "grid",
+                      placeItems: "center",
+                      flexShrink: 0
+                    }}
+                  >
+                    <SolarCoin size={18} />
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", whiteSpace: "nowrap" }}>
+                      {locale === "en" ? "BALANCE" : locale === "fr" ? "SOLDE" : "SALDO"}
+                    </div>
+                    <div className="v2-serif" style={{ fontSize: 15.5, lineHeight: 1.1, color: "#FFFFFF", whiteSpace: "nowrap" }}>
+                      {formatCredits(creditsCount, locale)}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                  {(creditsCount > 0 || isAdmin) && (
+                    <Link
+                      to={`/consultar?mode=house&house=${activeFocusConsult.house}`}
+                      style={{
+                        height: 34,
+                        padding: "0 12px",
+                        borderRadius: 999,
+                        background: "linear-gradient(135deg, #F5D993 0%, #D99B26 100%)",
+                        color: "#101622",
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        textDecoration: "none",
+                        whiteSpace: "nowrap"
+                      }}
+                    >
+                      {mobileTabLabels.consultShort}
+                    </Link>
+                  )}
+                  <Link
+                    to="/creditos"
+                    style={{
+                      height: 34,
+                      padding: "0 11px",
+                      borderRadius: 999,
+                      background: creditsCount > 0 || isAdmin ? "rgba(255,255,255,0.12)" : "linear-gradient(135deg, #F5D993 0%, #D99B26 100%)",
+                      color: creditsCount > 0 || isAdmin ? "#FFFDF9" : "#101622",
+                      border: creditsCount > 0 || isAdmin ? "1px solid rgba(255,255,255,0.22)" : "none",
+                      fontSize: 11.5,
+                      fontWeight: 800,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      textDecoration: "none",
+                      whiteSpace: "nowrap"
+                    }}
+                  >
+                    {mobileTabLabels.buyShort}
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            {/* 3. NATIVE iOS SEGMENTED TAB BAR (Zero endless scrolling!) */}
+            <div
+              role="tablist"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: 4,
+                padding: 4,
+                borderRadius: 14,
+                background: "rgba(255,253,249,0.85)",
+                border: "1px solid rgba(16,22,34,0.08)"
+              }}
+            >
+              {(
+                [
+                  { id: "consults", label: `${mobileTabLabels.consults} (${consultations.length})` },
+                  { id: "natal", label: mobileTabLabels.natal },
+                  { id: "energy", label: mobileTabLabels.energy }
+                ] as const
+              ).map((t) => {
+                const active = mobileTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMobileTab(t.id)}
+                    style={{
+                      height: 34,
+                      borderRadius: 10,
+                      border: "none",
+                      background: active ? "#101622" : "transparent",
+                      color: active ? "#FFFDF9" : "#54637F",
+                      fontSize: 12,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      transition: "background 160ms ease, color 160ms ease"
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 4A. TAB: CONSULTAS (Compact native feed — immediately above the fold!) */}
+            {mobileTab === "consults" && (
+              <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {years.length > 1 && (
+                  <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
+                    {["all", ...years].map((yr) => {
+                      const active = yearFilter === yr;
+                      return (
+                        <button
+                          key={yr}
+                          type="button"
+                          onClick={() => setYearFilter(yr)}
+                          style={{
+                            height: 28,
+                            padding: "0 11px",
+                            borderRadius: 999,
+                            border: active ? "1px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                            background: active ? "#101622" : "#FFFDF9",
+                            color: active ? "#FFFDF9" : "#384357",
+                            fontSize: 11,
+                            fontWeight: 700,
+                            whiteSpace: "nowrap",
+                            cursor: "pointer"
+                          }}
+                        >
+                          {yr === "all" ? ac.filterAllCycles : yr}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {filteredConsults.length === 0 ? (
+                  <div
+                    style={{
+                      padding: "20px 16px",
+                      borderRadius: 18,
+                      background: "#FFFDF9",
+                      border: "1px solid rgba(16,22,34,0.08)",
+                      textAlign: "center"
+                    }}
+                  >
+                    <p style={{ fontSize: 13.5, color: "#384357", margin: "0 0 12px" }}>
+                      {ac.emptyHistoryTitle}
+                    </p>
+                    <Link
+                      to="/consultar"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        height: 38,
+                        padding: "0 16px",
+                        borderRadius: 999,
+                        background: "#101622",
+                        color: "#FFFDF9",
+                        fontSize: 12.5,
+                        fontWeight: 800,
+                        textDecoration: "none"
+                      }}
+                    >
+                      {ac.doPaidConsultBtn}
+                    </Link>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {filteredConsults.map((row) => {
+                      const meta = getConsultCardMeta(row, getHouseV2, ui);
+                      const travelerFirst = (row.name || fullName || ui.envelope.travelerTitle).trim().split(" ")[0];
+                      return (
+                        <Link
+                          key={row.id}
+                          to={
+                            meta.isFreePastAudit
+                              ? `/consulta-gratis?consultationId=${row.id}`
+                              : `/resultado/${meta.targetHouse}?consultationId=${row.id}`
+                          }
+                          style={{
+                            position: "relative",
+                            overflow: "hidden",
+                            display: "grid",
+                            gridTemplateColumns: "38px 1fr auto",
+                            gap: 10,
+                            alignItems: "center",
+                            padding: "10px 11px 10px 14px",
+                            borderRadius: 16,
+                            background: "#FFFDF9",
+                            border: "1px solid rgba(16,22,34,0.08)",
+                            boxShadow: "0 6px 18px -14px rgba(16,22,34,0.24)",
+                            textDecoration: "none",
+                            color: "#101622"
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              position: "absolute",
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: 4,
+                              background: meta.house.env
+                            }}
+                          />
+                          <img
+                            src={getEnvelopeDataUrl(meta.house, locale)}
+                            alt={`${ui.common.houseWord} ${meta.house.code}`}
+                            style={{ width: 38, height: "auto", display: "block" }}
+                          />
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginBottom: 2 }}>
+                              <span style={{ fontSize: 11, fontWeight: 800, color: meta.house.env }}>
+                                {row.year} · {ui.common.houseWord} {meta.house.code}
+                              </span>
+                              <span
+                                style={{
+                                  padding: "1.5px 6px",
+                                  borderRadius: 999,
+                                  fontSize: 8.5,
+                                  fontWeight: 800,
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.04em",
+                                  background: `${meta.house.env}16`,
+                                  color: meta.house.envDark || meta.house.env
+                                }}
+                              >
+                                {meta.scopeLabel}
+                              </span>
+                            </div>
+                            <div
+                              className="v2-serif"
+                              style={{
+                                fontSize: 15.5,
+                                lineHeight: 1.15,
+                                color: "#101622",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap"
+                              }}
+                            >
+                              {meta.cityTitle}
+                            </div>
+                            <div
+                              style={{
+                                fontSize: 11,
+                                color: "#54637F",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                                marginTop: 1
+                              }}
+                            >
+                              {travelerFirst} · {meta.house.cover}
+                            </div>
+                          </div>
+                          <span
+                            style={{
+                              height: 28,
+                              padding: "0 10px",
+                              borderRadius: 999,
+                              background: meta.house.env,
+                              color: "#FFFDF9",
+                              fontSize: 11,
+                              fontWeight: 800,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              whiteSpace: "nowrap"
+                            }}
+                          >
+                            {mobileTabLabels.open} ›
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* 4B. TAB: DADOS NATAIS (Compact iOS Settings Card) */}
+            {mobileTab === "natal" && (
+              <section
+                style={{
+                  background: "#FFFDF9",
+                  borderRadius: 18,
+                  border: "1px solid rgba(16,22,34,0.08)",
+                  padding: "14px"
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
+                  <div>
+                    <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9A6E14" }}>
+                      {ui.freeAudit.savedDataHeader}
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#101622", marginTop: 2 }}>
+                      {hasSavedNatal
+                        ? [
+                            birthDate ? new Date(`${birthDate}T12:00:00`).toLocaleDateString(getDateLocaleTag(locale)) : null,
+                            birthTime || null,
+                            birthCity || null
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : ac.updateBirthHeader}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditingBirth((v) => !v)}
+                    style={{
+                      height: 30,
+                      padding: "0 11px",
+                      borderRadius: 999,
+                      border: "1px solid rgba(16,22,34,0.14)",
+                      background: "#FAF6F0",
+                      color: "#101622",
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      flexShrink: 0
+                    }}
+                  >
+                    {editingBirth ? ui.common.close : ui.freeAudit.changeBtn}
+                  </button>
+                </div>
+
+                {(editingBirth || !hasSavedNatal) && (
+                  <form
+                    onSubmit={handleSaveProfile}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: 10,
+                      paddingTop: 10,
+                      borderTop: "1px solid rgba(16,22,34,0.08)"
+                    }}
+                  >
+                    <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 4 }}>
+                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                        {ac.labelFullName}
+                      </label>
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        style={{ height: 42, padding: "0 12px", borderRadius: 11, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 14 }}
+                      />
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                        {ac.labelBirthDate}
+                      </label>
+                      <input
+                        type="date"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        style={{ height: 42, padding: "0 10px", borderRadius: 11, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 13.5 }}
+                      />
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                        {ac.labelBirthTime}
+                      </label>
+                      <input
+                        type="time"
+                        value={birthTime}
+                        onChange={(e) => setBirthTime(e.target.value)}
+                        style={{ height: 42, padding: "0 10px", borderRadius: 11, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 13.5 }}
+                      />
+                    </div>
+                    <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 4 }}>
+                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                        {ac.labelBirthCity}
+                      </label>
+                      <CityAutocomplete
+                        value={birthCity}
+                        onChange={(val, _valid, coords) => {
+                          setBirthCity(val);
+                          if (coords) setBirthCoords(coords);
+                        }}
+                        placeholder={ac.placeholderBirthCity}
+                        variant="light"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      style={{
+                        gridColumn: "1 / -1",
+                        height: 42,
+                        borderRadius: 12,
+                        border: "none",
+                        background: "#101622",
+                        color: "#FFFDF9",
+                        fontSize: 13,
+                        fontWeight: 800,
+                        cursor: "pointer"
+                      }}
+                    >
+                      {saving ? ui.common.saving : ac.saveBirthBtn}
+                    </button>
+                  </form>
+                )}
+              </section>
+            )}
+
+            {/* 4C. TAB: ENERGIA DO ANO (Compact 2-col picker + mini card) */}
+            {mobileTab === "energy" && (
+              <section
+                style={{
+                  background: "#FFFDF9",
+                  borderRadius: 18,
+                  border: "1px solid rgba(16,22,34,0.08)",
+                  padding: "14px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 12
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 3 }}>
+                    {focusCopy.header}
+                  </div>
+                  <div style={{ fontSize: 12, color: "#54637F" }}>{focusCopy.helper}</div>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 7 }}>
+                  {FOCUS_ORDER.map((id) => {
+                    const meta = focusMetas[id];
+                    const active = id === preferredFocus;
+                    const themeBg = SOLAR_CARD_THEMES[id]?.bg;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        disabled={savingFocus}
+                        onClick={() => void handleSelectPreferredFocus(id)}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 7,
+                          padding: "8px 10px",
+                          borderRadius: 12,
+                          border: active ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.1)",
+                          background: active ? (id === "identidade" ? "#101622" : themeBg) : "#FAF6F0",
+                          color: active ? "#FFFDF9" : "#101622",
+                          fontSize: 12,
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          textAlign: "left"
+                        }}
+                      >
+                        <img
+                          src={FOCUS_SYMBOL_URLS[id]}
+                          alt=""
+                          aria-hidden="true"
+                          style={{ width: 18, height: 18, objectFit: "contain", flexShrink: 0 }}
+                        />
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {meta.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div style={{ maxWidth: 210, margin: "4px auto 0", width: "100%" }}>
+                  <SolarIdentityPhotoCard
+                    photoUrl={avatarSrc}
+                    name={displayTitleName}
+                    headline={activeFocusMeta.name}
+                    subtitle={activeFocusMeta.subtitle}
+                    topBadge={activeFocusMeta.tag}
+                    focusId={preferredFocus}
+                    symbolUrl={FOCUS_SYMBOL_URLS[preferredFocus] || FOCUS_SYMBOL_URLS.dinheiro}
+                    onUploadPhoto={handleUploadPhoto}
+                    uploading={uploadingPhoto}
+                    hideExternalControls
+                  />
+                </div>
+              </section>
+            )}
+          </div>
+        </main>
+
+        <V2IosTabBar activeTab="account" />
+      </div>
+    );
+  }
 
   return (
     <div className="v2-root">
