@@ -216,7 +216,7 @@ function getConsultCardMeta(row: ConsultRow, getHouseV2: (id: number) => HouseV2
         : ui.account.cardSingleSub;
   const returnDate = typeof resObj?.return_date === "string" ? resObj.return_date.trim() : "";
 
-  return { targetHouse, house, cityTitle, distinctOrigin, scopeLabel, unlockedCount, returnDate };
+  return { targetHouse, house, cityTitle, distinctOrigin, scopeLabel, unlockedCount, returnDate, isFreePastAudit };
 }
 
 export default function AccountV2() {
@@ -823,7 +823,11 @@ export default function AccountV2() {
                     return (
                       <Link
                         key={row.id}
-                        to={`/resultado/${meta.targetHouse}?consultationId=${row.id}`}
+                        to={
+                          meta.isFreePastAudit
+                            ? `/consulta-gratis?consultationId=${row.id}`
+                            : `/resultado/${meta.targetHouse}?consultationId=${row.id}`
+                        }
                         style={{
                           position: "relative",
                           overflow: "hidden",

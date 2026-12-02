@@ -468,18 +468,24 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
     const syncAccountFreeAudit = async () => {
       setCheckingAccountLock(true);
       try {
-        const { data: rows } = await supabase
+        const requestedId = searchParams.get("consultationId");
+        let query = supabase
           .from("consultations")
           .select("id, name, birthdate, birthtime, birth_place, year, goal, origin, result")
-          .eq("user_id", user.id)
-          .eq("mode", "passado")
-          .order("created_at", { ascending: false })
-          .limit(1);
+          .eq("user_id", user.id);
+
+        if (requestedId) {
+          query = query.eq("id", requestedId).limit(1);
+        } else {
+          query = query.eq("mode", "passado").order("created_at", { ascending: false }).limit(1);
+        }
+
+        const { data: rows } = await query;
 
         if (cancelled) return;
         const existing = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 
-        if (existing && !isAdmin) {
+        if (existing && (Boolean(requestedId) || !isAdmin)) {
           const resObj = (existing.result && typeof existing.result === "object" ? existing.result : {}) as Record<string, any>;
           const houseId = Math.min(12, Math.max(1, Math.trunc(Number(existing.goal || resObj.house || 1))));
           const cityDisplay = String(existing.origin || resObj.chosen_city || existing.birth_place || "");
@@ -506,7 +512,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
             ascendant: resObj.ascendant || null,
             savedId: existing.id
           };
-          setLockedByAccount(true);
+          setLockedByAccount(!isAdmin);
           setResult(hydrated);
           persistResultToSession(hydrated);
           try { sessionStorage.removeItem(PENDING_FREE_AUDIT_KEY); } catch { /* ignore */ }
