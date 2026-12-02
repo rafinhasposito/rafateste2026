@@ -137,22 +137,29 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
   const [searchParams, setSearchParams] = useSearchParams();
   const autorunTriggeredRef = useRef(false);
 
-  const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || profile?.full_name || profile?.display_name || "");
-  const [birthDate, setBirthDate] = useState(() => sessionStorage.getItem("ps_natal_date") || profile?.birth_date || "");
+  const [name, setName] = useState(
+    () => profile?.full_name || profile?.display_name || (!user ? sessionStorage.getItem("ps_natal_name") || "" : "")
+  );
+  const [birthDate, setBirthDate] = useState(
+    () => profile?.birth_date || (!user ? sessionStorage.getItem("ps_natal_date") || "" : "")
+  );
   const [birthTime, setBirthTime] = useState(() => {
-    const t = sessionStorage.getItem("ps_natal_time") || (profile?.birth_time ? String(profile.birth_time).slice(0, 5) : "");
+    const t = (profile?.birth_time ? String(profile.birth_time).slice(0, 5) : "") || (!user ? sessionStorage.getItem("ps_natal_time") || "" : "");
     return t && t !== "12:00" ? t : "";
   });
-  const [noTime, setNoTime] = useState(() => sessionStorage.getItem("ps_natal_unknown_time") === "1");
-  const [birthCity, setBirthCity] = useState(() => sessionStorage.getItem("ps_natal_place") || profile?.birth_city || "");
+  const [noTime, setNoTime] = useState(() => !profile?.birth_time && sessionStorage.getItem("ps_natal_unknown_time") === "1");
+  const [birthCity, setBirthCity] = useState(
+    () => profile?.birth_city || (!user ? sessionStorage.getItem("ps_natal_place") || "" : "")
+  );
   const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>(() =>
     profile?.birth_lat && profile?.birth_lon ? { lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) } : undefined
   );
   const [editingNatal, setEditingNatal] = useState(() => {
-    const hasDate = Boolean(sessionStorage.getItem("ps_natal_date") || profile?.birth_date);
-    const hasCity = Boolean(sessionStorage.getItem("ps_natal_place") || profile?.birth_city);
+    const hasDate = Boolean(profile?.birth_date || (!user && sessionStorage.getItem("ps_natal_date")));
+    const hasCity = Boolean(profile?.birth_city || (!user && sessionStorage.getItem("ps_natal_place")));
     return !(hasDate && hasCity);
   });
+  const profileHydratedSigRef = useRef<string | null>(null);
   const [pastCity, setPastCity] = useState("");
   const [pastCoords, setPastCoords] = useState<CityCoords | undefined>();
   const [sameCity, setSameCity] = useState(false);
@@ -199,26 +206,30 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
 
   useEffect(() => {
     if (!profile) return;
-    if (!name && (profile.full_name || profile.display_name)) {
-      setName(profile.full_name || profile.display_name || "");
+    const profName = profile.full_name?.trim() || profile.display_name?.trim() || "";
+    const profDate = profile.birth_date || "";
+    const profTime = profile.birth_time ? String(profile.birth_time).slice(0, 5) : "";
+    const profCity = profile.birth_city?.trim() || "";
+    const sig = `${user?.id || ""}|${profName}|${profDate}|${profTime}|${profCity}`;
+    if (profileHydratedSigRef.current === sig) return;
+    profileHydratedSigRef.current = sig;
+
+    if (profName) setName(profName);
+    if (profDate) setBirthDate(profDate);
+    if (profTime && profTime !== "12:00") {
+      setBirthTime(profTime);
+      setNoTime(false);
     }
-    if (!birthDate && profile.birth_date) {
-      setBirthDate(profile.birth_date);
-    }
-    if (!birthTime && profile.birth_time) {
-      const t = String(profile.birth_time).slice(0, 5);
-      if (t !== "12:00") setBirthTime(t);
-    }
-    if (!birthCity && profile.birth_city) {
-      setBirthCity(profile.birth_city);
+    if (profCity) {
+      setBirthCity(profCity);
       if (profile.birth_lat && profile.birth_lon) {
         setBirthCoords({ lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) });
       }
     }
-    if (profile.birth_date && profile.birth_city) {
+    if (profDate && profCity) {
       setEditingNatal(false);
     }
-  }, [profile]);
+  }, [profile, user?.id]);
 
   useEffect(() => {
     prewarmSolarApi();
@@ -384,13 +395,17 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
       const pastYear = getCurrentSolarYear(draft.birthDate);
       const nextYear = getNextBirthdayYear(draft.birthDate);
 
-      try {
-        sessionStorage.setItem("ps_natal_name", cleanName);
-        sessionStorage.setItem("ps_natal_date", draft.birthDate);
-        sessionStorage.setItem("ps_natal_time", safeTime);
-        sessionStorage.setItem("ps_natal_place", draft.birthCity.trim());
-        sessionStorage.setItem("ps_natal_unknown_time", draft.noTime ? "1" : "0");
-      } catch { /* ignore */ }
+      // Só grava ps_natal_* no sessionStorage para visitantes ou contas sem perfil salvo (nunca sobrescreve o perfil oficial com um teste de outra pessoa)
+      const hasOfficialProfile = Boolean(user && (profile?.full_name || profile?.birth_date || profile?.birth_city));
+      if (!hasOfficialProfile) {
+        try {
+          sessionStorage.setItem("ps_natal_name", cleanName);
+          sessionStorage.setItem("ps_natal_date", draft.birthDate);
+          sessionStorage.setItem("ps_natal_time", safeTime);
+          sessionStorage.setItem("ps_natal_place", draft.birthCity.trim());
+          sessionStorage.setItem("ps_natal_unknown_time", draft.noTime ? "1" : "0");
+        } catch { /* ignore */ }
+      }
 
       // APENAS pastYear (ZERO spoiler do próximo aniversário!)
       const res = await fetch(`${API_URL}/audit_past`, {

@@ -104,23 +104,36 @@ export default function ConsultV2() {
     return foundId || "dinheiro";
   });
 
-  const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || profile?.full_name || profile?.display_name || "");
-  const [birthDate, setBirthDate] = useState(() => sessionStorage.getItem("ps_natal_date") || profile?.birth_date || "");
-  const [birthTime, setBirthTime] = useState(() => sessionStorage.getItem("ps_natal_time") || (profile?.birth_time ? String(profile.birth_time).slice(0, 5) : ""));
-  const [noTime, setNoTime] = useState(() => sessionStorage.getItem("ps_natal_unknown_time") === "1");
-  const [birthCity, setBirthCity] = useState(() => sessionStorage.getItem("ps_natal_place") || profile?.birth_city || "");
+  const [name, setName] = useState(
+    () => profile?.full_name || profile?.display_name || (!user ? sessionStorage.getItem("ps_natal_name") || "" : "")
+  );
+  const [birthDate, setBirthDate] = useState(
+    () => profile?.birth_date || (!user ? sessionStorage.getItem("ps_natal_date") || "" : "")
+  );
+  const [birthTime, setBirthTime] = useState(
+    () =>
+      (profile?.birth_time ? String(profile.birth_time).slice(0, 5) : "") ||
+      (!user ? sessionStorage.getItem("ps_natal_time") || "" : "")
+  );
+  const [noTime, setNoTime] = useState(() => !profile?.birth_time && sessionStorage.getItem("ps_natal_unknown_time") === "1");
+  const [birthCity, setBirthCity] = useState(
+    () => profile?.birth_city || (!user ? sessionStorage.getItem("ps_natal_place") || "" : "")
+  );
   const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>(() =>
     profile?.birth_lat && profile?.birth_lon ? { lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) } : undefined
   );
   const [editingNatal, setEditingNatal] = useState<boolean>(() => {
-    const hasDate = Boolean(sessionStorage.getItem("ps_natal_date") || profile?.birth_date);
-    const hasCity = Boolean(sessionStorage.getItem("ps_natal_place") || profile?.birth_city);
+    const hasDate = Boolean(profile?.birth_date || (!user && sessionStorage.getItem("ps_natal_date")));
+    const hasCity = Boolean(profile?.birth_city || (!user && sessionStorage.getItem("ps_natal_place")));
     return !(hasDate && hasCity);
   });
 
   const [targetCity, setTargetCity] = useState("");
   const [targetCoords, setTargetCoords] = useState<CityCoords | undefined>();
-  const [targetYear, setTargetYear] = useState(() => getNextBirthdayYear(sessionStorage.getItem("ps_natal_date") || profile?.birth_date || null));
+  const [targetYear, setTargetYear] = useState(() =>
+    getNextBirthdayYear(profile?.birth_date || (!user ? sessionStorage.getItem("ps_natal_date") : null) || null)
+  );
+  const profileHydratedSigRef = useRef<string | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -139,27 +152,44 @@ export default function ConsultV2() {
     [currentCalYear]
   );
 
-  // Hidrata automaticamente os dados natais salvos no perfil assim que a conta carrega
+  // Fonte única da verdade: quando logado, os dados salvos em /perfil SEMPRE vencem qualquer resíduo do sessionStorage (ex.: teste grátis de outra pessoa)
   useEffect(() => {
     if (!profile) return;
-    if (!name && (profile.full_name || profile.display_name)) {
-      setName(profile.full_name || profile.display_name || "");
-    }
-    if (!birthDate && profile.birth_date) {
-      setBirthDate(profile.birth_date);
-    }
-    if (!birthTime && profile.birth_time) {
-      setBirthTime(String(profile.birth_time).slice(0, 5));
-    }
-    if (!birthCity && profile.birth_city) {
-      setBirthCity(profile.birth_city);
-      if (profile.birth_lat && profile.birth_lon) {
-        setBirthCoords({ lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) });
+    const profName = profile.full_name?.trim() || profile.display_name?.trim() || "";
+    const profDate = profile.birth_date || "";
+    const profTime = profile.birth_time ? String(profile.birth_time).slice(0, 5) : "";
+    const profCity = profile.birth_city?.trim() || "";
+    const sig = `${user?.id || ""}|${profName}|${profDate}|${profTime}|${profCity}|${profile.birth_lat ?? ""}|${profile.birth_lon ?? ""}`;
+
+    if (profileHydratedSigRef.current !== sig) {
+      profileHydratedSigRef.current = sig;
+      if (profName) setName(profName);
+      if (profDate) {
+        setBirthDate(profDate);
+        setTargetYear(getNextBirthdayYear(profDate));
       }
+      if (profTime) {
+        setBirthTime(profTime);
+        setNoTime(false);
+      }
+      if (profCity) {
+        setBirthCity(profCity);
+        if (profile.birth_lat && profile.birth_lon) {
+          setBirthCoords({ lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) });
+        }
+      }
+      if (profDate && profCity) {
+        setEditingNatal(false);
+      }
+      // Sincroniza sessionStorage com o perfil oficial para evitar resíduos antigos
+      try {
+        if (profName) sessionStorage.setItem("ps_natal_name", profName);
+        if (profDate) sessionStorage.setItem("ps_natal_date", profDate);
+        if (profTime) sessionStorage.setItem("ps_natal_time", profTime);
+        if (profCity) sessionStorage.setItem("ps_natal_place", profCity);
+      } catch { /* ignore */ }
     }
-    if (profile.birth_date && profile.birth_city) {
-      setEditingNatal(false);
-    }
+
     if (!urlHouseRaw) {
       const metaHouse = Number(user?.user_metadata?.preferred_house);
       if (Number.isFinite(metaHouse) && metaHouse >= 1 && metaHouse <= 12) {
@@ -169,7 +199,7 @@ export default function ConsultV2() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile, user?.user_metadata?.preferred_house]);
+  }, [profile, user?.id, user?.user_metadata?.preferred_house]);
 
   // No modo Por Cidade, sempre é consulta direta de 1 crédito (descobrir qual Casa aquela cidade ativa)
   useEffect(() => {
