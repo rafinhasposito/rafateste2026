@@ -16,6 +16,7 @@ import { getCityMysteryEnvelopeDataUrl, getEnvelopeDataUrl } from "../components
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { SolarLoadingOrb, useSolarScrollReveal } from "../components/SolarMotion";
+import { IntentDiagnosticPanel } from "../components/IntentDiagnosticPanel";
 import "../v2.css";
 
 type ConsultMode = "city" | "house" | "intent";
@@ -126,10 +127,7 @@ export default function ConsultV2() {
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
 
   const envUrls = useMemo(() => housesV2.map((h) => getEnvelopeDataUrl(h, locale)), [housesV2, locale]);
-  const desiredHouse =
-    mode === "intent"
-      ? intentions.find((i) => i.id === selectedIntent)?.houseId || 2
-      : selectedHouse;
+  const desiredHouse = selectedHouse;
   const activeHouseObj = getHouseV2(desiredHouse);
   const availableCredits = profile?.credits ?? 0;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -214,6 +212,34 @@ export default function ConsultV2() {
   const effectiveScope: ConsultScope = mode === "city" ? "single" : consultScope;
   const requiredCredits =
     effectiveScope === "full_map" ? fullMapCost : effectiveScope === "combo3" ? combo3Cost : houseCost;
+
+  const diagnosticTabCopy = {
+    pt: {
+      tabLabel: "Qual Casa?",
+      heroTitle: "Descubra Sua Casa Ideal",
+      heroSub: "Responda em 15 segundos ou escreva o que quer viver — montamos sua combinação exata entre as 12 Casas."
+    },
+    es: {
+      tabLabel: "¿Qué Casa?",
+      heroTitle: "Descubre Tu Casa Ideal",
+      heroSub: "Responde en 15 segundos o escribe qué quieres vivir — armamos tu combinación exacta entre las 12 Casas."
+    },
+    en: {
+      tabLabel: "Which House?",
+      heroTitle: "Find Your Ideal House",
+      heroSub: "Answer in 15 seconds or write what you want next year — we match your exact combination across all 12 Houses."
+    },
+    fr: {
+      tabLabel: "Quelle Maison ?",
+      heroTitle: "Trouvez Votre Maison Idéale",
+      heroSub: "Répondez en 15 secondes ou écrivez votre souhait — nous composons votre combinaison exacte parmi les 12 Maisons."
+    },
+    it: {
+      tabLabel: "Quale Casa?",
+      heroTitle: "Scopri la Tua Casa Ideale",
+      heroSub: "Rispondi in 15 secondi o scrivi cosa desideri vivere — creiamo la tua combinazione esatta tra le 12 Case."
+    }
+  }[locale];
 
   const cityModeCopy = {
     pt: {
@@ -791,14 +817,14 @@ export default function ConsultV2() {
               {mode === "city"
                 ? cn.titleCity
                 : mode === "intent"
-                  ? cn.titleIntent
+                  ? diagnosticTabCopy.heroTitle
                   : cn.titleHouse}
             </h1>
             <p style={{ fontSize: "clamp(14.5px, 1.35vw, 16.5px)", lineHeight: 1.5, color: "rgba(16,22,34,0.76)" }}>
               {mode === "city"
                 ? cityModeCopy.heroSub
                 : mode === "intent"
-                  ? cn.subIntent
+                  ? diagnosticTabCopy.heroSub
                   : cn.subHouse}
             </p>
           </div>
@@ -822,7 +848,7 @@ export default function ConsultV2() {
             {[
               { id: "house" as const, label: cn.tabHouse },
               { id: "city" as const, label: cn.tabCity },
-              { id: "intent" as const, label: cn.tabIntent }
+              { id: "intent" as const, label: diagnosticTabCopy.tabLabel }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -1022,55 +1048,31 @@ export default function ConsultV2() {
             )}
 
             {mode === "intent" && (
-              <div style={{ marginBottom: 26 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent, marginBottom: 12 }}>
-                  {formatUiTemplate(cn.step1Intent, { year: targetYear })}
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 9 }}>
-                  {intentions.map((item) => {
-                    const active = selectedIntent === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedIntent(item.id);
-                          setSelectedHouse(item.houseId);
-                        }}
-                        style={{
-                          textAlign: "left",
-                          padding: "13px 15px",
-                          borderRadius: 16,
-                          border: active ? "2px solid #101622" : "1.5px solid rgba(16,22,34,0.09)",
-                          background: active ? "#101622" : "#FAF6F0",
-                          color: active ? "#FFF8E6" : "#101622",
-                          cursor: "pointer",
-                          transition: "all 180ms ease"
-                        }}
-                      >
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 4 }}>
-                          <span style={{ fontSize: 14, fontWeight: 800 }}>{item.label}</span>
-                          <span
-                            style={{
-                              fontSize: 10,
-                              fontWeight: 800,
-                              letterSpacing: "0.08em",
-                              padding: "2px 7px",
-                              borderRadius: 999,
-                              background: active ? "rgba(245,217,147,0.16)" : "rgba(16,22,34,0.06)",
-                              color: active ? "#F5D993" : "rgba(16,22,34,0.62)",
-                              whiteSpace: "nowrap"
-                            }}
-                          >
-                            {ui.common.houseWord} {String(item.houseId).padStart(2, "0")}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: 12.5, opacity: active ? 0.8 : 0.72, lineHeight: 1.38 }}>{item.sub}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <IntentDiagnosticPanel
+                locale={locale}
+                targetYear={targetYear}
+                isMob={isMob}
+                housesV2={housesV2}
+                envUrls={envUrls}
+                selectedHouse={selectedHouse}
+                consultScope={consultScope}
+                chosenThreeIds={chosenThreeIds}
+                combo3PriceLabel={formatCredits(combo3Cost, locale)}
+                singlePriceLabel={formatCredits(houseCost, locale)}
+                onSelectPrimaryOnly={(primaryId, triadIds) => {
+                  setSelectedHouse(primaryId);
+                  setComboHouses(triadIds);
+                  const foundId = Object.entries(INTENT_HOUSE_MAP).find(([, v]) => v.houseId === primaryId)?.[0];
+                  if (foundId) setSelectedIntent(foundId);
+                }}
+                onApplyRecommendation={(primaryId, triadIds, scope) => {
+                  setSelectedHouse(primaryId);
+                  setComboHouses(triadIds);
+                  setConsultScope(scope);
+                  const foundId = Object.entries(INTENT_HOUSE_MAP).find(([, v]) => v.houseId === primaryId)?.[0];
+                  if (foundId) setSelectedIntent(foundId);
+                }}
+              />
             )}
 
             {mode === "city" && (
