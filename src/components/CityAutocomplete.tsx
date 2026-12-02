@@ -45,16 +45,23 @@ const CityAutocomplete = ({ value, onChange, placeholder, required, className, i
       const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(searchTerm)}&limit=6&lang=en`);
       const d = await r.json();
       if (d.features) {
-        const items: SuggestionItem[] = d.features.map((f: CityFeature) => {
+        const seen = new Set<string>();
+        const items: SuggestionItem[] = [];
+        for (const f of d.features as CityFeature[]) {
           const p = f.properties;
           const parts = [p.name, p.state, p.country].filter(Boolean);
           const display = parts.join(", ");
-          const coords: CityCoords = {
-            lon: f.geometry.coordinates[0],
-            lat: f.geometry.coordinates[1],
-          };
-          return { display, coords };
-        });
+          const key = display.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+          if (!display || seen.has(key)) continue;
+          seen.add(key);
+          items.push({
+            display,
+            coords: {
+              lon: f.geometry.coordinates[0],
+              lat: f.geometry.coordinates[1],
+            },
+          });
+        }
         setSuggestions(items);
         setShowSuggestions(true);
       }

@@ -77,7 +77,7 @@ function formatLocalizedDate(iso: string, localeTag: string) {
   return new Date(y, m - 1, d).toLocaleDateString(localeTag);
 }
 
-export default function FreeAuditV2() {
+export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean }) {
   const { user, profile } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { locale, ui, focusMatrix, getHouseV2 } = useLocalizedData();
@@ -521,8 +521,8 @@ export default function FreeAuditV2() {
       sameCity
     };
 
-    // Opção A: visitante faz login grátis (Google ou e-mail) para liberar sua 1 consulta grátis por conta
-    if (!user) {
+    // Opção A: na página padrão (/consulta-gratis), visitante faz login grátis; na LP de anúncios (/teste-gratis, guestMode=true), revela o resultado real ANTES de pedir cadastro
+    if (!user && !guestMode) {
       try {
         sessionStorage.setItem(PENDING_FREE_AUDIT_KEY, JSON.stringify(draft));
         sessionStorage.setItem("ps_natal_name", draft.name);
@@ -912,10 +912,10 @@ export default function FreeAuditV2() {
               )}
 
               <button className="v2-specular-btn" style={{ width: "100%", marginTop: 20 }} type="submit">
-                {user ? fa.submitBtn : pastUi.submitGuestBtn}
+                {user || guestMode ? fa.submitBtn : pastUi.submitGuestBtn}
               </button>
               <p style={{ marginTop: 14, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.58)" }}>
-                {user ? fa.complianceLine : pastUi.freeGateNote}
+                {user || guestMode ? fa.complianceLine : pastUi.freeGateNote}
               </p>
             </form>
             </div>
@@ -1071,7 +1071,7 @@ export default function FreeAuditV2() {
                     >
                       <div style={{ padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.06)" }}>
                         <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,253,249,0.56)", fontWeight: 700 }}>
-                          {formatUiTemplate(fa.sunIn || "Sol em {sign}", { sign: "" }).trim() || "Sol"}
+                          {({ pt: "Sol", es: "Sol", en: "Sun", fr: "Soleil", it: "Sole" } as Record<string, string>)[locale] || "Sol"}
                         </div>
                         <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFDF9", marginTop: 2 }}>
                           {translateSign(result.sign || "Leão", locale)}

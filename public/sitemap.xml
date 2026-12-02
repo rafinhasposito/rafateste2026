@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://protocolosolar.com.br/</loc><priority>1.0</priority></url>
-  <url><loc>https://protocolosolar.com.br/tecnologia</loc><priority>0.8</priority></url>
-  <url><loc>https://protocolosolar.com.br/termos</loc><priority>0.3</priority></url>
-  <url><loc>https://protocolosolar.com.br/privacidade</loc><priority>0.3</priority></url>
+  <url><loc>https://protocolosolar.com.br/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://protocolosolar.com.br/teste-gratis</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://protocolosolar.com.br/consulta-gratis</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://protocolosolar.com.br/consultar</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://protocolosolar.com.br/como-funciona</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/creditos</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://protocolosolar.com.br/parceiros</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/1</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/2</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/3</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/4</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/5</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/6</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/7</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/8</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/9</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/10</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/11</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/casa/12</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://protocolosolar.com.br/termos</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://protocolosolar.com.br/privacidade</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

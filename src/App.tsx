@@ -184,6 +184,7 @@ const App = () => (
             <Route path="/casas" element={<Navigate to="/#colecao" replace />} />
             <Route path="/casas/:houseId" element={<Suspense fallback={v2Fallback}><HouseV2 /></Suspense>} />
             <Route path="/consulta-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
+            <Route path="/teste-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />
             <Route path="/meu-passado" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
             <Route path="/consultar" element={<Suspense fallback={v2Fallback}><ConsultV2 /></Suspense>} />
             <Route path="/resultado" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Briefcase,
@@ -1303,6 +1304,57 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
           </div>
         </RevealOnce>
       )}
+
+      {/* Incentivo inteligente: testar qualquer cidade que caiba no plano / perto de casa */}
+      <RevealOnce>
+        <div
+          className="rounded-[24px] p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+          style={{
+            background: "rgba(255, 253, 249, 0.92)",
+            border: "1px solid rgba(16, 22, 34, 0.09)",
+            boxShadow: "0 14px 32px -20px rgba(16, 22, 34, 0.16)"
+          }}
+        >
+          <div className="min-w-0">
+            <div className="text-[10.5px] font-extrabold uppercase tracking-[0.16em]" style={{ color: "#9A7214" }}>
+              ✦ {locale === "en" ? "YOUR OWN ITINERARY" : locale === "es" ? "TU PROPIA RUTA" : locale === "fr" ? "VOTRE ITINÉRAIRE" : locale === "it" ? "IL TUO ITINERARIO" : "NA CIDADE QUE CABE NO SEU PLANO"}
+            </div>
+            <p className="text-[14px] md:text-[15px] font-bold mt-1 leading-snug" style={{ color: "#0B1A33" }}>
+              {locale === "en"
+                ? "Want to celebrate closer to home or test a city you can actually travel to?"
+                : locale === "es"
+                  ? "¿Prefieres viajar cerca de casa o probar una ciudad a la que realmente puedes ir?"
+                  : locale === "fr"
+                    ? "Vous préférez voyager près de chez vous ou tester une ville accessible ?"
+                    : locale === "it"
+                      ? "Preferisci festeggiare vicino casa o testare una città che puoi davvero raggiungere?"
+                      : "Prefere viajar para perto de casa ou testar uma cidade onde você realmente pode ir?"}
+            </p>
+          </div>
+          <Link
+            to="/consultar?mode=city"
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-full text-[13px] font-extrabold no-underline transition-transform active:scale-[0.97]"
+            style={{
+              background: "linear-gradient(135deg, #F7C766 0%, #E8A528 54%, #C98212 100%)",
+              color: "#101622",
+              border: "1px solid rgba(154, 100, 12, 0.34)",
+              boxShadow: "0 10px 22px -10px rgba(201, 130, 18, 0.48)"
+            }}
+          >
+            <span>
+              {locale === "en"
+                ? "Test my own city →"
+                : locale === "es"
+                  ? "Probar mi ciudad →"
+                  : locale === "fr"
+                    ? "Tester ma ville →"
+                    : locale === "it"
+                      ? "Testare la mia città →"
+                      : "Testar a cidade que eu posso ir →"}
+            </span>
+          </Link>
+        </div>
+      </RevealOnce>
 
       {/* =====================================================================
           ATO I · VISÃO 360º · EXPANDA O SEU MAPA (CONVITE AO DESBLOQUEIO DAS 12 CASAS)

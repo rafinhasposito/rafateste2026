@@ -429,7 +429,7 @@ export default function AuthV2() {
                 {ui.auth.backToLogin}
               </button>
             )}
-            <Link to="/consulta-gratis" style={{ fontSize: 13, fontWeight: 800, color: "#101622", textDecoration: "none" }}>
+            <Link to="/teste-gratis" style={{ fontSize: 13, fontWeight: 800, color: "#101622", textDecoration: "none" }}>
               {ui.auth.preferFreeTest}
             </Link>
           </div>
