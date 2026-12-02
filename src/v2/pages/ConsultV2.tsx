@@ -1486,45 +1486,91 @@ export default function ConsultV2() {
                 )}
               </button>
 
-              <Link
-                to="/consulta-gratis"
-                title={cn.preferFreeAudit}
-                style={{
-                  width: "100%",
-                  minHeight: 52,
-                  padding: "12px 20px",
-                  borderRadius: 999,
-                  background: "linear-gradient(135deg, #F7C766 0%, #E8A528 54%, #C98212 100%)",
-                  border: "1px solid rgba(154, 100, 12, 0.36)",
-                  boxShadow: "0 12px 26px -10px rgba(201, 130, 18, 0.52), inset 0 1px 0 rgba(255,255,255,0.48)",
-                  color: "#101622",
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  fontSize: 14.5,
-                  fontWeight: 800,
-                  letterSpacing: "-0.01em",
-                  transition: "transform 120ms ease-out, filter 150ms ease"
-                }}
-              >
-                <span aria-hidden="true">✦</span>
-                <span>
-                  {
-                    (
-                      {
-                        pt: "Consulta Grátis de Teste (Ano Passado)",
-                        es: "Consulta Gratis de Prueba (Año Pasado)",
-                        en: "Free Test Consultation (Last Year)",
-                        fr: "Consultation Gratuite d'Essai (Année Passée)",
-                        it: "Consulenza Gratuita di Prova (Anno Scorso)"
-                      } as Record<string, string>
-                    )[locale] || "Consulta Grátis de Teste (Ano Passado)"
+              {(() => {
+                const freeHook = {
+                  pt: {
+                    badge: "PROVA REAL · 100% GRÁTIS",
+                    headline: "Quer provar antes? Descubra grátis por que seu último ano foi assim.",
+                    cta: "Fazer minha Prova Real grátis",
+                    meta: "Cálculo astronômico real do seu último aniversário · leva 30s"
+                  },
+                  es: {
+                    badge: "PRUEBA REAL · 100% GRATIS",
+                    headline: "¿Quieres probar antes? Descubre gratis por qué tu último año fue así.",
+                    cta: "Hacer mi Prueba Real gratis",
+                    meta: "Cálculo astronómico real de tu último cumpleaños · 30s"
+                  },
+                  en: {
+                    badge: "REAL-WORLD PROOF · 100% FREE",
+                    headline: "Want proof first? See for free why your last year unfolded like this.",
+                    cta: "Run my free Real-World Proof",
+                    meta: "Real Swiss Ephemeris reading of your last birthday · 30s"
+                  },
+                  fr: {
+                    badge: "PREUVE RÉELLE · 100% GRATUIT",
+                    headline: "Envie d'une preuve avant ? Découvrez gratuitement pourquoi votre dernière année a été ainsi.",
+                    cta: "Faire ma Preuve Réelle gratuite",
+                    meta: "Calcul astronomique réel de votre dernier anniversaire · 30s"
+                  },
+                  it: {
+                    badge: "PROVA REALE · 100% GRATIS",
+                    headline: "Vuoi una prova prima? Scopri gratis perché il tuo ultimo anno è andato così.",
+                    cta: "Fai la mia Prova Reale gratis",
+                    meta: "Calcolo astronomico reale del tuo ultimo compleanno · 30s"
                   }
-                </span>
-                <span aria-hidden="true">→</span>
-              </Link>
+                }[locale];
+
+                return (
+                  <Link
+                    to="/consulta-gratis"
+                    title={cn.preferFreeAudit}
+                    className="v2-free-hook-card"
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 7,
+                          padding: "4px 10px",
+                          borderRadius: 999,
+                          background: "rgba(245, 217, 147, 0.14)",
+                          border: "1px solid rgba(245, 217, 147, 0.34)",
+                          fontSize: 10,
+                          fontWeight: 800,
+                          letterSpacing: "0.14em",
+                          textTransform: "uppercase",
+                          color: "#F5D993"
+                        }}
+                      >
+                        <span className="v2-free-hook-dot" aria-hidden="true" />
+                        <span>{freeHook.badge}</span>
+                      </span>
+                      <span style={{ fontSize: 11.5, fontWeight: 600, color: "rgba(255,248,230,0.62)" }}>
+                        {freeHook.meta}
+                      </span>
+                    </div>
+
+                    <div
+                      className="v2-serif"
+                      style={{
+                        fontSize: isMob ? 19 : 22,
+                        lineHeight: 1.18,
+                        color: "#FFFDF9",
+                        letterSpacing: "-0.01em"
+                      }}
+                    >
+                      {freeHook.headline}
+                    </div>
+
+                    <div className="v2-free-hook-btn">
+                      <span aria-hidden="true">✦</span>
+                      <span>{freeHook.cta}</span>
+                      <span className="v2-free-hook-arrow" aria-hidden="true">→</span>
+                    </div>
+                  </Link>
+                );
+              })()}
             </div>
           </form>
         </div>

@@ -274,6 +274,89 @@
   55%, 100% { transform: translateX(130%); }
 }
 
+/* CHAMARIZ PROVA REAL GRÁTIS (/consultar) — LIQUID GOLD SHIMMER 60FPS */
+.v2-free-hook-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 18px 20px;
+  background: radial-gradient(circle at 88% 20%, rgba(245, 200, 96, 0.22) 0%, rgba(13, 19, 34, 0) 56%),
+    linear-gradient(135deg, #0C1220 0%, #152138 58%, #0E1525 100%);
+  border: 1px solid rgba(245, 217, 147, 0.34);
+  box-shadow: 0 22px 46px -20px rgba(11, 16, 27, 0.56), inset 0 1px 0 rgba(255, 244, 209, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-decoration: none;
+  color: #FFFDF9;
+  transition: transform 220ms var(--v2-ease), border-color 220ms ease, box-shadow 260ms ease;
+}
+.v2-free-hook-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 217, 147, 0.62);
+  box-shadow: 0 26px 54px -18px rgba(212, 149, 26, 0.34), inset 0 1px 0 rgba(255, 244, 209, 0.28);
+}
+.v2-free-hook-card:active {
+  transform: scale(0.985);
+}
+.v2-free-hook-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #F5C85E;
+  box-shadow: 0 0 0 0 rgba(245, 200, 94, 0.72);
+  animation: v2FreeDotPulse 2.2s ease-out infinite;
+}
+@keyframes v2FreeDotPulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 200, 94, 0.72); }
+  70% { box-shadow: 0 0 0 8px rgba(245, 200, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 200, 94, 0); }
+}
+.v2-free-hook-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FCE3A1 0%, #F1BC4B 48%, #DC941C 100%);
+  color: #0B101B;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 14px 30px -10px rgba(241, 188, 75, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  transition: filter 180ms ease, transform 180ms var(--v2-ease);
+}
+.v2-free-hook-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.76) 49%, transparent 76%);
+  transform: translateX(-130%);
+  animation: v2SpecSweep 2.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+.v2-free-hook-card:hover .v2-free-hook-btn {
+  filter: brightness(1.04);
+}
+.v2-free-hook-arrow {
+  display: inline-block;
+  transition: transform 220ms var(--v2-ease);
+}
+.v2-free-hook-card:hover .v2-free-hook-arrow {
+  transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-free-hook-dot,
+  .v2-free-hook-btn::after {
+    animation: none;
+  }
+}
+
 /* GRADIENT TEXT (MODERATE ACCENT ONLY) */
 .v2-gradient-text {
   background: linear-gradient(95deg, #FFF6D8 0%, #F5D993 38%, #E6A94C 68%, #FFF6D8 100%);
