@@ -411,9 +411,13 @@
   width: 100%;
   transform: translateX(-50%);
 }
+.v2-nav-account-desktop {
+  gap: 7px;
+}
 .v2-nav.v2-nav-mobile-preview .v2-nav-center,
 .v2-nav.v2-nav-mobile-preview .v2-lang-select,
-.v2-nav.v2-nav-mobile-preview .v2-back-text {
+.v2-nav.v2-nav-mobile-preview .v2-back-text,
+.v2-nav.v2-nav-mobile-preview .v2-nav-account-desktop {
   display: none;
 }
 .v2-nav.v2-nav-mobile-preview .v2-back-btn {
@@ -488,7 +492,8 @@
   .v2-nav-center,
   .v2-back-text,
   .v2-brand-desktop,
-  .v2-nav-cta-desktop {
+  .v2-nav-cta-desktop,
+  .v2-nav-account-desktop {
     display: none;
   }
   .v2-nav-login-btn {

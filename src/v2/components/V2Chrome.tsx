@@ -77,14 +77,13 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
 
         {user ? (
           <Link
-            className="v2-pill-btn v2-pill-dark"
+            className="v2-pill-btn v2-pill-dark v2-nav-account-desktop"
             to="/perfil"
             title={
               typeof profile?.credits === "number"
                 ? fmt(ui.chrome.creditsAvailableTitle, { credits: formatCredits(profile.credits, locale) })
                 : ui.chrome.navAccount
             }
-            style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
           >
             <span>{ui.chrome.navAccount}</span>
             {typeof profile?.credits === "number" && (
