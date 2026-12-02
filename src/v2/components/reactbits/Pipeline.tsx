@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Check, Compass, ShieldAlert, Sparkles, X } from "lucide-react";
+import { Check, Compass, DollarSign, Heart, ShieldAlert, Sparkles, X } from "lucide-react";
 
 export type PipelineNodeStatus = "idle" | "active" | "yes" | "no";
 
@@ -10,6 +10,7 @@ export interface PipelineStep {
   sublabel?: string;
   status: PipelineNodeStatus;
   isTrap?: boolean;
+  pillar?: "money" | "love" | "energy" | "trap";
 }
 
 interface PipelineProps {
@@ -20,6 +21,8 @@ interface PipelineProps {
   accentColor: string;
   accentDark: string;
   isMob?: boolean;
+  activeIndex?: number;
+  onStepClick?: (idx: number) => void;
 }
 
 export default function Pipeline({
@@ -30,6 +33,8 @@ export default function Pipeline({
   accentColor,
   accentDark,
   isMob = false,
+  activeIndex,
+  onStepClick,
 }: PipelineProps) {
   const allNodes = [
     ...steps.map((s, idx) => ({
@@ -43,6 +48,7 @@ export default function Pipeline({
       sublabel: `${verdictPct}%`,
       status: (verdictReady ? "yes" : "idle") as PipelineNodeStatus,
       isTrap: false,
+      pillar: undefined,
       isFinal: true,
       idx: steps.length,
     },
@@ -51,10 +57,8 @@ export default function Pipeline({
   return (
     <div
       style={{
-        padding: isMob ? "14px 12px" : "18px 20px",
-        borderRadius: 20,
-        background: "linear-gradient(155deg, #FAF6F0 0%, #F4ECE1 100%)",
-        border: "1px solid rgba(16, 22, 34, 0.08)",
+        padding: isMob ? "6px 0 18px" : "6px 4px 20px",
+        borderBottom: "1px solid rgba(11, 26, 51, 0.08)",
         overflow: "hidden",
       }}
       aria-label="Fluxo de validação dos sinais"
@@ -71,44 +75,63 @@ export default function Pipeline({
         {allNodes.map((node, i) => {
           const isLast = i === allNodes.length - 1;
           const prevAnswered = i === 0 ? true : allNodes[i - 1].status === "yes" || allNodes[i - 1].status === "no";
-          const isCurrent = !node.isFinal && node.status === "idle" && prevAnswered;
+          const isCurrent =
+            typeof activeIndex === "number"
+              ? activeIndex === i && !node.isFinal
+              : !node.isFinal && node.status === "idle" && prevAnswered;
           const isFlowing = node.status === "yes" || node.status === "no";
+          const canClick = Boolean(onStepClick && (!node.isFinal || verdictReady));
 
           const nodeBg = node.isFinal
             ? verdictReady
-              ? "#101622"
+              ? "#0B1220"
               : "#FFFFFF"
-            : node.status === "yes"
+            : isCurrent
               ? node.isTrap
-                ? "#101622"
+                ? "#0B1220"
                 : accentColor
-              : node.status === "no"
-                ? "#E2E8F0"
-                : "#FFFFFF";
+              : node.status === "yes"
+                ? node.isTrap
+                  ? "#0B1220"
+                  : accentColor
+                : node.status === "no"
+                  ? "#EEF2F7"
+                  : "#FFFFFF";
 
           const nodeColor = node.isFinal
             ? verdictReady
               ? "#F5D993"
               : "#64748B"
-            : node.status === "yes"
+            : isCurrent
               ? node.isTrap
                 ? "#F5D993"
                 : "#FFFFFF"
-              : node.status === "no"
-                ? "#475569"
-                : isCurrent
-                  ? accentDark
-                  : "#94A3B8";
+              : node.status === "yes"
+                ? node.isTrap
+                  ? "#F5D993"
+                  : "#FFFFFF"
+                : node.status === "no"
+                  ? "#475569"
+                  : "#64748B";
 
           const nodeBorder = node.isFinal
             ? verdictReady
-              ? "2px solid #D99B26"
-              : "1.5px dashed rgba(16,22,34,0.2)"
-            : node.status === "yes"
-              ? `2px solid ${node.isTrap ? "#D99B26" : accentColor}`
-              : isCurrent
-                ? `2px solid ${accentColor}`
-                : "1.5px solid rgba(16,22,34,0.12)";
+              ? "1.5px solid #D99B26"
+              : "1px dashed rgba(11,26,51,0.22)"
+            : isCurrent
+              ? `1.5px solid ${node.isTrap ? "#D99B26" : accentColor}`
+              : node.status === "yes"
+                ? `1.5px solid ${node.isTrap ? "#D99B26" : accentColor}`
+                : "1px solid rgba(11,26,51,0.14)";
+
+          const iconSize = isMob ? "w-3.5 h-3.5" : "w-4 h-4";
+          const renderPillarIcon = () => {
+            if (node.pillar === "money") return <DollarSign className={iconSize} strokeWidth={1.9} />;
+            if (node.pillar === "love") return <Heart className={iconSize} strokeWidth={1.9} />;
+            if (node.pillar === "energy") return <Sparkles className={iconSize} strokeWidth={1.9} />;
+            if (node.pillar === "trap" || node.isTrap) return <ShieldAlert className={iconSize} strokeWidth={1.9} />;
+            return <Compass className={iconSize} strokeWidth={1.9} />;
+          };
 
           return (
             <div
@@ -127,106 +150,98 @@ export default function Pipeline({
                   aria-hidden="true"
                   style={{
                     position: "absolute",
-                    top: isMob ? 18 : 21,
+                    top: isMob ? 17 : 19,
                     left: "50%",
                     width: "100%",
-                    height: 6,
+                    height: 4,
                     zIndex: 0,
                     pointerEvents: "none",
                   }}
                 >
-                  <svg width="100%" height="6" viewBox="0 0 100 6" preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }}>
+                  <svg width="100%" height="4" viewBox="0 0 100 4" preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }}>
                     <line
-                      x1="14"
-                      y1="3"
-                      x2="86"
-                      y2="3"
-                      stroke="rgba(16,22,34,0.12)"
-                      strokeWidth="2.5"
+                      x1="18"
+                      y1="2"
+                      x2="82"
+                      y2="2"
+                      stroke="rgba(11,26,51,0.1)"
+                      strokeWidth="1.5"
                       strokeLinecap="round"
                     />
                     <motion.line
-                      x1="14"
-                      y1="3"
-                      x2="86"
-                      y2="3"
+                      x1="18"
+                      y1="2"
+                      x2="82"
+                      y2="2"
                       stroke={node.status === "yes" ? (node.isTrap ? "#D99B26" : accentColor) : "#94A3B8"}
-                      strokeWidth="2.8"
+                      strokeWidth="2"
                       strokeLinecap="round"
                       initial={{ pathLength: 0, opacity: 0 }}
                       animate={{
                         pathLength: isFlowing ? 1 : 0,
                         opacity: isFlowing ? 1 : 0,
                       }}
-                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     />
-                    {node.status === "yes" && (
-                      <motion.circle
-                        r="3"
-                        cy="3"
-                        fill={node.isTrap ? "#F5D993" : accentColor}
-                        initial={{ cx: 14, opacity: 0 }}
-                        animate={{ cx: [14, 86], opacity: [0, 1, 1, 0] }}
-                        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                      />
-                    )}
                   </svg>
                 </div>
               )}
 
-              {/* Node Circle */}
-              <motion.div
+              {/* Clickable Circular Medallion */}
+              <motion.button
+                type="button"
+                disabled={!canClick}
+                onClick={() => canClick && onStepClick?.(i)}
                 animate={{
-                  scale: node.status === "yes" || (node.isFinal && verdictReady) ? [1, 1.08, 1] : isCurrent ? 1.04 : 1,
+                  scale: isCurrent ? 1.06 : 1,
                 }}
-                transition={{ duration: 0.35 }}
+                transition={{ duration: 0.28 }}
                 style={{
                   position: "relative",
                   zIndex: 1,
-                  width: isMob ? 38 : 44,
-                  height: isMob ? 38 : 44,
-                  borderRadius: 14,
+                  width: isMob ? 36 : 40,
+                  height: isMob ? 36 : 40,
+                  borderRadius: 999,
                   background: nodeBg,
                   color: nodeColor,
                   border: nodeBorder,
                   display: "grid",
                   placeItems: "center",
-                  boxShadow:
-                    node.status === "yes" || (node.isFinal && verdictReady)
-                      ? "0 10px 22px -10px rgba(16,22,34,0.38)"
-                      : isCurrent
-                        ? `0 0 0 4px ${accentColor}22`
-                        : "0 4px 10px -8px rgba(16,22,34,0.14)",
-                  transition: "background 220ms ease, color 220ms ease, border-color 220ms ease",
+                  cursor: canClick ? "pointer" : "default",
+                  padding: 0,
+                  boxShadow: isCurrent
+                    ? `0 0 0 4px ${node.isTrap ? "rgba(217,155,38,0.22)" : `${accentColor}22`}`
+                    : node.status === "yes" || (node.isFinal && verdictReady)
+                      ? "0 8px 18px -10px rgba(11,26,51,0.36)"
+                      : "none",
+                  transition: "background 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease",
                 }}
               >
                 {node.isFinal ? (
-                  <span style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: isMob ? 11 : 12.5, fontWeight: 900 }}>
+                  <span style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: isMob ? 10.5 : 11.5, fontWeight: 800 }}>
                     {verdictPct}%
                   </span>
+                ) : isCurrent ? (
+                  renderPillarIcon()
                 ) : node.status === "yes" ? (
-                  <Check className={isMob ? "w-4 h-4" : "w-[18px] h-[18px]"} strokeWidth={2.6} />
+                  <Check className={iconSize} strokeWidth={2.5} />
                 ) : node.status === "no" ? (
-                  <X className={isMob ? "w-4 h-4" : "w-[18px] h-[18px]"} strokeWidth={2.4} />
-                ) : node.isTrap ? (
-                  <ShieldAlert className={isMob ? "w-4 h-4" : "w-[18px] h-[18px]"} />
-                ) : i === 0 ? (
-                  <Sparkles className={isMob ? "w-4 h-4" : "w-[18px] h-[18px]"} />
+                  <X className={iconSize} strokeWidth={2.2} />
                 ) : (
-                  <Compass className={isMob ? "w-4 h-4" : "w-[18px] h-[18px]"} />
+                  renderPillarIcon()
                 )}
-              </motion.div>
+              </motion.button>
 
-              {/* Node Label */}
+              {/* Refined Editorial Node Label */}
               <div
                 style={{
-                  marginTop: 7,
-                  fontSize: isMob ? 9.5 : 10.5,
-                  fontWeight: 800,
-                  letterSpacing: "0.06em",
+                  marginTop: 8,
+                  fontSize: isMob ? 9 : 10,
+                  fontWeight: isCurrent || node.status === "yes" ? 800 : 700,
+                  letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  color: node.status === "yes" || (node.isFinal && verdictReady) ? "#101622" : "#54637F",
-                  lineHeight: 1.2,
+                  color: isCurrent ? accentDark : node.status === "yes" || (node.isFinal && verdictReady) ? "#0B1A33" : "#64748B",
+                  lineHeight: 1.25,
                   maxWidth: "100%",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -236,21 +251,6 @@ export default function Pipeline({
               >
                 {node.label}
               </div>
-              {!isMob && node.sublabel && !node.isFinal && (
-                <div
-                  style={{
-                    fontSize: 10,
-                    color: "#64748B",
-                    marginTop: 2,
-                    maxWidth: "96%",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {node.sublabel}
-                </div>
-              )}
             </div>
           );
         })}

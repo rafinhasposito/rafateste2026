@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, Check, DollarSign, Heart, RotateCcw, ShieldAlert, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { supabase } from "@/integrations/supabase/client";
@@ -1291,66 +1292,60 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                   </div>
                 </div>
 
-                {/* BLOCO 2 — GAME: DETECTOR DE PROVA REAL (2 SINAIS + 1 PONTO CEGO) */}
+                {/* BLOCO 2 — DETECTOR DE PROVA REAL (ESTÉTICA EDITORIAL DOSSIER · ZERO EMOJIS · PIPELINE CLICÁVEL) */}
                 <div
                   style={{
                     background: "rgba(255,255,255,0.96)",
-                    border: "1.5px solid rgba(255,255,255,0.98)",
-                    borderRadius: isMob ? 24 : 28,
-                    padding: isMob ? "20px 18px" : "26px 28px",
-                    boxShadow: "0 24px 56px -22px rgba(16,22,34,0.14)",
+                    border: "1px solid rgba(11,26,51,0.08)",
+                    borderRadius: isMob ? 26 : 32,
+                    padding: isMob ? "22px 18px" : "30px 34px",
+                    boxShadow: "0 28px 64px -24px rgba(11,26,51,0.14)",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 14
+                    gap: isMob ? 16 : 20
                   }}
                 >
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                  {/* Cabeçalho editorial minimalista alinhado ao SolarDossierIos */}
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
                     <div>
-                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark }}>
+                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: activeHouse.envDark }}>
                         {formatUiTemplate(pastUi.checkEyebrow, { code: activeHouse.code })}
                       </div>
-                      <div style={{ fontSize: 13.5, color: "#475569", marginTop: 3 }}>
+                      <div style={{ fontSize: 14, color: "#475569", marginTop: 4, lineHeight: 1.45 }}>
                         {pastUi.checkPrompt}
                       </div>
                     </div>
 
-                    {/* MEDIDOR DE PRECISÃO AO VIVO */}
-                    <div
-                      style={{
-                        minWidth: isMob ? "100%" : 196,
-                        padding: "9px 12px",
-                        borderRadius: 14,
-                        background: "#FAF6F0",
-                        border: "1px solid rgba(16,22,34,0.08)"
-                      }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 5 }}>
-                        <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#54637F" }}>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: isMob ? "flex-start" : "flex-end", gap: 5, minWidth: isMob ? "100%" : 156 }}>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 8, width: "100%", justifyContent: isMob ? "space-between" : "flex-end" }}>
+                        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#64748B" }}>
                           {pastUi.precisionLabel}
                         </span>
-                        <span style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 14, fontWeight: 900, color: precisionPct >= 67 ? activeHouse.env : "#101622" }}>
+                        <span style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 16, fontWeight: 800, color: precisionPct >= 75 ? activeHouse.env : "#0B1A33" }}>
                           {precisionPct}%
                         </span>
                       </div>
-                      <div style={{ height: 6, borderRadius: 999, background: "rgba(16,22,34,0.1)", overflow: "hidden" }}>
+                      <div style={{ width: "100%", height: 3, borderRadius: 999, background: "rgba(11,26,51,0.08)", overflow: "hidden" }}>
                         <div
                           style={{
                             width: `${precisionPct}%`,
                             height: "100%",
                             borderRadius: 999,
-                            background: precisionPct >= 67 ? activeHouse.env : "#101622",
-                            transition: "width 320ms cubic-bezier(0.16, 1, 0.3, 1)"
+                            background: precisionPct >= 75 ? activeHouse.env : "#0B1A33",
+                            transition: "width 340ms cubic-bezier(0.16, 1, 0.3, 1)"
                           }}
                         />
                       </div>
                     </div>
                   </div>
 
-                  {/* PIPELINE INTERATIVO AO VIVO (4 PILARES: DINHEIRO · AMOR · ENERGIA · PONTO CEGO) */}
+                  {/* PIPELINE ÚNICO E CLICÁVEL (MEDALHÕES CIRCULARES + ÍCONES LUCIDE) */}
                   <Pipeline
                     isMob={isMob}
                     accentColor={activeHouse.env}
                     accentDark={activeHouse.envDark}
+                    activeIndex={safeStep}
+                    onStepClick={(idx) => setProofStep(idx)}
                     verdictPct={precisionPct}
                     verdictReady={showVerdict}
                     verdictLabel={
@@ -1367,117 +1362,102 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                     steps={proofRounds.map((item, idx) => ({
                       id: `pipe-${idx}`,
                       label: item.shortPillar,
-                      sublabel: item.tag,
                       status: proofAnswers[idx] === "yes" ? "yes" : proofAnswers[idx] === "no" ? "no" : "idle",
                       isTrap: item.isTrap,
+                      pillar: item.pillar,
                     }))}
                   />
 
-                  {/* SELETOR RÁPIDO DAS 4 ETAPAS */}
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
-                    {proofRounds.map((item, idx) => {
-                      const ans = proofAnswers[idx];
-                      const isCurrent = safeStep === idx;
-                      return (
-                        <button
-                          key={`step-tab-${item.pillar}`}
-                          type="button"
-                          onClick={() => setProofStep(idx)}
-                          style={{
-                            padding: isMob ? "7px 6px" : "8px 10px",
-                            borderRadius: 12,
-                            border: isCurrent
-                              ? `1.5px solid ${activeHouse.env}`
-                              : ans === "yes"
-                                ? `1px solid ${activeHouse.env}55`
-                                : "1px solid rgba(16,22,34,0.1)",
-                            background: isCurrent
-                              ? `${activeHouse.env}14`
-                              : ans === "yes"
-                                ? `${activeHouse.env}0A`
-                                : "#FAF6F0",
-                            color: isCurrent ? activeHouse.envDark : "#475569",
-                            fontSize: isMob ? 10.5 : 11.5,
-                            fontWeight: 800,
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 4,
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis"
-                          }}
-                        >
-                          <span>{item.shortPillar}</span>
-                          {ans === "yes" && <span style={{ color: activeHouse.env }}>✓</span>}
-                          {ans === "no" && <span style={{ color: "#94A3B8" }}>✕</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* ETAPA ATIVA (1 PERGUNTA POR VEZ) OU VEREDITO FINAL */}
+                  {/* ETAPA ATIVA (PALCO LIMPO SEM CAIXA-DENTRO-DE-CAIXA) OU VEREDITO OBSIDIAN */}
                   <AnimatePresence mode="wait">
                     {activeRound ? (
                       <motion.div
                         key={`proof-step-${safeStep}`}
-                        initial={{ opacity: 0, x: 18 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -18 }}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                         style={{
-                          padding: isMob ? "18px 16px" : "22px 24px",
-                          borderRadius: 20,
+                          padding: activeRound.isTrap ? (isMob ? "20px 18px" : "26px 28px") : (isMob ? "4px 2px 2px" : "6px 4px 2px"),
+                          borderRadius: activeRound.isTrap ? 22 : 0,
                           background: activeRound.isTrap
-                            ? "linear-gradient(135deg, #0D1322 0%, #19243B 100%)"
-                            : "#FAF6F0",
-                          border: activeRound.isTrap
-                            ? "1.5px solid rgba(245, 217, 147, 0.36)"
-                            : `1.5px solid ${activeHouse.env}28`,
-                          color: activeRound.isTrap ? "#FFFDF9" : "#101622",
+                            ? "radial-gradient(circle at 88% 18%, rgba(245,217,147,0.16) 0%, rgba(11,18,32,0) 58%), linear-gradient(145deg, #0B1220 0%, #141F35 100%)"
+                            : "transparent",
+                          border: activeRound.isTrap ? "1px solid rgba(245, 217, 147, 0.28)" : "none",
+                          color: activeRound.isTrap ? "#FFFDF9" : "#0B1A33",
                           display: "flex",
                           flexDirection: "column",
-                          gap: 14
+                          gap: 16
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                width: 34,
+                                height: 34,
+                                borderRadius: 999,
+                                display: "grid",
+                                placeItems: "center",
+                                background: activeRound.isTrap ? "rgba(245,217,147,0.12)" : `${activeHouse.env}12`,
+                                border: activeRound.isTrap ? "1px solid rgba(245,217,147,0.34)" : `1px solid ${activeHouse.env}2E`,
+                                color: activeRound.isTrap ? "#F5D993" : activeHouse.envDark,
+                                flexShrink: 0
+                              }}
+                            >
+                              {activeRound.pillar === "money" && <DollarSign className="w-4 h-4" strokeWidth={1.9} />}
+                              {activeRound.pillar === "love" && <Heart className="w-4 h-4" strokeWidth={1.9} />}
+                              {activeRound.pillar === "energy" && <Sparkles className="w-4 h-4" strokeWidth={1.9} />}
+                              {activeRound.pillar === "trap" && <ShieldAlert className="w-4 h-4" strokeWidth={1.9} />}
+                            </span>
+                            <div>
+                              <div
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 800,
+                                  letterSpacing: "0.16em",
+                                  textTransform: "uppercase",
+                                  color: activeRound.isTrap ? "#F5D993" : activeHouse.envDark
+                                }}
+                              >
+                                {`0${safeStep + 1} · ${activeRound.pillarLabel}`}
+                              </div>
+                            </div>
+                          </div>
+
                           <span
                             style={{
-                              fontSize: 10.5,
-                              fontWeight: 800,
-                              letterSpacing: "0.12em",
-                              textTransform: "uppercase",
-                              padding: "4px 10px",
-                              borderRadius: 999,
-                              background: activeRound.isTrap ? "rgba(245,217,147,0.16)" : `${activeHouse.env}18`,
-                              color: activeRound.isTrap ? "#F5D993" : activeHouse.envDark
+                              fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
+                              fontSize: 11,
+                              fontWeight: 700,
+                              letterSpacing: "0.08em",
+                              color: activeRound.isTrap ? "rgba(255,248,230,0.58)" : "#64748B"
                             }}
                           >
-                            {activeRound.pillarLabel}
-                          </span>
-                          <span style={{ fontSize: 11, fontWeight: 800, color: activeRound.isTrap ? "rgba(255,248,230,0.62)" : "#64748B" }}>
-                            {formatUiTemplate(pastUi.stepOf, { current: safeStep + 1 })}
+                            {`0${safeStep + 1} / 0${totalRounds}`}
                           </span>
                         </div>
 
                         <div>
-                          <div
+                          <h3
                             className="v2-serif"
                             style={{
-                              fontSize: isMob ? 20 : 23,
-                              lineHeight: 1.18,
-                              color: activeRound.isTrap ? "#FFFDF9" : activeHouse.envDark,
-                              marginBottom: 6
+                              fontSize: isMob ? 23 : 28,
+                              lineHeight: 1.14,
+                              letterSpacing: "-0.015em",
+                              color: activeRound.isTrap ? "#FFFDF9" : "#0B1A33",
+                              margin: "0 0 8px"
                             }}
                           >
                             {activeRound.tag}
-                          </div>
+                          </h3>
                           <p
                             style={{
                               fontSize: isMob ? 14.5 : 15.5,
-                              lineHeight: 1.52,
-                              color: activeRound.isTrap ? "rgba(255,248,230,0.88)" : "#334155",
+                              lineHeight: 1.56,
+                              color: activeRound.isTrap ? "rgba(255,248,230,0.84)" : "#334155",
+                              maxWidth: "58ch",
                               margin: 0
                             }}
                           >
@@ -1490,42 +1470,55 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                             type="button"
                             onClick={() => handleAnswerStep(safeStep, "yes")}
                             style={{
-                              minHeight: 48,
-                              padding: "0 14px",
-                              borderRadius: 14,
-                              border: proofAnswers[safeStep] === "yes" ? `2px solid ${activeHouse.env}` : "1.5px solid rgba(16,22,34,0.14)",
+                              minHeight: 50,
+                              padding: "0 18px",
+                              borderRadius: 999,
+                              border: "none",
                               background: activeRound.isTrap
                                 ? "linear-gradient(135deg, #FCE3A1 0%, #E7B33D 100%)"
-                                : activeHouse.env,
-                              color: activeRound.isTrap ? "#0B101B" : "#FFFFFF",
+                                : `linear-gradient(135deg, ${activeHouse.env} 0%, ${activeHouse.envDark} 100%)`,
+                              color: activeRound.isTrap ? "#0B1220" : "#FFFDF9",
                               fontSize: 13.5,
                               fontWeight: 800,
+                              letterSpacing: "0.01em",
                               cursor: "pointer",
-                              boxShadow: "0 10px 22px -12px rgba(16,22,34,0.35)",
-                              transition: "transform 140ms ease"
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 7,
+                              boxShadow: activeRound.isTrap
+                                ? "0 14px 28px -12px rgba(231,179,61,0.52)"
+                                : "0 14px 28px -14px rgba(11,26,51,0.42)",
+                              transition: "transform 150ms ease, filter 150ms ease"
                             }}
                           >
-                            ✓ {pastUi.yesBtn}
+                            <Check className="w-4 h-4" strokeWidth={2.4} />
+                            <span>{pastUi.yesBtn}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAnswerStep(safeStep, "no")}
                             style={{
-                              minHeight: 48,
-                              padding: "0 14px",
-                              borderRadius: 14,
+                              minHeight: 50,
+                              padding: "0 18px",
+                              borderRadius: 999,
                               border: activeRound.isTrap
-                                ? "1px solid rgba(255,255,255,0.22)"
-                                : "1px solid rgba(16,22,34,0.14)",
-                              background: activeRound.isTrap ? "rgba(255,255,255,0.08)" : "#FFFFFF",
-                              color: activeRound.isTrap ? "#FFF8E6" : "#475569",
+                                ? "1px solid rgba(255,255,255,0.2)"
+                                : "1px solid rgba(11,26,51,0.14)",
+                              background: activeRound.isTrap ? "rgba(255,255,255,0.06)" : "#FFFFFF",
+                              color: activeRound.isTrap ? "rgba(255,248,230,0.88)" : "#334155",
                               fontSize: 13.5,
                               fontWeight: 700,
                               cursor: "pointer",
-                              transition: "transform 140ms ease"
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 7,
+                              transition: "transform 150ms ease, background 150ms ease"
                             }}
                           >
-                            ✕ {pastUi.noBtn}
+                            <X className="w-4 h-4" strokeWidth={2.1} />
+                            <span>{pastUi.noBtn}</span>
                           </button>
                         </div>
 
@@ -1540,11 +1533,15 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                                 padding: "2px 0",
                                 fontSize: 12,
                                 fontWeight: 700,
-                                color: activeRound.isTrap ? "rgba(255,248,230,0.68)" : "#64748B",
-                                cursor: "pointer"
+                                color: activeRound.isTrap ? "rgba(255,248,230,0.62)" : "#64748B",
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 5
                               }}
                             >
-                              {pastUi.backStepBtn}
+                              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
+                              <span>{pastUi.backStepBtn.replace(/^←\s*/, "")}</span>
                             </button>
                           </div>
                         )}
@@ -1557,44 +1554,52 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                         exit={{ opacity: 0, y: -12 }}
                         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                         style={{
-                          padding: isMob ? "18px 16px" : "22px 24px",
-                          borderRadius: 20,
-                          background: yesCount >= 2 ? activeHouse.envDark : "#1E293B",
+                          padding: isMob ? "20px 18px" : "26px 28px",
+                          borderRadius: 22,
+                          background: "radial-gradient(circle at 88% 18%, rgba(245,217,147,0.16) 0%, rgba(11,18,32,0) 58%), linear-gradient(145deg, #0B1220 0%, #141F35 100%)",
+                          border: "1px solid rgba(245,217,147,0.28)",
                           color: "#FFF8E6",
                           display: "flex",
                           flexDirection: "column",
-                          gap: 12
+                          gap: 14
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                          <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993" }}>
-                            ✦ {formatUiTemplate(pastUi.verdictTitle, { code: activeHouse.code })}
+                          <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993" }}>
+                            {formatUiTemplate(pastUi.verdictTitle, { code: activeHouse.code })}
                           </div>
-                          <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 22, fontWeight: 900, color: "#F5D993" }}>
+                          <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 24, fontWeight: 800, color: "#F5D993" }}>
                             {precisionPct}%
                           </div>
                         </div>
 
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          {proofRounds.map((item, idx) => (
-                            <span
-                              key={`res-${item.pillar}`}
-                              style={{
-                                padding: "4px 10px",
-                                borderRadius: 999,
-                                fontSize: 11.5,
-                                fontWeight: 700,
-                                background: proofAnswers[idx] === "yes" ? "rgba(245,217,147,0.2)" : "rgba(255,255,255,0.08)",
-                                color: proofAnswers[idx] === "yes" ? "#FFF8E6" : "rgba(255,248,230,0.58)",
-                                border: proofAnswers[idx] === "yes" ? "1px solid rgba(245,217,147,0.45)" : "1px solid rgba(255,255,255,0.12)"
-                              }}
-                            >
-                              {item.shortPillar} {proofAnswers[idx] === "yes" ? "✓" : "✕"}
-                            </span>
-                          ))}
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                          {proofRounds.map((item, idx) => {
+                            const ok = proofAnswers[idx] === "yes";
+                            return (
+                              <span
+                                key={`res-${item.pillar}`}
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 5,
+                                  padding: "5px 11px",
+                                  borderRadius: 999,
+                                  fontSize: 11.5,
+                                  fontWeight: 700,
+                                  background: ok ? "rgba(245,217,147,0.16)" : "rgba(255,255,255,0.06)",
+                                  color: ok ? "#FFF8E6" : "rgba(255,248,230,0.52)",
+                                  border: ok ? "1px solid rgba(245,217,147,0.42)" : "1px solid rgba(255,255,255,0.12)"
+                                }}
+                              >
+                                {ok ? <Check className="w-3 h-3" strokeWidth={2.5} /> : <X className="w-3 h-3" strokeWidth={2.2} />}
+                                <span>{item.shortPillar}</span>
+                              </span>
+                            );
+                          })}
                         </div>
 
-                        <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.52, color: "rgba(255,248,230,0.94)" }}>
+                        <div style={{ fontSize: 14.5, fontWeight: 500, lineHeight: 1.56, color: "rgba(255,248,230,0.9)" }}>
                           {verdictText}
                         </div>
 
@@ -1612,10 +1617,14 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                               fontSize: 12,
                               fontWeight: 700,
                               color: "#F5D993",
-                              cursor: "pointer"
+                              cursor: "pointer",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 5
                             }}
                           >
-                            {pastUi.redoProofBtn}
+                            <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
+                            <span>{pastUi.redoProofBtn}</span>
                           </button>
                         </div>
                       </motion.div>
