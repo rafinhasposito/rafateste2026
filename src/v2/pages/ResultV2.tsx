@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveRealCityPhoto } from "@/lib/storyCityPhoto";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePricing } from "@/hooks/usePricing";
@@ -86,22 +87,94 @@ interface CityLike {
   lon?: number;
 }
 
-const CITY_PHOTOS: Record<string, string> = {
-  "Nova York": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=2000&q=80",
-  "Tóquio": "https://images.unsplash.com/photo-1498036882173-b41c28a8ba34?auto=format&fit=crop&w=2000&q=80",
-  "Dubai": "https://images.unsplash.com/photo-1459787915554-b34915863013?auto=format&fit=crop&w=2000&q=80",
-  "Buenos Aires": "https://images.unsplash.com/photo-1589909202802-8f4aadce1849?auto=format&fit=crop&w=2000&q=80",
-  "Santiago": "https://images.unsplash.com/photo-1554254648-2d58a1bc3fd5?auto=format&fit=crop&w=2000&q=80",
-  "Florianópolis": "https://images.unsplash.com/photo-1565574337618-b08146e94992?auto=format&fit=crop&w=2000&q=80",
-  "São Paulo": "https://images.unsplash.com/photo-1543059080-f9b1272213d5?auto=format&fit=crop&w=2000&q=80",
-  "Los Angeles": "https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=2000&q=80",
-  "Paris": "https://images.unsplash.com/photo-1431274172761-fca41d930114?auto=format&fit=crop&w=2000&q=80",
-  "Roma": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=2000&q=80",
-  "Londres": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=2000&q=80",
-  "Bali": "https://images.unsplash.com/photo-1501179691627-eeaa65ea017c?auto=format&fit=crop&w=2000&q=80",
-  "Curitiba": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80",
-  "Montevidéu": "https://images.unsplash.com/photo-1598439210625-5067c578f3f6?auto=format&fit=crop&w=2000&q=80"
+function normalizeCityPhotoKey(raw?: string): string {
+  if (!raw) return "";
+  return raw
+    .split(",")[0]
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+const CITY_PHOTOS_NORMALIZED: Record<string, string> = {
+  "nova york": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1400&q=80",
+  "new york": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1400&q=80",
+  "toquio": "https://images.unsplash.com/photo-1498036882173-b41c28a8ba34?auto=format&fit=crop&w=1400&q=80",
+  "tokyo": "https://images.unsplash.com/photo-1498036882173-b41c28a8ba34?auto=format&fit=crop&w=1400&q=80",
+  "dubai": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1400&q=80",
+  "abu dhabi": "https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=1400&q=80",
+  "doha": "https://images.unsplash.com/photo-1559564484-e48b3e040ff4?auto=format&fit=crop&w=1400&q=80",
+  "buenos aires": "https://images.unsplash.com/photo-1589909202802-8f4aadce1849?auto=format&fit=crop&w=1400&q=80",
+  "santiago": "https://images.unsplash.com/photo-1554254648-2d58a1bc3fd5?auto=format&fit=crop&w=1400&q=80",
+  "florianopolis": "https://images.unsplash.com/photo-1565574337618-b08146e94992?auto=format&fit=crop&w=1400&q=80",
+  "sao paulo": "https://images.unsplash.com/photo-1543059080-f9b1272213d5?auto=format&fit=crop&w=1400&q=80",
+  "rio de janeiro": "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=1400&q=80",
+  "salvador": "https://images.unsplash.com/photo-1564659907532-6b5f98c8e70f?auto=format&fit=crop&w=1400&q=80",
+  "fernando de noronha": "https://images.unsplash.com/photo-1614723141070-2eec18977122?auto=format&fit=crop&w=1400&q=80",
+  "curitiba": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=80",
+  "montevideu": "https://images.unsplash.com/photo-1598439210625-5067c578f3f6?auto=format&fit=crop&w=1400&q=80",
+  "montevideo": "https://images.unsplash.com/photo-1598439210625-5067c578f3f6?auto=format&fit=crop&w=1400&q=80",
+  "los angeles": "https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1400&q=80",
+  "miami": "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?auto=format&fit=crop&w=1400&q=80",
+  "vancouver": "https://images.unsplash.com/photo-1559511260-66a654ae982a?auto=format&fit=crop&w=1400&q=80",
+  "cancun": "https://images.unsplash.com/photo-1552074284-5e88ef1aef18?auto=format&fit=crop&w=1400&q=80",
+  "cidade do mexico": "https://images.unsplash.com/photo-1518638150340-f706e86654de?auto=format&fit=crop&w=1400&q=80",
+  "mexico city": "https://images.unsplash.com/photo-1518638150340-f706e86654de?auto=format&fit=crop&w=1400&q=80",
+  "paris": "https://images.unsplash.com/photo-1431274172761-fca41d930114?auto=format&fit=crop&w=1400&q=80",
+  "roma": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1400&q=80",
+  "rome": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1400&q=80",
+  "londres": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1400&q=80",
+  "london": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1400&q=80",
+  "lisboa": "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=1400&q=80",
+  "lisbon": "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=1400&q=80",
+  "porto": "https://images.unsplash.com/photo-1555881400-69a2384edcd4?auto=format&fit=crop&w=1400&q=80",
+  "madri": "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
+  "madrid": "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1400&q=80",
+  "barcelona": "https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=1400&q=80",
+  "amsterda": "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=1400&q=80",
+  "amsterdam": "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?auto=format&fit=crop&w=1400&q=80",
+  "zurique": "/images/abertura/zurich.jpg",
+  "zurich": "/images/abertura/zurich.jpg",
+  "genebra": "https://images.unsplash.com/photo-1573108037329-37aa135a142e?auto=format&fit=crop&w=1400&q=80",
+  "geneva": "https://images.unsplash.com/photo-1573108037329-37aa135a142e?auto=format&fit=crop&w=1400&q=80",
+  "dublin": "https://images.unsplash.com/photo-1549918864-48ac978761a4?auto=format&fit=crop&w=1400&q=80",
+  "milao": "https://images.unsplash.com/photo-1520440229-6469a149ac59?auto=format&fit=crop&w=1400&q=80",
+  "milan": "https://images.unsplash.com/photo-1520440229-6469a149ac59?auto=format&fit=crop&w=1400&q=80",
+  "florenca": "https://images.unsplash.com/photo-1543429257-3eb0b65d9c58?auto=format&fit=crop&w=1400&q=80",
+  "florence": "https://images.unsplash.com/photo-1543429257-3eb0b65d9c58?auto=format&fit=crop&w=1400&q=80",
+  "veneza": "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1400&q=80",
+  "venice": "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1400&q=80",
+  "berlim": "https://images.unsplash.com/photo-1560969184-10fe8719e047?auto=format&fit=crop&w=1400&q=80",
+  "berlin": "https://images.unsplash.com/photo-1560969184-10fe8719e047?auto=format&fit=crop&w=1400&q=80",
+  "atenas": "https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=1400&q=80",
+  "athens": "https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=1400&q=80",
+  "santorini": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1400&q=80",
+  "reiquiavique": "https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1400&q=80",
+  "reykjavik": "https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1400&q=80",
+  "bali": "https://images.unsplash.com/photo-1501179691627-eeaa65ea017c?auto=format&fit=crop&w=1400&q=80",
+  "quioto": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80",
+  "kyoto": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80",
+  "singapura": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1400&q=80",
+  "cingapura": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1400&q=80",
+  "singapore": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1400&q=80",
+  "seul": "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1400&q=80",
+  "seoul": "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1400&q=80",
+  "bangkok": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1400&q=80",
+  "sydney": "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?auto=format&fit=crop&w=1400&q=80",
+  "melbourne": "https://images.unsplash.com/photo-1514395462725-fb4566210144?auto=format&fit=crop&w=1400&q=80",
+  "cairo": "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1400&q=80",
+  "cidade do cabo": "https://images.unsplash.com/photo-1580060839134-75a5edca2e99?auto=format&fit=crop&w=1400&q=80",
+  "cape town": "https://images.unsplash.com/photo-1580060839134-75a5edca2e99?auto=format&fit=crop&w=1400&q=80",
+  "marraquexe": "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80",
+  "marrakech": "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1400&q=80",
+  "honolulu": "https://images.unsplash.com/photo-1507876466758-bc54f384809c?auto=format&fit=crop&w=1400&q=80"
 };
+
+function lookupCuratedCityPhoto(cityName?: string): string | undefined {
+  const key = normalizeCityPhotoKey(cityName);
+  return key ? CITY_PHOTOS_NORMALIZED[key] : undefined;
+}
 
 /* Mapeamento real para os 50+ vídeos de cidades em /public/assets/cities/ */
 const CITY_VIDEO_SLUGS = new Set([
@@ -400,6 +473,8 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   // Estados da narrativa cinematográfica (Opção A aprovada + Carta 3D Viva!)
   const [cardFlipped, setCardFlipped] = useState(false);
   const [selectedCityIdx, setSelectedCityIdx] = useState<number>(0); // Índice 0 = destino principal / escolhido!
+  const [resolvedCityPhotos, setResolvedCityPhotos] = useState<Record<string, string>>({});
+  const attemptedCityPhotosRef = useRef<Set<string>>(new Set());
   const [playingHouseFilm, setPlayingHouseFilm] = useState(false);
   const [energyCinemaOpen, setEnergyCinemaOpen] = useState(false);
   const [isBoardingPassOpen, setIsBoardingPassOpen] = useState(false);
@@ -786,7 +861,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           country: rawCountry ? translateCountry(rawCountry, locale) : "",
           coords,
           score: itemScore,
-          photoUrl: CITY_PHOTOS[city] || houseResultRich.img
+          photoUrl: lookupCuratedCityPhoto(city) || resolvedCityPhotos[normKey] || houseResultRich.img
         });
       }
     };
@@ -857,10 +932,43 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
     }
 
     return opts.slice(0, 6);
-  }, [houseEntry, houseResultRich, payload?.chosen_city, routeState.chosenCity, dbRow?.origin, locale, ru, rx]);
+  }, [houseEntry, houseResultRich, payload?.chosen_city, routeState.chosenCity, dbRow?.origin, locale, ru, rx, resolvedCityPhotos]);
+
+  // Resolve automaticamente fotos reais verificadas (Wikimedia/Wikipedia) para qualquer cidade fora do mapa curado
+  useEffect(() => {
+    const missing = cityOptions.filter((opt) => {
+      const k = normalizeCityPhotoKey(opt.city);
+      return Boolean(k) && !lookupCuratedCityPhoto(opt.city) && !resolvedCityPhotos[k] && !attemptedCityPhotosRef.current.has(k);
+    });
+    if (missing.length === 0) return;
+    missing.forEach((opt) => attemptedCityPhotosRef.current.add(normalizeCityPhotoKey(opt.city)));
+    let cancelled = false;
+    void Promise.all(
+      missing.map(async (opt) => {
+        const full = opt.country ? `${opt.city}, ${opt.country}` : opt.city;
+        const url = await resolveRealCityPhoto(full);
+        return { key: normalizeCityPhotoKey(opt.city), url };
+      })
+    ).then((results) => {
+      if (cancelled) return;
+      const updates: Record<string, string> = {};
+      for (const r of results) {
+        if (r.key && r.url) updates[r.key] = r.url;
+      }
+      if (Object.keys(updates).length > 0) {
+        setResolvedCityPhotos((prev) => ({ ...prev, ...updates }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [cityOptions, resolvedCityPhotos]);
 
   const activeCityObj = cityOptions[Math.min(selectedCityIdx, Math.max(0, cityOptions.length - 1))] || cityOptions[0];
-  const heroPhotoUrl = CITY_PHOTOS[activeCityObj.city] || houseResultRich.img;
+  const heroPhotoUrl =
+    lookupCuratedCityPhoto(activeCityObj.city) ||
+    resolvedCityPhotos[normalizeCityPhotoKey(activeCityObj.city)] ||
+    houseResultRich.img;
   const heroCityVideoUrl = getCityVideoUrl(activeCityObj.city);
 
   // Cidade + foto de cada uma das 12 Casas (da consulta real ou referência)
@@ -889,13 +997,16 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         "";
       const rawCountryName = picked?.country || picked?.continent || fallbackRich?.country || "";
       const countryName = rawCountryName ? translateCountry(rawCountryName, locale) : "";
-      const photo = (cityName && CITY_PHOTOS[cityName]) || fallbackRich?.img;
+      const photo =
+        lookupCuratedCityPhoto(cityName) ||
+        resolvedCityPhotos[normalizeCityPhotoKey(cityName)] ||
+        fallbackRich?.img;
       if (cityName) {
         map[hId] = { city: cityName, country: countryName, photoUrl: photo };
       }
     }
     return map;
-  }, [numericHouse, activeCityObj.city, activeCityObj.country, heroPhotoUrl, payload, houseResults, locale]);
+  }, [numericHouse, activeCityObj.city, activeCityObj.country, heroPhotoUrl, payload, houseResults, locale, resolvedCityPhotos]);
 
   // Banco completo FOCUS_MATRIX[house][area] + DNA_MATRIX[house][area] com interpolação real {em_cidade} / {cidade}!
   const scoreMap = AFFINITY_MATRIX_V2[numericHouse] || AFFINITY_MATRIX_V2[1];

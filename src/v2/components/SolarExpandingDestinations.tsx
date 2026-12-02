@@ -122,6 +122,14 @@ export const SolarExpandingDestinations: React.FC<SolarExpandingDestinationsProp
                 src={opt.photoUrl || heroPhotoUrl}
                 alt={opt.city}
                 draggable={false}
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.dataset.fallbackApplied) return;
+                  img.dataset.fallbackApplied = "1";
+                  if (heroPhotoUrl && img.src !== heroPhotoUrl) {
+                    img.src = heroPhotoUrl;
+                  }
+                }}
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{
                   transform: isExpanded ? "scale(1.04)" : "scale(1.12)",
