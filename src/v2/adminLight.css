@@ -1,0 +1,197 @@
+/* ============================================================================
+ * Protocolo Solar — V2 Light Editorial Theme Layer for /admin
+ * Scoped strictly under .ps-admin-light so all 7 admin subcomponents inherit
+ * crisp high-contrast light editorial surfaces (#F4EAE0 / #FFFDF9 / #101622)
+ * without touching business logic or breaking solid accent buttons.
+ * ============================================================================ */
+
+.ps-admin-light {
+  color: #101622;
+  --background: 33 44% 92%;
+  --foreground: 220 36% 10%;
+  --card: 36 100% 99%;
+  --card-foreground: 220 36% 10%;
+  --popover: 36 100% 99%;
+  --popover-foreground: 220 36% 10%;
+  --muted: 34 38% 93%;
+  --muted-foreground: 218 20% 41%;
+  --border: 220 26% 14% / 0.12;
+}
+
+/* 1. Dark card & container backgrounds -> Warm cream / ivory editorial surfaces */
+.ps-admin-light [class*="bg-[#0A0B10]"],
+.ps-admin-light [class*="bg-[#07101A]"],
+.ps-admin-light [class*="bg-[#07101C]"],
+.ps-admin-light [class*="bg-[#0E1A30]"],
+.ps-admin-light [class*="bg-[#0B101B]"],
+.ps-admin-light [class*="bg-[#050507]"],
+.ps-admin-light [class*="bg-[#02050A]"],
+.ps-admin-light [class*="bg-slate-9"],
+.ps-admin-light [class*="bg-zinc-9"] {
+  background-color: #FFFDF9 !important;
+  background-image: none !important;
+  box-shadow: 0 10px 28px -18px rgba(16, 22, 34, 0.14);
+}
+
+.ps-admin-light [class*="bg-[#040912]"],
+.ps-admin-light [class*="bg-black/40"],
+.ps-admin-light [class*="bg-black/50"],
+.ps-admin-light [class*="bg-black/60"],
+.ps-admin-light [class*="bg-black/70"],
+.ps-admin-light [class*="bg-black/80"] {
+  background-color: #F7F1E8 !important;
+  background-image: none !important;
+}
+
+/* Modal backdrops keep dark scrim */
+.ps-admin-light .fixed[class*="bg-black"] {
+  background-color: rgba(16, 22, 34, 0.48) !important;
+  backdrop-filter: blur(6px);
+}
+
+/* Subtle glass surfaces -> warm parchment tint */
+.ps-admin-light [class*="bg-white/[0.0"],
+.ps-admin-light [class*="bg-white/5"],
+.ps-admin-light [class*="bg-white/10"] {
+  background-color: #FBF7F0 !important;
+}
+
+/* Legacy dark gradients -> clean warm card surface */
+.ps-admin-light [class*="from-[#0"],
+.ps-admin-light [class*="via-[#0"],
+.ps-admin-light [class*="to-[#0"] {
+  background-image: none !important;
+  background-color: #FFFDF9 !important;
+}
+
+/* Keep intentional gold/emerald tint cards luminous */
+.ps-admin-light [class*="from-[#C9A227]"],
+.ps-admin-light [class*="from-[#F5B041]"],
+.ps-admin-light [class*="bg-[#C9A227]/1"],
+.ps-admin-light [class*="bg-[#C9A227]/["],
+.ps-admin-light [class*="bg-[#F5B041]/1"],
+.ps-admin-light [class*="bg-[#F5B041]/["] {
+  background-color: #FEF6E7 !important;
+}
+
+.ps-admin-light [class*="bg-emerald-500/1"],
+.ps-admin-light [class*="bg-emerald-500/["],
+.ps-admin-light [class*="from-emerald-"] {
+  background-color: #ECFDF5 !important;
+}
+
+/* 2. Borders */
+.ps-admin-light [class*="border-white/"] {
+  border-color: rgba(16, 22, 34, 0.11) !important;
+}
+
+.ps-admin-light [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(16, 22, 34, 0.08) !important;
+}
+
+/* 3. Text hierarchy (preserve white text inside solid dark buttons) */
+.ps-admin-light .text-white:not(.ps-keep-white),
+.ps-admin-light [class*="text-white/9"],
+.ps-admin-light [class*="text-white/8"],
+.ps-admin-light [class*="text-[#F2F4F7]"],
+.ps-admin-light [class*="text-[#E2E8F0]"],
+.ps-admin-light [class*="text-slate-100"],
+.ps-admin-light [class*="text-slate-200"] {
+  color: #101622 !important;
+}
+
+.ps-admin-light [class*="text-white/7"],
+.ps-admin-light [class*="text-white/6"],
+.ps-admin-light [class*="text-white/5"],
+.ps-admin-light [class*="text-white/4"],
+.ps-admin-light [class*="text-white/3"],
+.ps-admin-light [class*="text-[#CBD5E1]"],
+.ps-admin-light [class*="text-[#AAB6C4]"],
+.ps-admin-light [class*="text-[#94A3B8]"],
+.ps-admin-light [class*="text-slate-300"],
+.ps-admin-light [class*="text-slate-400"] {
+  color: #54637F !important;
+}
+
+/* Pale gold / amber -> high-contrast bronze-gold on light */
+.ps-admin-light [class*="text-[#F5DE98]"],
+.ps-admin-light [class*="text-[#E8D59B]"],
+.ps-admin-light [class*="text-[#FFF3D1]"],
+.ps-admin-light [class*="text-[#F5B041]"],
+.ps-admin-light [class*="text-amber-200"],
+.ps-admin-light [class*="text-amber-300"] {
+  color: #9A7214 !important;
+}
+
+/* Semantic badges -> crisp light-mode tones */
+.ps-admin-light [class*="text-emerald-300"],
+.ps-admin-light [class*="text-emerald-400"] {
+  color: #047857 !important;
+}
+
+.ps-admin-light [class*="text-sky-300"],
+.ps-admin-light [class*="text-blue-300"],
+.ps-admin-light [class*="text-cyan-300"] {
+  color: #0369A1 !important;
+}
+
+.ps-admin-light [class*="text-violet-300"],
+.ps-admin-light [class*="text-purple-300"] {
+  color: #6D28D9 !important;
+}
+
+.ps-admin-light [class*="text-red-300"],
+.ps-admin-light [class*="text-rose-300"] {
+  color: #B91C1C !important;
+}
+
+/* Active white pills from dark mode -> crisp obsidian active pill in light mode */
+.ps-admin-light button.bg-white,
+.ps-admin-light a.bg-white {
+  background-color: #101622 !important;
+  color: #FFFDF9 !important;
+  border-color: #101622 !important;
+}
+.ps-admin-light button.bg-white *,
+.ps-admin-light a.bg-white * {
+  color: #FFFDF9 !important;
+}
+
+/* Keep solid dark CTA text white */
+.ps-admin-light .ps-solid-dark,
+.ps-admin-light .ps-solid-dark * {
+  background-color: #101622 !important;
+  color: #FFFDF9 !important;
+}
+
+/* Inputs, selects, textareas */
+.ps-admin-light input:not([type="checkbox"]):not([type="radio"]),
+.ps-admin-light select,
+.ps-admin-light textarea {
+  background-color: #FFFFFF !important;
+  color: #101622 !important;
+  border-color: rgba(16, 22, 34, 0.16) !important;
+}
+
+.ps-admin-light input::placeholder,
+.ps-admin-light textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+/* Tables */
+.ps-admin-light table th {
+  color: #54637F !important;
+}
+.ps-admin-light table tr:hover {
+  background-color: rgba(244, 234, 224, 0.45) !important;
+}
+
+/* Recharts / SVG chart text legibility on light */
+.ps-admin-light .recharts-cartesian-axis-tick-value,
+.ps-admin-light .recharts-legend-item-text {
+  fill: #54637F !important;
+  color: #54637F !important;
+}
+.ps-admin-light .recharts-cartesian-grid line {
+  stroke: rgba(16, 22, 34, 0.08) !important;
+}
