@@ -5,10 +5,19 @@ export interface PastHouseSignal {
   line: string;
 }
 
+export type PastProofPillar = "money" | "love" | "energy" | "trap";
+
+export interface PastProofQuestion {
+  pillar: PastProofPillar;
+  tag: string;
+  question: string;
+}
+
 export interface PastHouseDiagnostic {
   summary: string;
   signals: [PastHouseSignal, PastHouseSignal, PastHouseSignal];
   trap?: PastHouseSignal;
+  proofQuestions?: [PastProofQuestion, PastProofQuestion, PastProofQuestion, PastProofQuestion];
 }
 
 export interface PastAuditUiLocale {
@@ -42,6 +51,14 @@ export interface PastAuditUiLocale {
   submitGuestBtn: string;
   rewardEyebrow: string;
   rewardTitle: string;
+  stepOf: string;
+  pillarMoney: string;
+  pillarLove: string;
+  pillarEnergy: string;
+  pillarTrap: string;
+  redoProofBtn: string;
+  backStepBtn: string;
+  verdictTitle: string;
 }
 
 export const PAST_AUDIT_UI: Record<SupportedLocale, PastAuditUiLocale> = {
@@ -75,7 +92,15 @@ export const PAST_AUDIT_UI: Record<SupportedLocale, PastAuditUiLocale> = {
     freeGateNote: "1 consulta grátis por conta · Login grátis com Google ou e-mail desbloqueia seu diagnóstico completo.",
     submitGuestBtn: "Entrar grátis e revelar meu ano →",
     rewardEyebrow: "✦ SEU CRACHÁ DO CICLO {year}",
-    rewardTitle: "Sua credencial solar de {city}"
+    rewardTitle: "Sua credencial solar de {city}",
+    stepOf: "Etapa {current} de 4",
+    pillarMoney: "💰 Dinheiro & Carreira",
+    pillarLove: "❤️ Amor & Relações",
+    pillarEnergy: "⚡ Energia & Momento",
+    pillarTrap: "🎯 Ponto Cego · Casa {code}",
+    redoProofBtn: "↺ Refazer perguntas",
+    backStepBtn: "← Anterior",
+    verdictTitle: "Veredito da Prova Real · Casa {code}"
   },
   es: {
     heroProofNote: "Prueba real en 30 segundos · Usa tus datos reales y comprueba si coincide con lo que viviste.",
@@ -107,7 +132,15 @@ export const PAST_AUDIT_UI: Record<SupportedLocale, PastAuditUiLocale> = {
     freeGateNote: "1 consulta gratis por cuenta · Entra gratis con Google o correo para desbloquear tu diagnóstico.",
     submitGuestBtn: "Entrar gratis y revelar mi año →",
     rewardEyebrow: "✦ TU CREDENCIAL DEL CICLO {year}",
-    rewardTitle: "Tu pase solar de {city}"
+    rewardTitle: "Tu pase solar de {city}",
+    stepOf: "Paso {current} de 4",
+    pillarMoney: "💰 Dinero & Carrera",
+    pillarLove: "❤️ Amor & Vínculos",
+    pillarEnergy: "⚡ Energía & Momento",
+    pillarTrap: "🎯 Punto Ciego · Casa {code}",
+    redoProofBtn: "↺ Repetir preguntas",
+    backStepBtn: "← Anterior",
+    verdictTitle: "Veredicto de Prueba Real · Casa {code}"
   },
   en: {
     heroProofNote: "30-second reverse proof · Enter your real data and check if this matches your actual year.",
@@ -139,7 +172,15 @@ export const PAST_AUDIT_UI: Record<SupportedLocale, PastAuditUiLocale> = {
     freeGateNote: "1 free audit per account · Free Google or email sign-in unlocks your full diagnosis.",
     submitGuestBtn: "Sign in free & reveal my year →",
     rewardEyebrow: "✦ YOUR {year} CYCLE PASS",
-    rewardTitle: "Your solar badge from {city}"
+    rewardTitle: "Your solar badge from {city}",
+    stepOf: "Step {current} of 4",
+    pillarMoney: "💰 Money & Career",
+    pillarLove: "❤️ Love & Relationships",
+    pillarEnergy: "⚡ Energy & Momentum",
+    pillarTrap: "🎯 Blind Spot · House {code}",
+    redoProofBtn: "↺ Retake questions",
+    backStepBtn: "← Back",
+    verdictTitle: "Real-World Proof Verdict · House {code}"
   },
   fr: {
     heroProofNote: "Preuve réelle en 30 secondes · Vérifiez si le calcul correspond exactement à votre année vécue.",
@@ -171,7 +212,15 @@ export const PAST_AUDIT_UI: Record<SupportedLocale, PastAuditUiLocale> = {
     freeGateNote: "1 analyse gratuite par compte · Connexion gratuite Google ou e-mail pour débloquer le diagnostic.",
     submitGuestBtn: "Connexion gratuite & révéler mon année →",
     rewardEyebrow: "✦ VOTRE BADGE DU CYCLE {year}",
-    rewardTitle: "Votre pass solaire de {city}"
+    rewardTitle: "Votre pass solaire de {city}",
+    stepOf: "Étape {current} sur 4",
+    pillarMoney: "💰 Argent & Carrière",
+    pillarLove: "❤️ Amour & Relations",
+    pillarEnergy: "⚡ Énergie & Rythme",
+    pillarTrap: "🎯 Angle Mort · Maison {code}",
+    redoProofBtn: "↺ Refaire le test",
+    backStepBtn: "← Précédent",
+    verdictTitle: "Verdict de Preuve Réelle · Maison {code}"
   },
   it: {
     heroProofNote: "Prova reale in 30 secondi · Verifica subito se il calcolo rispecchia ciò che hai vissuto.",
@@ -203,7 +252,15 @@ export const PAST_AUDIT_UI: Record<SupportedLocale, PastAuditUiLocale> = {
     freeGateNote: "1 analisi gratuita per account · Accesso gratuito con Google o email per sbloccare la diagnosi.",
     submitGuestBtn: "Accedi gratis e rivela il mio anno →",
     rewardEyebrow: "✦ IL TUO PASS DEL CICLO {year}",
-    rewardTitle: "Il tuo badge solare da {city}"
+    rewardTitle: "Il tuo badge solare da {city}",
+    stepOf: "Fase {current} di 4",
+    pillarMoney: "💰 Denaro & Carriera",
+    pillarLove: "❤️ Amore & Relazioni",
+    pillarEnergy: "⚡ Energia & Momento",
+    pillarTrap: "🎯 Punto Cieco · Casa {code}",
+    redoProofBtn: "↺ Ripeti domande",
+    backStepBtn: "← Indietro",
+    verdictTitle: "Verdetto della Prova Reale · Casa {code}"
   }
 };
 
@@ -478,13 +535,281 @@ const HOUSE_TRAPS: Record<SupportedLocale, Record<number, PastHouseSignal>> = {
   }
 };
 
+const HOUSE_MONEY_LOVE: Record<SupportedLocale, Record<number, { money: PastHouseSignal; love: PastHouseSignal }>> = {
+  pt: {
+    1: {
+      money: { tag: "Dinheiro pela sua iniciativa", line: "No trabalho e no bolso, você sentiu que só andava pra frente quando colocava a cara a tapa e puxava a frente sozinho?" },
+      love: { tag: "Amor sem anular quem você é", line: "Nas relações, ficou impossível engolir sapo ou se moldar aos outros só para manter alguém por perto?" }
+    },
+    2: {
+      money: { tag: "Caixa, preço e patrimônio no centro", line: "Dinheiro, contas, valor da sua hora ou organizar reservas dominaram suas decisões práticas deste último ano?" },
+      love: { tag: "Amor prático e segurança", line: "No amor, você buscou estabilidade real e pé no chão — perdendo totalmente a paciência para promessas vazias?" }
+    },
+    3: {
+      money: { tag: "Dinheiro via conversa, venda e ideias", line: "Propostas, reuniões, comunicação, vendas ou projetos novos em paralelo foram o que mais movimentou seu trabalho?" },
+      love: { tag: "Conexão pela mente e diálogo", line: "No amor e nas amizades, a química passou direto pela conversa boa, troca inteligente e leveza no dia a dia?" }
+    },
+    4: {
+      money: { tag: "Base, casa e patrimônio familiar", line: "Gastos ou decisões financeiras ligadas a moradia, imóvel, reforma ou família pesaram bastante nesse ciclo?" },
+      love: { tag: "Aconchego e vida íntima", line: "No amor, você quis menos exposição e mais cumplicidade real, paz dentro de casa e gente de confiança?" }
+    },
+    5: {
+      money: { tag: "Ganhar fazendo algo autoral", line: "Você sentiu vontade de monetizar um talento próprio, projeto autoral ou algo que levasse de verdade a sua assinatura?" },
+      love: { tag: "Paixão, flerte e brilho no olho", line: "Romance, atração forte, encontros marcantes ou recuperar a chama e o prazer ganharam destaque nesse ano?" }
+    },
+    6: {
+      money: { tag: "Resultado na disciplina diária", line: "No trabalho, o dinheiro veio menos de sorte e mais de método, volume de entrega, rotina ajustada e execução firme?" },
+      love: { tag: "Amor provado no cotidiano", line: "Nas relações, o que contou de verdade foi quem somou na rotina prática — e não só discurso bonito?" }
+    },
+    7: {
+      money: { tag: "Ganhos por parcerias e contratos", line: "Clientes-chave, sociedades, contratos ou acordos a dois tiveram peso decisivo nos seus resultados financeiros?" },
+      love: { tag: "Relacionamento como tema central", line: "O amor virou o grande espelho do ano — seja aproximando alguém sério ou exigindo definir o rumo da relação?" }
+    },
+    8: {
+      money: { tag: "Virada em dinheiro compartilhado", line: "Investimentos, dívidas, impostos, partilhas ou negociações financeiras intensas exigiram sangue-frio este ano?" },
+      love: { tag: "Intensidade e zero meio-termo", line: "No amor, você viveu entregas profundas ou cortou de vez vínculos que já não tinham verdade nem troca real?" }
+    },
+    9: {
+      money: { tag: "Ambição maior e fora da bolha", line: "Você sentiu que seu mercado ou rotina atual ficou pequeno e mirou projetos maiores, estudos ou clientes de fora?" },
+      love: { tag: "Amor com horizonte e liberdade", line: "Nas relações, pessoas de outra cidade/cultura ou alguém que expande sua visão de mundo chamaram mais atenção?" }
+    },
+    10: {
+      money: { tag: "Salto de carreira e autoridade", line: "Cargo, reputação profissional, liderança ou fechar negócios maiores estiveram no topo da sua mente neste ano?" },
+      love: { tag: "Parceiro à altura da sua ambição", line: "No amor, a agenda puxada cobrou equilíbrio e você admirou muito mais quem respeita e acompanha seu crescimento?" }
+    },
+    11: {
+      money: { tag: "Dinheiro e portas pela rede", line: "Boas oportunidades, clientes ou ganhos vieram mais por indicação, contatos certos e grupos do que remando sozinho?" },
+      love: { tag: "Amor leve, livre e fora do padrão", line: "No amor e nas relações, você sentiu atração por gente fora do seu padrão de sempre — ou precisou de mais amizade e liberdade?" }
+    },
+    12: {
+      money: { tag: "Planejamento nos bastidores", line: "No trabalho, alguns planos demoraram a aparecer fora, mas você amadureceu em silêncio sua próxima grande virada?" },
+      love: { tag: "Cura emocional e privacidade", line: "No amor, você preferiu resguardar sua vida íntima e fechar ciclos antigos antes de abrir espaço para o novo?" }
+    }
+  },
+  en: {
+    1: {
+      money: { tag: "Income driven by your initiative", line: "In work and money, did progress only happen when you stepped up and took the lead yourself?" },
+      love: { tag: "Love without shrinking yourself", line: "In relationships, did it become impossible to people-please or bend who you are just to keep someone around?" }
+    },
+    2: {
+      money: { tag: "Cashflow, pricing & security first", line: "Did income, pricing your worth, bills, or building financial reserves dominate your practical choices this year?" },
+      love: { tag: "Grounded, reliable love", line: "In love, did you crave real stability and follow-through — losing patience for empty promises?" }
+    },
+    3: {
+      money: { tag: "Deals through talks & pitches", line: "Did meetings, sales, communication, or juggling multiple fresh ideas drive most of your work momentum?" },
+      love: { tag: "Mental spark & conversation", line: "In love and friendships, did chemistry come down to sharp banter, curiosity, and easy daily communication?" }
+    },
+    4: {
+      money: { tag: "Home, property & family budget", line: "Did housing, real estate, renovations, or family financial commitments carry heavy weight this cycle?" },
+      love: { tag: "Sanctuary & emotional trust", line: "In love, did you want less noise and more real home warmth, privacy, and emotional safety?" }
+    },
+    5: {
+      money: { tag: "Monetizing your own signature", line: "Did you feel pulled to build or earn from a creative project carrying your unmistakable personal stamp?" },
+      love: { tag: "Romance, spark & joy", line: "Did passion, dating, magnetic attraction, or bringing joy back into your love life stand out this year?" }
+    },
+    6: {
+      money: { tag: "Results built on daily method", line: "Did career progress rely less on luck and more on tight systems, consistent output, and daily execution?" },
+      love: { tag: "Love proven in daily life", line: "In relationships, did actions in everyday life matter far more than grand romantic words?" }
+    },
+    7: {
+      money: { tag: "Growth via partners & contracts", line: "Did key clients, business partnerships, or one-on-one contracts play a decisive role in your income?" },
+      love: { tag: "Relationships as the main mirror", line: "Did love take center stage — either deepening a serious bond or forcing clarity on who stays?" }
+    },
+    8: {
+      money: { tag: "Shared money & high-stakes shifts", line: "Did investments, debts, taxes, or shared financial negotiations demand sharp nerve this year?" },
+      love: { tag: "All-in depth, zero half-measures", line: "In love, did you experience intense depth or cleanly cut ties with dynamics that lost honesty?" }
+    },
+    9: {
+      money: { tag: "Outgrowing your usual market", line: "Did your usual career lane feel too small, pushing you toward bigger markets, study, or global ties?" },
+      love: { tag: "Love with freedom & horizon", line: "Did someone from another city/background — or someone who widens your worldview — pull your attention?" }
+    },
+    10: {
+      money: { tag: "Career leap & public authority", line: "Were promotions, reputation, leadership, or landing bigger clients at the top of your focus this year?" },
+      love: { tag: "A partner matching your ambition", line: "In love, did a demanding schedule make you value someone who genuinely respects your drive?" }
+    },
+    11: {
+      money: { tag: "Opportunities through your network", line: "Did key breaks, clients, or income arrive more via referrals, groups, and allies than solo grind?" },
+      love: { tag: "Lighter, unconventional love", line: "In love, were you drawn to someone outside your usual type — or needing more friendship and breathing room?" }
+    },
+    12: {
+      money: { tag: "Quiet strategy behind the scenes", line: "In work, did big moves stall publicly while you quietly prepared your next chapter out of sight?" },
+      love: { tag: "Emotional healing & privacy", line: "In love, did you protect your privacy and close old emotional chapters before opening up again?" }
+    }
+  },
+  es: {
+    1: {
+      money: { tag: "Dinero por iniciativa propia", line: "En trabajo y finanzas, ¿las cosas solo avanzaron cuando tomaste el mando y diste la cara?" },
+      love: { tag: "Amor sin dejar de ser tú", line: "En el amor, ¿se volvió imposible ceder de más o anularte solo para sostener un vínculo?" }
+    },
+    2: {
+      money: { tag: "Caja, valor y estabilidad primero", line: "¿Ingresos, tarifas, cuentas o construir reserva económica dominaron tus decisiones prácticas este año?" },
+      love: { tag: "Amor concreto y estable", line: "En el amor, ¿buscaste seguridad real y hechos concretos, perdiendo paciencia con promesas vacías?" }
+    },
+    3: {
+      money: { tag: "Ingresos por voz, ventas e ideas", line: "¿Reuniones, ventas, comunicación o varios proyectos ágiles en paralelo movieron tu año laboral?" },
+      love: { tag: "Química mental y diálogo", line: "En el amor, ¿la atracción pasó por una buena conversación, complicidad mental y ligereza?" }
+    },
+    4: {
+      money: { tag: "Hogar, vivienda y base familiar", line: "¿Decisiones financieras ligadas a casa, inmueble, mudanza o familia pesaron fuerte en este ciclo?" },
+      love: { tag: "Refugio y calma íntima", line: "En el amor, ¿preferiste menos ruido externo y más paz, confianza y calidez en casa?" }
+    },
+    5: {
+      money: { tag: "Ganar con tu sello propio", line: "¿Sentiste impulso por monetizar un talento propio o lanzar un proyecto con tu firma personal?" },
+      love: { tag: "Romance, chispa y disfrute", line: "¿La pasión, el coqueteo o recuperar la ilusión y el placer cobraron protagonismo este año?" }
+    },
+    6: {
+      money: { tag: "Resultados por método diario", line: "¿Tus logros dependieron menos de la suerte y más de orden, constancia y disciplina operativa?" },
+      love: { tag: "Amor demostrado en lo diario", line: "En pareja o vínculos, ¿pesó mucho más quién suma en la rutina real que las palabras bonitas?" }
+    },
+    7: {
+      money: { tag: "Crecimiento vía socios y acuerdos", line: "¿Clientes clave, alianzas o contratos de a dos fueron decisivos para tus resultados económicos?" },
+      love: { tag: "El amor como gran espejo", line: "¿Las relaciones estuvieron en primer plano, consolidando un vínculo o exigiendo definir rumbos?" }
+    },
+    8: {
+      money: { tag: "Finanzas compartidas y cierres", line: "¿Inversiones, deudas, impuestos o acuerdos financieros intensos exigieron claridad y mano firme?" },
+      love: { tag: "Profundidad sin medias tintas", line: "En el amor, ¿viviste entregas muy intensas o cerraste de raíz vínculos sin verdad?" }
+    },
+    9: {
+      money: { tag: "Mirar más allá de tu mercado", line: "¿Tu entorno habitual quedó pequeño y apuntaste a estudios, viajes o proyectos de mayor escala?" },
+      love: { tag: "Amor con horizonte y libertad", line: "¿Te atrajo alguien de otro lugar/cultura o con una visión de vida más libre y amplia?" }
+    },
+    10: {
+      money: { tag: "Salto profesional y autoridad", line: "¿Cargos, reputación, liderazgo o negocios de mayor nivel lideraron tus metas este año?" },
+      love: { tag: "Alguien a la altura de tu ritmo", line: "En el amor, ¿valoraste mucho más a quien respeta tu ambición y acompaña tu crecimiento?" }
+    },
+    11: {
+      money: { tag: "Oportunidades gracias a tu red", line: "¿Las mejores puertas, clientes o ingresos llegaron por contactos, grupos e invitaciones más que solo?" },
+      love: { tag: "Amor libre y fuera del molde", line: "En el amor, ¿te atrajo alguien fuera de tu patrón habitual o necesitaste más amistad y libertad?" }
+    },
+    12: {
+      money: { tag: "Estrategia en silencio", line: "En el trabajo, ¿varios planes se frenaron afuera mientras madurabas en privado tu próximo giro?" },
+      love: { tag: "Sanación y vida privada", line: "En el amor, ¿elegiste resguardar tu intimidad y cerrar ciclos pasados antes de abrirte de nuevo?" }
+    }
+  },
+  fr: {
+    1: {
+      money: { tag: "Revenus par votre élan propre", line: "Au travail, les résultats n'ont-ils vraiment avancé que lorsque vous avez pris l'initiative seul ?" },
+      love: { tag: "Aimer sans vous effacer", line: "En amour, est-il devenu impossible de vous oublier juste pour préserver une relation ?" }
+    },
+    2: {
+      money: { tag: "Trésorerie et valeur au centre", line: "Revenus, tarifs, finances ou sécurité matérielle ont-ils dominé vos choix concrets cette année ?" },
+      love: { tag: "Amour concret et fiable", line: "En amour, avez-vous cherché de vraies preuves de stabilité plutôt que de belles promesses ?" }
+    },
+    3: {
+      money: { tag: "Opportunités par la parole", line: "Échanges, ventes, négociations ou plusieurs pistes en parallèle ont-ils dynamisé votre activité ?" },
+      love: { tag: "Complicité intellectuelle", line: "Dans vos liens, l'alchimie passait-elle avant tout par le dialogue fluide et la légèreté ?" }
+    },
+    4: {
+      money: { tag: "Logement et socle familial", line: "Des choix financiers liés au logement, à l'immobilier ou à la famille ont-ils pesé cette année ?" },
+      love: { tag: "Refuge et confiance intime", line: "En amour, avez-vous privilégié la paix du foyer et la sincérité loin du bruit ?" }
+    },
+    5: {
+      money: { tag: "Créer avec votre signature", line: "Avez-vous eu envie de valoriser un projet personnel ou un talent qui vous ressemble vraiment ?" },
+      love: { tag: "Élan du cœur et passion", line: "Romance, séduction, plaisir ou envie de raviver la flamme ont-ils marqué ce cycle ?" }
+    },
+    6: {
+      money: { tag: "Résultats par la méthode", line: "Vos avancées sont-elles venues d'une organisation rigoureuse plutôt que de simples coups de chance ?" },
+      love: { tag: "Preuves au quotidien", line: "Dans vos relations, ce qui a compté n'était-il pas surtout le soutien concret de chaque jour ?" }
+    },
+    7: {
+      money: { tag: "Contrats et alliances clés", line: "Clients majeurs, associés ou accords à deux ont-ils pesé lourd dans vos finances ?" },
+      love: { tag: "Le couple au premier plan", line: "L'amour a-t-il agi comme un grand miroir, consolidant un lien ou imposant une mise au point ?" }
+    },
+    8: {
+      money: { tag: "Finances partagées intenses", line: "Investissements, dettes ou dossiers financiers sensibles ont-ils exigé beaucoup de sang-froid ?" },
+      love: { tag: "Intensité sans demi-mesure", line: "En amour, avez-vous vécu une forte profondeur ou clos net des liens devenus faux ?" }
+    },
+    9: {
+      money: { tag: "Voir plus grand", line: "Votre cadre habituel a-t-il semblé trop étroit face à vos envies d'expansion ou d'international ?" },
+      love: { tag: "Amour et liberté d'horizon", line: "Une personne venue d'ailleurs ou partageant un grand désir de liberté vous a-t-elle attiré ?" }
+    },
+    10: {
+      money: { tag: "Cap de carrière et prestige", line: "Poste, autorité professionnelle ou gros contrats ont-ils été votre priorité majeure ?" },
+      love: { tag: "Un lien à votre hauteur", line: "En amour, avez-vous davantage admiré quelqu'un qui respecte votre ambition et votre rythme ?" }
+    },
+    11: {
+      money: { tag: "Portes ouvertes par le réseau", line: "Vos meilleures opportunités sont-elles venues de recommandations et contacts plutôt qu'en solo ?" },
+      love: { tag: "Amour libre et atypique", line: "En amour, avez-vous été attiré hors de vos schémas habituels ou eu besoin de plus de liberté ?" }
+    },
+    12: {
+      money: { tag: "Préparation en coulisses", line: "Certains projets ont-ils ralenti en apparence pendant que vous mûrissiez discrètement la suite ?" },
+      love: { tag: "Apaisement et discrétion", line: "En amour, avez-vous protégé votre vie privée pour clore le passé avant un nouveau départ ?" }
+    }
+  },
+  it: {
+    1: {
+      money: { tag: "Risultati dalla tua spinta", line: "Nel lavoro, le cose si sono mosse davvero solo quando hai preso tu l'iniziativa in prima persona?" },
+      love: { tag: "Amore senza annullarti", line: "In amore è diventato impossibile accontentare gli altri rinunciando a chi sei?" }
+    },
+    2: {
+      money: { tag: "Conti e valore al centro", line: "Entrate, tariffe, risparmi o sicurezza economica hanno guidato le tue scelte pratiche quest'anno?" },
+      love: { tag: "Amore solido e concreto", line: "In amore hai cercato stabilità vera e fatti concreti, perdendo pazienza per le parole vuote?" }
+    },
+    3: {
+      money: { tag: "Guadagni tra dialoghi e idee", line: "Incontri, vendite, comunicazione o più progetti in parallelo hanno mosso il tuo lavoro?" },
+      love: { tag: "Intesa mentale e dialogo", line: "Nei legami la chimica è passata soprattutto da conversazioni brillanti e leggerezza?" }
+    },
+    4: {
+      money: { tag: "Casa, immobile e famiglia", line: "Spese o scelte economiche legate a casa, traslochi o famiglia hanno pesato molto in questo ciclo?" },
+      love: { tag: "Rifugio e pace intima", line: "In amore hai desiderato meno rumore esterno e più fiducia, calore e quiete domestica?" }
+    },
+    5: {
+      money: { tag: "Guadagnare con la tua firma", line: "Hai sentito il desiderio di monetizzare un talento o un progetto creativo davvero tuo?" },
+      love: { tag: "Passione, cuore e gioia", line: "Romanticismo, attrazione forte o la voglia di ritrovare entusiasmo hanno segnato quest'anno?" }
+    },
+    6: {
+      money: { tag: "Risultati dal metodo quotidiano", line: "I tuoi traguardi sono dipesi più da ordine, costanza e metodo che dalla semplice fortuna?" },
+      love: { tag: "Amore provato ogni giorno", line: "Nelle relazioni ha contato molto di più chi ti sostiene nella vita reale di tutti i giorni?" }
+    },
+    7: {
+      money: { tag: "Crescita via soci e accordi", line: "Clienti chiave, collaborazioni o contratti a due hanno avuto un peso decisivo sulle entrate?" },
+      love: { tag: "Relazioni al centro della scena", line: "L'amore è stato il grande specchio dell'anno, consolidando un legame o chiedendo chiarezza?" }
+    },
+    8: {
+      money: { tag: "Risorse condivise e svolte", line: "Investimenti, debiti o trattative finanziarie delicate hanno richiesto lucidità e sangue freddo?" },
+      love: { tag: "Profondità senza mezze misure", line: "In amore hai vissuto intensità forte o chiuso nettamente rapporti ormai senza verità?" }
+    },
+    9: {
+      money: { tag: "Ambizione oltre i confini", line: "Il tuo ambiente solito è sembrato stretto spingendoti verso studi, viaggi o mercati più ampi?" },
+      love: { tag: "Amore con respiro e libertà", line: "Ti ha attratto qualcuno di lontano o capace di allargare la tua visione della vita?" }
+    },
+    10: {
+      money: { tag: "Salto di carriera e prestigio", line: "Ruolo, reputazione professionale o grandi obiettivi lavorativi sono stati in cima ai pensieri?" },
+      love: { tag: "Chi rispetta la tua ambizione", line: "In amore hai apprezzato molto di più chi sostiene la tua crescita e i tuoi ritmi?" }
+    },
+    11: {
+      money: { tag: "Porte aperte dalla rete", line: "Le migliori occasioni o entrate sono arrivate più da contatti, gruppi e inviti che da solo?" },
+      love: { tag: "Amore libero e fuori dagli schemi", line: "In amore ti ha attratto qualcuno diverso dal tuo solito tipo o hai cercato più libertà?" }
+    },
+    12: {
+      money: { tag: "Strategia dietro le quinte", line: "Nel lavoro alcuni piani hanno rallentato fuori mentre preparavi in silenzio la prossima svolta?" },
+      love: { tag: "Cura emotiva e riservatezza", line: "In amore hai protetto la tua privacy per chiudere il passato prima di riaprirti al nuovo?" }
+    }
+  }
+};
+
 export function getPastHouseDiagnostic(houseId: number, locale: SupportedLocale): PastHouseDiagnostic {
   const safeId = Math.min(12, Math.max(1, Math.trunc(houseId || 1)));
   const trap = (HOUSE_TRAPS[locale] || HOUSE_TRAPS.pt)[safeId];
-  if (locale === "pt") return { ...PT_HOUSES[safeId], trap };
-  if (locale === "en") return { ...EN_HOUSES[safeId], trap };
-  const base = locale === "es" || locale === "fr" || locale === "it" ? buildRomanceFallback(safeId, locale) : PT_HOUSES[safeId];
-  return { ...base, trap };
+  const base =
+    locale === "pt"
+      ? PT_HOUSES[safeId]
+      : locale === "en"
+        ? EN_HOUSES[safeId]
+        : locale === "es" || locale === "fr" || locale === "it"
+          ? buildRomanceFallback(safeId, locale)
+          : PT_HOUSES[safeId];
+  const ml = (HOUSE_MONEY_LOVE[locale] || HOUSE_MONEY_LOVE.pt)[safeId];
+  const energySig = base.signals[0];
+  const trapQuestion = trap.line.endsWith("?") ? trap.line : `${trap.line.replace(/\.$/, "")}?`;
+  const energyQuestion = energySig.line.endsWith("?") ? energySig.line : `${energySig.line.replace(/\.$/, "")}?`;
+  const proofQuestions: [PastProofQuestion, PastProofQuestion, PastProofQuestion, PastProofQuestion] = [
+    { pillar: "money", tag: ml.money.tag, question: ml.money.line },
+    { pillar: "love", tag: ml.love.tag, question: ml.love.line },
+    { pillar: "energy", tag: energySig.tag, question: energyQuestion },
+    { pillar: "trap", tag: trap.tag, question: trapQuestion }
+  ];
+  return { ...base, trap, proofQuestions };
 }
 
 function buildRomanceFallback(houseId: number, locale: "es" | "fr" | "it"): PastHouseDiagnostic {

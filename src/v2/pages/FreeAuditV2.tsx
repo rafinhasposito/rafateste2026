@@ -78,6 +78,53 @@ function formatLocalizedDate(iso: string, localeTag: string) {
   return new Date(y, m - 1, d).toLocaleDateString(localeTag);
 }
 
+const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789°·";
+
+function ScrambleValue({ text, delayMs = 0 }: { text: string; delayMs?: number }) {
+  const [shown, setShown] = useState(text);
+
+  useEffect(() => {
+    if (!text) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setShown(text);
+      return;
+    }
+    let frameId = 0;
+    let timerId = 0;
+    const totalMs = 780;
+    timerId = window.setTimeout(() => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - start) / totalMs);
+        const lockedCount = Math.floor(progress * text.length);
+        let out = "";
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (i < lockedCount || ch === " " || ch === "," || ch === ":" || ch === "(" || ch === ")" || ch === "·") {
+            out += ch;
+          } else {
+            out += SCRAMBLE_GLYPHS[Math.floor(Math.random() * SCRAMBLE_GLYPHS.length)];
+          }
+        }
+        setShown(out);
+        if (progress < 1) {
+          frameId = window.requestAnimationFrame(tick);
+        } else {
+          setShown(text);
+        }
+      };
+      frameId = window.requestAnimationFrame(tick);
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(timerId);
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [text, delayMs]);
+
+  return <span>{shown}</span>;
+}
+
 export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean }) {
   const { user, profile } = useAuth();
   const { isAdmin } = useIsAdmin();
@@ -116,6 +163,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
   const [cipherText, setCipherText] = useState("CALCULANDO");
   const [error, setError] = useState("");
   const [proofAnswers, setProofAnswers] = useState<Record<number, "yes" | "no">>({});
+  const [proofStep, setProofStep] = useState<number>(0);
   const [result, setResult] = useState<{
     house: HouseV2;
     pastYear: string;
@@ -393,6 +441,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
       };
 
       setProofAnswers({});
+      setProofStep(0);
       persistResultToSession(nextResult);
       setResult(nextResult);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1022,22 +1071,58 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
             )}
 
           {result && activeHouse && pastDiag && (() => {
-            const proofRounds = [
-              { ...pastDiag.signals[0], isTrap: false },
-              { ...pastDiag.signals[1], isTrap: false },
-              { ...(pastDiag.trap || pastDiag.signals[2]), isTrap: Boolean(pastDiag.trap) }
-            ];
+            const proofRounds = (pastDiag.proofQuestions || [
+              { pillar: "money" as const, tag: pastDiag.signals[0].tag, question: pastDiag.signals[0].line },
+              { pillar: "love" as const, tag: pastDiag.signals[1].tag, question: pastDiag.signals[1].line },
+              { pillar: "energy" as const, tag: pastDiag.signals[2].tag, question: pastDiag.signals[2].line },
+              { pillar: "trap" as const, tag: (pastDiag.trap || pastDiag.signals[2]).tag, question: (pastDiag.trap || pastDiag.signals[2]).line }
+            ]).map((q) => ({
+              ...q,
+              isTrap: q.pillar === "trap",
+              pillarLabel:
+                q.pillar === "money"
+                  ? pastUi.pillarMoney
+                  : q.pillar === "love"
+                    ? pastUi.pillarLove
+                    : q.pillar === "energy"
+                      ? pastUi.pillarEnergy
+                      : formatUiTemplate(pastUi.pillarTrap, { code: activeHouse.code }),
+              shortPillar:
+                q.pillar === "money"
+                  ? pastUi.pillarMoney.split("&")[0].trim()
+                  : q.pillar === "love"
+                    ? pastUi.pillarLove.split("&")[0].trim()
+                    : q.pillar === "energy"
+                      ? pastUi.pillarEnergy.split("&")[0].trim()
+                      : formatUiTemplate(pastUi.pillarTrap, { code: activeHouse.code }).split("·")[0].trim()
+            }));
+            const totalRounds = proofRounds.length;
             const answeredCount = Object.keys(proofAnswers).length;
             const yesCount = Object.values(proofAnswers).filter((v) => v === "yes").length;
-            const precisionPct = answeredCount === 0 ? 0 : Math.round((yesCount / 3) * 100);
-            const showVerdict = yesCount >= 2 || answeredCount === 3;
+            const precisionPct = answeredCount === 0 ? 0 : Math.round((yesCount / totalRounds) * 100);
+            const showVerdict = answeredCount >= totalRounds || proofStep >= totalRounds;
             const verdictText =
-              yesCount >= 2
+              yesCount >= 3
                 ? formatUiTemplate(pastUi.verdictHigh, { pct: precisionPct, code: activeHouse.code, nextYear: result.nextYear })
-                : yesCount === 1
+                : yesCount >= 1
                   ? formatUiTemplate(pastUi.verdictMid, { pct: precisionPct })
                   : formatUiTemplate(pastUi.verdictLow, { nextYear: result.nextYear });
             const isAccountLocked = Boolean(lockedByAccount && !isAdmin);
+            const safeStep = Math.min(Math.max(0, proofStep), totalRounds);
+            const activeRound = safeStep < totalRounds ? proofRounds[safeStep] : null;
+
+            const handleAnswerStep = (idx: number, val: "yes" | "no") => {
+              const nextAnswers = { ...proofAnswers, [idx]: val };
+              setProofAnswers(nextAnswers);
+              const nextUnanswered = proofRounds.findIndex((_, i) => i > idx && !nextAnswers[i]);
+              if (nextUnanswered !== -1) {
+                setProofStep(nextUnanswered);
+              } else if (Object.keys(nextAnswers).length >= totalRounds) {
+                setProofStep(totalRounds);
+              } else {
+                setProofStep(Math.min(totalRounds, idx + 1));
+              }
+            };
 
             return (
               <div
@@ -1160,7 +1245,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                           {({ pt: "Sol", es: "Sol", en: "Sun", fr: "Soleil", it: "Sole" } as Record<string, string>)[locale] || "Sol"}
                         </div>
                         <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFDF9", marginTop: 2 }}>
-                          {translateSign(result.sign || "Leão", locale)}
+                          <ScrambleValue text={translateSign(result.sign || "Leão", locale)} delayMs={40} />
                         </div>
                       </div>
 
@@ -1170,7 +1255,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                             {pastUi.astroCoordLabel}
                           </div>
                           <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 12.5, fontWeight: 700, color: "#F5D993", marginTop: 2 }}>
-                            {result.pastLat.toFixed(2)}°, {result.pastLon.toFixed(2)}°
+                            <ScrambleValue text={`${result.pastLat.toFixed(2)}°, ${result.pastLon.toFixed(2)}°`} delayMs={150} />
                           </div>
                         </div>
                       )}
@@ -1181,7 +1266,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                             {pastUi.astroReturnLabel}
                           </div>
                           <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 12.5, fontWeight: 700, color: "#FFFDF9", marginTop: 2 }}>
-                            {result.returnDate}{result.returnTimeUtc ? ` · ${result.returnTimeUtc}` : ""}
+                            <ScrambleValue text={`${result.returnDate}${result.returnTimeUtc ? ` · ${result.returnTimeUtc}` : ""}`} delayMs={260} />
                           </div>
                         </div>
                       )}
@@ -1192,7 +1277,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                             {pastUi.astroAscLabel}
                           </div>
                           <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFDF9", marginTop: 2 }}>
-                            {translateSign(result.ascendant, locale)}
+                            <ScrambleValue text={translateSign(result.ascendant, locale)} delayMs={370} />
                           </div>
                         </div>
                       )}
@@ -1255,7 +1340,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                     </div>
                   </div>
 
-                  {/* PIPELINE INTERATIVO AO VIVO (FLUI CONFORME CADA RESPOSTA) */}
+                  {/* PIPELINE INTERATIVO AO VIVO (4 PILARES: DINHEIRO · AMOR · ENERGIA · PONTO CEGO) */}
                   <Pipeline
                     isMob={isMob}
                     accentColor={activeHouse.env}
@@ -1275,122 +1360,261 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                     }
                     steps={proofRounds.map((item, idx) => ({
                       id: `pipe-${idx}`,
-                      label: item.isTrap
-                        ? (locale === "en" ? "Blind spot" : locale === "es" ? "Punto ciego" : locale === "fr" ? "Angle mort" : locale === "it" ? "Punto cieco" : "Ponto cego")
-                        : `${locale === "en" ? "Signal" : locale === "es" ? "Señal" : locale === "fr" ? "Signal" : locale === "it" ? "Segnale" : "Sinal"} 0${idx + 1}`,
+                      label: item.shortPillar,
                       sublabel: item.tag,
                       status: proofAnswers[idx] === "yes" ? "yes" : proofAnswers[idx] === "no" ? "no" : "idle",
                       isTrap: item.isTrap,
                     }))}
                   />
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {/* SELETOR RÁPIDO DAS 4 ETAPAS */}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
                     {proofRounds.map((item, idx) => {
                       const ans = proofAnswers[idx];
+                      const isCurrent = safeStep === idx;
                       return (
-                        <div
-                          key={`${item.tag}-${idx}`}
+                        <button
+                          key={`step-tab-${item.pillar}`}
+                          type="button"
+                          onClick={() => setProofStep(idx)}
                           style={{
-                            padding: isMob ? "14px 14px" : "15px 18px",
-                            borderRadius: 16,
-                            background: ans === "yes" ? `${activeHouse.env}10` : ans === "no" ? "#F8FAFC" : "#FAF6F0",
-                            border: ans === "yes"
+                            padding: isMob ? "7px 6px" : "8px 10px",
+                            borderRadius: 12,
+                            border: isCurrent
                               ? `1.5px solid ${activeHouse.env}`
-                              : item.isTrap
-                                ? "1.5px solid rgba(180,83,9,0.22)"
-                                : "1px solid rgba(16,22,34,0.08)",
+                              : ans === "yes"
+                                ? `1px solid ${activeHouse.env}55`
+                                : "1px solid rgba(16,22,34,0.1)",
+                            background: isCurrent
+                              ? `${activeHouse.env}14`
+                              : ans === "yes"
+                                ? `${activeHouse.env}0A`
+                                : "#FAF6F0",
+                            color: isCurrent ? activeHouse.envDark : "#475569",
+                            fontSize: isMob ? 10.5 : 11.5,
+                            fontWeight: 800,
+                            cursor: "pointer",
                             display: "flex",
-                            flexDirection: isMob ? "column" : "row",
-                            alignItems: isMob ? "stretch" : "center",
-                            justifyContent: "space-between",
-                            gap: 12,
-                            transition: "all 180ms ease"
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: 4,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis"
                           }}
                         >
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
-                              <span
-                                style={{
-                                  fontSize: 9.5,
-                                  fontWeight: 800,
-                                  letterSpacing: "0.12em",
-                                  textTransform: "uppercase",
-                                  padding: "2px 8px",
-                                  borderRadius: 999,
-                                  background: item.isTrap ? "#101622" : `${activeHouse.env}18`,
-                                  color: item.isTrap ? "#F5D993" : activeHouse.envDark
-                                }}
-                              >
-                                {item.isTrap
-                                  ? formatUiTemplate(pastUi.trapBadge, { code: activeHouse.code })
-                                  : pastUi.signalBadge}
-                              </span>
-                            </div>
-                            <div style={{ fontSize: 14, lineHeight: 1.45, color: "#1E293B" }}>
-                              <strong style={{ color: "#101622" }}>{item.tag}:</strong> {item.line}
-                            </div>
-                          </div>
-
-                          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                            <button
-                              type="button"
-                              onClick={() => setProofAnswers((prev) => ({ ...prev, [idx]: "yes" }))}
-                              style={{
-                                flex: isMob ? 1 : undefined,
-                                minHeight: 42,
-                                padding: "0 14px",
-                                borderRadius: 12,
-                                border: ans === "yes" ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.14)",
-                                background: ans === "yes" ? activeHouse.env : "#FFFFFF",
-                                color: ans === "yes" ? "#FFFFFF" : "#101622",
-                                fontSize: 12.5,
-                                fontWeight: 800,
-                                cursor: "pointer",
-                                transition: "all 150ms ease"
-                              }}
-                            >
-                              ✓ {pastUi.yesBtn}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setProofAnswers((prev) => ({ ...prev, [idx]: "no" }))}
-                              style={{
-                                flex: isMob ? 1 : undefined,
-                                minHeight: 42,
-                                padding: "0 14px",
-                                borderRadius: 12,
-                                border: ans === "no" ? "1.5px solid #475569" : "1px solid rgba(16,22,34,0.12)",
-                                background: ans === "no" ? "#E2E8F0" : "#FFFFFF",
-                                color: ans === "no" ? "#1E293B" : "#64748B",
-                                fontSize: 12.5,
-                                fontWeight: 700,
-                                cursor: "pointer",
-                                transition: "all 150ms ease"
-                              }}
-                            >
-                              ✕ {pastUi.noBtn}
-                            </button>
-                          </div>
-                        </div>
+                          <span>{item.shortPillar}</span>
+                          {ans === "yes" && <span style={{ color: activeHouse.env }}>✓</span>}
+                          {ans === "no" && <span style={{ color: "#94A3B8" }}>✕</span>}
+                        </button>
                       );
                     })}
                   </div>
 
-                  {showVerdict && (
-                    <div
-                      style={{
-                        padding: "14px 16px",
-                        borderRadius: 16,
-                        background: yesCount >= 2 ? activeHouse.envDark : "#1E293B",
-                        color: "#FFF8E6",
-                        fontSize: 13.5,
-                        fontWeight: 600,
-                        lineHeight: 1.5
-                      }}
-                    >
-                      {verdictText}
-                    </div>
-                  )}
+                  {/* ETAPA ATIVA (1 PERGUNTA POR VEZ) OU VEREDITO FINAL */}
+                  <AnimatePresence mode="wait">
+                    {activeRound ? (
+                      <motion.div
+                        key={`proof-step-${safeStep}`}
+                        initial={{ opacity: 0, x: 18 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -18 }}
+                        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                        style={{
+                          padding: isMob ? "18px 16px" : "22px 24px",
+                          borderRadius: 20,
+                          background: activeRound.isTrap
+                            ? "linear-gradient(135deg, #0D1322 0%, #19243B 100%)"
+                            : "#FAF6F0",
+                          border: activeRound.isTrap
+                            ? "1.5px solid rgba(245, 217, 147, 0.36)"
+                            : `1.5px solid ${activeHouse.env}28`,
+                          color: activeRound.isTrap ? "#FFFDF9" : "#101622",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 14
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                              letterSpacing: "0.12em",
+                              textTransform: "uppercase",
+                              padding: "4px 10px",
+                              borderRadius: 999,
+                              background: activeRound.isTrap ? "rgba(245,217,147,0.16)" : `${activeHouse.env}18`,
+                              color: activeRound.isTrap ? "#F5D993" : activeHouse.envDark
+                            }}
+                          >
+                            {activeRound.pillarLabel}
+                          </span>
+                          <span style={{ fontSize: 11, fontWeight: 800, color: activeRound.isTrap ? "rgba(255,248,230,0.62)" : "#64748B" }}>
+                            {formatUiTemplate(pastUi.stepOf, { current: safeStep + 1 })}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div
+                            className="v2-serif"
+                            style={{
+                              fontSize: isMob ? 20 : 23,
+                              lineHeight: 1.18,
+                              color: activeRound.isTrap ? "#FFFDF9" : activeHouse.envDark,
+                              marginBottom: 6
+                            }}
+                          >
+                            {activeRound.tag}
+                          </div>
+                          <p
+                            style={{
+                              fontSize: isMob ? 14.5 : 15.5,
+                              lineHeight: 1.52,
+                              color: activeRound.isTrap ? "rgba(255,248,230,0.88)" : "#334155",
+                              margin: 0
+                            }}
+                          >
+                            {activeRound.question}
+                          </p>
+                        </div>
+
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 2 }}>
+                          <button
+                            type="button"
+                            onClick={() => handleAnswerStep(safeStep, "yes")}
+                            style={{
+                              minHeight: 48,
+                              padding: "0 14px",
+                              borderRadius: 14,
+                              border: proofAnswers[safeStep] === "yes" ? `2px solid ${activeHouse.env}` : "1.5px solid rgba(16,22,34,0.14)",
+                              background: activeRound.isTrap
+                                ? "linear-gradient(135deg, #FCE3A1 0%, #E7B33D 100%)"
+                                : activeHouse.env,
+                              color: activeRound.isTrap ? "#0B101B" : "#FFFFFF",
+                              fontSize: 13.5,
+                              fontWeight: 800,
+                              cursor: "pointer",
+                              boxShadow: "0 10px 22px -12px rgba(16,22,34,0.35)",
+                              transition: "transform 140ms ease"
+                            }}
+                          >
+                            ✓ {pastUi.yesBtn}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAnswerStep(safeStep, "no")}
+                            style={{
+                              minHeight: 48,
+                              padding: "0 14px",
+                              borderRadius: 14,
+                              border: activeRound.isTrap
+                                ? "1px solid rgba(255,255,255,0.22)"
+                                : "1px solid rgba(16,22,34,0.14)",
+                              background: activeRound.isTrap ? "rgba(255,255,255,0.08)" : "#FFFFFF",
+                              color: activeRound.isTrap ? "#FFF8E6" : "#475569",
+                              fontSize: 13.5,
+                              fontWeight: 700,
+                              cursor: "pointer",
+                              transition: "transform 140ms ease"
+                            }}
+                          >
+                            ✕ {pastUi.noBtn}
+                          </button>
+                        </div>
+
+                        {safeStep > 0 && (
+                          <div style={{ display: "flex", justifyContent: "flex-start" }}>
+                            <button
+                              type="button"
+                              onClick={() => setProofStep((s) => Math.max(0, s - 1))}
+                              style={{
+                                background: "none",
+                                border: 0,
+                                padding: "2px 0",
+                                fontSize: 12,
+                                fontWeight: 700,
+                                color: activeRound.isTrap ? "rgba(255,248,230,0.68)" : "#64748B",
+                                cursor: "pointer"
+                              }}
+                            >
+                              {pastUi.backStepBtn}
+                            </button>
+                          </div>
+                        )}
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="proof-verdict"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -12 }}
+                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                        style={{
+                          padding: isMob ? "18px 16px" : "22px 24px",
+                          borderRadius: 20,
+                          background: yesCount >= 2 ? activeHouse.envDark : "#1E293B",
+                          color: "#FFF8E6",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 12
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                          <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993" }}>
+                            ✦ {formatUiTemplate(pastUi.verdictTitle, { code: activeHouse.code })}
+                          </div>
+                          <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 22, fontWeight: 900, color: "#F5D993" }}>
+                            {precisionPct}%
+                          </div>
+                        </div>
+
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                          {proofRounds.map((item, idx) => (
+                            <span
+                              key={`res-${item.pillar}`}
+                              style={{
+                                padding: "4px 10px",
+                                borderRadius: 999,
+                                fontSize: 11.5,
+                                fontWeight: 700,
+                                background: proofAnswers[idx] === "yes" ? "rgba(245,217,147,0.2)" : "rgba(255,255,255,0.08)",
+                                color: proofAnswers[idx] === "yes" ? "#FFF8E6" : "rgba(255,248,230,0.58)",
+                                border: proofAnswers[idx] === "yes" ? "1px solid rgba(245,217,147,0.45)" : "1px solid rgba(255,255,255,0.12)"
+                              }}
+                            >
+                              {item.shortPillar} {proofAnswers[idx] === "yes" ? "✓" : "✕"}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.52, color: "rgba(255,248,230,0.94)" }}>
+                          {verdictText}
+                        </div>
+
+                        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProofAnswers({});
+                              setProofStep(0);
+                            }}
+                            style={{
+                              background: "none",
+                              border: 0,
+                              padding: "4px 2px",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              color: "#F5D993",
+                              cursor: "pointer"
+                            }}
+                          >
+                            {pastUi.redoProofBtn}
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* BLOCO 3 — PROVA GEOGRÁFICA RETROSPECTIVA (ZERO SPOILER DO PRÓXIMO ANO) + 8 ÁREAS */}
@@ -1543,6 +1767,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                         onClick={() => {
                           try { sessionStorage.removeItem(FREE_AUDIT_STORAGE_KEY); } catch { /* ignore */ }
                           setProofAnswers({});
+                          setProofStep(0);
                           setResult(null);
                         }}
                         style={{
