@@ -12,7 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getDateLocaleTag } from "@/lib/astroI18n";
-import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
+import { getCityMysteryEnvelopeDataUrl, getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { SolarLoadingOrb, useSolarScrollReveal } from "../components/SolarMotion";
@@ -173,9 +173,9 @@ export default function ConsultV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, user?.user_metadata?.preferred_house]);
 
-  // No modo Por Cidade, "combo3" (3 Casas) não faz sentido lógico — volta automaticamente para 1 crédito
+  // No modo Por Cidade, sempre é consulta direta de 1 crédito (descobrir qual Casa aquela cidade ativa)
   useEffect(() => {
-    if (mode === "city" && consultScope === "combo3") {
+    if (mode === "city" && consultScope !== "single") {
       setConsultScope("single");
     }
   }, [mode, consultScope]);
@@ -211,9 +211,67 @@ export default function ConsultV2() {
     };
   }
 
-  const effectiveScope: ConsultScope = mode === "city" && consultScope === "combo3" ? "single" : consultScope;
+  const effectiveScope: ConsultScope = mode === "city" ? "single" : consultScope;
   const requiredCredits =
     effectiveScope === "full_map" ? fullMapCost : effectiveScope === "combo3" ? combo3Cost : houseCost;
+
+  const cityModeCopy = {
+    pt: {
+      heroSub: "Não vai viajar ou já sabe onde vai estar? Pesquise a cidade onde você mora ou o destino do seu aniversário para descobrir qual das 12 Casas será ativada.",
+      step1Label: "1. Onde você vai passar seu aniversário de {year}?",
+      placeholder: "Digite a cidade onde você mora ou onde vai passar...",
+      helper: "Ex.: \"Moro em São Paulo e vou passar em São Paulo — em qual Casa vou cair?\" Funciona para a sua própria cidade ou qualquer lugar do mundo.",
+      sameAsBirthBtn: "Vou passar em {city}",
+      scopeTitle: "Descobrir a Casa da sua cidade",
+      scopeDesc: "Mostra exatamente qual das 12 Casas é ativada em {city} no seu aniversário de {year} — sem precisar viajar.",
+      scopeDescEmpty: "Digite a cidade onde você mora ou vai celebrar para revelar qual das 12 Casas será ativada no seu próximo ciclo."
+    },
+    es: {
+      heroSub: "¿No vas a viajar o ya sabes dónde estarás? Busca la ciudad donde vives o tu destino de cumpleaños para descubrir cuál de las 12 Casas activarás.",
+      step1Label: "1. ¿Dónde pasarás tu cumpleaños de {year}?",
+      placeholder: "Escribe la ciudad donde vives o donde lo pasarás...",
+      helper: "Ej.: \"Vivo en Madrid y pasaré mi cumpleaños en Madrid — ¿en qué Casa caeré?\" Sirve para tu propia ciudad o cualquier destino.",
+      sameAsBirthBtn: "Lo pasaré en {city}",
+      scopeTitle: "Descubrir la Casa de tu ciudad",
+      scopeDesc: "Revela exactamente cuál de las 12 Casas se activa en {city} en tu cumpleaños de {year}.",
+      scopeDescEmpty: "Escribe la ciudad donde vives o celebrarás para descubrir qué Casa activarás este año."
+    },
+    en: {
+      heroSub: "Staying home or already have a trip booked? Search the city where you live or where you'll spend your birthday to see which of the 12 Houses it activates.",
+      step1Label: "1. Where will you spend your {year} birthday?",
+      placeholder: "Type the city where you live or plan to celebrate...",
+      helper: "E.g. \"I live in São Paulo and I'm staying in São Paulo — which House do I land in?\" Works for your hometown or anywhere in the world.",
+      sameAsBirthBtn: "I'll spend it in {city}",
+      scopeTitle: "Reveal this city's House",
+      scopeDesc: "Shows exactly which of the 12 Houses activates in {city} on your {year} birthday — no travel required.",
+      scopeDescEmpty: "Enter the city where you live or plan to be to reveal which of the 12 Houses your next cycle activates."
+    },
+    fr: {
+      heroSub: "Vous restez chez vous ou votre destination est déjà fixée ? Recherchez votre ville ou le lieu de votre anniversaire pour savoir quelle Maison sera activée.",
+      step1Label: "1. Où passerez-vous votre anniversaire {year} ?",
+      placeholder: "Tapez la ville où vous vivez ou celle du séjour...",
+      helper: "Ex. : « Je vis à Paris et je reste à Paris — dans quelle Maison vais-je tomber ? » Fonctionne pour votre ville ou n'importe où.",
+      sameAsBirthBtn: "Je le passe à {city}",
+      scopeTitle: "Révéler la Maison de cette ville",
+      scopeDesc: "Montre exactement laquelle des 12 Maisons s'active à {city} pour votre anniversaire {year}.",
+      scopeDescEmpty: "Indiquez la ville où vous vivez ou célébrerez pour découvrir quelle Maison s'activera."
+    },
+    it: {
+      heroSub: "Resti a casa o sai già dove sarai? Cerca la città in cui vivi o dove passerai il compleanno per scoprire quale delle 12 Case si attiverà.",
+      step1Label: "1. Dove passerai il tuo compleanno del {year}?",
+      placeholder: "Scrivi la città in cui vivi o dove festeggerai...",
+      helper: "Es.: \"Vivo a Milano e resto a Milano — in quale Casa cadrò?\" Funziona per la tua città o qualsiasi destinazione.",
+      sameAsBirthBtn: "Lo passerò a {city}",
+      scopeTitle: "Scopri la Casa della tua città",
+      scopeDesc: "Mostra esattamente quale delle 12 Case si attiva a {city} per il tuo compleanno {year}.",
+      scopeDescEmpty: "Inserisci la città in cui vivi o festeggerai per rivelare quale Casa attiverai."
+    }
+  }[locale];
+
+  const cityMysteryEnvUrl = useMemo(
+    () => getCityMysteryEnvelopeDataUrl(targetCity, locale),
+    [targetCity, locale]
+  );
 
   const chosenThreeIds = comboHouses;
 
@@ -628,7 +686,7 @@ export default function ConsultV2() {
             </h1>
             <p style={{ fontSize: "clamp(14.5px, 1.35vw, 16.5px)", lineHeight: 1.5, color: "rgba(16,22,34,0.76)" }}>
               {mode === "city"
-                ? cn.subCity
+                ? cityModeCopy.heroSub
                 : mode === "intent"
                   ? cn.subIntent
                   : cn.subHouse}
@@ -908,7 +966,7 @@ export default function ConsultV2() {
             {mode === "city" && (
               <div style={{ marginBottom: 26 }}>
                 <label style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent, marginBottom: 8 }}>
-                  {formatUiTemplate(cn.step1City, { year: targetYear })}
+                  {formatUiTemplate(cityModeCopy.step1Label, { year: targetYear })}
                 </label>
                 <CityAutocomplete
                   value={targetCity}
@@ -916,11 +974,37 @@ export default function ConsultV2() {
                     setTargetCity(val);
                     setTargetCoords(coords);
                   }}
-                  placeholder={cn.placeholderCityTarget}
+                  placeholder={cityModeCopy.placeholder}
                   variant="light"
                 />
-                <div style={{ fontSize: 12.5, color: "rgba(16,22,34,0.62)", marginTop: 7 }}>
-                  {cn.cityHelpText}
+                {birthCity.trim() && targetCity.trim().toLowerCase() !== birthCity.trim().toLowerCase() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTargetCity(birthCity.trim());
+                      if (birthCoords) setTargetCoords(birthCoords);
+                    }}
+                    style={{
+                      marginTop: 9,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 12px",
+                      borderRadius: 999,
+                      border: "1px solid rgba(139, 94, 18, 0.28)",
+                      background: "rgba(245, 217, 147, 0.22)",
+                      color: "#5C3D0A",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: "pointer"
+                    }}
+                  >
+                    <span>📍</span>
+                    <span>{formatUiTemplate(cityModeCopy.sameAsBirthBtn, { city: birthCity.split(",")[0].trim() })}</span>
+                  </button>
+                )}
+                <div style={{ fontSize: 12.5, lineHeight: 1.48, color: "rgba(16,22,34,0.66)", marginTop: 8 }}>
+                  {cityModeCopy.helper}
                 </div>
               </div>
             )}
@@ -1150,16 +1234,11 @@ export default function ConsultV2() {
                         {
                           key: "single",
                           tabLabel: formatCredits(houseCost, locale),
-                          title: cn.scopeCitySingleTitle,
-                          desc: cn.scopeCitySingleDesc,
+                          title: cityModeCopy.scopeTitle,
+                          desc: shortTargetCity
+                            ? formatUiTemplate(cityModeCopy.scopeDesc, { city: shortTargetCity, year: targetYear })
+                            : cityModeCopy.scopeDescEmpty,
                           cost: houseCost
-                        },
-                        {
-                          key: "full_map",
-                          tabLabel: cn.scopeCityFullTitle,
-                          title: cn.scopeCityFullTitle,
-                          desc: cn.scopeCityFullDesc,
-                          cost: fullMapCost
                         }
                       ]
                     : [
@@ -1192,38 +1271,40 @@ export default function ConsultV2() {
 
                 return (
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                    <div
-                      className="v2-tier-seg"
-                      role="tablist"
-                      style={{
-                        gridTemplateColumns: `repeat(${colCount}, 1fr)`,
-                        maxWidth: colCount === 2 ? 360 : 460,
-                        width: "100%",
-                        margin: "2px auto 0"
-                      }}
-                    >
+                    {colCount > 1 && (
                       <div
-                        className="v2-tier-thumb"
+                        className="v2-tier-seg"
+                        role="tablist"
                         style={{
-                          width: `calc((100% - 10px) / ${colCount})`,
-                          transform: `translateX(${activeIdx * 100}%)`
+                          gridTemplateColumns: `repeat(${colCount}, 1fr)`,
+                          maxWidth: 460,
+                          width: "100%",
+                          margin: "2px auto 0"
                         }}
-                      />
-                      {scopeOpts.map((opt) => (
-                        <button
-                          key={opt.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={effectiveScope === opt.key}
-                          className={`v2-tier-btn${effectiveScope === opt.key ? " active" : ""}`}
-                          onClick={() => setConsultScope(opt.key)}
-                        >
-                          {opt.tabLabel}
-                        </button>
-                      ))}
-                    </div>
+                      >
+                        <div
+                          className="v2-tier-thumb"
+                          style={{
+                            width: `calc((100% - 10px) / ${colCount})`,
+                            transform: `translateX(${activeIdx * 100}%)`
+                          }}
+                        />
+                        {scopeOpts.map((opt) => (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={effectiveScope === opt.key}
+                            className={`v2-tier-btn${effectiveScope === opt.key ? " active" : ""}`}
+                            onClick={() => setConsultScope(opt.key)}
+                          >
+                            {opt.tabLabel}
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
-                    {/* PALCO MORPHING 1 → 3 → 12 ENVELOPES IGUAL À HOME & CRÉDITOS */}
+                    {/* PALCO MORPHING 1 → 3 → 12 ENVELOPES (OU ENVELOPE MISTERIOSO SEM CASA NO MODO POR CIDADE) */}
                     <div
                       style={{
                         display: "grid",
@@ -1238,46 +1319,59 @@ export default function ConsultV2() {
                       }}
                     >
                       <div className="v2-morph-deck" aria-hidden="true" style={{ height: isMob ? 176 : 228 }}>
-                        {housesV2.map((h, i) => {
-                          let opacity = 0;
-                          let transform = "translate3d(0, 24px, 0) scale(0.72)";
-                          let zIndex = 1;
-                          if (effectiveScope === "single") {
-                            if (h.id === desiredHouse) {
+                        {mode === "city" ? (
+                          <img
+                            src={cityMysteryEnvUrl}
+                            alt={shortTargetCity || cityModeCopy.scopeTitle}
+                            className="v2-morph-card"
+                            style={{
+                              opacity: 1,
+                              zIndex: 15,
+                              transform: `translate3d(0, 0, 0) scale(${isMob ? 1.02 : 1.06}) rotate(-3deg)`
+                            }}
+                          />
+                        ) : (
+                          housesV2.map((h, i) => {
+                            let opacity = 0;
+                            let transform = "translate3d(0, 24px, 0) scale(0.72)";
+                            let zIndex = 1;
+                            if (effectiveScope === "single") {
+                              if (h.id === desiredHouse) {
+                                opacity = 1;
+                                zIndex = 15;
+                                transform = `translate3d(0, 0, 0) scale(${isMob ? 1.02 : 1.06}) rotate(-3deg)`;
+                              }
+                            } else if (effectiveScope === "combo3") {
+                              const ordered =
+                                chosenThreeIds.length === 3
+                                  ? [chosenThreeIds[1], chosenThreeIds[0], chosenThreeIds[2]]
+                                  : chosenThreeIds;
+                              const slot = ordered.indexOf(h.id);
+                              if (slot !== -1) {
+                                const offset = ordered.length === 1 ? 0 : ordered.length === 2 ? (slot === 0 ? -0.55 : 0.55) : slot - 1;
+                                opacity = 1;
+                                zIndex = offset === 0 ? 16 : 10 + slot;
+                                transform = `translate3d(${(offset * (isMob ? 50 : 76)).toFixed(1)}px, ${offset === 0 ? -10 : 8}px, 0) scale(${offset === 0 ? 1.02 : 0.9}) rotate(${(offset * 14).toFixed(1)}deg)`;
+                              }
+                            } else {
+                              const angle = -28 + i * (56 / 11);
+                              const dx = (i - 5.5) * (isMob ? 11.5 : 16);
+                              const dy = Math.abs(i - 5.5) * (isMob ? 2 : 2.6) - 4;
                               opacity = 1;
-                              zIndex = 15;
-                              transform = `translate3d(0, 0, 0) scale(${isMob ? 1.02 : 1.06}) rotate(-3deg)`;
+                              zIndex = 10 + i;
+                              transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${isMob ? 0.76 : 0.84}) rotate(${angle.toFixed(1)}deg)`;
                             }
-                          } else if (effectiveScope === "combo3") {
-                            const ordered =
-                              chosenThreeIds.length === 3
-                                ? [chosenThreeIds[1], chosenThreeIds[0], chosenThreeIds[2]]
-                                : chosenThreeIds;
-                            const slot = ordered.indexOf(h.id);
-                            if (slot !== -1) {
-                              const offset = ordered.length === 1 ? 0 : ordered.length === 2 ? (slot === 0 ? -0.55 : 0.55) : slot - 1;
-                              opacity = 1;
-                              zIndex = offset === 0 ? 16 : 10 + slot;
-                              transform = `translate3d(${(offset * (isMob ? 50 : 76)).toFixed(1)}px, ${offset === 0 ? -10 : 8}px, 0) scale(${offset === 0 ? 1.02 : 0.9}) rotate(${(offset * 14).toFixed(1)}deg)`;
-                            }
-                          } else {
-                            const angle = -28 + i * (56 / 11);
-                            const dx = (i - 5.5) * (isMob ? 11.5 : 16);
-                            const dy = Math.abs(i - 5.5) * (isMob ? 2 : 2.6) - 4;
-                            opacity = 1;
-                            zIndex = 10 + i;
-                            transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${isMob ? 0.76 : 0.84}) rotate(${angle.toFixed(1)}deg)`;
-                          }
-                          return (
-                            <img
-                              key={h.id}
-                              src={envUrls[i]}
-                              alt={`${ui.common.houseWord} ${h.code}`}
-                              className="v2-morph-card"
-                              style={{ opacity, transform, zIndex }}
-                            />
-                          );
-                        })}
+                            return (
+                              <img
+                                key={h.id}
+                                src={envUrls[i]}
+                                alt={`${ui.common.houseWord} ${h.code}`}
+                                className="v2-morph-card"
+                                style={{ opacity, transform, zIndex }}
+                              />
+                            );
+                          })
+                        )}
                       </div>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: 10, textAlign: isMob ? "center" : "left", alignItems: isMob ? "center" : "flex-start" }}>

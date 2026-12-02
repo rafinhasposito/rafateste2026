@@ -129,6 +129,130 @@ export function getEnvelopeDataUrl(house: HouseV2, locale: SupportedLocale = "pt
   return url;
 }
 
+const cityMysteryCache = new Map<string, string>();
+
+export function getCityMysteryEnvelopeDataUrl(cityLabel?: string, locale: SupportedLocale = "pt"): string {
+  const cleanCity = (cityLabel || "").split(",")[0].trim();
+  const fallbackCity = {
+    pt: "SUA CIDADE",
+    es: "TU CIUDAD",
+    en: "YOUR CITY",
+    fr: "VOTRE VILLE",
+    it: "LA TUA CITTÀ"
+  }[locale];
+  const topWord = {
+    pt: "D E S T I N O",
+    es: "D E S T I N O",
+    en: "D E S T I N A T I O N",
+    fr: "D E S T I N A T I O N",
+    it: "D E S T I N A Z I O N E"
+  }[locale];
+  const displayCity = (cleanCity || fallbackCity).toUpperCase().slice(0, 22);
+  const cacheKey = `${locale}|${displayCity}`;
+  const existing = cityMysteryCache.get(cacheKey);
+  if (existing) return existing;
+  if (typeof document === "undefined") return "";
+  const envUi = getV2UiSync(locale).envelope;
+
+  const c = document.createElement("canvas");
+  const dpr = 2;
+  c.width = 260 * dpr;
+  c.height = 408 * dpr;
+  const ctx = c.getContext("2d");
+  if (!ctx) return "";
+  ctx.scale(dpr, dpr);
+
+  // Gold boarding ticket peeking out
+  ctx.fillStyle = "#F5D993";
+  ctx.beginPath();
+  ctx.roundRect(24, 6, 212, 94, 14);
+  ctx.fill();
+  ctx.fillStyle = "rgba(16,22,34,0.22)";
+  for (let i = 0; i < 6; i++) ctx.fillRect(204, 22 + i * 7, 18, i % 2 === 0 ? 3 : 2);
+
+  // Obsidian envelope body with semicircular thumb notch (NO house number!)
+  ctx.save();
+  ctx.beginPath();
+  const topY = 48;
+  const nr = 26;
+  const W = 260;
+  const H = 404;
+  ctx.moveTo(14, topY);
+  ctx.lineTo(W / 2 - nr, topY);
+  ctx.arc(W / 2, topY, nr, Math.PI, 0, true);
+  ctx.lineTo(W - 14, topY);
+  ctx.quadraticCurveTo(W - 4, topY, W - 4, topY + 12);
+  ctx.lineTo(W - 4, H - 12);
+  ctx.quadraticCurveTo(W - 4, H, W - 16, H);
+  ctx.lineTo(16, H);
+  ctx.quadraticCurveTo(4, H, 4, H - 12);
+  ctx.lineTo(4, topY + 12);
+  ctx.quadraticCurveTo(4, topY, 14, topY);
+  ctx.closePath();
+  ctx.clip();
+
+  const grad = ctx.createLinearGradient(0, topY, W, H);
+  grad.addColorStop(0, "#182236");
+  grad.addColorStop(1, "#0B101B");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, topY, W, H - topY);
+
+  const glow = ctx.createRadialGradient(W / 2, 224, 10, W / 2, 224, 138);
+  glow.addColorStop(0, "rgba(245, 217, 147, 0.22)");
+  glow.addColorStop(1, "rgba(245, 217, 147, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, topY, W, H - topY);
+
+  // Brand oval
+  ctx.strokeStyle = "rgba(244,230,193,0.48)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(W / 2, 126, 66, 17, -0.18, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#F5E7C3";
+  ctx.font = "600 11.5px 'DM Sans', sans-serif";
+  ctx.fillText(envUi.brandTop, W / 2, 125);
+  ctx.font = "600 10.5px 'DM Sans', sans-serif";
+  ctx.fillText(envUi.brandBottom, W / 2, 140);
+
+  ctx.font = "400 12.5px 'Marcellus', Georgia, serif";
+  ctx.fillStyle = "rgba(245,231,195,0.82)";
+  ctx.fillText(topWord, W / 2, 186);
+
+  ctx.font = "400 94px 'Marcellus', Georgia, serif";
+  ctx.fillStyle = "#F5D993";
+  ctx.fillText("?", W / 2, 280);
+
+  // Subtle orbital arcs
+  ctx.save();
+  ctx.strokeStyle = "rgba(245, 231, 195, 0.34)";
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.arc(W * 0.62, 396, 128, Math.PI * 1.12, Math.PI * 1.92);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(W * 0.72, 412, 92, Math.PI * 1.08, Math.PI * 1.95);
+  ctx.stroke();
+  ctx.fillStyle = "#FFF4D1";
+  ctx.beginPath();
+  ctx.arc(W * 0.34, 304, 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.font = "700 10.5px 'DM Sans', sans-serif";
+  ctx.fillStyle = "#F5E7C3";
+  ctx.fillText("— " + displayCity + " —", W / 2, 378);
+  ctx.restore();
+
+  const url = c.toDataURL("image/png");
+  cityMysteryCache.set(cacheKey, url);
+  return url;
+}
+
 export function getEnvelopeBackDataUrl(house: HouseV2, locale: SupportedLocale = "pt"): string {
   const cacheKey = `${locale}|${house.id}|${house.title}`;
   const existing = backCache.get(cacheKey);
