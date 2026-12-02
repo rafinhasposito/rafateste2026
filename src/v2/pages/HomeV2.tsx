@@ -7,7 +7,7 @@ import { usePricing } from "@/hooks/usePricing";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import GradientText from "../components/reactbits/GradientText";
 import { V2_UI } from "../data/housesV2";
-import { V2Footer } from "../components/V2Chrome";
+import { V2Footer, V2MenuSheet } from "../components/V2Chrome";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { mountHome3D } from "../components/mountHome3D";
 import "../styles/home3d.css";
@@ -69,6 +69,8 @@ export default function HomeV2() {
     ui,
     extra
   };
+
+  const [menuSheetOpen, setMenuSheetOpen] = useState(false);
 
   useEffect(() => {
     document.title = ui.home.pageTitle;
@@ -271,9 +273,16 @@ export default function HomeV2() {
                     ? fmt(ui.chrome.creditsAvailableTitle, { credits: formatCredits(availableCredits, locale) })
                     : ui.chrome.navAccount
                 }
+                aria-label={ui.chrome.navAccount}
                 style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
               >
-                <span>{ui.chrome.navAccount}</span>
+                <span className="v2-nav-profile-ico" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+                  </svg>
+                </span>
+                <span className="v2-nav-account-lbl">{ui.chrome.navAccount}</span>
                 {availableCredits > 0 && (
                   <span
                     style={{
@@ -296,7 +305,7 @@ export default function HomeV2() {
                 )}
               </Link>
               <Link
-                className="chip-btn chip-cta"
+                className="chip-btn chip-cta v2-nav-cta-desktop-only"
                 to="/consultar"
                 style={{ textDecoration: "none" }}
               >
@@ -308,11 +317,24 @@ export default function HomeV2() {
               <Link className="chip-btn v2-nav-account-chip" to="/entrar" style={{ textDecoration: "none" }}>
                 {ui.chrome.navSignIn}
               </Link>
-              <button className="chip-btn chip-cta" id="navPastCta" type="button">
+              <button className="chip-btn chip-cta v2-nav-cta-desktop-only" id="navPastCta" type="button">
                 {ui.chrome.navFree}
               </button>
             </>
           )}
+          <button
+            type="button"
+            className="v2-nav-plus-mobile"
+            onClick={() => setMenuSheetOpen(true)}
+            aria-label="Abrir menu completo"
+            aria-expanded={menuSheetOpen}
+            aria-haspopup="dialog"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
         </div>
       </nav>
 
@@ -584,6 +606,7 @@ export default function HomeV2() {
       </div>
 
       <V2Footer />
+      <V2MenuSheet open={menuSheetOpen} onClose={() => setMenuSheetOpen(false)} />
 
       {/* Hidden video elements for Three.js VideoTexture */}
       <video id="vid1" src="/v2-assets/casa-01.mp4" muted loop playsInline preload="metadata" crossOrigin="anonymous" style={{ display: "none" }} />

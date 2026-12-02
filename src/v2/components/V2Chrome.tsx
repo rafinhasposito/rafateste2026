@@ -174,31 +174,30 @@ export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2T
   );
 }
 
-export function V2Footer() {
-  const { ui, fmt, locale } = useV2Ui();
-  const [sheetOpen, setSheetOpen] = useState(false);
+export function V2MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { ui, locale } = useV2Ui();
 
   useEffect(() => {
-    if (!sheetOpen) return;
+    if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSheetOpen(false);
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [sheetOpen]);
+  }, [open, onClose]);
 
   const sheetCopy = {
-    pt: { btn: "Menu completo", title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Conta & Parceiros", g3: "Legal", close: "Fechar menu" },
-    es: { btn: "Menú completo", title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Cuenta y Socios", g3: "Legal", close: "Cerrar menú" },
-    en: { btn: "Full menu", title: "Explore Protocolo Solar", g1: "Solar Journey", g2: "Account & Partners", g3: "Legal", close: "Close menu" },
-    fr: { btn: "Menu complet", title: "Explorer Protocolo Solar", g1: "Parcours Solaire", g2: "Compte & Partenaires", g3: "Légal", close: "Fermer le menu" },
-    it: { btn: "Menu completo", title: "Esplora Protocolo Solar", g1: "Percorso Solare", g2: "Account e Partner", g3: "Legale", close: "Chiudi menu" }
-  }[locale] || { btn: "Menu completo", title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Conta & Parceiros", g3: "Legal", close: "Fechar menu" };
+    pt: { title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Conta & Parceiros", g3: "Legal", close: "Fechar menu" },
+    es: { title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Cuenta y Socios", g3: "Legal", close: "Cerrar menú" },
+    en: { title: "Explore Protocolo Solar", g1: "Solar Journey", g2: "Account & Partners", g3: "Legal", close: "Close menu" },
+    fr: { title: "Explorer Protocolo Solar", g1: "Parcours Solaire", g2: "Compte & Partenaires", g3: "Légal", close: "Fermer le menu" },
+    it: { title: "Esplora Protocolo Solar", g1: "Percorso Solare", g2: "Account e Partner", g3: "Legale", close: "Chiudi menu" }
+  }[locale] || { title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Conta & Parceiros", g3: "Legal", close: "Fechar menu" };
 
   const groups = [
     {
@@ -226,6 +225,91 @@ export function V2Footer() {
       ]
     }
   ];
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <div className="v2-sheet-root" role="dialog" aria-modal="true" aria-label={sheetCopy.title}>
+          <motion.div
+            className="v2-sheet-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={onClose}
+          />
+          <motion.div
+            className="v2-sheet-panel"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.06, bottom: 0.55 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 90 || info.velocity.y > 420) {
+                onClose();
+              }
+            }}
+          >
+            <div className="v2-sheet-handle" aria-hidden="true" />
+            <div className="v2-sheet-head">
+              <span className="v2-sheet-title">{sheetCopy.title}</span>
+              <button
+                type="button"
+                className="v2-sheet-close"
+                onClick={onClose}
+                aria-label={sheetCopy.close}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="v2-sheet-body">
+              {groups.map((g) => (
+                <div key={g.title} className="v2-sheet-group">
+                  <div className="v2-sheet-group-lbl">{g.title}</div>
+                  <div className="v2-sheet-card">
+                    {g.items.map((item) => (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        className="v2-sheet-row"
+                        onClick={onClose}
+                      >
+                        <span className="v2-sheet-row-left">
+                          <span className="v2-sheet-row-ico" aria-hidden="true">{item.icon}</span>
+                          <span>{item.label}</span>
+                        </span>
+                        <span className="v2-sheet-row-chev" aria-hidden="true">›</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+}
+
+export function V2Footer() {
+  const { ui, fmt, locale } = useV2Ui();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const btnLabel = {
+    pt: "Menu completo",
+    es: "Menú completo",
+    en: "Full menu",
+    fr: "Menu complet",
+    it: "Menu completo"
+  }[locale] || "Menu completo";
 
   return (
     <>
@@ -271,7 +355,7 @@ export function V2Footer() {
                 <line x1="4" y1="12" x2="20" y2="12" />
                 <line x1="4" y1="17" x2="20" y2="17" />
               </svg>
-              <span>{sheetCopy.btn}</span>
+              <span>{btnLabel}</span>
             </button>
           </div>
           <div style={{ fontSize: 12, color: "rgba(255,248,230,0.48)", lineHeight: 1.55 }}>
@@ -280,76 +364,7 @@ export function V2Footer() {
         </div>
       </footer>
 
-      {typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {sheetOpen && (
-              <div className="v2-sheet-root" role="dialog" aria-modal="true" aria-label={sheetCopy.title}>
-                <motion.div
-                  className="v2-sheet-backdrop"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={() => setSheetOpen(false)}
-                />
-                <motion.div
-                  className="v2-sheet-panel"
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  exit={{ y: "100%" }}
-                  transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
-                  drag="y"
-                  dragConstraints={{ top: 0, bottom: 0 }}
-                  dragElastic={{ top: 0.06, bottom: 0.55 }}
-                  onDragEnd={(_, info) => {
-                    if (info.offset.y > 90 || info.velocity.y > 420) {
-                      setSheetOpen(false);
-                    }
-                  }}
-                >
-                  <div className="v2-sheet-handle" aria-hidden="true" />
-                  <div className="v2-sheet-head">
-                    <span className="v2-sheet-title">{sheetCopy.title}</span>
-                    <button
-                      type="button"
-                      className="v2-sheet-close"
-                      onClick={() => setSheetOpen(false)}
-                      aria-label={sheetCopy.close}
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  <div className="v2-sheet-body">
-                    {groups.map((g) => (
-                      <div key={g.title} className="v2-sheet-group">
-                        <div className="v2-sheet-group-lbl">{g.title}</div>
-                        <div className="v2-sheet-card">
-                          {g.items.map((item) => (
-                            <Link
-                              key={item.to}
-                              to={item.to}
-                              className="v2-sheet-row"
-                              onClick={() => setSheetOpen(false)}
-                            >
-                              <span className="v2-sheet-row-left">
-                                <span className="v2-sheet-row-ico" aria-hidden="true">{item.icon}</span>
-                                <span>{item.label}</span>
-                              </span>
-                              <span className="v2-sheet-row-chev" aria-hidden="true">›</span>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
+      <V2MenuSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </>
   );
 }
