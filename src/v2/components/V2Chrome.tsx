@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { LOCALE_OPTIONS, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useV2Ui } from "../i18n/useV2Ui";
@@ -173,38 +175,181 @@ export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2T
 }
 
 export function V2Footer() {
-  const { ui, fmt } = useV2Ui();
+  const { ui, fmt, locale } = useV2Ui();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSheetOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [sheetOpen]);
+
+  const sheetCopy = {
+    pt: { btn: "Menu completo", title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Conta & Parceiros", g3: "Legal", close: "Fechar menu" },
+    es: { btn: "Menú completo", title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Cuenta y Socios", g3: "Legal", close: "Cerrar menú" },
+    en: { btn: "Full menu", title: "Explore Protocolo Solar", g1: "Solar Journey", g2: "Account & Partners", g3: "Legal", close: "Close menu" },
+    fr: { btn: "Menu complet", title: "Explorer Protocolo Solar", g1: "Parcours Solaire", g2: "Compte & Partenaires", g3: "Légal", close: "Fermer le menu" },
+    it: { btn: "Menu completo", title: "Esplora Protocolo Solar", g1: "Percorso Solare", g2: "Account e Partner", g3: "Legale", close: "Chiudi menu" }
+  }[locale] || { btn: "Menu completo", title: "Explorar Protocolo Solar", g1: "Jornada Solar", g2: "Conta & Parceiros", g3: "Legal", close: "Fechar menu" };
+
+  const groups = [
+    {
+      title: sheetCopy.g1,
+      items: [
+        { to: "/consultar", label: ui.chrome.navConsult, icon: "✦" },
+        { to: "/consulta-gratis", label: ui.chrome.navFree, icon: "◔" },
+        { to: "/creditos", label: ui.chrome.navCredits, icon: "◎" },
+        { to: "/como-funciona", label: ui.chrome.footerHowItWorks, icon: "◈" }
+      ]
+    },
+    {
+      title: sheetCopy.g2,
+      items: [
+        { to: "/perfil", label: ui.chrome.navAccount, icon: "◉" },
+        { to: "/resgatar", label: ui.chrome.footerRedeem, icon: "✧" },
+        { to: "/parceiros", label: ui.chrome.footerPartners, icon: "◇" }
+      ]
+    },
+    {
+      title: sheetCopy.g3,
+      items: [
+        { to: "/termos", label: ui.chrome.footerTerms, icon: "§" },
+        { to: "/privacidade", label: ui.chrome.footerPrivacy, icon: "⛨" }
+      ]
+    }
+  ];
+
   return (
-    <footer
-      style={{
-        marginTop: "auto",
-        background: "#0B101B",
-        color: "rgba(255,248,230,0.76)",
-        padding: "44px min(4vw, 56px) calc(96px + env(safe-area-inset-bottom, 0px))",
-        borderTop: "1px solid rgba(245,217,147,0.14)"
-      }}
-    >
-      <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 22 }}>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-          <Link to="/" style={{ fontFamily: "'Marcellus', Georgia, serif", fontSize: 16, letterSpacing: "0.16em", textTransform: "uppercase", color: "#FFF8E6", textDecoration: "none" }}>
-            ✦ Protocolo Solar
-          </Link>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 13, fontWeight: 600 }}>
-            <Link to="/consultar" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navConsult}</Link>
-            <Link to="/consulta-gratis" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navFree}</Link>
-            <Link to="/creditos" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navCredits}</Link>
-            <Link to="/resgatar" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerRedeem}</Link>
-            <Link to="/como-funciona" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerHowItWorks}</Link>
-            <Link to="/parceiros" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerPartners}</Link>
-            <Link to="/perfil" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navAccount}</Link>
-            <Link to="/termos" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerTerms}</Link>
-            <Link to="/privacidade" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerPrivacy}</Link>
+    <>
+      <footer
+        className="v2-footer"
+        style={{
+          marginTop: "auto",
+          background: "#0B101B",
+          color: "rgba(255,248,230,0.76)",
+          padding: "44px min(4vw, 56px) calc(96px + env(safe-area-inset-bottom, 0px))",
+          borderTop: "1px solid rgba(245,217,147,0.14)"
+        }}
+      >
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 22 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+            <Link to="/" style={{ fontFamily: "'Marcellus', Georgia, serif", fontSize: 16, letterSpacing: "0.16em", textTransform: "uppercase", color: "#FFF8E6", textDecoration: "none" }}>
+              ✦ Protocolo Solar
+            </Link>
+
+            {/* Desktop: linha horizontal limpa */}
+            <div className="v2-footer-links-desktop" style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 13, fontWeight: 600 }}>
+              <Link to="/consultar" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navConsult}</Link>
+              <Link to="/consulta-gratis" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navFree}</Link>
+              <Link to="/creditos" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navCredits}</Link>
+              <Link to="/resgatar" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerRedeem}</Link>
+              <Link to="/como-funciona" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerHowItWorks}</Link>
+              <Link to="/parceiros" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerPartners}</Link>
+              <Link to="/perfil" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.navAccount}</Link>
+              <Link to="/termos" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerTerms}</Link>
+              <Link to="/privacidade" style={{ color: "inherit", textDecoration: "none" }}>{ui.chrome.footerPrivacy}</Link>
+            </div>
+
+            {/* Mobile: botão único que abre Bottom Sheet estilo Apple */}
+            <button
+              type="button"
+              className="v2-footer-menu-mobile-btn"
+              onClick={() => setSheetOpen(true)}
+              aria-expanded={sheetOpen}
+              aria-haspopup="dialog"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+              <span>{sheetCopy.btn}</span>
+            </button>
+          </div>
+          <div style={{ fontSize: 12, color: "rgba(255,248,230,0.48)", lineHeight: 1.55 }}>
+            {fmt(ui.chrome.footerCopyright, { year: new Date().getFullYear() })}
           </div>
         </div>
-        <div style={{ fontSize: 12, color: "rgba(255,248,230,0.48)", lineHeight: 1.55 }}>
-          {fmt(ui.chrome.footerCopyright, { year: new Date().getFullYear() })}
-        </div>
-      </div>
-    </footer>
+      </footer>
+
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {sheetOpen && (
+              <div className="v2-sheet-root" role="dialog" aria-modal="true" aria-label={sheetCopy.title}>
+                <motion.div
+                  className="v2-sheet-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setSheetOpen(false)}
+                />
+                <motion.div
+                  className="v2-sheet-panel"
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  exit={{ y: "100%" }}
+                  transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
+                  drag="y"
+                  dragConstraints={{ top: 0, bottom: 0 }}
+                  dragElastic={{ top: 0.06, bottom: 0.55 }}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.y > 90 || info.velocity.y > 420) {
+                      setSheetOpen(false);
+                    }
+                  }}
+                >
+                  <div className="v2-sheet-handle" aria-hidden="true" />
+                  <div className="v2-sheet-head">
+                    <span className="v2-sheet-title">{sheetCopy.title}</span>
+                    <button
+                      type="button"
+                      className="v2-sheet-close"
+                      onClick={() => setSheetOpen(false)}
+                      aria-label={sheetCopy.close}
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <div className="v2-sheet-body">
+                    {groups.map((g) => (
+                      <div key={g.title} className="v2-sheet-group">
+                        <div className="v2-sheet-group-lbl">{g.title}</div>
+                        <div className="v2-sheet-card">
+                          {g.items.map((item) => (
+                            <Link
+                              key={item.to}
+                              to={item.to}
+                              className="v2-sheet-row"
+                              onClick={() => setSheetOpen(false)}
+                            >
+                              <span className="v2-sheet-row-left">
+                                <span className="v2-sheet-row-ico" aria-hidden="true">{item.icon}</span>
+                                <span>{item.label}</span>
+                              </span>
+                              <span className="v2-sheet-row-chev" aria-hidden="true">›</span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
   );
 }
