@@ -129,7 +129,7 @@ export const V2_UI_PT = {
     step1CaptionLabel: "01 · Para quem é",
     step3WithVideo: "03 · {head} (+ Vídeo) →",
     stepWithNum: "{num} · {head} →",
-    see12HousesDown: "Ver as 12 Casas ↓",
+    see12HousesDown: "Continuar · Ver as 12 Casas ↓",
     exploreHouseLink: "Explorar Casa →",
     pickedHouseLabel: "Casa selecionada",
     pickedHouseSelected: "Casa destacada: Casa {code} · {title}",

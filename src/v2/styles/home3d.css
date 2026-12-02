@@ -1607,6 +1607,7 @@
         text-align: center;
         font-size: 14px;
         line-height: 1.46;
+        transition: top 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       }
       .in-steps {
         right: auto;
@@ -1616,9 +1617,40 @@
         transform: translateX(-50%);
         flex-direction: row;
         gap: 10px;
+        transition: bottom 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       }
       .step-btn { width: 42px; height: 42px; font-size: 13px; }
       .in-cta-wrap { display: none; }
+      .in-front-frame.is-final-step .in-cap { top: 486px; }
+      .in-front-frame.is-final-step .in-steps { bottom: 138px; }
+      .in-front-frame.is-final-step .in-cta-wrap {
+        display: flex;
+        position: absolute;
+        left: 50%;
+        right: auto;
+        top: auto;
+        bottom: 76px;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: 342px;
+        justify-content: center;
+        pointer-events: auto;
+        z-index: 6;
+      }
+      .in-front-frame.is-final-step .in-cta {
+        height: 46px;
+        padding: 0 22px;
+        border-radius: 999px;
+        background: #101622;
+        color: #FFFFFF;
+        border: 1.5px solid rgba(255, 255, 255, 0.24);
+        box-shadow: 0 14px 30px -10px rgba(16, 22, 34, 0.48);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        pointer-events: auto;
+      }
 
       /* Section 3 mobile: Compact 3x4 Grid with mathematical 20px side margins */
       #colecao { padding: 56px 20px 56px; }

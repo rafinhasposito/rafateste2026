@@ -1433,6 +1433,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
         homeUi.see12HousesDown
       ];
       inPrimaryBtn.textContent = nextLabels[idx];
+      inFrontFrame.classList.toggle("is-final-step", idx === 3);
 
       const apply = () => {
         inHead.classList.toggle("is-pillar", idx > 0);
