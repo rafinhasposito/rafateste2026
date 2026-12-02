@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocalizedData } from "@/i18n/dataLoader";
+import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { useV2Ui } from "../i18n/useV2Ui";
 import type { SupportedLocale } from "@/lib/i18n";
@@ -47,10 +50,60 @@ const AUTH_STAGE_COPY: Record<
 export default function AuthV2() {
   const { user } = useAuth();
   const { locale, ui } = useV2Ui();
+  const { getHouseV2 } = useLocalizedData();
   const stageCopy = AUTH_STAGE_COPY[locale] || AUTH_STAGE_COPY.pt;
   const [isDesktop, setIsDesktop] = useState(() => typeof window !== "undefined" && window.innerWidth >= 920);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  const returnToParam = searchParams.get("returnTo") || "";
+  const isFromPendingJourney = /consulta|resultado|resgatar/i.test(returnToParam);
+
+  const authCroCopy = {
+    pt: {
+      zeigarnikTitle: "Seu mapa está quase pronto — falta 1 clique",
+      fastBadge: "1 clique",
+      trustLine: "Grátis para entrar · Sem cartão · Dados protegidos (LGPD)",
+      previewTag: "PRÉVIA DO QUE VOCÊ DESBLOQUEIA"
+    },
+    es: {
+      zeigarnikTitle: "Tu mapa está casi listo — falta 1 clic",
+      fastBadge: "1 clic",
+      trustLine: "Gratis para entrar · Sin tarjeta · Datos protegidos",
+      previewTag: "VISTA PREVIA DE LO QUE DESBLOQUEAS"
+    },
+    en: {
+      zeigarnikTitle: "Your chart is almost ready — 1 click left",
+      fastBadge: "1 click",
+      trustLine: "Free to join · No card required · Private & secure",
+      previewTag: "PREVIEW OF WHAT YOU UNLOCK"
+    },
+    fr: {
+      zeigarnikTitle: "Votre carte est presque prête — 1 clic",
+      fastBadge: "1 clic",
+      trustLine: "Gratuit · Sans carte · Données protégées",
+      previewTag: "APERÇU DE CE QUE VOUS DÉBLOQUEZ"
+    },
+    it: {
+      zeigarnikTitle: "La tua mappa è quasi pronta — manca 1 clic",
+      fastBadge: "1 clic",
+      trustLine: "Gratis · Nessuna carta · Dati protetti",
+      previewTag: "ANTEPRIMA DI CIÒ CHE SBLOCCHI"
+    }
+  }[locale] || {
+    zeigarnikTitle: "Seu mapa está quase pronto — falta 1 clique",
+    fastBadge: "1 clique",
+    trustLine: "Grátis para entrar · Sem cartão · Dados protegidos (LGPD)",
+    previewTag: "PRÉVIA DO QUE VOCÊ DESBLOQUEIA"
+  };
+
+  const fanEnvelopes = useMemo(() => {
+    const ids = [2, 10, 7];
+    return ids.map((id) => {
+      const h = getHouseV2(id);
+      return { id, code: h.code, title: h.cover, src: getEnvelopeDataUrl(h, locale) };
+    });
+  }, [getHouseV2, locale]);
 
   useEffect(() => {
     const onResize = () => setIsDesktop(window.innerWidth >= 920);
@@ -161,76 +214,119 @@ export default function AuthV2() {
             gridTemplateColumns: isDesktop ? "1.05fr 1fr" : "1fr"
           }}
         >
-          {/* PALCO CINEMA EDITORIAL ESQUERDO (DESKTOP) / BANNER COMPACTO (MOBILE) */}
+          {/* VITRINE LUMINOSA DO PASSAPORTE SOLAR & ENVELOPES (DESKTOP) / FAIXA COMPACTA (MOBILE) */}
           <div
             style={{
               position: "relative",
-              background: "#0B101B",
-              color: "#FFF8E6",
-              padding: isDesktop ? "42px 38px" : "24px 22px",
+              background: "radial-gradient(circle at 50% 24%, #FFF7E6 0%, #F4E6D3 54%, #E8D2B5 100%)",
+              color: "#101622",
+              padding: isDesktop ? "38px 34px" : "18px 20px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              minHeight: isDesktop ? 560 : 184,
-              overflow: "hidden"
+              minHeight: isDesktop ? 560 : "auto",
+              overflow: "hidden",
+              borderRight: isDesktop ? "1px solid rgba(16,22,34,0.08)" : "none",
+              borderBottom: isDesktop ? "none" : "1px solid rgba(16,22,34,0.08)"
             }}
           >
-            <video
-              src="/assets/roma.mp4"
-              poster="/images/abertura/roma.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                opacity: 0.44
-              }}
-            />
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: "linear-gradient(180deg, rgba(11,16,27,0.48) 0%, rgba(11,16,27,0.72) 55%, rgba(11,16,27,0.96) 100%)"
-              }}
-            />
-            <div style={{ position: "relative", zIndex: 2 }}>
+            <div style={{ position: "relative", zIndex: 2, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
               <span
                 style={{
                   display: "inline-flex",
+                  alignItems: "center",
                   padding: "6px 13px",
                   borderRadius: 999,
-                  background: "rgba(11,16,27,0.72)",
-                  border: "1px solid rgba(245,217,147,0.38)",
-                  color: "#F5D993",
+                  background: "rgba(255,253,249,0.88)",
+                  border: "1px solid rgba(184,138,30,0.34)",
+                  color: "#8B5E12",
                   fontSize: 10.5,
                   fontWeight: 800,
-                  letterSpacing: "0.15em",
+                  letterSpacing: "0.14em",
                   textTransform: "uppercase"
                 }}
               >
                 {stageCopy.badge}
               </span>
+              {!isDesktop && (
+                <div style={{ display: "flex", alignItems: "center", marginRight: 4 }} aria-hidden="true">
+                  {fanEnvelopes.map((env, i) => (
+                    <img
+                      key={env.id}
+                      src={env.src}
+                      alt=""
+                      style={{
+                        width: 26,
+                        height: 36,
+                        objectFit: "cover",
+                        borderRadius: 5,
+                        marginLeft: i === 0 ? 0 : -8,
+                        transform: i === 0 ? "rotate(-8deg)" : i === 2 ? "rotate(8deg)" : "translateY(-2px)",
+                        boxShadow: "0 6px 14px -6px rgba(16,22,34,0.35)"
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div style={{ position: "relative", zIndex: 2, marginTop: isDesktop ? 0 : 14 }}>
-              <h2 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 24, lineHeight: 1.08, color: "#FFFFFF", marginBottom: isDesktop ? 12 : 4 }}>
-                {stageCopy.headline}
+            {isDesktop && (
+              <div style={{ position: "relative", zIndex: 2, margin: "24px 0 18px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#8B5E12", marginBottom: 14 }}>
+                  {authCroCopy.previewTag}
+                </div>
+                <div style={{ position: "relative", width: 290, height: 190, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {fanEnvelopes.map((env, i) => {
+                    const rot = i === 0 ? -13 : i === 2 ? 13 : 0;
+                    const xOff = i === 0 ? -74 : i === 2 ? 74 : 0;
+                    const yOff = i === 1 ? -8 : 10;
+                    const zIdx = i === 1 ? 3 : 2;
+                    return (
+                      <motion.img
+                        key={env.id}
+                        src={env.src}
+                        alt={`Casa ${env.code}`}
+                        initial={{ opacity: 0, y: yOff + 18, rotate: rot * 0.6 }}
+                        animate={{
+                          opacity: 1,
+                          y: [yOff, yOff - 5, yOff],
+                          rotate: rot
+                        }}
+                        transition={{
+                          opacity: { duration: 0.45, delay: i * 0.08 },
+                          y: { duration: 4.2 + i * 0.6, repeat: Infinity, ease: "easeInOut" }
+                        }}
+                        style={{
+                          position: "absolute",
+                          width: i === 1 ? 124 : 108,
+                          borderRadius: 14,
+                          transform: `translateX(${xOff}px)`,
+                          left: `calc(50% - ${i === 1 ? 62 : 54}px + ${xOff}px)`,
+                          zIndex: zIdx,
+                          boxShadow: i === 1
+                            ? "0 24px 44px -16px rgba(16,22,34,0.42)"
+                            : "0 16px 32px -14px rgba(16,22,34,0.32)"
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div style={{ position: "relative", zIndex: 2, marginTop: isDesktop ? 0 : 10 }}>
+              <h2 className="v2-serif" style={{ fontSize: isDesktop ? 30 : 20, lineHeight: 1.12, color: "#101622", marginBottom: isDesktop ? 10 : 0 }}>
+                {isFromPendingJourney ? authCroCopy.zeigarnikTitle : stageCopy.headline}
               </h2>
               {isDesktop && (
                 <>
-                  <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,248,230,0.8)", marginBottom: 22, maxWidth: "40ch" }}>
+                  <p style={{ fontSize: 14, lineHeight: 1.55, color: "#475569", marginBottom: 18, maxWidth: "40ch" }}>
                     {stageCopy.sub}
                   </p>
-                  <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 9 }}>
+                  <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 8 }}>
                     {stageCopy.perks.map((perk) => (
-                      <li key={perk} style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 13.5, fontWeight: 600, color: "rgba(255,248,230,0.92)" }}>
-                        <span style={{ color: "#F5D993", fontWeight: 900 }}>✦</span>
+                      <li key={perk} style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 13.5, fontWeight: 700, color: "#101622" }}>
+                        <span style={{ color: "#B88A1E", fontWeight: 900 }}>✦</span>
                         <span>{perk}</span>
                       </li>
                     ))}
@@ -328,7 +424,27 @@ export default function AuthV2() {
                   <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
                 </svg>
                 <span>{googleLoading ? ui.auth.googleLoading : ui.auth.googleCta}</span>
+                {!googleLoading && (
+                  <span
+                    style={{
+                      padding: "2px 8px",
+                      borderRadius: 999,
+                      background: "#FEF6E7",
+                      border: "1px solid rgba(201,162,39,0.4)",
+                      color: "#8B5E12",
+                      fontSize: 10,
+                      fontWeight: 800,
+                      letterSpacing: "0.06em",
+                      textTransform: "uppercase"
+                    }}
+                  >
+                    {authCroCopy.fastBadge}
+                  </span>
+                )}
               </button>
+              <div style={{ textAlign: "center", fontSize: 11.5, fontWeight: 600, color: "#54637F", marginTop: 8 }}>
+                {authCroCopy.trustLine}
+              </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0", color: "rgba(16,22,34,0.45)", fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>
                 <span style={{ flex: 1, height: 1, background: "rgba(16,22,34,0.12)" }} />
