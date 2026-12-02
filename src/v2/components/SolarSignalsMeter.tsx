@@ -212,8 +212,8 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
           {/* Desktop (>=1024px): Anel Orbital Solar animado em SVG + Envelope físico */}
           <div className="hidden lg:flex items-center justify-between gap-6">
             <div className="flex items-center gap-5 min-w-0">
-              <div className="relative w-[108px] h-[108px] shrink-0 flex items-center justify-center">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 108 108" aria-hidden="true">
+              <div className="relative w-[112px] h-[112px] shrink-0 flex items-center justify-center">
+                <svg className="w-full h-full -rotate-90" viewBox="-12 -12 132 132" style={{ overflow: "visible" }} aria-hidden="true">
                   <circle
                     cx="54"
                     cy="54"

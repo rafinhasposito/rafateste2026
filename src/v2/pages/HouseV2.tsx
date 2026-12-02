@@ -1,5 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  Activity,
+  Compass,
+  Coins,
+  Crown,
+  Flame,
+  Globe2,
+  HeartHandshake,
+  Home,
+  Megaphone,
+  MoonStar,
+  Plane,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  UserCheck,
+  Users,
+  Zap,
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { AFFINITY_MATRIX_V2 } from "../data/housesV2";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
@@ -9,7 +29,26 @@ import { CreditsStageV2 } from "../components/CreditsStageV2";
 import { SolarFocusShowcase } from "../components/SolarFocusShowcase";
 import { SolarSignalsMeter } from "../components/SolarSignalsMeter";
 import { useDesktopSolarChoreography } from "../components/useDesktopSolarChoreography";
+import DepthCard from "../components/reactbits/DepthCard";
+import AnimatedList from "../components/reactbits/AnimatedList";
 import "../v2.css";
+
+const HOUSE_ENERGY_ICON: Record<number, React.ComponentType<{ className?: string }>> = {
+  1: Flame,
+  2: Coins,
+  3: Megaphone,
+  4: Home,
+  5: Sparkles,
+  6: Activity,
+  7: HeartHandshake,
+  8: Zap,
+  9: Plane,
+  10: Crown,
+  11: Users,
+  12: MoonStar,
+};
+
+const stripNumberPrefix = (label: string) => label.replace(/^\s*0?\d+\s*[·•:\-–—]\s*/i, "").trim();
 
 export default function HouseV2() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -166,33 +205,111 @@ export default function HouseV2() {
             </h2>
 
             <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 16 }}>
-              <div style={{ padding: "24px 22px", borderRadius: 24, background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`, border: "1px solid rgba(16,22,34,0.08)" }}>
-                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
-                  {hp.card1Label}
+              {/* Progressão cromática harmônica (claro → médio → profundo da própria Casa) + DepthCard 3D */}
+              <DepthCard
+                glareColor="rgba(16, 22, 34, 0.06)"
+                style={{
+                  padding: "26px 24px",
+                  borderRadius: 24,
+                  background: "#FAF6F0",
+                  border: `1px solid ${h.bg2}`,
+                  boxShadow: "0 14px 32px -22px rgba(16,22,34,0.16)"
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <span
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 11,
+                      background: h.bg1,
+                      color: h.envDark,
+                      display: "grid",
+                      placeItems: "center",
+                      flexShrink: 0
+                    }}
+                  >
+                    <UserCheck className="w-4 h-4" />
+                  </span>
+                  <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark }}>
+                    {stripNumberPrefix(hp.card1Label)}
+                  </span>
                 </div>
-                <p style={{ fontSize: 15, lineHeight: 1.55, color: "#101622", fontWeight: 500 }}>
+                <p style={{ fontSize: 15, lineHeight: 1.58, color: "#101622", fontWeight: 500 }}>
                   {showcase.profile}
                 </p>
-              </div>
+              </DepthCard>
 
-              <div style={{ padding: "24px 22px", borderRadius: 24, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
-                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#384357", marginBottom: 8 }}>
-                  {hp.card2Label}
+              <DepthCard
+                glareColor="rgba(255, 255, 255, 0.34)"
+                style={{
+                  padding: "26px 24px",
+                  borderRadius: 24,
+                  background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`,
+                  border: "1px solid rgba(16,22,34,0.08)",
+                  boxShadow: "0 16px 36px -22px rgba(16,22,34,0.2)"
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <span
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 11,
+                      background: "rgba(255,253,249,0.72)",
+                      color: h.envDark,
+                      display: "grid",
+                      placeItems: "center",
+                      flexShrink: 0
+                    }}
+                  >
+                    <Compass className="w-4 h-4" />
+                  </span>
+                  <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark }}>
+                    {stripNumberPrefix(hp.card2Label)}
+                  </span>
                 </div>
-                <p style={{ fontSize: 15, lineHeight: 1.55, color: "#1E293B" }}>
+                <p style={{ fontSize: 15, lineHeight: 1.58, color: "#101622", fontWeight: 500 }}>
                   {showcase.cycleFocus}
                 </p>
-              </div>
+              </DepthCard>
 
-              <div style={{ padding: "24px 22px", borderRadius: 24, background: "#101622", color: "#FFFDF9" }}>
-                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: 8 }}>
-                  {fmt(hp.card3Label, { city: showcase.symbolCity.name })}
+              <DepthCard
+                glareColor="rgba(245, 217, 147, 0.22)"
+                style={{
+                  padding: "26px 24px",
+                  borderRadius: 24,
+                  background: `linear-gradient(155deg, ${h.env} 0%, ${h.envDark} 100%)`,
+                  color: "#FFFDF9",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                  boxShadow: `0 22px 44px -22px ${h.envDark}`
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                  <span
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 11,
+                      background: "rgba(245,217,147,0.16)",
+                      border: "1px solid rgba(245,217,147,0.34)",
+                      color: "#F5D993",
+                      display: "grid",
+                      placeItems: "center",
+                      flexShrink: 0
+                    }}
+                  >
+                    <Globe2 className="w-4 h-4" />
+                  </span>
+                  <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
+                    {stripNumberPrefix(fmt(hp.card3Label, { city: showcase.symbolCity.name }))}
+                  </span>
                 </div>
-                <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,253,249,0.88)" }}>
+                <p style={{ fontSize: 14.5, lineHeight: 1.58, color: "rgba(255,253,249,0.9)" }}>
                   {hp.card3Prefix}{" "}
                   <strong style={{ color: "#FFFFFF" }}>{showcase.symbolCity.name}</strong> {hp.card3Verb} {showcase.symbolCity.reason}
                 </p>
-              </div>
+              </DepthCard>
             </div>
           </div>
 
@@ -228,14 +345,15 @@ export default function HouseV2() {
                       justifyContent: "center",
                       width: 28,
                       height: 28,
-                      borderRadius: 8,
+                      borderRadius: 9,
                       background: h.bg1,
                       color: h.envDark,
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: 800
                     }}
+                    aria-hidden="true"
                   >
-                    0{idx + 1}
+                    ✦
                   </span>
                   <h4 style={{ fontSize: 16, fontWeight: 800, color: "#101622", lineHeight: 1.25 }}>
                     {item.area}
@@ -248,80 +366,113 @@ export default function HouseV2() {
             </div>
           </div>
 
-          {/* Bloco 3: A Energia do Ano + 3 Perfis Ideais */}
-          <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1.05fr 0.95fr", gap: 24, alignItems: "start" }}>
-            <div>
-              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
-                {hp.yearEnergyEyebrow}
-              </div>
-              <h3 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.12, color: "#101622", marginBottom: 14 }}>
-                {hp.yearEnergyTitle}
-              </h3>
-              <p style={{ fontSize: 15.5, lineHeight: 1.58, color: "#1E293B", marginBottom: 20 }}>
-                {richTheme.energyIntro}
-              </p>
-
-              <div style={{ display: "flex", flexDirection: "column", borderTop: "1px solid rgba(16,22,34,0.1)" }}>
-                {richTheme.energyPoints.map((pt: { title: string; text: string }, i: number) => (
-                  <div key={pt.title} style={{ display: "flex", gap: 16, padding: "18px 0", borderBottom: "1px solid rgba(16,22,34,0.1)" }}>
-                    <span className="v2-serif" style={{ fontSize: 28, lineHeight: 1, color: h.env, opacity: 0.72, flexShrink: 0 }}>
-                      0{i + 1}
-                    </span>
-                    <div>
-                      <h4 style={{ fontSize: 16.5, fontWeight: 800, color: "#101622", marginBottom: 4 }}>{pt.title}</h4>
-                      <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "#384357" }}>{pt.text}</p>
-                    </div>
+          {/* Bloco 3: A Energia do Ano + AnimatedList de Perfis Ideais */}
+          {(() => {
+            const HouseGlyph = HOUSE_ENERGY_ICON[h.id] || Sparkles;
+            const pillarIcons = [HouseGlyph, TrendingUp, ShieldCheck];
+            const personaBadges =
+              locale === "en"
+                ? ["ENERGY MATCH", "IDEAL MOMENT", "WHAT YOU SEEK"]
+                : locale === "es"
+                  ? ["SEÑAL DE SINTONÍA", "MOMENTO IDEAL", "LO QUE BUSCAS"]
+                  : locale === "fr"
+                    ? ["SIGNAL D'HARMONIE", "MOMENT IDÉAL", "CE QUE VOUS CHERCHEZ"]
+                    : locale === "it"
+                      ? ["SEGNALE DI SINTONIA", "MOMENTO IDEALE", "CIÒ CHE CERCHI"]
+                      : ["SINAL DE SINTONIA", "MOMENTO IDEAL", "O QUE VOCÊ BUSCA"];
+            const personaIcons = [
+              <HouseGlyph key="p0" className="w-4 h-4" />,
+              <Sparkles key="p1" className="w-4 h-4" />,
+              <Compass key="p2" className="w-4 h-4" />,
+            ];
+            return (
+              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1.05fr 0.95fr", gap: 24, alignItems: "start" }}>
+                <div>
+                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
+                    {hp.yearEnergyEyebrow}
                   </div>
-                ))}
-              </div>
-            </div>
+                  <h3 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.12, color: "#101622", marginBottom: 14 }}>
+                    {hp.yearEnergyTitle}
+                  </h3>
+                  <p style={{ fontSize: 15.5, lineHeight: 1.58, color: "#1E293B", marginBottom: 20 }}>
+                    {richTheme.energyIntro}
+                  </p>
 
-            <div style={{ padding: isMob ? "22px 18px" : "28px 26px", borderRadius: 26, background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`, border: "1px solid rgba(16,22,34,0.08)" }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
-                {fmt(hp.idealProfileEyebrow, { code: h.code })}
-              </div>
-              <h3 className="v2-serif" style={{ fontSize: "clamp(22px, 2.6vw, 30px)", lineHeight: 1.12, color: "#101622", marginBottom: 16 }}>
-                {fmt(hp.idealProfileTitle, { code: h.code })}
-              </h3>
+                  <div style={{ display: "flex", flexDirection: "column", borderTop: "1px solid rgba(16,22,34,0.1)" }}>
+                    {richTheme.energyPoints.map((pt: { title: string; text: string }, i: number) => {
+                      const PillarIcon = pillarIcons[i % pillarIcons.length];
+                      return (
+                        <motion.div
+                          key={pt.title}
+                          initial={{ opacity: 0, y: 12 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.25 }}
+                          transition={{ duration: 0.36, delay: i * 0.08 }}
+                          style={{ display: "flex", gap: 16, padding: "18px 0", borderBottom: "1px solid rgba(16,22,34,0.1)" }}
+                        >
+                          <span
+                            style={{
+                              width: 40,
+                              height: 40,
+                              borderRadius: 13,
+                              background: h.bg1,
+                              color: h.envDark,
+                              display: "grid",
+                              placeItems: "center",
+                              flexShrink: 0,
+                              marginTop: 2
+                            }}
+                          >
+                            <PillarIcon className="w-[18px] h-[18px]" />
+                          </span>
+                          <div>
+                            <h4 style={{ fontSize: 16.5, fontWeight: 800, color: "#101622", marginBottom: 4 }}>{pt.title}</h4>
+                            <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "#384357" }}>{pt.text}</p>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {richTheme.personas.map((persona: { text: string }, i: number) => (
-                  <div
-                    key={i}
-                    style={{
-                      padding: "16px 16px",
-                      borderRadius: 18,
-                      background: "rgba(255,255,255,0.92)",
-                      border: "1px solid rgba(16,22,34,0.08)",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 12
-                    }}
-                  >
+                <div style={{ padding: isMob ? "22px 18px" : "28px 26px", borderRadius: 26, background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`, border: "1px solid rgba(16,22,34,0.08)" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark }}>
+                      {fmt(hp.idealProfileEyebrow, { code: h.code })}
+                    </div>
                     <span
                       style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: "50%",
-                        background: h.env,
-                        color: "#FFFDF9",
-                        fontSize: 11.5,
-                        fontWeight: 800,
+                        width: 30,
+                        height: 30,
+                        borderRadius: 999,
+                        background: "rgba(255,253,249,0.75)",
+                        color: h.envDark,
                         display: "grid",
-                        placeItems: "center",
-                        flexShrink: 0
+                        placeItems: "center"
                       }}
+                      aria-hidden="true"
                     >
-                      0{i + 1}
+                      <HouseGlyph className="w-4 h-4" />
                     </span>
-                    <p style={{ fontSize: 14, lineHeight: 1.52, color: "#1E293B" }}>
-                      {persona.text}
-                    </p>
                   </div>
-                ))}
+                  <h3 className="v2-serif" style={{ fontSize: "clamp(22px, 2.6vw, 30px)", lineHeight: 1.12, color: "#101622", marginBottom: 16 }}>
+                    {fmt(hp.idealProfileTitle, { code: h.code })}
+                  </h3>
+
+                  <AnimatedList
+                    accentColor={h.env}
+                    accentSoft={h.bg1}
+                    items={richTheme.personas.map((persona: { text: string }, i: number) => ({
+                      id: `${h.id}-persona-${i}`,
+                      icon: personaIcons[i % personaIcons.length],
+                      badge: personaBadges[i % personaBadges.length],
+                      text: persona.text,
+                    }))}
+                  />
+                </div>
               </div>
-            </div>
-          </div>
+            );
+          })()}
         </div>
       </section>
 
