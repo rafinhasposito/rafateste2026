@@ -18,6 +18,7 @@ import { getLanyardBackDataUrl, getLanyardFrontDataUrl } from "../components/env
 import { Lanyard3D } from "../components/Lanyard3D";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
+import Pipeline from "../components/reactbits/Pipeline";
 import "../v2.css";
 
 const FREE_AUDIT_STORAGE_KEY = "ps_v2_free_audit_result_v1";
@@ -1168,6 +1169,35 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                       </div>
                     </div>
                   </div>
+
+                  {/* PIPELINE INTERATIVO AO VIVO (FLUI CONFORME CADA RESPOSTA) */}
+                  <Pipeline
+                    isMob={isMob}
+                    accentColor={activeHouse.env}
+                    accentDark={activeHouse.envDark}
+                    verdictPct={precisionPct}
+                    verdictReady={showVerdict}
+                    verdictLabel={
+                      locale === "en"
+                        ? "Verdict"
+                        : locale === "es"
+                          ? "Veredicto"
+                          : locale === "fr"
+                            ? "Verdict"
+                            : locale === "it"
+                              ? "Verdetto"
+                              : "Veredito"
+                    }
+                    steps={proofRounds.map((item, idx) => ({
+                      id: `pipe-${idx}`,
+                      label: item.isTrap
+                        ? (locale === "en" ? "Blind spot" : locale === "es" ? "Punto ciego" : locale === "fr" ? "Angle mort" : locale === "it" ? "Punto cieco" : "Ponto cego")
+                        : `${locale === "en" ? "Signal" : locale === "es" ? "Señal" : locale === "fr" ? "Signal" : locale === "it" ? "Segnale" : "Sinal"} 0${idx + 1}`,
+                      sublabel: item.tag,
+                      status: proofAnswers[idx] === "yes" ? "yes" : proofAnswers[idx] === "no" ? "no" : "idle",
+                      isTrap: item.isTrap,
+                    }))}
+                  />
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {proofRounds.map((item, idx) => {
