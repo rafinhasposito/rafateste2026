@@ -29,6 +29,7 @@ import {
 } from "@/lib/coupons";
 import { buildCanvaVoucherHtml } from "@/lib/mediaKitPrint";
 import { renderQrSvg } from "@/lib/qrSvg";
+import { usePricing } from "@/hooks/usePricing";
 
 const REWARD_OPTIONS: {
   type: CouponRewardType;
@@ -61,7 +62,27 @@ const REWARD_OPTIONS: {
 ];
 
 const CouponsManager = () => {
+  const { items: pricingItems } = usePricing();
   const [coupons, setCoupons] = useState<RedeemCouponRow[]>([]);
+
+  const fmtBrl = (v: number) =>
+    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const pkgByCredits = new Map<number, number>();
+  pricingItems
+    .filter((p) => p.category === "package" && p.price_brl != null)
+    .forEach((p) => pkgByCredits.set(Number(p.credits), Number(p.price_brl)));
+  const dynamicRewardOptions = REWARD_OPTIONS.map((opt) => {
+    if (opt.type === "1_casa") {
+      const p = pkgByCredits.get(1) ?? 19.9;
+      return { ...opt, priceTag: `Equivale a ${fmtBrl(p)} (1 Créd.)` };
+    }
+    if (opt.type === "expansao") {
+      const p = pkgByCredits.get(3) ?? 49.9;
+      return { ...opt, priceTag: `Equivale a ${fmtBrl(p)} (3 Créd.)` };
+    }
+    const p = pkgByCredits.get(7) ?? pkgByCredits.get(12) ?? 99.9;
+    return { ...opt, priceTag: `Equivale a ${fmtBrl(p)} (7 Créd.)` };
+  });
   const [dbReady, setDbReady] = useState<boolean>(true);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -191,7 +212,7 @@ const CouponsManager = () => {
               1. O que este cupom desbloqueia?
             </label>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-              {REWARD_OPTIONS.map((opt) => {
+              {dynamicRewardOptions.map((opt) => {
                 const selected = rewardType === opt.type;
                 const Icon = opt.Icon;
                 return (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -62,6 +62,7 @@ const Admin = () => {
 
   const [txFilter, setTxFilter] = useState<string>("all");
   const [txSearch, setTxSearch] = useState<string>("");
+  const [userSearch, setUserSearch] = useState<string>("");
   const [globalSearch, setGlobalSearch] = useState<string>("");
   const [badges, setBadges] = useState<{
     paidSales: number;
@@ -75,43 +76,50 @@ const Admin = () => {
 
   useEffect(() => {
     if (!authLoading && !adminLoading && !user) {
-      navigate("/auth", { replace: true });
+      navigate("/entrar?redirect=/admin", { replace: true });
     }
   }, [authLoading, adminLoading, user, navigate]);
 
   // Carrega contadores leves para os badges da sidebar (Vendas Pagas, Consultas e Usuários)
-  useEffect(() => {
+  const loadBadges = useCallback(async () => {
     if (!isAdmin) return;
-    (async () => {
-      try {
-        const [usersCountRes, consultsCountRes, txRes] = await Promise.all([
-          supabase.from("profiles").select("user_id", { count: "exact", head: true }),
-          supabase.from("consultations").select("id", { count: "exact", head: true }),
-          supabase.from("credit_transactions").select("amount, type").gt("amount", 0),
-        ]);
-        const paidSales = (txRes.data ?? []).filter((t: any) =>
-          isPaidPurchaseType(t.type)
-        ).length;
-        setBadges({
-          paidSales,
-          users: usersCountRes.count ?? 0,
-          consultations: consultsCountRes.count ?? 0,
-        });
-      } catch {
-        // Silencioso
-      }
-    })();
+    try {
+      const [usersCountRes, consultsCountRes, txRes] = await Promise.all([
+        supabase.from("profiles").select("user_id", { count: "exact", head: true }),
+        supabase.from("consultations").select("id", { count: "exact", head: true }),
+        supabase.from("credit_transactions").select("amount, type").gt("amount", 0),
+      ]);
+      const paidSales = (txRes.data ?? []).filter((t: any) =>
+        isPaidPurchaseType(t.type)
+      ).length;
+      setBadges({
+        paidSales,
+        users: usersCountRes.count ?? 0,
+        consultations: consultsCountRes.count ?? 0,
+      });
+    } catch {
+      // Silencioso
+    }
   }, [isAdmin]);
+
+  useEffect(() => {
+    loadBadges();
+  }, [loadBadges]);
 
   const handleSelectTab = (nextTab: Tab, filterOrSearch?: string) => {
     setTab(nextTab);
     setSearchParams({ tab: nextTab }, { replace: true });
     if (nextTab === "transactions") {
-      if (filterOrSearch && ["all", "pago", "gratis", "gastos"].includes(filterOrSearch)) {
+      if (
+        filterOrSearch &&
+        ["all", "pago", "pendentes", "gratis", "gastos"].includes(filterOrSearch)
+      ) {
         setTxFilter(filterOrSearch);
       } else if (filterOrSearch !== undefined) {
         setTxSearch(filterOrSearch);
       }
+    } else if (nextTab === "users" && filterOrSearch !== undefined) {
+      setUserSearch(filterOrSearch);
     }
   };
 
@@ -119,9 +127,15 @@ const Admin = () => {
     e.preventDefault();
     const q = globalSearch.trim();
     if (!q) return;
-    setTxFilter("all");
     setTxSearch(q);
-    handleSelectTab("transactions");
+    setUserSearch(q);
+    const looksLikeNumericTxId = /^\d{6,}$/.test(q);
+    if (looksLikeNumericTxId) {
+      setTxFilter("all");
+      handleSelectTab("transactions");
+    } else {
+      handleSelectTab("users");
+    }
   };
 
   if (authLoading || adminLoading) {
@@ -439,7 +453,10 @@ const Admin = () => {
               className="rounded-[32px] bg-[#FFFDF9] border border-[#101622]/10 p-4 sm:p-6 md:p-7 shadow-[0_24px_60px_-28px_rgba(16,22,34,0.16)]"
             >
               {tab === "metrics" && (
-                <MetricsDashboard onNavigateTab={handleSelectTab} />
+                <MetricsDashboard
+                  onNavigateTab={handleSelectTab}
+                  onDataSynced={loadBadges}
+                />
               )}
               {tab === "consultations" && <ConsultationsAnalytics />}
               {tab === "transactions" && (
@@ -455,6 +472,7 @@ const Admin = () => {
                   <TransactionsTable
                     initialFilter={txFilter}
                     initialSearch={txSearch}
+                    onDataSynced={loadBadges}
                   />
                 </div>
               )}
@@ -468,7 +486,7 @@ const Admin = () => {
                       Visualize contas cadastradas e gerencie créditos manualmente quando necessário.
                     </p>
                   </div>
-                  <UsersTable />
+                  <UsersTable initialSearch={userSearch} />
                 </div>
               )}
               {tab === "affiliates" && <AffiliatesManager />}

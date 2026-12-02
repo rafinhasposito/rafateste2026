@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Search, Coins, X, User } from "lucide-react";
+import { Search, Coins, X, User, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Profile {
@@ -13,10 +13,16 @@ interface Profile {
   created_at: string;
 }
 
-const UsersTable = () => {
+interface UsersTableProps {
+  initialSearch?: string;
+}
+
+const UsersTable = ({ initialSearch = "" }: UsersTableProps) => {
   const [users, setUsers] = useState<Profile[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [creditFilter, setCreditFilter] = useState<"all" | "with_credits" | "zero">("all");
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,22 +32,30 @@ const UsersTable = () => {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    setSearchQuery(initialSearch);
+  }, [initialSearch]);
+
+  useEffect(() => {
     fetchUsers();
   }, []);
 
   const fetchUsers = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    const { data, count, error } = await supabase
       .from("profiles")
-      .select("user_id, email, display_name, full_name, credits, created_at")
+      .select("user_id, email, display_name, full_name, credits, created_at", {
+        count: "exact",
+      })
       .order("created_at", { ascending: false })
-      .limit(1500);
+      .range(0, 4999);
 
     if (error) {
       toast.error("Erro ao carregar usuários");
       console.error(error);
     } else {
-      setUsers(data || []);
+      const rows = (data || []) as Profile[];
+      setUsers(rows);
+      setTotalCount(count ?? rows.length);
     }
     setLoading(false);
   };
@@ -96,27 +110,96 @@ const UsersTable = () => {
     }
   };
 
-  const filteredUsers = users.filter(u => {
-    const term = searchQuery.toLowerCase();
+  const filteredUsers = users.filter((u) => {
+    if (creditFilter === "with_credits" && (u.credits ?? 0) <= 0) return false;
+    if (creditFilter === "zero" && (u.credits ?? 0) > 0) return false;
+    const term = searchQuery.trim().toLowerCase();
+    if (!term) return true;
     const name = (u.full_name || u.display_name || "").toLowerCase();
     const email = (u.email || "").toLowerCase();
     return name.includes(term) || email.includes(term);
   });
 
+  const handleExportCsv = () => {
+    if (filteredUsers.length === 0) {
+      toast.info("Nenhum usuário no filtro atual para exportar.");
+      return;
+    }
+    const headers = ["email", "nome", "creditos", "data_cadastro"];
+    const esc = (v: string | number) =>
+      `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = filteredUsers.map((u) => [
+      esc(u.email || ""),
+      esc(u.full_name || u.display_name || ""),
+      u.credits ?? 0,
+      esc(u.created_at ? new Date(u.created_at).toISOString() : ""),
+    ]);
+    const csv = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `protocolo-solar-usuarios-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`CSV exportado (${filteredUsers.length} usuários) — pronto para Lookalike Ads!`);
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Search Header */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
-        <h2 className="font-ps-display text-xl text-white uppercase tracking-wider">Gestão de Usuários</h2>
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
-          <input
-            type="text"
-            placeholder="Buscar por nome ou email..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="w-full bg-background/50 border border-white/10 text-white px-10 py-2.5 rounded-xl focus:outline-none focus:border-primary/50 font-ps-ui text-sm placeholder:text-white/50/50 transition-colors"
-          />
+    <div className="space-y-5">
+      {/* Search + Filter + CSV Header */}
+      <div className="flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-ps-display text-lg text-white uppercase tracking-wider mr-2">
+            Base ({totalCount})
+          </h2>
+          {(
+            [
+              { id: "all", label: `Todos (${users.length})` },
+              {
+                id: "with_credits",
+                label: `Com créditos (${users.filter((u) => (u.credits ?? 0) > 0).length})`,
+              },
+              {
+                id: "zero",
+                label: `Sem créditos (${users.filter((u) => (u.credits ?? 0) <= 0).length})`,
+              },
+            ] as const
+          ).map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setCreditFilter(pill.id)}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all border ${
+                creditFilter === pill.id
+                  ? "bg-white text-black border-white"
+                  : "bg-white/5 border-white/10 text-white/60 hover:text-white"
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
+            <input
+              type="text"
+              placeholder="Buscar por nome ou email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-background/50 border border-white/10 text-white px-10 py-2 rounded-xl focus:outline-none focus:border-primary/50 font-ps-ui text-sm placeholder:text-white/50/50 transition-colors"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F5B041]/15 hover:bg-[#F5B041]/25 border border-[#F5B041]/40 text-[#9A7214] text-xs font-bold transition-all active:scale-95 shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Exportar CSV ({filteredUsers.length})</span>
+          </button>
         </div>
       </div>
 
@@ -162,8 +245,9 @@ const UsersTable = () => {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
+                        type="button"
                         onClick={() => openModal(user)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-2 px-3 py-1.5 border border-primary/30 text-amber-500 hover:bg-primary/10 rounded-lg text-xs uppercase tracking-widest font-bold"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#C9A227]/45 bg-[#FEF6E7] text-[#9A7214] hover:bg-[#F5B041]/25 rounded-lg text-xs uppercase tracking-wider font-bold transition-colors"
                       >
                         <Coins size={14} /> Ajustar
                       </button>

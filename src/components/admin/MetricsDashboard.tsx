@@ -25,6 +25,16 @@ type FeedFilterKey = "paid" | "all" | "bonus" | "spent";
 
 interface MetricsDashboardProps {
   onNavigateTab?: (tab: AdminTab, searchOrFilter?: string) => void;
+  onDataSynced?: () => void;
+}
+
+interface RawOrder {
+  id: string;
+  user_id: string;
+  amount: number | null;
+  credits_amount: number | null;
+  status: string | null;
+  created_at: string;
 }
 
 interface RawProfile {
@@ -97,7 +107,7 @@ const getInitials = (name: string, email: string) => {
   return clean.slice(0, 2).toUpperCase();
 };
 
-const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
+const MetricsDashboard = ({ onNavigateTab, onDataSynced }: MetricsDashboardProps) => {
   const [loading, setLoading] = useState(true);
   const [syncingMp, setSyncingMp] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState<Date>(new Date());
@@ -108,8 +118,11 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
   const [selectedDayIdx, setSelectedDayIdx] = useState<number | null>(null);
 
   const [profiles, setProfiles] = useState<RawProfile[]>([]);
+  const [profilesTotalExact, setProfilesTotalExact] = useState<number>(0);
   const [consultations, setConsultations] = useState<RawConsultation[]>([]);
+  const [consultsTotalExact, setConsultsTotalExact] = useState<number>(0);
   const [txs, setTxs] = useState<RawTx[]>([]);
+  const [orders, setOrders] = useState<RawOrder[]>([]);
   const [pricing, setPricing] = useState<RawPricing[]>([]);
   const [affiliateStats, setAffiliateStats] = useState<{
     activeCount: number;
@@ -126,35 +139,52 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
   const loadDashboardData = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const [profilesRes, consultsRes, txRes, pricingRes] = await Promise.all([
+      const [profilesRes, consultsRes, txRes, ordersRes, pricingRes] = await Promise.all([
         supabase
           .from("profiles")
-          .select("user_id, email, display_name, full_name, credits, created_at")
-          .order("created_at", { ascending: false }),
+          .select("user_id, email, display_name, full_name, credits, created_at", {
+            count: "exact",
+          })
+          .order("created_at", { ascending: false })
+          .range(0, 4999),
         supabase
           .from("consultations")
-          .select("user_id, origin, intent, goal, mode, created_at")
-          .order("created_at", { ascending: false }),
+          .select("user_id, origin, intent, goal, mode, created_at", {
+            count: "exact",
+          })
+          .order("created_at", { ascending: false })
+          .range(0, 4999),
         supabase
           .from("credit_transactions")
           .select("id, user_id, amount, type, description, created_at")
           .order("created_at", { ascending: false })
-          .limit(1000),
+          .limit(2000),
+        supabase
+          .from("credit_orders")
+          .select("id, user_id, amount, credits_amount, status, created_at")
+          .order("created_at", { ascending: false })
+          .limit(1500),
         supabase
           .from("pricing_config")
           .select("key, label, category, credits, price_brl"),
       ]);
 
-      setProfiles((profilesRes.data as RawProfile[]) ?? []);
-      setConsultations((consultsRes.data as RawConsultation[]) ?? []);
+      const profRows = (profilesRes.data as RawProfile[]) ?? [];
+      const consultRows = (consultsRes.data as RawConsultation[]) ?? [];
+      setProfiles(profRows);
+      setProfilesTotalExact(profilesRes.count ?? profRows.length);
+      setConsultations(consultRows);
+      setConsultsTotalExact(consultsRes.count ?? consultRows.length);
       setTxs((txRes.data as RawTx[]) ?? []);
+      setOrders((ordersRes.data as RawOrder[]) ?? []);
       setPricing((pricingRes.data as RawPricing[]) ?? []);
 
       // Carrega resumo de afiliados sem falhar caso a tabela não esteja disponível
       try {
+        const sbAny = supabase as any;
         const [affRes, commRes] = await Promise.all([
-          supabase.from("affiliates").select("id, active"),
-          supabase
+          sbAny.from("affiliates").select("id, active"),
+          sbAny
             .from("affiliate_commissions")
             .select("commission_amount_brl, status"),
         ]);
@@ -209,6 +239,7 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
         );
       }
       await loadDashboardData(true);
+      onDataSynced?.();
     } catch (err: any) {
       toast.error(
         `Não foi possível consultar a API do Mercado Pago: ${err?.message || "Erro"}`
@@ -245,8 +276,16 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
     };
   }, [pricing, profiles]);
 
-  // Enriquece todas as transações com nome, e-mail e valor real em R$
+  // Enriquece todas as transações com nome, e-mail e valor real em R$ (prioriza credit_orders pago)
   const enrichedTxs: EnrichedTx[] = useMemo(() => {
+    const paidOrders = orders.filter(
+      (o) =>
+        o.status === "paid" ||
+        o.status === "approved" ||
+        o.status === "completed"
+    );
+    const usedOrderIds = new Set<string>();
+
     return txs.map((t) => {
       const prof = profileById.get(t.user_id);
       const userName =
@@ -263,17 +302,31 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
       let packageLabel = t.description || "Pacote de Créditos";
 
       if (isPaid) {
-        const desc = t.description || "";
-        const pkgMatch = desc.match(/Compra de pacote:\s*([a-zA-Z0-9_-]+)/i);
-        const pkgKey = pkgMatch?.[1]?.trim();
-
-        if (pkgKey && priceByKey.has(pkgKey)) {
-          priceBrl = priceByKey.get(pkgKey)!;
-          packageLabel = labelByKey.get(pkgKey) || `Pacote ${pkgKey}`;
-        } else if (priceByCredits.has(t.amount)) {
-          priceBrl = priceByCredits.get(t.amount)!;
+        const txTime = new Date(t.created_at).getTime();
+        const matchedOrder = paidOrders.find(
+          (o) =>
+            !usedOrderIds.has(o.id) &&
+            o.user_id === t.user_id &&
+            Number(o.credits_amount || 0) === Number(t.amount) &&
+            Number(o.amount || 0) > 0 &&
+            Math.abs(new Date(o.created_at).getTime() - txTime) < 48 * 3600_000
+        );
+        if (matchedOrder) {
+          usedOrderIds.add(matchedOrder.id);
+          priceBrl = Number(matchedOrder.amount);
         } else {
-          priceBrl = FALLBACK_PRICE_BY_CREDITS[t.amount] ?? t.amount * 19.9;
+          const desc = t.description || "";
+          const pkgMatch = desc.match(/Compra de pacote:\s*([a-zA-Z0-9_-]+)/i);
+          const pkgKey = pkgMatch?.[1]?.trim();
+
+          if (pkgKey && priceByKey.has(pkgKey)) {
+            priceBrl = priceByKey.get(pkgKey)!;
+            packageLabel = labelByKey.get(pkgKey) || `Pacote ${pkgKey}`;
+          } else if (priceByCredits.has(t.amount)) {
+            priceBrl = priceByCredits.get(t.amount)!;
+          } else {
+            priceBrl = FALLBACK_PRICE_BY_CREDITS[t.amount] ?? t.amount * 19.9;
+          }
         }
 
         if (t.amount === 1) packageLabel = "1 Casa / Cidade (1 crédito)";
@@ -292,7 +345,7 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
         packageLabel,
       };
     });
-  }, [txs, profileById, priceByKey, labelByKey, priceByCredits]);
+  }, [txs, orders, profileById, priceByKey, labelByKey, priceByCredits]);
 
   // Filtro temporal
   const periodCutoffIso = useMemo(() => {
@@ -421,8 +474,9 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
       });
     }
 
-    // Funil geral da plataforma
-    const totalUsersAllTime = profiles.length;
+    // Funil geral da plataforma + Checkouts Abandonados + Delta vs. período anterior
+    const totalUsersAllTime = Math.max(profilesTotalExact, profiles.length);
+    const consultsAllTime = Math.max(consultsTotalExact, consultations.length);
     const activatedUsersCount = activeConsultUserIdsAllTime.size;
     const activationRatePct =
       totalUsersAllTime > 0 ? Math.round((activatedUsersCount / totalUsersAllTime) * 100) : 0;
@@ -431,9 +485,68 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
         ? Number(((uniqueBuyersAllTime / totalUsersAllTime) * 100).toFixed(1))
         : 0;
 
+    const pendingOrdersAll = orders.filter((o) => o.status === "pending");
+    const pendingOrdersInPeriod = pendingOrdersAll.filter((o) => inPeriod(o.created_at));
+    const pendingOrdersInPeriodCount = pendingOrdersInPeriod.length;
+    const pendingOrdersInPeriodBrl = pendingOrdersInPeriod.reduce(
+      (acc, o) => acc + Number(o.amount || 0),
+      0
+    );
+    const checkoutUsersAllTime = new Set([
+      ...orders.map((o) => o.user_id),
+      ...allPaidTxs.map((t) => t.user_id),
+    ]).size;
+    const pastAuditUsersAllTime = new Set(
+      consultations
+        .filter((c) => (c.mode || "").toLowerCase() === "passado")
+        .map((c) => c.user_id)
+    ).size;
+
+    const totalCommissionsBrl =
+      affiliateStats.pendingCommissionBrl + affiliateStats.paidCommissionBrl;
+    const netRevenueBrl = Math.max(0, totalAllTimeRevenueBrl - totalCommissionsBrl);
+
+    // Comparativo vs período anterior (Hoje vs Ontem, 7d vs 7d anteriores, 30d vs 30d anteriores)
+    let revenueDeltaPct: number | null = null;
+    let signupsDeltaPct: number | null = null;
+    if (period !== "all" && periodCutoffIso) {
+      const cutoffMs = new Date(periodCutoffIso).getTime();
+      const windowMs =
+        period === "today"
+          ? 86400_000
+          : period === "7d"
+          ? 7 * 86400_000
+          : 30 * 86400_000;
+      const prevStartIso = new Date(cutoffMs - windowMs).toISOString();
+      const inPrev = (iso: string) => iso >= prevStartIso && iso < periodCutoffIso;
+      const prevRev = allPaidTxs
+        .filter((t) => inPrev(t.created_at))
+        .reduce((acc, t) => acc + t.priceBrl, 0);
+      const prevSignups = profiles.filter((p) => inPrev(p.created_at)).length;
+      if (prevRev > 0) {
+        revenueDeltaPct = Math.round(((revenueBrl - prevRev) / prevRev) * 100);
+      } else if (revenueBrl > 0) {
+        revenueDeltaPct = 100;
+      }
+      if (prevSignups > 0) {
+        signupsDeltaPct = Math.round(((periodProfiles.length - prevSignups) / prevSignups) * 100);
+      } else if (periodProfiles.length > 0) {
+        signupsDeltaPct = 100;
+      }
+    }
+
     return {
       revenueBrl,
       totalAllTimeRevenueBrl,
+      netRevenueBrl,
+      totalCommissionsBrl,
+      revenueDeltaPct,
+      signupsDeltaPct,
+      pendingOrdersInPeriodCount,
+      pendingOrdersInPeriodBrl,
+      pendingOrdersAllCount: pendingOrdersAll.length,
+      checkoutUsersAllTime,
+      pastAuditUsersAllTime,
       salesCount,
       avgTicketBrl,
       uniqueBuyersInPeriod,
@@ -447,7 +560,7 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
       activeUsersAllTime: activatedUsersCount,
       activeUsersInPeriod: activeConsultUserIdsPeriod.size,
       consultsInPeriod: periodConsults.length,
-      consultsAllTime: consultations.length,
+      consultsAllTime,
       byPath,
       byMode,
       packageMix,
@@ -457,7 +570,19 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
       paidTxsInPeriod,
       periodTxs,
     };
-  }, [profiles, consultations, enrichedTxs, periodCutoffIso, priceByCredits]);
+  }, [
+    profiles,
+    profilesTotalExact,
+    consultations,
+    consultsTotalExact,
+    enrichedTxs,
+    orders,
+    period,
+    periodCutoffIso,
+    priceByCredits,
+    affiliateStats.pendingCommissionBrl,
+    affiliateStats.paidCommissionBrl,
+  ]);
 
   // Lista filtrada do feed "Últimas Vendas & Movimentações"
   const feedItems = useMemo(() => {
@@ -649,8 +774,15 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
             </span>
           </div>
 
-          <div className="relative z-10 font-ps-display text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">
-            {fmtBrl(metrics.revenueBrl)}
+          <div className="relative z-10 flex items-baseline gap-2.5 mb-3">
+            <span className="font-ps-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              {fmtBrl(metrics.revenueBrl)}
+            </span>
+            {metrics.revenueDeltaPct !== null && (
+              <span className="px-2 py-0.5 rounded-full bg-black/25 border border-white/20 text-[10px] font-mono font-bold text-emerald-200">
+                {metrics.revenueDeltaPct >= 0 ? `+${metrics.revenueDeltaPct}%` : `${metrics.revenueDeltaPct}%`}
+              </span>
+            )}
           </div>
 
           <div className="relative z-10 flex items-center justify-between gap-2 text-[11px]">
@@ -659,7 +791,9 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
               {metrics.salesCount} {metrics.salesCount === 1 ? "venda" : "vendas"}
             </span>
             <span className="text-emerald-100/80 truncate">
-              Ticket médio: {fmtBrl(metrics.avgTicketBrl)}
+              {metrics.totalCommissionsBrl > 0
+                ? `Líquido: ${fmtBrl(metrics.netRevenueBrl)}`
+                : `Ticket médio: ${fmtBrl(metrics.avgTicketBrl)}`}
             </span>
           </div>
         </div>
@@ -724,6 +858,11 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
             {period !== "all" && (
               <span className="text-xs text-white/45 font-mono">
                 de {metrics.totalUsersAllTime} total
+              </span>
+            )}
+            {metrics.signupsDeltaPct !== null && (
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-300">
+                {metrics.signupsDeltaPct >= 0 ? `+${metrics.signupsDeltaPct}%` : `${metrics.signupsDeltaPct}%`}
               </span>
             )}
           </div>
@@ -1222,7 +1361,7 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
                     y1="0"
                     x2="0"
                     y2="6"
-                    stroke="rgba(255,255,255,0.18)"
+                    stroke="rgba(16,22,34,0.12)"
                     strokeWidth="2.5"
                   />
                 </pattern>
@@ -1268,7 +1407,7 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
             </div>
           </div>
 
-          {/* Legenda de 3 pontos (Estilo Donezo) */}
+          {/* Legenda do Funil em 4 Etapas + Checkouts Abandonados */}
           <div className="space-y-2 pt-3 border-t border-white/10 text-xs">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-white/70">
@@ -1279,10 +1418,28 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
                 {metrics.uniqueBuyersAllTime} ({metrics.buyerConversionPct}%)
               </span>
             </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab?.("transactions", "pendentes")}
+              className="w-full flex items-center justify-between text-left rounded-xl px-2 py-1 -mx-2 hover:bg-white/5 transition-colors"
+              title="Ver checkouts pendentes para recuperação"
+            >
+              <span className="flex items-center gap-2 text-white/70">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#F5B041]" />
+                Checkouts Pendentes
+              </span>
+              <span className="font-mono font-bold text-[#9A7214]">
+                {metrics.pendingOrdersAllCount}
+                {metrics.pendingOrdersInPeriodBrl > 0
+                  ? ` · ${fmtBrl(metrics.pendingOrdersInPeriodBrl)}`
+                  : ""}
+                {" →"}
+              </span>
+            </button>
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-white/70">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#047857]" />
-                Já Consultaram
+                Já Consultaram ({metrics.pastAuditUsersAllTime} grátis)
               </span>
               <span className="font-mono font-bold text-white">
                 {metrics.activeUsersAllTime} ({metrics.activationRatePct}%)

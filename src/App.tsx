@@ -53,8 +53,6 @@ import Technology from "./pages/Technology";
 
 // OrbitalOnboarding removido para unificação visual
 import MobileOnboarding from "./components/mobile/onboarding/MobileOnboarding";
-import { AdminLayout } from "./components/admin/AdminLayout";
-import { UsersTable } from "./components/admin/UsersTable";
 
 function lazyWithRetry<T extends React.ComponentType<any>>(
   importer: () => Promise<{ default: T }>
@@ -95,14 +93,9 @@ const CreditsV2 = lazyWithRetry(() => import("./v2/pages/CreditsV2"));
 const AuthV2 = lazyWithRetry(() => import("./v2/pages/AuthV2"));
 const AccountV2 = lazyWithRetry(() => import("./v2/pages/AccountV2"));
 const HowItWorksV2 = lazyWithRetry(() => import("./v2/pages/HowItWorksV2"));
+const HowItWorksPreviewV2 = lazyWithRetry(() => import("./v2/pages/HowItWorksPreviewV2"));
 const PartnersV2 = lazyWithRetry(() => import("./v2/pages/PartnersV2"));
 const LegalV2 = lazyWithRetry(() => import("./v2/pages/LegalV2"));
-
-const AdminShowcase = () => (
-  <AdminLayout title="User management" description="Manage your team members and their account permissions here.">
-    <UsersTable />
-  </AdminLayout>
-);
 
 const queryClient = new QueryClient();
 
@@ -214,6 +207,7 @@ const App = () => (
             <Route path="/previa-resultado" element={<Navigate to="/previa-resultado/2" replace />} />
             <Route path="/previa-resultado/:houseId" element={<Suspense fallback={v2Fallback}><ResultV2 previewMode /></Suspense>} />
             <Route path="/previa-focos" element={<Suspense fallback={v2Fallback}><FocusLabV2 /></Suspense>} />
+            <Route path="/previa-como-funciona" element={<Suspense fallback={v2Fallback}><HowItWorksPreviewV2 /></Suspense>} />
             <Route path="/lab-dossie" element={<Suspense fallback={v2Fallback}><LabDossieV2 /></Suspense>} />
             <Route path="/lab-v2" element={<Suspense fallback={v2Fallback}><LabV2 /></Suspense>} />
 
@@ -261,7 +255,7 @@ const App = () => (
 
             {/* 4. Admin & Sandboxes preservados */}
             <Route path="/admin" element={<Admin />} />
-            <Route path="/showcase-admin" element={<AdminShowcase />} />
+            <Route path="/showcase-admin" element={<Navigate to="/admin?tab=users" replace />} />
 
             {/* Outros legados e protótipos intocados */}
             <Route path="/v2/game" element={<SolarGameV2 />} />

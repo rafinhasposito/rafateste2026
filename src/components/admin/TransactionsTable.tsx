@@ -39,6 +39,7 @@ interface PendingOrder {
 interface TransactionsTableProps {
   initialFilter?: string;
   initialSearch?: string;
+  onDataSynced?: () => void;
 }
 
 // Espelha pricing_config de produção (usado só se a tabela não responder)
@@ -71,7 +72,7 @@ const formatTxTypeBadge = (type: string, amount: number) => {
   };
 };
 
-const TransactionsTable = ({ initialFilter, initialSearch }: TransactionsTableProps) => {
+const TransactionsTable = ({ initialFilter, initialSearch, onDataSynced }: TransactionsTableProps) => {
   const [txs, setTxs] = useState<Tx[]>([]);
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -112,10 +113,16 @@ const TransactionsTable = ({ initialFilter, initialSearch }: TransactionsTablePr
       supabase
         .from("credit_orders")
         .select("id, user_id, pricing_config_id, amount, credits_amount, status, created_at")
-        .eq("status", "pending")
         .order("created_at", { ascending: false })
-        .limit(300),
+        .limit(1000),
     ]);
+
+    const allOrders = (ordersRes.data ?? []) as any[];
+    const paidOrders = allOrders.filter(
+      (o) => o.status === "paid" || o.status === "approved" || o.status === "completed"
+    );
+    const pendingRawOrders = allOrders.filter((o) => o.status === "pending");
+    const usedOrderIds = new Set<string>();
 
     const profMap = new Map<string, { email: string; name: string }>();
     (profilesRes.data ?? []).forEach((p: any) => {
@@ -146,15 +153,30 @@ const TransactionsTable = ({ initialFilter, initialSearch }: TransactionsTablePr
       let priceBrl = 0;
 
       if (isPaid) {
-        const desc = t.description || "";
-        const pkgMatch = desc.match(/Compra de pacote:\s*([a-zA-Z0-9_-]+)/i);
-        const pkgKey = pkgMatch?.[1]?.trim();
-        if (pkgKey && priceByKey.has(pkgKey)) {
-          priceBrl = priceByKey.get(pkgKey)!;
-        } else if (priceByCredits.has(t.amount)) {
-          priceBrl = priceByCredits.get(t.amount)!;
+        // 1) Prioriza valor histórico real pago em credit_orders
+        const txTime = new Date(t.created_at).getTime();
+        const matchedOrder = paidOrders.find(
+          (o) =>
+            !usedOrderIds.has(o.id) &&
+            o.user_id === t.user_id &&
+            Number(o.credits_amount || 0) === Number(t.amount) &&
+            Number(o.amount || 0) > 0 &&
+            Math.abs(new Date(o.created_at).getTime() - txTime) < 48 * 3600_000
+        );
+        if (matchedOrder) {
+          usedOrderIds.add(matchedOrder.id);
+          priceBrl = Number(matchedOrder.amount);
         } else {
-          priceBrl = FALLBACK_PRICE_BY_CREDITS[t.amount] ?? t.amount * 19.9;
+          const desc = t.description || "";
+          const pkgMatch = desc.match(/Compra de pacote:\s*([a-zA-Z0-9_-]+)/i);
+          const pkgKey = pkgMatch?.[1]?.trim();
+          if (pkgKey && priceByKey.has(pkgKey)) {
+            priceBrl = priceByKey.get(pkgKey)!;
+          } else if (priceByCredits.has(t.amount)) {
+            priceBrl = priceByCredits.get(t.amount)!;
+          } else {
+            priceBrl = FALLBACK_PRICE_BY_CREDITS[t.amount] ?? t.amount * 19.9;
+          }
         }
       }
 
@@ -166,7 +188,7 @@ const TransactionsTable = ({ initialFilter, initialSearch }: TransactionsTablePr
       };
     });
 
-    const enrichedOrders: PendingOrder[] = ((ordersRes.data ?? []) as any[]).map(
+    const enrichedOrders: PendingOrder[] = pendingRawOrders.map(
       (o) => {
         const prof = profMap.get(o.user_id);
         const key = String(o.pricing_config_id || "").trim();
@@ -231,6 +253,7 @@ const TransactionsTable = ({ initialFilter, initialSearch }: TransactionsTablePr
 
       setMpPaymentIdInput("");
       await loadTransactions();
+      onDataSynced?.();
     } catch (err: any) {
       toast.error(`Falha ao conciliar com Mercado Pago: ${err?.message || "Erro"}`);
     } finally {
