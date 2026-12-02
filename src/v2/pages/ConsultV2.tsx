@@ -217,54 +217,164 @@ export default function ConsultV2() {
 
   const cityModeCopy = {
     pt: {
-      heroSub: "Não vai viajar ou já sabe onde vai estar? Pesquise a cidade onde você mora ou o destino do seu aniversário para descobrir qual das 12 Casas será ativada.",
-      step1Label: "1. Onde você vai passar seu aniversário de {year}?",
-      placeholder: "Digite a cidade onde você mora ou onde vai passar...",
-      helper: "Ex.: \"Moro em São Paulo e vou passar em São Paulo — em qual Casa vou cair?\" Funciona para a sua própria cidade ou qualquer lugar do mundo.",
-      sameAsBirthBtn: "Vou passar em {city}",
-      scopeTitle: "Descobrir a Casa da sua cidade",
-      scopeDesc: "Mostra exatamente qual das 12 Casas é ativada em {city} no seu aniversário de {year} — sem precisar viajar.",
-      scopeDescEmpty: "Digite a cidade onde você mora ou vai celebrar para revelar qual das 12 Casas será ativada no seu próximo ciclo."
+      heroSub: "Ficar na sua cidade ou viajar: cada lugar do planeta ativa uma das 12 Casas no seu aniversário. Digite onde você vai estar e descubra qual energia vai reger o seu próximo ano.",
+      step1Eyebrow: "1. CIDADE DO ANIVERSÁRIO · {year}",
+      step1Label: "Onde você vai estar na hora do seu aniversário de {year}?",
+      step1Lead: "Funciona para a sua própria cidade ou para qualquer destino do mundo.",
+      placeholder: "Digite sua cidade ou destino...",
+      sameAsBirthBtn: "Usar minha cidade ({city})",
+      quickLabel: "Ou toque para testar:",
+      quickCities: [
+        { label: "São Paulo", value: "São Paulo, São Paulo, Brazil", coords: { lat: -23.5505, lon: -46.6333 } },
+        { label: "Rio de Janeiro", value: "Rio de Janeiro, Rio de Janeiro, Brazil", coords: { lat: -22.9068, lon: -43.1729 } },
+        { label: "Florianópolis", value: "Florianópolis, Santa Catarina, Brazil", coords: { lat: -27.5954, lon: -48.548 } },
+        { label: "Lisboa", value: "Lisbon, Portugal", coords: { lat: 38.7223, lon: -9.1393 } }
+      ],
+      conceptTitle: "Entenda em 5 segundos: por que a cidade muda o seu ano?",
+      conceptCards: [
+        {
+          tag: "01 · NA SUA PRÓPRIA CIDADE",
+          title: "Sem precisar viajar",
+          body: "Ficar onde você já mora também ativa uma das 12 Casas — e ela muda todo ano. Você descobre exatamente o que o seu próximo ciclo vai pedir."
+        },
+        {
+          tag: "02 · DESTINO AO SEU ALCANCE",
+          title: "Teste qualquer lugar do mundo",
+          body: "Já tem viagem marcada, vai visitar a família ou pode ir a uma cidade vizinha? Teste antes e veja qual Casa esse lugar desbloqueia."
+        }
+      ],
+      selectedBanner: "Tudo pronto para calcular {city} — vamos revelar qual das 12 Casas será ativada em {year}.",
+      scopeTitle: "Descobrir a Casa desta cidade",
+      scopeDesc: "Mostra exatamente qual das 12 Casas é ativada em {city} no seu aniversário de {year} — mesmo sem viajar.",
+      scopeDescEmpty: "Digite a sua própria cidade ou qualquer destino acima para revelar qual das 12 Casas vai reger o seu próximo ano."
     },
     es: {
-      heroSub: "¿No vas a viajar o ya sabes dónde estarás? Busca la ciudad donde vives o tu destino de cumpleaños para descubrir cuál de las 12 Casas activarás.",
-      step1Label: "1. ¿Dónde pasarás tu cumpleaños de {year}?",
-      placeholder: "Escribe la ciudad donde vives o donde lo pasarás...",
-      helper: "Ej.: \"Vivo en Madrid y pasaré mi cumpleaños en Madrid — ¿en qué Casa caeré?\" Sirve para tu propia ciudad o cualquier destino.",
-      sameAsBirthBtn: "Lo pasaré en {city}",
-      scopeTitle: "Descubrir la Casa de tu ciudad",
+      heroSub: "Quedarte en tu ciudad o viajar: cada punto del planeta activa una de las 12 Casas en tu cumpleaños. Escribe dónde estarás y descubre qué energía regirá tu próximo año.",
+      step1Eyebrow: "1. CIUDAD DE CUMPLEAÑOS · {year}",
+      step1Label: "¿Dónde pasarás tu cumpleaños de {year}?",
+      step1Lead: "Funciona para tu propia ciudad o para cualquier destino del mundo.",
+      placeholder: "Escribe la ciudad (ej.: Madrid, Buenos Aires, Ciudad de México)...",
+      sameAsBirthBtn: "Usar mi ciudad ({city})",
+      quickLabel: "O toca para probar:",
+      quickCities: [
+        { label: "Madrid", value: "Madrid, Spain", coords: { lat: 40.4168, lon: -3.7038 } },
+        { label: "Buenos Aires", value: "Buenos Aires, Argentina", coords: { lat: -34.6037, lon: -58.3816 } },
+        { label: "Ciudad de México", value: "Mexico City, Mexico", coords: { lat: 19.4326, lon: -99.1332 } },
+        { label: "Barcelona", value: "Barcelona, Spain", coords: { lat: 41.3874, lon: 2.1686 } }
+      ],
+      conceptTitle: "En 5 segundos: ¿por qué la ciudad cambia tu año?",
+      conceptCards: [
+        {
+          tag: "01 · EN TU PROPIA CIUDAD",
+          title: "Sin necesidad de viajar",
+          body: "Quedarte donde vives también activa una de las 12 Casas — y cambia cada año. Descubre qué tema regirá tus próximos 12 meses."
+        },
+        {
+          tag: "02 · CUALQUIER DESTINO",
+          title: "Prueba el lugar a tu alcance",
+          body: "¿Tienes un viaje planeado o puedes ir a una ciudad cercana? Pruébala antes y descubre qué Casa activa."
+        }
+      ],
+      selectedBanner: "Listo para calcular {city} — revelaremos qué Casa activarás en {year}.",
+      scopeTitle: "Descubrir la Casa de esta ciudad",
       scopeDesc: "Revela exactamente cuál de las 12 Casas se activa en {city} en tu cumpleaños de {year}.",
-      scopeDescEmpty: "Escribe la ciudad donde vives o celebrarás para descubrir qué Casa activarás este año."
+      scopeDescEmpty: "Escribe tu propia ciudad o cualquier destino arriba para descubrir qué Casa activarás este año."
     },
     en: {
-      heroSub: "Staying home or already have a trip booked? Search the city where you live or where you'll spend your birthday to see which of the 12 Houses it activates.",
-      step1Label: "1. Where will you spend your {year} birthday?",
-      placeholder: "Type the city where you live or plan to celebrate...",
-      helper: "E.g. \"I live in São Paulo and I'm staying in São Paulo — which House do I land in?\" Works for your hometown or anywhere in the world.",
-      sameAsBirthBtn: "I'll spend it in {city}",
+      heroSub: "Staying home or traveling: every coordinate on Earth activates one of the 12 Houses on your birthday. Enter where you'll be to reveal the theme of your next 12 months.",
+      step1Eyebrow: "1. BIRTHDAY CITY · {year}",
+      step1Label: "Where will you be on your {year} birthday?",
+      step1Lead: "Works for your hometown or anywhere else in the world.",
+      placeholder: "Type a city (e.g., New York, London, Lisbon, São Paulo)...",
+      sameAsBirthBtn: "Use my city ({city})",
+      quickLabel: "Or tap to test:",
+      quickCities: [
+        { label: "New York", value: "New York, New York, United States", coords: { lat: 40.7128, lon: -74.006 } },
+        { label: "London", value: "London, United Kingdom", coords: { lat: 51.5072, lon: -0.1276 } },
+        { label: "Lisbon", value: "Lisbon, Portugal", coords: { lat: 38.7223, lon: -9.1393 } },
+        { label: "São Paulo", value: "São Paulo, São Paulo, Brazil", coords: { lat: -23.5505, lon: -46.6333 } }
+      ],
+      conceptTitle: "In 5 seconds: why does your birthday city change your year?",
+      conceptCards: [
+        {
+          tag: "01 · YOUR OWN CITY",
+          title: "No travel required",
+          body: "Staying right where you live still activates one specific House — and it shifts every year. See what your next 12 months are built around."
+        },
+        {
+          tag: "02 · ANY REACHABLE PLACE",
+          title: "Test any city in the world",
+          body: "Already planning a trip or considering a nearby getaway? Check which House that city unlocks before you decide."
+        }
+      ],
+      selectedBanner: "Ready to calculate {city} — we'll reveal which of the 12 Houses activates in {year}.",
       scopeTitle: "Reveal this city's House",
       scopeDesc: "Shows exactly which of the 12 Houses activates in {city} on your {year} birthday — no travel required.",
-      scopeDescEmpty: "Enter the city where you live or plan to be to reveal which of the 12 Houses your next cycle activates."
+      scopeDescEmpty: "Enter your own city or any destination above to reveal which of the 12 Houses your next cycle activates."
     },
     fr: {
-      heroSub: "Vous restez chez vous ou votre destination est déjà fixée ? Recherchez votre ville ou le lieu de votre anniversaire pour savoir quelle Maison sera activée.",
-      step1Label: "1. Où passerez-vous votre anniversaire {year} ?",
-      placeholder: "Tapez la ville où vous vivez ou celle du séjour...",
-      helper: "Ex. : « Je vis à Paris et je reste à Paris — dans quelle Maison vais-je tomber ? » Fonctionne pour votre ville ou n'importe où.",
-      sameAsBirthBtn: "Je le passe à {city}",
+      heroSub: "Rester chez vous ou voyager : chaque lieu active l'une des 12 Maisons à votre anniversaire. Indiquez où vous serez pour révéler le thème de votre prochaine année.",
+      step1Eyebrow: "1. VILLE D'ANNIVERSAIRE · {year}",
+      step1Label: "Où passerez-vous votre anniversaire {year} ?",
+      step1Lead: "Fonctionne pour votre propre ville ou n'importe où dans le monde.",
+      placeholder: "Tapez une ville (ex. : Paris, Lyon, Lisbonne, Montréal)...",
+      sameAsBirthBtn: "Utiliser ma ville ({city})",
+      quickLabel: "Ou testez en 1 clic :",
+      quickCities: [
+        { label: "Paris", value: "Paris, France", coords: { lat: 48.8566, lon: 2.3522 } },
+        { label: "Lyon", value: "Lyon, France", coords: { lat: 45.764, lon: 4.8357 } },
+        { label: "Lisbonne", value: "Lisbon, Portugal", coords: { lat: 38.7223, lon: -9.1393 } },
+        { label: "Montréal", value: "Montreal, Canada", coords: { lat: 45.5017, lon: -73.5673 } }
+      ],
+      conceptTitle: "En 5 secondes : pourquoi la ville change-t-elle votre année ?",
+      conceptCards: [
+        {
+          tag: "01 · DANS VOTRE VILLE",
+          title: "Sans besoin de voyager",
+          body: "Rester chez vous active aussi l'une des 12 Maisons — et elle change chaque année. Découvrez le vrai thème de vos 12 prochains mois."
+        },
+        {
+          tag: "02 · N'IMPORTE OÙ",
+          title: "Testez une destination accessible",
+          body: "Un voyage déjà prévu ou une ville voisine ? Vérifiez quelle Maison ce lieu active avant de choisir."
+        }
+      ],
+      selectedBanner: "Prêt à calculer {city} — nous révélerons la Maison activée en {year}.",
       scopeTitle: "Révéler la Maison de cette ville",
       scopeDesc: "Montre exactement laquelle des 12 Maisons s'active à {city} pour votre anniversaire {year}.",
-      scopeDescEmpty: "Indiquez la ville où vous vivez ou célébrerez pour découvrir quelle Maison s'activera."
+      scopeDescEmpty: "Indiquez votre ville ou toute destination ci-dessus pour découvrir quelle Maison s'activera."
     },
     it: {
-      heroSub: "Resti a casa o sai già dove sarai? Cerca la città in cui vivi o dove passerai il compleanno per scoprire quale delle 12 Case si attiverà.",
-      step1Label: "1. Dove passerai il tuo compleanno del {year}?",
-      placeholder: "Scrivi la città in cui vivi o dove festeggerai...",
-      helper: "Es.: \"Vivo a Milano e resto a Milano — in quale Casa cadrò?\" Funziona per la tua città o qualsiasi destinazione.",
-      sameAsBirthBtn: "Lo passerò a {city}",
-      scopeTitle: "Scopri la Casa della tua città",
+      heroSub: "Restare nella tua città o viaggiare: ogni luogo attiva una delle 12 Case nel giorno del tuo compleanno. Inserisci dove sarai per scoprire il tema del tuo prossimo anno.",
+      step1Eyebrow: "1. CITTÀ DEL COMPLEANNO · {year}",
+      step1Label: "Dove passerai il tuo compleanno del {year}?",
+      step1Lead: "Funziona per la tua città o per qualsiasi destinazione nel mondo.",
+      placeholder: "Scrivi una città (es.: Milano, Roma, Firenze, Lisbona)...",
+      sameAsBirthBtn: "Usa la mia città ({city})",
+      quickLabel: "Oppure prova subito:",
+      quickCities: [
+        { label: "Milano", value: "Milan, Italy", coords: { lat: 45.4642, lon: 9.19 } },
+        { label: "Roma", value: "Rome, Italy", coords: { lat: 41.9028, lon: 12.4964 } },
+        { label: "Firenze", value: "Florence, Italy", coords: { lat: 43.7696, lon: 11.2558 } },
+        { label: "Lisbona", value: "Lisbon, Portugal", coords: { lat: 38.7223, lon: -9.1393 } }
+      ],
+      conceptTitle: "In 5 secondi: perché la città cambia il tuo anno?",
+      conceptCards: [
+        {
+          tag: "01 · NELLA TUA CITTÀ",
+          title: "Senza dover viaggiare",
+          body: "Anche restare dove vivi attiva una delle 12 Case — e cambia ogni anno. Scopri subito l'energia dei tuoi prossimi 12 mesi."
+        },
+        {
+          tag: "02 · QUALSIASI META",
+          title: "Testa una meta alla tua portata",
+          body: "Hai già un viaggio in programma o puoi andare in una città vicina? Scopri quale Casa sblocca prima di decidere."
+        }
+      ],
+      selectedBanner: "Pronto a calcolare {city} — riveleremo quale delle 12 Case si attiverà nel {year}.",
+      scopeTitle: "Scopri la Casa di questa città",
       scopeDesc: "Mostra esattamente quale delle 12 Case si attiva a {city} per il tuo compleanno {year}.",
-      scopeDescEmpty: "Inserisci la città in cui vivi o festeggerai per rivelare quale Casa attiverai."
+      scopeDescEmpty: "Inserisci la tua città o qualsiasi destinazione sopra per rivelare quale Casa attiverai."
     }
   }[locale];
 
@@ -964,47 +1074,228 @@ export default function ConsultV2() {
             )}
 
             {mode === "city" && (
-              <div style={{ marginBottom: 26 }}>
-                <label style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent, marginBottom: 8 }}>
-                  {formatUiTemplate(cityModeCopy.step1Label, { year: targetYear })}
-                </label>
-                <CityAutocomplete
-                  value={targetCity}
-                  onChange={(val, _valid, coords) => {
-                    setTargetCity(val);
-                    setTargetCoords(coords);
-                  }}
-                  placeholder={cityModeCopy.placeholder}
-                  variant="light"
-                />
-                {birthCity.trim() && targetCity.trim().toLowerCase() !== birthCity.trim().toLowerCase() && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTargetCity(birthCity.trim());
-                      if (birthCoords) setTargetCoords(birthCoords);
-                    }}
+              <div
+                style={{
+                  marginBottom: 26,
+                  padding: isMob ? "18px 16px" : "22px 24px",
+                  borderRadius: 24,
+                  background: "linear-gradient(155deg, #FDF8EE 0%, #F7EFE0 100%)",
+                  border: "1.5px solid rgba(184, 138, 30, 0.34)",
+                  boxShadow: "0 18px 40px -26px rgba(139, 94, 18, 0.38)"
+                }}
+              >
+                {/* Eyebrow + Título focal */}
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+                  <span
                     style={{
-                      marginTop: 9,
                       display: "inline-flex",
                       alignItems: "center",
                       gap: 6,
-                      padding: "6px 12px",
+                      padding: "4px 10px",
                       borderRadius: 999,
-                      border: "1px solid rgba(139, 94, 18, 0.28)",
-                      background: "rgba(245, 217, 147, 0.22)",
-                      color: "#5C3D0A",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: "pointer"
+                      background: "rgba(184, 138, 30, 0.14)",
+                      border: "1px solid rgba(184, 138, 30, 0.28)",
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      letterSpacing: "0.14em",
+                      textTransform: "uppercase",
+                      color: "#8B5E12"
                     }}
                   >
-                    <span>📍</span>
-                    <span>{formatUiTemplate(cityModeCopy.sameAsBirthBtn, { city: birthCity.split(",")[0].trim() })}</span>
-                  </button>
+                    <span>✦</span>
+                    <span>{formatUiTemplate(cityModeCopy.step1Eyebrow, { year: targetYear })}</span>
+                  </span>
+                </div>
+
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: isMob ? 19 : 22,
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    color: "#101622",
+                    marginBottom: 4
+                  }}
+                  className="v2-serif"
+                >
+                  {formatUiTemplate(cityModeCopy.step1Label, { year: targetYear })}
+                </label>
+                <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.45, color: "rgba(16,22,34,0.72)" }}>
+                  {cityModeCopy.step1Lead}
+                </p>
+
+                {/* Campo principal em destaque elevado */}
+                <div style={{ position: "relative" }}>
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#B88A1E"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{
+                      position: "absolute",
+                      left: 15,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      zIndex: 2,
+                      pointerEvents: "none"
+                    }}
+                  >
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <CityAutocomplete
+                    value={targetCity}
+                    onChange={(val, _valid, coords) => {
+                      setTargetCity(val);
+                      setTargetCoords(coords);
+                    }}
+                    placeholder={cityModeCopy.placeholder}
+                    variant="light"
+                    className="!min-h-[56px] !h-[56px] !pl-11 !pr-4 !rounded-[16px] !border-[1.8px] !border-[#B88A1E]/55 !bg-white !text-[#101622] !text-[15.5px] !font-semibold !shadow-[0_12px_28px_-14px_rgba(184,138,30,0.42)] focus:!border-[#9A7214] focus:!ring-4 focus:!ring-[#D99B26]/20"
+                  />
+                </div>
+
+                {/* Atalhos rápidos (sua cidade de nascimento + exemplos em 1 toque) */}
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7, marginTop: 11 }}>
+                  {birthCity.trim() && targetCity.trim().toLowerCase() !== birthCity.trim().toLowerCase() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTargetCity(birthCity.trim());
+                        if (birthCoords) setTargetCoords(birthCoords);
+                      }}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "6px 12px",
+                        borderRadius: 999,
+                        border: "1px solid rgba(139, 94, 18, 0.38)",
+                        background: "#101622",
+                        color: "#FFFDF9",
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        cursor: "pointer"
+                      }}
+                    >
+                      <span>{formatUiTemplate(cityModeCopy.sameAsBirthBtn, { city: birthCity.split(",")[0].trim() })}</span>
+                    </button>
+                  )}
+
+                  {!targetCity.trim() && (
+                    <>
+                      <span style={{ fontSize: 11.5, fontWeight: 600, color: "rgba(16,22,34,0.58)" }}>
+                        {cityModeCopy.quickLabel}
+                      </span>
+                      {cityModeCopy.quickCities.map((city) => (
+                        <button
+                          key={city.label}
+                          type="button"
+                          onClick={() => {
+                            setTargetCity(city.value);
+                            setTargetCoords(city.coords);
+                          }}
+                          style={{
+                            padding: "5px 11px",
+                            borderRadius: 999,
+                            border: "1px solid rgba(16,22,34,0.14)",
+                            background: "#FFFFFF",
+                            color: "#101622",
+                            fontSize: 11.5,
+                            fontWeight: 700,
+                            cursor: "pointer",
+                            transition: "border-color 150ms ease, background 150ms ease"
+                          }}
+                        >
+                          {city.label}
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </div>
+
+                {/* Feedback imediato quando cidade está preenchida */}
+                {targetCity.trim() && (
+                  <div
+                    style={{
+                      marginTop: 12,
+                      padding: "10px 13px",
+                      borderRadius: 14,
+                      background: "rgba(16, 185, 129, 0.09)",
+                      border: "1px solid rgba(4, 120, 87, 0.22)",
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      lineHeight: 1.42,
+                      color: "#065F46"
+                    }}
+                  >
+                    ✓ {formatUiTemplate(cityModeCopy.selectedBanner, { city: shortTargetCity || targetCity.trim(), year: targetYear })}
+                  </div>
                 )}
-                <div style={{ fontSize: 12.5, lineHeight: 1.48, color: "rgba(16,22,34,0.66)", marginTop: 8 }}>
-                  {cityModeCopy.helper}
+
+                {/* Explicação visual do conceito (quebra objeção "não preciso viajar") */}
+                <div
+                  style={{
+                    marginTop: 16,
+                    paddingTop: 14,
+                    borderTop: "1px solid rgba(139, 94, 18, 0.16)"
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 800,
+                      letterSpacing: "0.06em",
+                      textTransform: "uppercase",
+                      color: "#8B5E12",
+                      marginBottom: 10
+                    }}
+                  >
+                    {cityModeCopy.conceptTitle}
+                  </div>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: isMob ? "1fr" : "1fr 1fr",
+                      gap: 10
+                    }}
+                  >
+                    {cityModeCopy.conceptCards.map((card) => (
+                      <div
+                        key={card.tag}
+                        style={{
+                          padding: "12px 14px",
+                          borderRadius: 16,
+                          background: "rgba(255, 253, 249, 0.88)",
+                          border: "1px solid rgba(16, 22, 34, 0.08)"
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 800,
+                            letterSpacing: "0.12em",
+                            textTransform: "uppercase",
+                            color: "#9A7214",
+                            marginBottom: 4
+                          }}
+                        >
+                          {card.tag}
+                        </div>
+                        <div style={{ fontSize: 13.5, fontWeight: 800, color: "#101622", marginBottom: 4 }}>
+                          {card.title}
+                        </div>
+                        <div style={{ fontSize: 12.5, lineHeight: 1.46, color: "rgba(16,22,34,0.72)" }}>
+                          {card.body}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
