@@ -370,53 +370,54 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
             minHeight: "100svh",
             width: "100%",
             overflow: "hidden",
-            background: "#E8E1D3",
+            background: isMob ? "#EDE3D2" : "#E8E1D3",
             display: "flex",
             flexDirection: "column",
-            justifyContent: isMob ? "space-between" : "center",
+            justifyContent: "center",
             padding: isMob
-              ? "68px 16px calc(76px + env(safe-area-inset-bottom, 0px))"
+              ? "64px 16px calc(74px + env(safe-area-inset-bottom, 0px))"
               : "96px min(5vw, 72px) 48px"
           }}
         >
-          {/* VÍDEO NOVO DO THEO (COMPOSIÇÃO LATERAL NATIVA 1280×720 EM LOOP CONTÍNUO DE 7s) */}
-          <video
-            src="/images/abertura/theo-gift-v2.mp4"
-            poster="/images/abertura/theo-gift-v2.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            style={{
-              position: "absolute",
-              inset: isMob ? "118px 0 auto 0" : 0,
-              width: "100%",
-              height: isMob ? "56svh" : "100%",
-              objectFit: "cover",
-              objectPosition: isMob ? "38% 22%" : "18% 16%",
-              transform: redeemSuccess ? "scale(1.03)" : "scale(1)",
-              transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
-              pointerEvents: "none",
-              zIndex: 0
-            }}
-          />
+          {/* DESKTOP: VÍDEO FULL-BLEED CINEMA DE FUNDO (100% PRESERVADO) */}
+          {!isMob && (
+            <>
+              <video
+                src="/images/abertura/theo-gift-v2.mp4"
+                poster="/images/abertura/theo-gift-v2.jpg"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "18% 16%",
+                  transform: redeemSuccess ? "scale(1.03)" : "scale(1)",
+                  transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  pointerEvents: "none",
+                  zIndex: 0
+                }}
+              />
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  background:
+                    "linear-gradient(270deg, rgba(235,228,215,0.96) 0%, rgba(235,228,215,0.88) 30%, rgba(235,228,215,0.08) 44%, transparent 52%)",
+                  pointerEvents: "none",
+                  zIndex: 1
+                }}
+              />
+            </>
+          )}
 
-          {/* Gradiente direcional limpo: no desktop começa só após 56% para nunca apagar o braço nem a caixa kraft */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              background: isMob
-                ? "linear-gradient(180deg, #E8E1D3 0%, #E8E1D3 15%, rgba(232,225,211,0) 24%, rgba(232,225,211,0) 60%, #E8E1D3 74%, #E8E1D3 100%)"
-                : "linear-gradient(270deg, rgba(235,228,215,0.96) 0%, rgba(235,228,215,0.88) 30%, rgba(235,228,215,0.08) 44%, transparent 52%)",
-              pointerEvents: "none",
-              zIndex: 1
-            }}
-          />
-
-          {/* DESKTOP: COLUNA EDITORIAL À DIREITA (THEO + CAIXA KRAFT 100% LIVRES À ESQUERDA) | MOBILE: TOPO + DOCK */}
+          {/* DESKTOP: COLUNA EDITORIAL À DIREITA | MOBILE: TEXTO EM CIMA + VÍDEO DEDICADO NO MEIO + CARD EMBAIXO (ZERO SOBREPOSIÇÃO!) */}
           <div
             style={{
               position: "relative",
@@ -424,19 +425,18 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
               width: "100%",
               maxWidth: 1220,
               margin: "0 auto",
-              flex: isMob ? 1 : undefined,
               display: "flex",
               flexDirection: "column",
-              justifyContent: isMob ? "space-between" : "center",
+              justifyContent: "center",
               alignItems: isMob ? "center" : "flex-end",
-              gap: isMob ? 12 : 22
+              gap: isMob ? 10 : 22
             }}
           >
             <header
               style={{
                 textAlign: isMob ? "center" : "left",
                 width: isMob ? undefined : 440,
-                maxWidth: isMob ? 340 : 440
+                maxWidth: isMob ? 344 : 440
               }}
             >
               <div
@@ -446,7 +446,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                   letterSpacing: "0.18em",
                   textTransform: "uppercase",
                   color: "#8D6412",
-                  marginBottom: isMob ? 6 : 12
+                  marginBottom: isMob ? 5 : 12
                 }}
               >
                 {cp.redeem.eyebrow}
@@ -454,8 +454,8 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
               <h1
                 className="v2-serif"
                 style={{
-                  fontSize: isMob ? "clamp(25px, 6.8vw, 30px)" : "clamp(42px, 4.4vw, 58px)",
-                  lineHeight: 1.03,
+                  fontSize: isMob ? "clamp(24px, 6.4vw, 29px)" : "clamp(42px, 4.4vw, 58px)",
+                  lineHeight: 1.04,
                   letterSpacing: "-0.02em",
                   color: "#101622",
                   marginBottom: isMob ? 4 : 12
@@ -465,8 +465,8 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
               </h1>
               <p
                 style={{
-                  fontSize: isMob ? 13 : 15.5,
-                  lineHeight: 1.48,
+                  fontSize: isMob ? 12.5 : 15.5,
+                  lineHeight: 1.44,
                   color: "rgba(16,22,34,0.76)",
                   maxWidth: "42ch",
                   margin: isMob ? "0 auto" : 0
@@ -475,6 +475,40 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                 {cp.redeem.heroSub}
               </p>
             </header>
+
+            {isMob && (
+              <div
+                style={{
+                  width: "calc(100% + 32px)",
+                  margin: "0 -16px",
+                  height: "clamp(198px, 29svh, 244px)",
+                  position: "relative",
+                  overflow: "hidden",
+                  WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 9%, #000 90%, transparent 100%)",
+                  maskImage: "linear-gradient(180deg, transparent 0%, #000 9%, #000 90%, transparent 100%)",
+                  pointerEvents: "none"
+                }}
+              >
+                <video
+                  src="/images/abertura/theo-gift-v2.mp4"
+                  poster="/images/abertura/theo-gift-v2.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "26% 50%",
+                    transform: redeemSuccess ? "scale(1.03)" : "scale(1)",
+                    transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    display: "block"
+                  }}
+                />
+              </div>
+            )}
 
             <section
               style={{
