@@ -451,7 +451,7 @@ const ConsultationsAnalytics = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1 — Destaque Total */}
         <div
-          className="rounded-[26px] p-5 border border-emerald-400/35 relative overflow-hidden shadow-[0_18px_42px_rgba(16,185,129,0.18)]"
+          className="ps-dark-surface rounded-[26px] p-5 border border-emerald-400/35 relative overflow-hidden shadow-[0_18px_42px_rgba(16,185,129,0.18)]"
           style={{
             background: "linear-gradient(135deg, #064E3B 0%, #047857 55%, #065F46 100%)",
           }}

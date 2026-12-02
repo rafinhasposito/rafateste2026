@@ -633,7 +633,7 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
           role="button"
           tabIndex={0}
           onKeyDown={(e) => e.key === "Enter" && onNavigateTab?.("transactions", "pago")}
-          className="group relative overflow-hidden rounded-[28px] p-6 cursor-pointer transition-all duration-300 hover:-translate-y-0.5 shadow-[0_20px_50px_rgba(16,185,129,0.22)] border border-emerald-400/40"
+          className="ps-dark-surface group relative overflow-hidden rounded-[28px] p-6 cursor-pointer transition-all duration-300 hover:-translate-y-0.5 shadow-[0_20px_50px_rgba(16,185,129,0.22)] border border-emerald-400/40"
           style={{
             background:
               "linear-gradient(135deg, #064E3B 0%, #047857 52%, #065F46 100%)",
@@ -856,7 +856,7 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
                         ...(isZero
                           ? {
                               backgroundImage:
-                                "repeating-linear-gradient(-45deg, rgba(255,255,255,0.13) 0px, rgba(255,255,255,0.13) 3px, transparent 3px, transparent 7px)",
+                                "repeating-linear-gradient(-45deg, rgba(16,22,34,0.08) 0px, rgba(16,22,34,0.08) 3px, transparent 3px, transparent 7px)",
                               border: "1px solid rgba(255,255,255,0.10)",
                             }
                           : isSelected
@@ -1302,10 +1302,10 @@ const MetricsDashboard = ({ onNavigateTab }: MetricsDashboardProps) => {
 
         {/* Bloco 3.3 (Cols 10-12): Balanço de Créditos & Radar (Estilo Donezo Time Tracker Dark Wave Card) */}
         <div
-          className="lg:col-span-3 relative overflow-hidden rounded-[28px] p-6 border border-emerald-500/30 flex flex-col justify-between shadow-[0_20px_50px_rgba(0,0,0,0.75)]"
+          className="ps-dark-surface lg:col-span-3 relative overflow-hidden rounded-[28px] p-6 border border-emerald-500/30 flex flex-col justify-between"
           style={{
             background:
-              "radial-gradient(circle at 85% 20%, rgba(16,185,129,0.28) 0%, rgba(6,78,59,0.45) 42%, #05080B 100%)",
+              "radial-gradient(circle at 85% 20%, #0D5C46 0%, #083329 48%, #0B161A 100%)",
           }}
         >
           {/* Ondas decorativas sutis */}
