@@ -1779,7 +1779,7 @@ export default function ConsultV2() {
                 )}
               </button>
 
-              {(() => {
+              {availableCredits <= 0 && (() => {
                 const freeHook = {
                   pt: {
                     badge: "PROVA REAL · 100% GRÁTIS",
