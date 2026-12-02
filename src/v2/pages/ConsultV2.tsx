@@ -89,11 +89,11 @@ export default function ConsultV2() {
     return "single";
   });
   const [selectedHouse, setSelectedHouse] = useState<number>(Math.min(12, Math.max(1, initialHouse)));
-  const [extraComboHouses, setExtraComboHouses] = useState<number[]>(() => {
+  const [comboHouses, setComboHouses] = useState<number[]>(() => {
     const base = Math.min(12, Math.max(1, initialHouse));
     const prev = base === 1 ? 12 : base - 1;
     const next = base === 12 ? 1 : base + 1;
-    return [prev, next];
+    return [base, prev, next];
   });
   const urlIntentRaw = searchParams.get("intent");
   const [selectedIntent, setSelectedIntent] = useState<string>(() => {
@@ -215,29 +215,32 @@ export default function ConsultV2() {
   const requiredCredits =
     effectiveScope === "full_map" ? fullMapCost : effectiveScope === "combo3" ? combo3Cost : houseCost;
 
-  const chosenThreeIds = useMemo(() => {
-    const extras = extraComboHouses.filter((x) => x !== desiredHouse);
-    const out = [desiredHouse, ...extras];
-    for (let h = 1; h <= 12 && out.length < 3; h++) {
-      if (!out.includes(h)) out.push(h);
-    }
-    return out.slice(0, 3);
-  }, [desiredHouse, extraComboHouses]);
+  const chosenThreeIds = comboHouses;
+
+  const freeComboCopy = {
+    pt: { step1: "1. Escolha livremente 3 das 12 Casas para comparar:", desc: "Escolha livremente quaisquer 3 Casas acima para comparar lado a lado", errNeed3: "Escolha 3 Casas acima para comparar no pacote." },
+    es: { step1: "1. Elige libremente 3 de las 12 Casas para comparar:", desc: "Elige libremente cualesquiera 3 Casas arriba para comparar", errNeed3: "Elige 3 Casas arriba para comparar en el paquete." },
+    en: { step1: "1. Freely pick any 3 of the 12 Houses to compare:", desc: "Freely pick any 3 Houses above to compare side by side", errNeed3: "Pick 3 Houses above to compare in the pack." },
+    fr: { step1: "1. Choisissez librement 3 des 12 Maisons à comparer :", desc: "Choisissez librement 3 Maisons ci-dessus à comparer", errNeed3: "Choisissez 3 Maisons ci-dessus pour comparer." },
+    it: { step1: "1. Scegli liberamente 3 delle 12 Case da confrontare:", desc: "Scegli liberamente 3 Case qui sopra da confrontare", errNeed3: "Scegli 3 Case qui sopra da confrontare." }
+  }[locale];
 
   const handlePickEnvelope = (houseId: number) => {
     if (effectiveScope !== "combo3") {
       setSelectedHouse(houseId);
       return;
     }
-    if (houseId === selectedHouse) return;
-    setExtraComboHouses((prev) => {
-      const clean = prev.filter((x) => x !== selectedHouse).slice(0, 2);
-      if (clean.includes(houseId)) {
-        // Promove esta Casa como principal para visualizar o vídeo dela
-        setSelectedHouse(houseId);
-        return [selectedHouse, ...clean.filter((x) => x !== houseId)].slice(0, 2);
+    setComboHouses((prev) => {
+      if (prev.includes(houseId)) {
+        if (prev.length <= 1) return prev;
+        const next = prev.filter((x) => x !== houseId);
+        if (houseId === selectedHouse && next.length > 0) {
+          setSelectedHouse(next[0]);
+        }
+        return next;
       }
-      return clean.length >= 2 ? [clean[1], houseId] : [...clean, houseId];
+      setSelectedHouse(houseId);
+      return prev.length >= 3 ? [...prev.slice(1), houseId] : [...prev, houseId];
     });
   };
 
@@ -273,14 +276,14 @@ export default function ConsultV2() {
       sessionStorage.setItem("ps_natal_unknown_time", noTime ? "1" : "0");
     } catch { /* ignore */ }
 
+    if (effectiveScope === "combo3" && mode !== "city" && chosenThreeIds.length < 3) {
+      setError(freeComboCopy.errNeed3);
+      document.getElementById("consult-step1")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
     const effectiveTier: ConsultationUnlockTier = effectiveScope === "full_map" ? "full_map" : "single";
-    const comboCandidates = [
-      ...extraComboHouses.filter((h) => h !== desiredHouse),
-      desiredHouse === 1 ? 12 : desiredHouse - 1,
-      desiredHouse === 12 ? 1 : desiredHouse + 1,
-      desiredHouse === 10 ? 2 : 10,
-    ].filter((h, i, arr) => h !== desiredHouse && arr.indexOf(h) === i);
-    const selectedThreeHouses = [desiredHouse, comboCandidates[0], comboCandidates[1]].sort((a, b) => a - b);
+    const selectedThreeHouses = [...chosenThreeIds].slice(0, 3).sort((a, b) => a - b);
 
     // Gate real: consulta exige conta + crédito (ou admin)
     if (!user) {
@@ -693,7 +696,7 @@ export default function ConsultV2() {
                     {effectiveScope === "full_map"
                       ? formatUiTemplate(cn.step1HouseFullMap, { year: targetYear })
                       : effectiveScope === "combo3"
-                        ? formatUiTemplate(cn.comboPickLabel, { code: String(desiredHouse).padStart(2, "0") })
+                        ? freeComboCopy.step1
                         : formatUiTemplate(cn.step1HouseSingle, { year: targetYear })}
                   </div>
                   {effectiveScope === "combo3" && (
@@ -1171,7 +1174,7 @@ export default function ConsultV2() {
                           key: "combo3",
                           tabLabel: ui.creditsPage.buy.tab3,
                           title: cn.scopeHouseComboTitle,
-                          desc: formatUiTemplate(cn.scopeHouseComboDesc, { code: activeHouseObj.code }),
+                          desc: freeComboCopy.desc,
                           cost: combo3Cost
                         },
                         {
@@ -1246,13 +1249,16 @@ export default function ConsultV2() {
                               transform = `translate3d(0, 0, 0) scale(${isMob ? 1.02 : 1.06}) rotate(-3deg)`;
                             }
                           } else if (effectiveScope === "combo3") {
-                            // Coloca a Casa principal no centro (slot 1) e as outras 2 nas laterais (slots 0 e 2)
-                            const ordered = [chosenThreeIds[1], chosenThreeIds[0], chosenThreeIds[2]];
+                            const ordered =
+                              chosenThreeIds.length === 3
+                                ? [chosenThreeIds[1], chosenThreeIds[0], chosenThreeIds[2]]
+                                : chosenThreeIds;
                             const slot = ordered.indexOf(h.id);
                             if (slot !== -1) {
+                              const offset = ordered.length === 1 ? 0 : ordered.length === 2 ? (slot === 0 ? -0.55 : 0.55) : slot - 1;
                               opacity = 1;
-                              zIndex = slot === 1 ? 16 : 10 + slot;
-                              transform = `translate3d(${(slot - 1) * (isMob ? 50 : 76)}px, ${slot === 1 ? -10 : 8}px, 0) scale(${slot === 1 ? 1.02 : 0.9}) rotate(${(slot - 1) * 14}deg)`;
+                              zIndex = offset === 0 ? 16 : 10 + slot;
+                              transform = `translate3d(${(offset * (isMob ? 50 : 76)).toFixed(1)}px, ${offset === 0 ? -10 : 8}px, 0) scale(${offset === 0 ? 1.02 : 0.9}) rotate(${(offset * 14).toFixed(1)}deg)`;
                             }
                           } else {
                             const angle = -28 + i * (56 / 11);
