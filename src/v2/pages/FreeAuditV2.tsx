@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,8 +16,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { AFFINITY_MATRIX_V2, getHouseV2 as getHouseV2Default, type HouseV2 } from "../data/housesV2";
 import { PAST_AUDIT_UI, getPastHouseDiagnostic } from "../data/pastAuditCopy";
-import { getLanyardBackDataUrl, getLanyardFrontDataUrl } from "../components/envelopeCanvas";
-import { Lanyard3D } from "../components/Lanyard3D";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { SolarLoadingOrb } from "../components/SolarMotion";
 import Pipeline from "../components/reactbits/Pipeline";
@@ -544,34 +544,6 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
   const pastDiag = activeHouse ? getPastHouseDiagnostic(activeHouse.id, locale) : null;
   const firstTravelerName = (result?.userName || name || fa.travelerDefault).trim().split(" ")[0];
 
-  const lanyardFrontUrl = useMemo(
-    () =>
-      activeHouse && result
-        ? getLanyardFrontDataUrl(activeHouse, {
-            city: result.cityShort,
-            firstName: firstTravelerName,
-            year: result.pastYear,
-            locale
-          })
-        : "",
-    [activeHouse, result, firstTravelerName, locale]
-  );
-
-  const lanyardBackUrl = useMemo(
-    () =>
-      activeHouse && result
-        ? getLanyardBackDataUrl(activeHouse, {
-            firstName: firstTravelerName,
-            city: result.cityShort,
-            returnDate: result.pastYear,
-            solarHash: `${translateSign(result.sign || "SOL", locale).toUpperCase()}`,
-            score: 98,
-            locale
-          })
-        : "",
-    [activeHouse, result, firstTravelerName, locale]
-  );
-
   const bg1 = activeHouse ? activeHouse.bg1 : "#F4EAE0";
   const bg2 = activeHouse ? activeHouse.bg2 : "#EADAC8";
   const deep = activeHouse ? activeHouse.envDark : "#101622";
@@ -922,19 +894,132 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
             </div>
           )}
 
-          {(loading || (checkingAccountLock && !result)) && (
+          {checkingAccountLock && !loading && !result && (
             <div style={{ maxWidth: 740, margin: "0 auto", background: "#0B101B", color: "#FFF8E6", borderRadius: 28, padding: "48px 28px", textAlign: "center", boxShadow: "0 32px 72px -20px rgba(11,16,27,0.45)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 14, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase" }}>
                 <SolarLoadingOrb label={fa.loadingLabel} />
-              </div>
-              <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 800, letterSpacing: "0.14em", marginBottom: 12 }}>
-                {cipherText}
               </div>
               <p style={{ fontSize: 14, color: "rgba(255,248,230,0.68)" }}>
                 {fa.loadingSub}
               </p>
             </div>
           )}
+
+          {/* OVERLAY FULLSCREEN DE DECODIFICAÇÃO SOLAR (LOADING CINEMATOGRÁFICO) */}
+          {typeof document !== "undefined" &&
+            createPortal(
+              <AnimatePresence>
+                {loading && (
+                  <motion.div
+                    key="solar-fullscreen-decoder"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.28 }}
+                    role="status"
+                    aria-live="polite"
+                    style={{
+                      position: "fixed",
+                      inset: 0,
+                      zIndex: 9999,
+                      background: "radial-gradient(circle at 50% 42%, rgba(245,176,65,0.22) 0%, rgba(11,16,27,0.97) 54%, #05070D 100%)",
+                      backdropFilter: "blur(18px)",
+                      WebkitBackdropFilter: "blur(18px)",
+                      color: "#FFF8E6",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: "28px 24px",
+                      textAlign: "center",
+                      overflow: "hidden"
+                    }}
+                  >
+                    {/* Anéis orbitais animados */}
+                    <div style={{ position: "relative", width: 124, height: 124, marginBottom: 28, display: "grid", placeItems: "center" }}>
+                      <motion.svg
+                        width="124"
+                        height="124"
+                        viewBox="0 0 124 124"
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
+                        style={{ position: "absolute", inset: 0 }}
+                        aria-hidden="true"
+                      >
+                        <circle cx="62" cy="62" r="54" fill="none" stroke="rgba(245,217,147,0.22)" strokeWidth="1.5" strokeDasharray="6 8" />
+                        <circle cx="62" cy="8" r="4" fill="#F5B041" />
+                      </motion.svg>
+                      <motion.svg
+                        width="86"
+                        height="86"
+                        viewBox="0 0 86 86"
+                        animate={{ rotate: -360 }}
+                        transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                        style={{ position: "absolute" }}
+                        aria-hidden="true"
+                      >
+                        <circle cx="43" cy="43" r="36" fill="none" stroke="rgba(245,176,65,0.45)" strokeWidth="1.5" strokeDasharray="24 18" />
+                      </motion.svg>
+                      <motion.div
+                        animate={{ scale: [0.92, 1.08, 0.92], opacity: [0.8, 1, 0.8] }}
+                        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: "50%",
+                          background: "radial-gradient(circle, #FFF3D1 0%, #F5B041 58%, #B87414 100%)",
+                          boxShadow: "0 0 36px rgba(245,176,65,0.75)"
+                        }}
+                      />
+                    </div>
+
+                    <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.24em", textTransform: "uppercase", color: "#F5D993", marginBottom: 14 }}>
+                      ✦ SWISS EPHEMERIS · {fa.loadingLabel}
+                    </div>
+
+                    <motion.div
+                      key={cipherText}
+                      initial={{ opacity: 0.72, y: 2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.1 }}
+                      style={{
+                        fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
+                        fontSize: "clamp(24px, 5.8vw, 48px)",
+                        fontWeight: 900,
+                        letterSpacing: "0.14em",
+                        lineHeight: 1.15,
+                        maxWidth: "92vw",
+                        background: "linear-gradient(180deg, #FFFFFF 0%, #F5D993 100%)",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                        marginBottom: 18
+                      }}
+                    >
+                      {cipherText}
+                    </motion.div>
+
+                    <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,248,230,0.72)", maxWidth: 420, margin: "0 0 26px" }}>
+                      {fa.loadingSub}
+                    </p>
+
+                    <div style={{ width: "min(280px, 76vw)", height: 4, borderRadius: 999, background: "rgba(255,255,255,0.12)", overflow: "hidden" }}>
+                      <motion.div
+                        initial={{ x: "-100%" }}
+                        animate={{ x: "100%" }}
+                        transition={{ duration: 1.35, repeat: Infinity, ease: "easeInOut" }}
+                        style={{
+                          width: "55%",
+                          height: "100%",
+                          borderRadius: 999,
+                          background: "linear-gradient(90deg, transparent 0%, #F5B041 50%, #FFF3D1 100%)"
+                        }}
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>,
+              document.body
+            )}
 
           {result && activeHouse && pastDiag && (() => {
             const proofRounds = [
@@ -1349,33 +1434,57 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                         <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark, marginBottom: 10 }}>
                           {fa.areasEyebrow}
                         </div>
-                        <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr 1fr" : "repeat(4, 1fr)", gap: 8 }}>
-                          {FOCUS_AREA_METADATA.map((area) => {
+                        <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr 1fr" : "repeat(4, 1fr)", gap: 10 }}>
+                          {FOCUS_AREA_METADATA.map((area, areaIdx) => {
                             const sc = matrixHouse[area.id]?.match ?? aff[area.id] ?? 80;
                             const isTop = sc >= 88;
                             const localizedAreaLabel = ui.common.areaLabels[area.id as keyof typeof ui.common.areaLabels] || area.label;
                             return (
-                              <div
+                              <motion.div
                                 key={area.id}
+                                initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                                viewport={{ once: true, amount: 0.2 }}
+                                transition={{ duration: 0.42, delay: areaIdx * 0.05, ease: [0.16, 1, 0.3, 1] }}
                                 style={{
-                                  padding: "10px 12px",
-                                  borderRadius: 12,
-                                  background: "#FAF6F0",
-                                  border: isTop ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.07)"
+                                  padding: "12px 13px",
+                                  borderRadius: 14,
+                                  background: isTop ? `linear-gradient(155deg, ${activeHouse.bg1} 0%, #FFFDF9 100%)` : "#FAF6F0",
+                                  border: isTop ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.08)",
+                                  boxShadow: isTop ? `0 10px 24px -16px ${activeHouse.env}` : "none"
                                 }}
                               >
-                                <div style={{ fontSize: 11.5, fontWeight: 700, color: "#384357", marginBottom: 4 }}>
-                                  {localizedAreaLabel.split(" ")[0]}
+                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 6 }}>
+                                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#384357" }}>
+                                    {localizedAreaLabel.split(" ")[0]}
+                                  </span>
+                                  {isTop && (
+                                    <span style={{ fontSize: 9, fontWeight: 900, color: activeHouse.env, letterSpacing: "0.08em" }}>
+                                      ★
+                                    </span>
+                                  )}
                                 </div>
-                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                                  <span style={{ fontSize: 15, fontWeight: 800, color: isTop ? activeHouse.env : "#101622" }}>
+                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                                  <span style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 15.5, fontWeight: 900, color: isTop ? activeHouse.env : "#101622" }}>
                                     {sc}%
                                   </span>
-                                  <div style={{ flex: 1, height: 5, borderRadius: 999, background: "rgba(16,22,34,0.08)", overflow: "hidden" }}>
-                                    <div style={{ width: `${sc}%`, height: "100%", borderRadius: 999, background: isTop ? activeHouse.env : "rgba(16,22,34,0.38)" }} />
+                                  <div style={{ flex: 1, height: 6, borderRadius: 999, background: "rgba(16,22,34,0.09)", overflow: "hidden" }}>
+                                    <motion.div
+                                      initial={{ width: "0%" }}
+                                      whileInView={{ width: `${sc}%` }}
+                                      viewport={{ once: true, amount: 0.2 }}
+                                      transition={{ duration: 0.8, delay: 0.1 + areaIdx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                                      style={{
+                                        height: "100%",
+                                        borderRadius: 999,
+                                        background: isTop
+                                          ? `linear-gradient(90deg, ${activeHouse.env} 0%, #D99B26 100%)`
+                                          : "rgba(16,22,34,0.36)"
+                                      }}
+                                    />
                                   </div>
                                 </div>
-                              </div>
+                              </motion.div>
                             );
                           })}
                         </div>
@@ -1384,7 +1493,13 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                   })()}
 
                   {/* PONTE OBSIDIAN PARA O PRÓXIMO ANIVERSÁRIO + CTA */}
-                  <div style={{ borderRadius: 20, padding: isMob ? "18px 16px" : "22px 24px", background: "#0B101B", color: "#FFF8E6" }}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ borderRadius: 20, padding: isMob ? "18px 16px" : "22px 24px", background: "#0B101B", color: "#FFF8E6" }}
+                  >
                     <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
                       {formatUiTemplate(pastUi.bridgeTitle, { year: result.nextYear })}
                     </div>
@@ -1405,7 +1520,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                         ? formatUiTemplate(fa.ctaWithCredits, { year: result.nextYear })
                         : formatUiTemplate(fa.ctaPickHouse, { year: result.nextYear })}
                     </button>
-                  </div>
+                  </motion.div>
 
                   {/* AÇÕES SECUNDÁRIAS (TRAVA OPÇÃO A VS ADMIN) */}
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
@@ -1462,52 +1577,6 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                         {result.savedId ? fa.savedInHistory : savingFree ? ui.common.saving : fa.saveInHistory}
                       </button>
                     )}
-                  </div>
-                </div>
-
-                {/* BLOCO 4 — SOUVENIR COMPACTO NO FINAL: CRACHÁ 3D (NUNCA COMPETE COM A RESPOSTA) */}
-                <div
-                  style={{
-                    background: `radial-gradient(circle at 75% 50%, ${activeHouse.env}36 0%, #0B101B 68%)`,
-                    border: "1.5px solid rgba(255,255,255,0.14)",
-                    borderRadius: isMob ? 24 : 28,
-                    padding: isMob ? "20px 18px 14px" : "20px 28px",
-                    display: "grid",
-                    gridTemplateColumns: isMob ? "1fr" : "0.95fr 1.05fr",
-                    gap: isMob ? 10 : 20,
-                    alignItems: "center",
-                    overflow: "hidden",
-                    boxShadow: "0 24px 60px -22px rgba(11,16,27,0.45)"
-                  }}
-                >
-                  <div style={{ color: "#FFFDF9", textAlign: isMob ? "center" : "left" }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
-                      {formatUiTemplate(pastUi.rewardEyebrow, { year: result.pastYear })}
-                    </div>
-                    <h3 className="v2-serif" style={{ fontSize: "clamp(22px, 2.4vw, 28px)", lineHeight: 1.12, color: "#FFFDF9", margin: "0 0 8px" }}>
-                      {formatUiTemplate(pastUi.rewardTitle, { city: result.cityShort })}
-                    </h3>
-                    <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,248,230,0.62)" }}>
-                      {pastUi.lanyardHint}
-                    </div>
-                  </div>
-                  <div style={{ width: "100%", height: isMob ? 290 : 310, position: "relative" }}>
-                    <Lanyard3D
-                      key={`free-lanyard-${isMob ? "mob" : "desk"}-${activeHouse.id}-${result.cityShort}-${result.pastYear}`}
-                      frontImage={lanyardFrontUrl}
-                      backImage={lanyardBackUrl}
-                      cardColor={activeHouse.env}
-                      orientation="portrait"
-                      finish="holographic"
-                      cornerRadius={0.3}
-                      size={isMob ? 0.56 : 0.54}
-                      anchor="center"
-                      strapLength={0.28}
-                      strapColor="#11141D"
-                      metal="gold"
-                      interactive
-                      intro
-                    />
                   </div>
                 </div>
               </div>
