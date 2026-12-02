@@ -1,387 +1,849 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Compass, Globe2, MapPin, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Compass,
+  Globe2,
+  Home,
+  MapPin,
+  Plane,
+  Play,
+  ShieldCheck,
+  Sparkles
+} from "lucide-react";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { useSolarScrollReveal } from "../components/SolarMotion";
-import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
+import { useLocalizedData } from "@/i18n/dataLoader";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
+import DepthCard from "../components/reactbits/DepthCard";
 import "../v2.css";
+import "./HowItWorksV2.css";
 
-const SCENARIO_META = [
-  { id: "sp", houseId: 4, coords: "23.55°S · 46.63°W", angleDeg: 112 },
-  { id: "bue", houseId: 2, coords: "34.60°S · 58.38°W", angleDeg: 198 },
-  { id: "lis", houseId: 10, coords: "38.72°N · 9.13°W", angleDeg: 296 }
+interface CityDemoScenario {
+  id: string;
+  city: string;
+  country: string;
+  badge: string;
+  coords: string;
+  houseId: number;
+  angleDeg: number;
+  video: string;
+  poster: string;
+  headline: string;
+  summary: string;
+  realLife: string;
+  chips: string[];
+}
+
+// 100% cidades com vídeos REAIS do Theo já existentes em public/videos/v3/
+const CITY_SCENARIOS: CityDemoScenario[] = [
+  {
+    id: "zurique",
+    city: "Zurique",
+    country: "Suíça",
+    badge: "Eixo financeiro",
+    coords: "47.37°N · 8.54°E",
+    houseId: 2,
+    angleDeg: 148,
+    video: "/videos/v3/theo-zurique-v3.mp4",
+    poster: "/videos/v3/theo-zurique-v3-poster.jpg",
+    headline: "Sinal cheio para caixa, valorização e prosperidade.",
+    summary:
+      "Para este mapa natal de exemplo, passar a virada solar em Zurique posiciona o Sol na Casa 02: foco direto em finanças, precificação, reserva e autonomia material.",
+    realLife: "Clareza para cobrar melhor, estruturar novas fontes de renda e tomar decisões financeiras mais firmes.",
+    chips: ["Caixa & Reserva", "Autovalor", "Novos Contratos"]
+  },
+  {
+    id: "paris",
+    city: "Paris",
+    country: "França",
+    badge: "Horizonte aberto",
+    coords: "48.86°N · 2.35°E",
+    houseId: 9,
+    angleDeg: 212,
+    video: "/videos/v3/theo-paris-v3.mp4",
+    poster: "/videos/v3/theo-paris-v3-poster.jpg",
+    headline: "Sinal cheio para expansão, visão ampla e liberdade.",
+    summary:
+      "Na coordenada de Paris, a rotação do horizonte coloca o Sol na Casa 09: um ano de abertura mental, estudos, viagens, repertório cultural e projetos além da bolha atual.",
+    realLife: "Sair da rotina repetitiva, expandir fronteiras profissionais e ganhar perspectiva sobre o futuro.",
+    chips: ["Expansão", "Novos Horizontes", "Liberdade"]
+  },
+  {
+    id: "roma",
+    city: "Roma",
+    country: "Itália",
+    badge: "Eixo de relações",
+    coords: "41.90°N · 12.49°E",
+    houseId: 7,
+    angleDeg: 268,
+    video: "/videos/v3/theo-roma-v3.mp4",
+    poster: "/videos/v3/theo-roma-v3-poster.jpg",
+    headline: "Sinal cheio para encontros, amor e alianças.",
+    summary:
+      "Em Roma, o mesmo mapa natal gira o Sol para a Casa 07: o ano deixa de ser solo e abre campo favorável para relacionamentos sólidos, vida a dois e sociedades estratégicas.",
+    realLife: "Conexões mais maduras, acordos claros e decisões importantes construídas em parceria.",
+    chips: ["Vida a Dois", "Parcerias", "Acordos de Valor"]
+  },
+  {
+    id: "ny",
+    city: "Nova York",
+    country: "EUA",
+    badge: "Topo do mapa",
+    coords: "40.71°N · 74.00°W",
+    houseId: 10,
+    angleDeg: 324,
+    video: "/videos/v3/theo-ny-v3.mp4",
+    poster: "/videos/v3/theo-ny-v3-poster.jpg",
+    headline: "Sinal cheio para visibilidade, carreira e liderança.",
+    summary:
+      "Em Nova York, o Sol sobe ao ponto mais alto do mapa (Casa 10 · Meio do Céu): tendência forte de exposição pública, reputação profissional e protagonismo no seu mercado.",
+    realLife: "Sair dos bastidores, assumir comando de projetos e colher reconhecimento concreto.",
+    chips: ["Autoridade", "Carreira no Topo", "Visibilidade"]
+  }
+];
+
+const TWO_PATHS = [
+  {
+    id: "stay",
+    kicker: "SEM PRECISAR VIAJAR",
+    badge: "Buscar por CIDADE",
+    title: "Fique na sua cidade (ou teste uma viagem já marcada)",
+    desc: "Qualquer lugar do mundo ativa 1 das 12 Casas no seu aniversário — inclusive a cidade onde você mora hoje. Digite a cidade onde vai estar, descubra qual Casa cai lá e acolha essa energia com total consciência.",
+    bullets: [
+      "Descubra qual Casa será ativada na sua cidade atual sem gastar com viagem",
+      "Saiba exatamente o tema central do seu próximo ciclo e onde focar",
+      "Ideal também para conferir uma viagem que você já tem marcada"
+    ],
+    ctaLabel: "Descobrir a Casa da minha cidade",
+    ctaTo: "/consultar?mode=city",
+    icon: "home" as const
+  },
+  {
+    id: "travel",
+    kicker: "SE QUISER ESCOLHER A CASA",
+    badge: "Buscar por CASA",
+    title: "Viaje para ativar a área da vida que você quer viver",
+    desc: "Quer direcionar os próximos 12 meses para Prosperidade, Amor, Carreira ou Saúde? Você escolhe a Casa desejada e o motor calcula cidades reais — perto de casa ou fora do país — que ativam exatamente essa energia.",
+    bullets: [
+      "Escolha 1 das 12 Casas conforme o foco que deseja para o próximo ano",
+      "Sugestões personalizadas em 3 raios (a partir de até 1.000 km de você)",
+      "Horário exato da virada solar já convertido para o fuso do destino"
+    ],
+    ctaLabel: "Escolher a Casa do meu ano",
+    ctaTo: "/consultar?mode=house",
+    icon: "plane" as const
+  }
+];
+
+const THREE_STEPS = [
+  {
+    num: "01",
+    tag: "30 SEGUNDOS",
+    tone: "light" as const,
+    title: "Informe seus dados natais",
+    body: "Data, cidade e horário de nascimento. Não sabe o minuto exato? Você pode usar horário aproximado e testar grátis no seu último aniversário."
+  },
+  {
+    num: "02",
+    tag: "SUA ESCOLHA",
+    tone: "warm" as const,
+    title: "Busque por Cidade ou por Casa",
+    body: "Digite a sua cidade atual para ver qual Casa cai sem viajar — ou selecione a Casa desejada para descobrir destinos em 3 raios."
+  },
+  {
+    num: "03",
+    tag: "SWISS EPHEMERIS",
+    tone: "deep" as const,
+    title: "Receba o mapa prático do ano",
+    body: "Com cálculo astronômico real, entregamos a Casa dominante, o horário exato da virada solar e o dossiê prático das 8 áreas da vida."
+  }
+];
+
+const THREE_PILLARS = [
+  {
+    code: "01",
+    title: "Sua Essência",
+    desc: "Seu Mapa Natal é fixo: carrega quem você é e não muda nunca."
+  },
+  {
+    code: "02",
+    title: "Seu Método",
+    desc: "A coordenada do aniversário gira o Ascendente anual e define qual Casa ganha destaque."
+  },
+  {
+    code: "03",
+    title: "Fase Atual",
+    desc: "A leitura considera o momento da sua idade e as 8 áreas práticas da sua vida."
+  }
+];
+
+const DISTANCE_RINGS = [
+  {
+    ring: "ATÉ 1.000 KM",
+    tag: "Perto de casa, sem passaporte",
+    desc: "Muitas vezes um fim de semana de carro ou voo curto dentro do próprio país já reposiciona a Casa dominante.",
+    icon: "pin" as const
+  },
+  {
+    ring: "ATÉ 3.000 KM",
+    tag: "Capitais no Brasil e América do Sul",
+    desc: "Amplia o leque de combinações para destravar eixos como Prosperidade (Casa 02), Rotina (Casa 06) ou Amor (Casa 07).",
+    icon: "sparkles" as const
+  },
+  {
+    ring: "ACIMA DE 3.000 KM",
+    tag: "Destinos internacionais estratégicos",
+    desc: "Permite um giro completo de meridiano quando você busca um salto de eixo ou já planeja uma viagem marcante.",
+    icon: "globe" as const
+  }
+];
+
+const DELIVERABLES = [
+  "Funciona ficando na sua cidade (Busca por Cidade) ou viajando (Busca por Casa em 3 raios)",
+  "Horário exato da sua virada solar no fuso local e protocolo simples de permanência de 24h",
+  "Dossiê prático das 8 áreas da vida (Dinheiro, Carreira, Amor, Saúde, Rotina e mais)",
+  "Passaporte Solar e Carta da Casa salvos no perfil · Pagamento único a partir de R$ 19,90"
+];
+
+const FAQS = [
+  {
+    q: "Preciso viajar para usar o Protocolo Solar? Posso passar na minha cidade?",
+    a: "Você não precisa viajar. Qualquer lugar do mundo — inclusive a sua cidade atual — ativa 1 das 12 Casas no seu aniversário. Usando o modo 'Buscar por Cidade', você descobre qual Casa cai onde você já está, entende essa energia e aproveita o ano com clareza. Viajar é opcional, apenas se você quiser escolher outra Casa."
+  },
+  {
+    q: "Por que a coordenada do aniversário muda a Casa dominante do ano?",
+    a: "Na Revolução Solar, o instante astronômico em que o Sol volta ao grau exato do seu nascimento desenha um novo mapa para os próximos 12 meses. A latitude e a longitude de onde você está nesse instante determinam o horizonte (Ascendente) e definem qual das 12 Casas ganha sinal cheio."
+  },
+  {
+    q: "E se eu não souber o horário exato do meu nascimento?",
+    a: "Você pode começar mesmo sem o minuto exato. No fluxo de consulta existe a opção de horário aproximado — e você pode testar grátis no seu último aniversário para conferir se a Casa calculada bate com o que você realmente viveu."
+  },
+  {
+    q: "A cidade faz milagre sozinha ou depende das minhas escolhas?",
+    a: "Nenhuma cidade faz mágica passiva nem substitui suas decisões. A energia da Casa ativada funciona como vento a favor — abre possibilidades e clareza naquela área da vida, mas o leme e a ação prática continuam 100% com você."
+  },
+  {
+    q: "Se eu decidir viajar, quanto tempo preciso ficar na cidade escolhida?",
+    a: "O ideal é chegar antes do minuto exato do seu Retorno Solar (mostrado no relatório já no fuso do destino) e permanecer pelo menos 24 horas em solo firme na cidade escolhida."
+  },
+  {
+    q: "Como posso tirar a prova antes de pagar qualquer valor?",
+    a: "Use nossa Consulta Grátis informando onde você passou o seu último aniversário. Em menos de 1 minuto você vê qual Casa esteve ativa no seu ciclo recente e compara com a sua vida real.",
+    ctaTo: "/consulta-gratis",
+    ctaLabel: "Testar meu último aniversário grátis →"
+  }
 ];
 
 export default function HowItWorksV2() {
-  const [scenarioIdx, setScenarioIdx] = useState(1);
-  const [openIdx, setOpenIdx] = useState<number>(0);
+  const [filmStarted, setFilmStarted] = useState(false);
+  const [isMobileVp, setIsMobileVp] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 820 : false
+  );
+  const [scenarioIdx, setScenarioIdx] = useState(0); // Zurique (Theo) default
+  const [openFaq, setOpenFaq] = useState<number>(0);
+
   const rootRef = useRef<HTMLDivElement>(null);
-  const { locale, ui, getHouseV2 } = useLocalizedData();
-  const hw = ui.howItWorks;
-  const fmt = formatUiTemplate;
+  const filmVideoRef = useRef<HTMLVideoElement>(null);
+  const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
+
   useSolarScrollReveal(rootRef);
 
   useEffect(() => {
-    document.title = hw.pageTitle;
-  }, [hw.pageTitle]);
+    document.title =
+      ui.howItWorks?.pageTitle ||
+      "Como Funciona o Protocolo Solar — Revolução Solar & Swiss Ephemeris";
+    const mq = window.matchMedia("(max-width: 820px)");
+    const onChange = () => setIsMobileVp(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [ui.howItWorks?.pageTitle]);
 
-  const scenarios = useMemo(
-    () =>
-      SCENARIO_META.map((meta, idx) => ({
-        ...meta,
-        city: hw.scenarios[idx]?.city || "",
-        badge: hw.scenarios[idx]?.badge || "",
-        highlight: hw.scenarios[idx]?.highlight || ""
-      })),
-    [hw.scenarios]
+  const activeScenario = CITY_SCENARIOS[scenarioIdx] || CITY_SCENARIOS[0];
+  const activeHouse = getHouseV2(activeScenario.houseId);
+  const activeEnvUrl = useMemo(
+    () => getEnvelopeDataUrl(activeHouse, locale),
+    [activeHouse, locale]
   );
 
-  const active = scenarios[scenarioIdx] || scenarios[0];
-  const house = getHouseV2(active.houseId);
-  const envUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
+  // Vídeo único completo: 16:9 no desktop, 9:16 nativo no mobile
+  const filmSrc = isMobileVp
+    ? "/videos/v3/filme-protocolo-9x16.mp4"
+    : "/videos/v3/filme-protocolo-16x9.mp4";
+  const filmPoster = isMobileVp
+    ? "/videos/v3/filme-protocolo-9x16-v3-poster.jpg"
+    : "/videos/v3/filme-protocolo-16x9-v3-poster.jpg";
+
+  const startFullFilm = () => {
+    setFilmStarted(true);
+    requestAnimationFrame(() => {
+      const v = filmVideoRef.current;
+      if (!v) return;
+      v.muted = false;
+      v.play().catch(() => {
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+    });
+  };
+
+  const all12Houses = useMemo(() => {
+    return Array.isArray(housesV2) && housesV2.length === 12
+      ? housesV2
+      : Array.from({ length: 12 }, (_, i) => getHouseV2(i + 1));
+  }, [housesV2, getHouseV2]);
 
   return (
-    <div className="v2-root" ref={rootRef}>
+    <div className="v2-root hw-v2-root" ref={rootRef}>
       <V2TopNav activeTab="guide" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
-      <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "94px min(4vw, 56px) 92px" }}>
-        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 36 }}>
-          {/* HERO */}
-          <header className="solar-hero-in" style={{ textAlign: "center", maxWidth: 740, margin: "0 auto" }}>
-            <span
-              style={{
-                display: "inline-flex",
-                padding: "6px 14px",
-                borderRadius: 999,
-                background: "rgba(255,255,255,0.88)",
-                fontSize: 10.5,
-                fontWeight: 800,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "#101622",
-                marginBottom: 14
-              }}
-            >
-              {hw.eyebrow}
-            </span>
-            <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 5vw, 54px)", lineHeight: 1.03, color: "#101622", marginBottom: 14 }}>
-              {hw.title}
-            </h1>
-            <p style={{ fontSize: 16.5, lineHeight: 1.54, color: "#384357" }}>
-              {hw.sub}
-            </p>
-          </header>
+      <main className="hw-v2-main">
+        {/* ==============================================================
+            ATO 1 · FAIXA CREME V2 · BOARDING PASS + FILME COMPLETO GRANDE
+            (Mesma assinatura visual limpa de HouseV2, com vídeo protagonista)
+            ============================================================== */}
+        <header className="hw-band hw-band-cream hw-hero-band">
+          <div className="hw-rail">
+            <div className="hw-bp-cinema solar-hero-in">
+              {/* Cabeçalho limpo do Boarding Pass */}
+              <div className="hw-bp-head">
+                <div className="hw-bp-head-top">
+                  <span className="hw-eyebrow-v2">
+                    <span className="hw-eyebrow-dot" aria-hidden="true" />
+                    COMO FUNCIONA · FILME COMPLETO (1m31)
+                  </span>
+                  <span className="hw-bp-code">PROTOCOLO SOLAR · 365D</span>
+                </div>
 
-          {/* SIMULADOR INTERATIVO AO VIVO */}
-          <section
-            style={{
-              borderRadius: 30,
-              background: "#0B101B",
-              color: "#FFF8E6",
-              padding: "clamp(20px, 4vw, 38px)",
-              boxShadow: "0 32px 72px -24px rgba(11,16,27,0.45)",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-              gap: 28,
-              alignItems: "center"
-            }}
-          >
-            {/* ESQUERDA: SELETOR DE COORDENADAS */}
-            <div>
-              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 8 }}>
-                {hw.exampleBadge}
+                <div className="hw-bp-title-row">
+                  <div>
+                    <h1 className="v2-serif hw-hero-title">
+                      Você confia no que não vê todo dia.{" "}
+                      <span className="hw-amber-ink">Com o Sol no seu aniversário é igual.</span>
+                    </h1>
+                    <p className="hw-hero-sub">
+                      Assista à explicação completa abaixo. <strong>Qualquer lugar do mundo ativa 1 das 12 Casas</strong> — você pode aceitar e aproveitar a energia da sua cidade atual ou escolher viajar para ativar a Casa que deseja viver.
+                    </p>
+                  </div>
+
+                  <div className="hw-hero-actions">
+                    <Link to="/consulta-gratis" className="v2-specular-btn hw-cta-primary">
+                      <span>Testar meu último aniversário grátis</span>
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </Link>
+                    <Link to="/consultar?mode=city" className="hw-btn-outline-v2">
+                      <span>Ver a Casa da minha cidade</span>
+                    </Link>
+                  </div>
+                </div>
               </div>
-              <h2 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.08, marginBottom: 16 }}>
-                {hw.question}
-              </h2>
 
-              <div style={{ display: "grid", gap: 10, marginBottom: 20 }}>
-                {scenarios.map((sc, i) => {
+              {/* PALCO GRANDE E LIMPO DO FILME COMPLETO (ZERO BADGE POLUINDO A TELA) */}
+              <div className="hw-bp-stage">
+                <div className={`hw-cinema-player${isMobileVp ? " is-mobile-9x16" : ""}`}>
+                  <video
+                    key={filmSrc}
+                    ref={filmVideoRef}
+                    src={filmSrc}
+                    poster={filmPoster}
+                    controls={filmStarted}
+                    playsInline
+                    preload="metadata"
+                    className="hw-cinema-video"
+                    onPlay={() => setFilmStarted(true)}
+                  />
+
+                  {!filmStarted && (
+                    <button
+                      type="button"
+                      className="hw-cinema-play-overlay"
+                      onClick={startFullFilm}
+                      aria-label="Assistir ao filme completo explicando o Protocolo Solar com som"
+                    >
+                      <span className="hw-play-orb" aria-hidden="true">
+                        <Play size={28} fill="currentColor" style={{ marginLeft: 3 }} />
+                      </span>
+                      <span className="hw-play-label">Assistir ao filme completo · 1m31</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* ==============================================================
+            ATO 2 · FAIXA BRANCA FULL-BLEED (#FFFDF9) · FICAR OU VIAJAR + 3 PASSOS
+            (Padrão editorial limpo da página de Casas HouseV2)
+            ============================================================== */}
+        <section className="hw-band hw-band-ivory solar-reveal" aria-label="Ficar na sua cidade ou escolher viajar">
+          <div className="hw-rail hw-stack-lg">
+            {/* Bloco 1: Os 2 Caminhos (Ficar sem viajar vs Viajar para escolher) */}
+            <div>
+              <div className="hw-section-head">
+                <div>
+                  <span className="hw-kicker-amber">✦ VOCÊ DECIDE COMO USAR</span>
+                  <h2 className="v2-serif hw-section-title">
+                    Não quer viajar? Sem problema. Toda cidade ativa uma Casa.
+                  </h2>
+                </div>
+                <p className="hw-head-note">
+                  O Sol acende 1 das 12 Casas em qualquer ponto do planeta — inclusive na cidade onde você já está.
+                </p>
+              </div>
+
+              <div className="hw-paths-grid">
+                {TWO_PATHS.map((p) => (
+                  <DepthCard
+                    key={p.id}
+                    glareColor="rgba(16, 22, 34, 0.05)"
+                    className={`hw-path-card${p.id === "stay" ? " is-stay" : " is-travel"}`}
+                  >
+                    <div className="hw-path-top">
+                      <span className="hw-path-icon" aria-hidden="true">
+                        {p.icon === "home" ? <Home size={18} /> : <Plane size={18} />}
+                      </span>
+                      <span className="hw-path-badge">{p.badge}</span>
+                    </div>
+
+                    <span className="hw-path-kicker">{p.kicker}</span>
+                    <h3 className="v2-serif hw-path-title">{p.title}</h3>
+                    <p className="hw-path-desc">{p.desc}</p>
+
+                    <ul className="hw-path-bullets">
+                      {p.bullets.map((b) => (
+                        <li key={b}>
+                          <span className="hw-path-check" aria-hidden="true">
+                            <Check size={12} />
+                          </span>
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <Link to={p.ctaTo} className="hw-path-cta">
+                      <span>{p.ctaLabel}</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </DepthCard>
+                ))}
+              </div>
+            </div>
+
+            {/* Bloco 2: 3 Passos (Progressão tonal harmônica claro → creme → profundo igual HouseV2) + 3 Pilares */}
+            <div>
+              <div className="hw-section-head">
+                <div>
+                  <span className="hw-kicker-amber">✦ SIMPLES, PRECISO E TRANSPARENTE</span>
+                  <h2 className="v2-serif hw-section-title">
+                    Como funciona na prática em 3 passos
+                  </h2>
+                </div>
+                <Link to="/consultar" className="hw-inline-link">
+                  <span>Ir direto para o cálculo</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="hw-steps-grid">
+                {THREE_STEPS.map((st) => (
+                  <DepthCard
+                    key={st.num}
+                    glareColor={st.tone === "deep" ? "rgba(245, 217, 147, 0.16)" : "rgba(16, 22, 34, 0.05)"}
+                    className={`hw-step-card is-${st.tone}`}
+                  >
+                    <div className="hw-step-top">
+                      <span className="hw-step-num v2-serif">{st.num}</span>
+                      <span className="hw-step-tag">{st.tag}</span>
+                    </div>
+                    <h3 className="hw-step-title">{st.title}</h3>
+                    <p className="hw-step-body">{st.body}</p>
+                  </DepthCard>
+                ))}
+              </div>
+
+              {/* 3 Pilares obrigatórios preservados */}
+              <div className="hw-pillars-bar">
+                <div className="hw-pillars-label">
+                  <Sparkles size={14} color="#8D6914" aria-hidden="true" />
+                  <span>O QUE CALIBRA A SUA LEITURA INDIVIDUAL</span>
+                </div>
+                <div className="hw-pillars-grid">
+                  {THREE_PILLARS.map((p) => (
+                    <div key={p.code} className="hw-pillar-item">
+                      <span className="hw-pillar-code">{p.code}.</span>
+                      <div>
+                        <strong>{p.title}</strong>
+                        <p>{p.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ==============================================================
+            ATO 3 · FAIXA CREME V2 · SIMULADOR AO VIVO COM OS 4 VÍDEOS DO THEO
+            (100% vídeos reais do Theo: Zurique, Paris, Roma, Nova York)
+            ============================================================== */}
+        <section className="hw-band hw-band-cream solar-reveal" aria-label="Simulador interativo de coordenadas com o Theo">
+          <div className="hw-rail">
+            <div className="hw-sim-section">
+              <div className="hw-sim-header">
+                <div>
+                  <span className="hw-kicker-gold">✦ A REGRA DE OURO DA REVOLUÇÃO SOLAR</span>
+                  <h2 className="v2-serif hw-sim-title">
+                    Mesma pessoa. Outra coordenada. Outro ano.
+                  </h2>
+                </div>
+                <p className="hw-sim-intro">
+                  Toque nos 4 destinos abaixo e veja o Theo no mesmo mapa natal ativando outra Casa ao mudar de coordenada no aniversário.
+                </p>
+              </div>
+
+              <div className="hw-city-tabs" role="tablist" aria-label="Simular cidade do aniversário">
+                {CITY_SCENARIOS.map((sc, idx) => {
                   const scHouse = getHouseV2(sc.houseId);
-                  const selected = i === scenarioIdx;
+                  const selected = idx === scenarioIdx;
                   return (
                     <button
                       key={sc.id}
                       type="button"
-                      onClick={() => setScenarioIdx(i)}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        padding: "14px 16px",
-                        borderRadius: 18,
-                        border: `1.5px solid ${selected ? "#F5D993" : "rgba(255,255,255,0.12)"}`,
-                        background: selected ? "rgba(245,217,147,0.12)" : "rgba(255,255,255,0.03)",
-                        color: "#FFF8E6",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        transition: "all 220ms cubic-bezier(0.22, 1, 0.36, 1)"
-                      }}
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setScenarioIdx(idx)}
+                      className={`hw-city-tab${selected ? " active" : ""}`}
                     >
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
-                          <MapPin size={14} color="#F5D993" />
-                          <strong style={{ fontSize: 15, fontWeight: 800 }}>{sc.city}</strong>
-                          <span
-                            style={{
-                              fontSize: 10,
-                              fontWeight: 700,
-                              padding: "2px 8px",
-                              borderRadius: 999,
-                              background: "rgba(255,255,255,0.1)",
-                              color: "rgba(255,248,230,0.78)"
-                            }}
-                          >
-                            {sc.badge}
-                          </span>
-                        </div>
-                        <span style={{ fontSize: 12, color: "rgba(255,248,230,0.62)", fontVariantNumeric: "tabular-nums" }}>
-                          {sc.coords}
+                      <div className="hw-city-tab-top">
+                        <span className="hw-city-tab-name">
+                          <MapPin size={13} aria-hidden="true" />
+                          {sc.city}
+                        </span>
+                        <span
+                          className="hw-city-house-chip"
+                          style={{ background: scHouse.env }}
+                        >
+                          CASA {scHouse.code}
                         </span>
                       </div>
-                      <span
-                        style={{
-                          padding: "6px 12px",
-                          borderRadius: 999,
-                          background: scHouse.env,
-                          color: "#FFF8E6",
-                          fontSize: 11,
-                          fontWeight: 800,
-                          letterSpacing: "0.1em",
-                          flexShrink: 0
-                        }}
-                      >
-                        {ui.common.houseUpper} {scHouse.code}
-                      </span>
+                      <div className="hw-city-tab-meta">
+                        <span>{sc.badge}</span>
+                        <span>·</span>
+                        <span className="hw-tabular">{sc.coords}</span>
+                      </div>
                     </button>
                   );
                 })}
               </div>
 
-              <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,248,230,0.82)" }}>
-                {active.highlight}
-              </p>
-            </div>
-
-            {/* DIREITA: ORBITAL DIAL + VÍDEO ORBITAL DA TERRA + ENVELOPE DINÂMICO */}
-            <div
-              style={{
-                borderRadius: 24,
-                padding: "28px 20px",
-                background: `radial-gradient(circle at 50% 35%, ${house.env}55 0%, rgba(11,16,27,0.92) 72%)`,
-                border: "1px solid rgba(245,217,147,0.18)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-                position: "relative",
-                overflow: "hidden"
-              }}
-            >
-              <video
-                src="/bg-earth-web.mp4"
-                poster="/assets/earth-blue.jpg"
-                autoPlay
-                muted
-                loop
-                playsInline
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  opacity: 0.28,
-                  mixBlendMode: "screen",
-                  pointerEvents: "none"
-                }}
-              />
-              <div style={{ position: "relative", zIndex: 2, width: 220, height: 220, display: "grid", placeItems: "center", marginBottom: 16 }}>
-                <svg
-                  viewBox="0 0 220 220"
-                  aria-hidden="true"
-                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-                >
-                  <circle cx="110" cy="110" r="98" fill="none" stroke="rgba(245,217,147,0.22)" strokeWidth="1.2" strokeDasharray="4 6" />
-                  <circle cx="110" cy="110" r="76" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
-                  <g
-                    style={{
-                      transformOrigin: "110px 110px",
-                      transform: `rotate(${active.angleDeg}deg)`,
-                      transition: "transform 620ms cubic-bezier(0.22, 1, 0.36, 1)"
-                    }}
-                  >
-                    <line x1="110" y1="110" x2="110" y2="12" stroke="rgba(245,217,147,0.5)" strokeWidth="1.5" />
-                    <circle cx="110" cy="12" r="7" fill="#F5D993" />
-                    <circle cx="110" cy="12" r="14" fill="rgba(245,217,147,0.2)" />
-                  </g>
-                </svg>
-                <img
-                  src={envUrl}
-                  alt={`${ui.common.houseWord} ${house.code} — ${house.cover}`}
-                  style={{
-                    height: 124,
-                    width: "auto",
-                    position: "relative",
-                    zIndex: 2,
-                    filter: "drop-shadow(0 18px 32px rgba(0,0,0,0.45))",
-                    transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)"
-                  }}
-                />
-              </div>
-
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 4 }}>
-                {ui.common.houseUpper} {house.code} · {house.cover}
-              </span>
-              <div className="v2-serif" style={{ fontSize: 24, color: "#FFFFFF", marginBottom: 6 }}>
-                {house.title}
-              </div>
-              <div style={{ fontSize: 13, color: "rgba(255,248,230,0.72)" }}>
-                {hw.swissLine}
-              </div>
-            </div>
-          </section>
-
-          {/* RADAR DE DISTÂNCIAS */}
-          <section
-            className="solar-reveal"
-            style={{
-              borderRadius: 28,
-              background: "rgba(255,255,255,0.94)",
-              padding: "clamp(22px, 3vw, 32px)",
-              border: "1px solid rgba(16,22,34,0.08)",
-              boxShadow: "0 20px 50px -24px rgba(16,22,34,0.12)"
-            }}
-          >
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14, marginBottom: 20 }}>
-              <div>
-                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 4 }}>
-                  {hw.noPassportEyebrow}
-                </div>
-                <h2 className="v2-serif" style={{ fontSize: "clamp(24px, 3.2vw, 34px)", color: "#101622" }}>
-                  {hw.distanceTitle}
-                </h2>
-              </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: "#384357" }}>
-                <Compass size={15} color="#C9A227" />
-                {hw.fixedCityRule}
-              </span>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
-              {hw.distanceRings.map((item, idx) => (
-                <div
-                  key={item.ring}
-                  style={{
-                    borderRadius: 20,
-                    padding: "18px 20px",
-                    background: "#FAF6F0",
-                    border: "1px solid rgba(16,22,34,0.07)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 8
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", color: "#8D6914" }}>
-                      {item.ring}
+              <div className="hw-sim-stage">
+                {/* Vídeo LIMPO do Theo (mesma estética limpa de HouseV2) */}
+                <div className="hw-sim-media">
+                  <video
+                    key={activeScenario.video}
+                    src={activeScenario.video}
+                    poster={activeScenario.poster}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="hw-sim-video"
+                  />
+                  <div className="hw-sim-video-overlay" aria-hidden="true" />
+                  <div className="hw-sim-media-footer">
+                    <span className="hw-sim-coords-badge">
+                      {activeScenario.city.toUpperCase()}, {activeScenario.country.toUpperCase()} · {activeScenario.coords}
                     </span>
-                    {idx === 2 ? <Globe2 size={16} color="#8D6914" /> : <Sparkles size={15} color="#8D6914" />}
                   </div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: "#101622", lineHeight: 1.25 }}>{item.tag}</div>
-                  <p style={{ fontSize: 13.5, lineHeight: 1.48, color: "#384357", margin: 0 }}>{item.example}</p>
                 </div>
-              ))}
-            </div>
-          </section>
 
-          {/* FAQ ACORDEÃO COMPACTO */}
-          <section style={{ background: "rgba(255,255,255,0.94)", borderRadius: 28, padding: "26px clamp(18px, 3vw, 34px)" }}>
-            <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A227", marginBottom: 6 }}>
-              {hw.faqEyebrow}
-            </div>
-            <h2 className="v2-serif" style={{ fontSize: 28, color: "#101622", marginBottom: 16 }}>
-              {hw.faqTitle}
-            </h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {hw.faqs.map((item, idx) => {
-                const open = openIdx === idx;
-                return (
-                  <div
-                    key={idx}
-                    style={{
-                      borderRadius: 16,
-                      border: "1px solid rgba(16,22,34,0.08)",
-                      background: open ? "#FAF6F0" : "#FFFFFF",
-                      overflow: "hidden"
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenIdx(open ? -1 : idx)}
-                      style={{
-                        width: "100%",
-                        padding: "14px 16px",
-                        border: 0,
-                        background: "transparent",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 12,
-                        textAlign: "left",
-                        fontSize: 14.5,
-                        fontWeight: 800,
-                        color: "#101622",
-                        cursor: "pointer"
-                      }}
-                    >
-                      <span>{item.q}</span>
-                      <span style={{ fontSize: 18, color: "#8D6914" }}>{open ? "−" : "+"}</span>
-                    </button>
-                    {open && (
-                      <div style={{ padding: "0 16px 14px", fontSize: 14, lineHeight: 1.54, color: "#384357" }}>
-                        {item.a}
-                      </div>
-                    )}
+                <div
+                  className="hw-sim-readout"
+                  style={{
+                    background: `radial-gradient(circle at 82% 18%, ${activeHouse.env}55 0%, rgba(11,16,27,0.96) 68%)`
+                  }}
+                >
+                  <div className="hw-sim-orbital-row">
+                    <div className="hw-orbital-dial" aria-hidden="true">
+                      <svg viewBox="0 0 140 140">
+                        <circle cx="70" cy="70" r="62" fill="none" stroke="rgba(245,217,147,0.24)" strokeWidth="1.2" strokeDasharray="3 5" />
+                        <circle cx="70" cy="70" r="46" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+                        <g
+                          style={{
+                            transformOrigin: "70px 70px",
+                            transform: `rotate(${activeScenario.angleDeg}deg)`,
+                            transition: "transform 600ms cubic-bezier(0.22, 1, 0.36, 1)"
+                          }}
+                        >
+                          <line x1="70" y1="70" x2="70" y2="8" stroke="rgba(245,217,147,0.6)" strokeWidth="1.4" />
+                          <circle cx="70" cy="8" r="5" fill="#F5D993" />
+                        </g>
+                      </svg>
+                      <img
+                        src={activeEnvUrl}
+                        alt={`Casa ${activeHouse.code} — ${activeHouse.cover}`}
+                        className="hw-sim-envelope"
+                      />
+                    </div>
+
+                    <div>
+                      <span className="hw-kicker-gold">
+                        CASA {activeHouse.code} · {activeHouse.cover}
+                      </span>
+                      <h3 className="v2-serif hw-sim-card-title">{activeScenario.headline}</h3>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </section>
 
-          {/* CTA FINAL */}
-          <section
-            style={{
-              borderRadius: 28,
-              padding: "34px 24px",
-              background: "radial-gradient(circle at 80% 20%, rgba(245,217,147,0.16) 0%, #0B101B 62%)",
-              color: "#FFF8E6",
-              textAlign: "center"
-            }}
-          >
-            <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3.6vw, 38px)", marginBottom: 10 }}>
-              {hw.finalTitle}
-            </h2>
-            <p style={{ fontSize: 15, color: "rgba(255,248,230,0.78)", maxWidth: "48ch", margin: "0 auto 22px" }}>
-              {hw.finalSub}
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-              <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold">
-                {hw.finalCtaFree}
-              </Link>
-              <Link to="/consultar" className="v2-pill-btn" style={{ height: 54, padding: "0 22px" }}>
-                {hw.finalCtaPlan}
-              </Link>
+                  <p className="hw-sim-desc">{activeScenario.summary}</p>
+
+                  <div className="hw-sim-real-box">
+                    <span>NA PRÁTICA:</span> {activeScenario.realLife}
+                  </div>
+
+                  <div className="hw-sim-chips">
+                    {activeScenario.chips.map((c) => (
+                      <span key={c} className="hw-sim-chip">
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="hw-sim-disclaimer">
+                    <Compass size={15} color="#F5D993" aria-hidden="true" />
+                    <span>
+                      <strong>Não existe cidade mágica:</strong> para outra pessoa ou outro ano, {activeScenario.city} — assim como a sua própria cidade — ativa outra Casa. Você pode acolher a Casa da sua cidade ou viajar para escolher outra.
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
+
+        {/* ==============================================================
+            ATO 4 · FAIXA BRANCA FULL-BLEED (#FFFDF9) · 3 RAIOS + O QUE VOCÊ RECEBE
+            ============================================================== */}
+        <section className="hw-band hw-band-ivory solar-reveal" aria-label="Raios de distância e o que você recebe">
+          <div className="hw-rail">
+            <div className="hw-deliver-grid">
+              {/* Esquerda: 3 Raios (Se escolher viajar) */}
+              <div className="hw-rings-col">
+                <div>
+                  <span className="hw-kicker-amber">✦ SE VOCÊ DECIDIR VIAJAR</span>
+                  <h2 className="v2-serif hw-section-title">
+                    Sugestões em 3 raios de distância
+                  </h2>
+                  <p className="hw-rings-lead">
+                    Não precisa de passaporte para girar o seu mapa — e, se preferir ficar onde está, basta usar a Busca por Cidade.
+                  </p>
+                </div>
+
+                <div className="hw-rings-list">
+                  {DISTANCE_RINGS.map((r) => (
+                    <div key={r.ring} className="hw-ring-row">
+                      <div className="hw-ring-icon" aria-hidden="true">
+                        {r.icon === "globe" ? (
+                          <Globe2 size={17} />
+                        ) : r.icon === "sparkles" ? (
+                          <Sparkles size={17} />
+                        ) : (
+                          <MapPin size={17} />
+                        )}
+                      </div>
+                      <div>
+                        <span className="hw-ring-code">{r.ring}</span>
+                        <h3>{r.tag}</h3>
+                        <p>{r.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Direita: O que você recebe + Mini Passaporte Solar tátil */}
+              <div className="hw-offer-panel">
+                <span className="hw-kicker-amber">✦ O QUE VOCÊ RECEBE NA TELA</span>
+                <h2 className="v2-serif hw-offer-title">
+                  Um dossiê tático do seu ano — não um horóscopo genérico.
+                </h2>
+
+                <div className="hw-mini-passport" aria-label="Exemplo de Passaporte Solar">
+                  <div className="hw-passport-head">
+                    <span>✦ PASSAPORTE SOLAR · EXEMPLO</span>
+                    <span className="hw-passport-pill">JANELA 24H</span>
+                  </div>
+                  <div className="hw-passport-grid">
+                    <div>
+                      <small>CIDADE ESCOLHIDA</small>
+                      <strong>Sua cidade ou destino</strong>
+                    </div>
+                    <div>
+                      <small>CASA ATIVADA</small>
+                      <strong className="hw-gold-ink">Casa 02 · Prosperidade</strong>
+                    </div>
+                    <div>
+                      <small>VIRADA EXATA (LOCAL)</small>
+                      <strong>14 Mai · 16h42</strong>
+                    </div>
+                    <div>
+                      <small>LEITURA COMPLETA</small>
+                      <strong>8 áreas práticas + guia</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <ul className="hw-deliver-list">
+                  {DELIVERABLES.map((item) => (
+                    <li key={item}>
+                      <span className="hw-check-dot" aria-hidden="true">
+                        <Check size={13} />
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="hw-offer-pricing-strip">
+                  <div>
+                    <span className="hw-price-label">TESTE DO ÚLTIMO ANIVERSÁRIO</span>
+                    <strong className="hw-price-free">Grátis</strong>
+                  </div>
+                  <div className="hw-price-divider" aria-hidden="true" />
+                  <div>
+                    <span className="hw-price-label">CONSULTA COMPLETA (PAGAMENTO ÚNICO)</span>
+                    <strong className="hw-price-paid">A partir de R$ 19,90</strong>
+                  </div>
+                </div>
+
+                <div className="hw-offer-actions">
+                  <Link to="/consulta-gratis" className="v2-specular-btn hw-cta-full">
+                    <span>Provar grátis no meu passado</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link to="/consultar?mode=city" className="hw-btn-outline-v2 hw-cta-full">
+                    <span>Ver qual Casa cai na minha cidade</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ==============================================================
+            ATO 5 · FAIXA CREME V2 · AS 12 CASAS + FAQ + CTA FINAL
+            ============================================================== */}
+        <section className="hw-band hw-band-cream hw-closing-band">
+          <div className="hw-rail hw-stack-md">
+            {/* Vitrine das 12 Casas */}
+            <div className="hw-editorial-card solar-reveal" aria-label="As 12 Casas da Revolução Solar">
+              <div className="hw-section-head">
+                <div>
+                  <span className="hw-kicker-amber">✦ O MAPA DAS 12 ENERGIAS</span>
+                  <h2 className="v2-serif hw-section-title">
+                    Explore as 12 Casas da Revolução Solar
+                  </h2>
+                </div>
+                <p className="hw-houses-hint">Toque em qualquer Casa para abrir o guia completo</p>
+              </div>
+
+              <div className="hw-houses-strip">
+                {all12Houses.map((h) => (
+                  <Link
+                    key={h.id}
+                    to={`/casas/${h.id}`}
+                    className="hw-house-tile"
+                    style={{ ["--tile-env" as string]: h.env }}
+                  >
+                    <div className="hw-house-tile-top">
+                      <span className="hw-house-code">CASA {h.code}</span>
+                      <ArrowRight size={14} className="hw-house-arrow" aria-hidden="true" />
+                    </div>
+                    <div className="hw-house-cover">{h.cover}</div>
+                    <p className="hw-house-title">{h.title}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* FAQ */}
+            <div className="hw-editorial-card solar-reveal" aria-label="Perguntas frequentes">
+              <div className="hw-section-head">
+                <div>
+                  <span className="hw-kicker-amber">✦ DÚVIDAS ESSENCIAIS</span>
+                  <h2 className="v2-serif hw-section-title">Perguntas Rápidas</h2>
+                </div>
+                <span className="hw-faq-trust">
+                  <ShieldCheck size={15} color="#8D6914" aria-hidden="true" />
+                  Ferramenta cultural e informativa (18+)
+                </span>
+              </div>
+
+              <div className="hw-faq-list">
+                {FAQS.map((item, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <div key={item.q} className={`hw-faq-item${open ? " open" : ""}`}>
+                      <button
+                        type="button"
+                        className="hw-faq-btn"
+                        aria-expanded={open}
+                        onClick={() => setOpenFaq(open ? -1 : idx)}
+                      >
+                        <span>{item.q}</span>
+                        <span className="hw-faq-plus" aria-hidden="true">
+                          {open ? "−" : "+"}
+                        </span>
+                      </button>
+                      {open && (
+                        <div className="hw-faq-body">
+                          <p>{item.a}</p>
+                          {item.ctaTo && (
+                            <Link to={item.ctaTo} className="hw-inline-link" style={{ marginTop: 10 }}>
+                              <span>{item.ctaLabel}</span>
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* CTA Final */}
+            <div className="hw-final-cta solar-reveal" aria-label="Começar consulta">
+              <span className="hw-eyebrow-pill hw-eyebrow-dark">
+                <Clock size={13} aria-hidden="true" />
+                RESULTADO NA TELA EM MENOS DE 1 MINUTO
+              </span>
+              <h2 className="v2-serif hw-final-title">
+                Não acredite na teoria.{" "}
+                <span className="hw-gold-ink">Tire a prova em um ano que você já viveu.</span>
+              </h2>
+              <p className="hw-final-sub">
+                Informe onde passou o seu último aniversário na Consulta Grátis — seja na sua própria cidade ou em viagem — e compare se a Casa ativada bate com o ciclo que você realmente viveu.
+              </p>
+              <div className="hw-final-actions">
+                <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold">
+                  <span>Fazer Consulta Grátis →</span>
+                </Link>
+                <Link to="/consultar" className="hw-btn-ghost-dark">
+                  <span>Consultar por Cidade ou Casa</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <V2Footer />
-      <V2IosTabBar activeTab="home" />
+      <V2IosTabBar activeTab="guide" />
     </div>
   );
 }

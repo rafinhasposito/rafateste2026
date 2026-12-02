@@ -93,7 +93,6 @@ const CreditsV2 = lazyWithRetry(() => import("./v2/pages/CreditsV2"));
 const AuthV2 = lazyWithRetry(() => import("./v2/pages/AuthV2"));
 const AccountV2 = lazyWithRetry(() => import("./v2/pages/AccountV2"));
 const HowItWorksV2 = lazyWithRetry(() => import("./v2/pages/HowItWorksV2"));
-const HowItWorksPreviewV2 = lazyWithRetry(() => import("./v2/pages/HowItWorksPreviewV2"));
 const PartnersV2 = lazyWithRetry(() => import("./v2/pages/PartnersV2"));
 const LegalV2 = lazyWithRetry(() => import("./v2/pages/LegalV2"));
 
@@ -207,7 +206,7 @@ const App = () => (
             <Route path="/previa-resultado" element={<Navigate to="/previa-resultado/2" replace />} />
             <Route path="/previa-resultado/:houseId" element={<Suspense fallback={v2Fallback}><ResultV2 previewMode /></Suspense>} />
             <Route path="/previa-focos" element={<Suspense fallback={v2Fallback}><FocusLabV2 /></Suspense>} />
-            <Route path="/previa-como-funciona" element={<Suspense fallback={v2Fallback}><HowItWorksPreviewV2 /></Suspense>} />
+            <Route path="/previa-como-funciona" element={<Navigate to="/como-funciona" replace />} />
             <Route path="/lab-dossie" element={<Suspense fallback={v2Fallback}><LabDossieV2 /></Suspense>} />
             <Route path="/lab-v2" element={<Suspense fallback={v2Fallback}><LabV2 /></Suspense>} />
 
