@@ -1392,20 +1392,45 @@ export default function ConsultV2() {
                 )}
               </button>
 
-              <div style={{ textAlign: "center" }}>
-                <Link
-                  to="/consulta-gratis"
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    color: "rgba(16,22,34,0.68)",
-                    textDecoration: "underline",
-                    textUnderlineOffset: 3
-                  }}
-                >
-                  {cn.preferFreeAudit}
-                </Link>
-              </div>
+              <Link
+                to="/consulta-gratis"
+                title={cn.preferFreeAudit}
+                style={{
+                  width: "100%",
+                  minHeight: 52,
+                  padding: "12px 20px",
+                  borderRadius: 999,
+                  background: "linear-gradient(135deg, #F7C766 0%, #E8A528 54%, #C98212 100%)",
+                  border: "1px solid rgba(154, 100, 12, 0.36)",
+                  boxShadow: "0 12px 26px -10px rgba(201, 130, 18, 0.52), inset 0 1px 0 rgba(255,255,255,0.48)",
+                  color: "#101622",
+                  textDecoration: "none",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  fontSize: 14.5,
+                  fontWeight: 800,
+                  letterSpacing: "-0.01em",
+                  transition: "transform 120ms ease-out, filter 150ms ease"
+                }}
+              >
+                <span aria-hidden="true">✦</span>
+                <span>
+                  {
+                    (
+                      {
+                        pt: "Consulta Grátis de Teste (Ano Passado)",
+                        es: "Consulta Gratis de Prueba (Año Pasado)",
+                        en: "Free Test Consultation (Last Year)",
+                        fr: "Consultation Gratuite d'Essai (Année Passée)",
+                        it: "Consulenza Gratuita di Prova (Anno Scorso)"
+                      } as Record<string, string>
+                    )[locale] || "Consulta Grátis de Teste (Ano Passado)"
+                  }
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
           </form>
         </div>
