@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
+import { supabase } from "@/integrations/supabase/client";
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
@@ -10,6 +11,7 @@ import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnl
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getDateLocaleTag, translateSign } from "@/lib/astroI18n";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { AFFINITY_MATRIX_V2, getHouseV2 as getHouseV2Default, type HouseV2 } from "../data/housesV2";
 import { PAST_AUDIT_UI, getPastHouseDiagnostic } from "../data/pastAuditCopy";
 import { getLanyardBackDataUrl, getLanyardFrontDataUrl } from "../components/envelopeCanvas";
@@ -19,6 +21,7 @@ import { SolarLoadingOrb } from "../components/SolarMotion";
 import "../v2.css";
 
 const FREE_AUDIT_STORAGE_KEY = "ps_v2_free_audit_result_v1";
+const PENDING_FREE_AUDIT_KEY = "ps_v2_pending_free_audit_v1";
 
 interface FreeAuditStored {
   houseId: number;
@@ -32,7 +35,24 @@ interface FreeAuditStored {
   birthTime: string;
   birthCity: string;
   usedApproximateTime: boolean;
+  pastLat?: number | null;
+  pastLon?: number | null;
+  returnDate?: string | null;
+  returnTimeUtc?: string | null;
+  ascendant?: string | null;
   savedId?: string;
+}
+
+interface PendingFreeAuditDraft {
+  name: string;
+  birthDate: string;
+  birthTime: string;
+  noTime: boolean;
+  birthCity: string;
+  birthCoords?: CityCoords;
+  pastCity: string;
+  pastCoords?: CityCoords;
+  sameCity: boolean;
 }
 
 const SIGNS: [string, number, number][] = [
@@ -59,12 +79,14 @@ function formatLocalizedDate(iso: string, localeTag: string) {
 
 export default function FreeAuditV2() {
   const { user, profile } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const { locale, ui, focusMatrix, getHouseV2 } = useLocalizedData();
   const fa = ui.freeAudit;
   const dateTag = getDateLocaleTag(locale);
   const availableCredits = profile?.credits ?? 0;
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const autorunTriggeredRef = useRef(false);
 
   const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || profile?.full_name || profile?.display_name || "");
   const [birthDate, setBirthDate] = useState(() => sessionStorage.getItem("ps_natal_date") || profile?.birth_date || "");
@@ -87,10 +109,12 @@ export default function FreeAuditV2() {
   const [sameCity, setSameCity] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [checkingAccountLock, setCheckingAccountLock] = useState(false);
+  const [lockedByAccount, setLockedByAccount] = useState(false);
   const [savingFree, setSavingFree] = useState(false);
   const [cipherText, setCipherText] = useState("CALCULANDO");
   const [error, setError] = useState("");
-  const [checkedSignals, setCheckedSignals] = useState<number[]>([]);
+  const [proofAnswers, setProofAnswers] = useState<Record<number, "yes" | "no">>({});
   const [result, setResult] = useState<{
     house: HouseV2;
     pastYear: string;
@@ -103,6 +127,11 @@ export default function FreeAuditV2() {
     birthTime: string;
     birthCity: string;
     usedApproximateTime: boolean;
+    pastLat?: number | null;
+    pastLon?: number | null;
+    returnDate?: string | null;
+    returnTimeUtc?: string | null;
+    ascendant?: string | null;
     savedId?: string;
   } | null>(() => {
     try {
@@ -155,6 +184,81 @@ export default function FreeAuditV2() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  const persistResultToSession = (item: NonNullable<typeof result>) => {
+    try {
+      sessionStorage.setItem(
+        FREE_AUDIT_STORAGE_KEY,
+        JSON.stringify({
+          houseId: item.house.id,
+          pastYear: item.pastYear,
+          nextYear: item.nextYear,
+          cityDisplay: item.cityDisplay,
+          cityShort: item.cityShort,
+          sign: item.sign,
+          userName: item.userName,
+          birthDate: item.birthDate,
+          birthTime: item.birthTime,
+          birthCity: item.birthCity,
+          usedApproximateTime: item.usedApproximateTime,
+          pastLat: item.pastLat ?? null,
+          pastLon: item.pastLon ?? null,
+          returnDate: item.returnDate ?? null,
+          returnTimeUtc: item.returnTimeUtc ?? null,
+          ascendant: item.ascendant ?? null,
+          savedId: item.savedId
+        } satisfies FreeAuditStored)
+      );
+    } catch { /* ignore */ }
+  };
+
+  const persistFreeAuditToSupabase = useCallback(async (
+    targetUserId: string,
+    item: NonNullable<typeof result>,
+    silent = false
+  ): Promise<string | null> => {
+    setSavingFree(true);
+    try {
+      const freePayload = {
+        house: item.house.id,
+        chosen_city: item.cityDisplay,
+        sun_sign: item.sign,
+        past_lat: item.pastLat ?? null,
+        past_lon: item.pastLon ?? null,
+        return_date: item.returnDate ?? null,
+        return_time_utc: item.returnTimeUtc ?? null,
+        ascendant: item.ascendant ?? null,
+        free_past_audit: true,
+        all_focuses_unlocked: true,
+        unlocked_houses_list: [item.house.id],
+        unlocked_focuses: buildHouseAllFocuses(undefined, item.house.id)
+      };
+      const savedId = await saveConsultation({
+        id: crypto.randomUUID(),
+        userId: targetUserId,
+        name: item.userName,
+        birthdate: item.birthDate,
+        birthtime: item.birthTime,
+        birth_place: item.birthCity,
+        year: item.pastYear,
+        mode: "passado",
+        goal: item.house.id,
+        origin: item.cityDisplay,
+        result: freePayload,
+        houses_unlocked: 1,
+        unlocked_houses: [item.house.id]
+      });
+      if (savedId) {
+        const updated = { ...item, savedId };
+        setResult(updated);
+        persistResultToSession(updated);
+        if (!silent) toast.success(fa.toastSaved);
+      }
+      return savedId;
+    } finally {
+      setSavingFree(false);
+    }
+  }, [fa.toastSaved]);
+
   const handleSaveFreeResult = async () => {
     if (!result) return;
     if (!user) {
@@ -162,59 +266,7 @@ export default function FreeAuditV2() {
       return;
     }
     if (result.savedId) return;
-    setSavingFree(true);
-    try {
-      const freePayload = {
-        house: result.house.id,
-        chosen_city: result.cityDisplay,
-        sun_sign: result.sign,
-        free_past_audit: true,
-        all_focuses_unlocked: true,
-        unlocked_houses_list: [result.house.id],
-        unlocked_focuses: buildHouseAllFocuses(undefined, result.house.id)
-      };
-      const savedId = await saveConsultation({
-        id: crypto.randomUUID(),
-        userId: user.id,
-        name: result.userName,
-        birthdate: result.birthDate,
-        birthtime: result.birthTime,
-        birth_place: result.birthCity,
-        year: result.pastYear,
-        mode: "passado",
-        goal: result.house.id,
-        origin: result.cityDisplay,
-        result: freePayload,
-        houses_unlocked: 1,
-        unlocked_houses: [result.house.id]
-      });
-      if (savedId) {
-        const updated = { ...result, savedId };
-        setResult(updated);
-        try {
-          sessionStorage.setItem(
-            FREE_AUDIT_STORAGE_KEY,
-            JSON.stringify({
-              houseId: updated.house.id,
-              pastYear: updated.pastYear,
-              nextYear: updated.nextYear,
-              cityDisplay: updated.cityDisplay,
-              cityShort: updated.cityShort,
-              sign: updated.sign,
-              userName: updated.userName,
-              birthDate: updated.birthDate,
-              birthTime: updated.birthTime,
-              birthCity: updated.birthCity,
-              usedApproximateTime: updated.usedApproximateTime,
-              savedId
-            } satisfies FreeAuditStored)
-          );
-        } catch { /* ignore */ }
-        toast.success(fa.toastSaved);
-      }
-    } finally {
-      setSavingFree(false);
-    }
+    await persistFreeAuditToSupabase(user.id, result, false);
   };
 
   useEffect(() => {
@@ -256,19 +308,12 @@ export default function FreeAuditV2() {
     };
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeFreeAudit = useCallback(async (draft: PendingFreeAuditDraft) => {
     setError("");
-    if (!birthDate) { setError(fa.errBirthDate); return; }
-    const targetCityRaw = sameCity ? birthCity : pastCity;
-    if (!birthCity.trim() || !targetCityRaw.trim()) {
-      setError(fa.errCitiesRequired);
-      return;
-    }
-
     setLoading(true);
     try {
-      let resolvedPastCoords = sameCity ? birthCoords : pastCoords;
+      const targetCityRaw = draft.sameCity ? draft.birthCity : draft.pastCity;
+      let resolvedPastCoords = draft.sameCity ? draft.birthCoords : draft.pastCoords;
       let resolvedPastDisplay = targetCityRaw.trim();
 
       if (!resolvedPastCoords) {
@@ -282,20 +327,19 @@ export default function FreeAuditV2() {
         throw new Error(fa.errSelectPastCity);
       }
 
-      const cleanName = name.trim() || fa.travelerDefault;
-      const safeTime = normalizeBirthTime(noTime ? "12:00" : birthTime || "12:00") || "12:00";
-      const [yyyy, mm, dd] = birthDate.split("-");
+      const cleanName = draft.name.trim() || fa.travelerDefault;
+      const safeTime = normalizeBirthTime(draft.noTime ? "12:00" : draft.birthTime || "12:00") || "12:00";
+      const [yyyy, mm, dd] = draft.birthDate.split("-");
       const dob = `${dd}/${mm}/${yyyy}`;
-      const pastYear = getCurrentSolarYear(birthDate);
-      const nextYear = getNextBirthdayYear(birthDate);
+      const pastYear = getCurrentSolarYear(draft.birthDate);
+      const nextYear = getNextBirthdayYear(draft.birthDate);
 
-      // Persistir dados natais para retomada automática em /credits e /perfil
       try {
         sessionStorage.setItem("ps_natal_name", cleanName);
-        sessionStorage.setItem("ps_natal_date", birthDate);
+        sessionStorage.setItem("ps_natal_date", draft.birthDate);
         sessionStorage.setItem("ps_natal_time", safeTime);
-        sessionStorage.setItem("ps_natal_place", birthCity.trim());
-        sessionStorage.setItem("ps_natal_unknown_time", noTime ? "1" : "0");
+        sessionStorage.setItem("ps_natal_place", draft.birthCity.trim());
+        sessionStorage.setItem("ps_natal_unknown_time", draft.noTime ? "1" : "0");
       } catch { /* ignore */ }
 
       // APENAS pastYear (ZERO spoiler do próximo aniversário!)
@@ -304,7 +348,7 @@ export default function FreeAuditV2() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: cleanName,
-          place_of_birth: birthCity.trim(),
+          place_of_birth: draft.birthCity.trim(),
           dob,
           time: safeTime,
           past_city: resolvedPastDisplay,
@@ -324,48 +368,174 @@ export default function FreeAuditV2() {
       const houseId = Math.trunc(rawHouseNum);
       const house = getHouseV2(houseId);
       const cityShort = resolvedPastDisplay.split(",")[0].trim() || resolvedPastDisplay;
-      const usedApproximateTime = Boolean(noTime || !birthTime.trim());
+      const usedApproximateTime = Boolean(draft.noTime || !draft.birthTime.trim());
       setCipherText(`${ui.common.houseUpper} ${house.code} · ${house.cover}`);
-      await new Promise((r) => setTimeout(r, 360));
+      await new Promise((r) => setTimeout(r, 320));
 
-      const nextResult = {
+      const nextResult: NonNullable<typeof result> = {
         house,
         pastYear,
         nextYear,
         cityDisplay: resolvedPastDisplay,
         cityShort,
-        sign: getSolarSign(birthDate),
+        sign: data?.sun_sign || getSolarSign(draft.birthDate),
         userName: cleanName,
-        birthDate,
+        birthDate: draft.birthDate,
         birthTime: safeTime,
-        birthCity: birthCity.trim(),
-        usedApproximateTime
+        birthCity: draft.birthCity.trim(),
+        usedApproximateTime,
+        pastLat: resolvedPastCoords.lat,
+        pastLon: resolvedPastCoords.lon,
+        returnDate: data?.return_date || null,
+        returnTimeUtc: data?.return_time_utc || null,
+        ascendant: data?.ascendant || data?.sr_ascendant || null
       };
-      try {
-        sessionStorage.setItem(
-          FREE_AUDIT_STORAGE_KEY,
-          JSON.stringify({
-            houseId: house.id,
-            pastYear,
-            nextYear,
-            cityDisplay: resolvedPastDisplay,
-            cityShort,
-            sign: nextResult.sign,
-            userName: cleanName,
-            birthDate,
-            birthTime: safeTime,
-            birthCity: birthCity.trim(),
-            usedApproximateTime
-          } satisfies FreeAuditStored)
-        );
-      } catch { /* ignore */ }
+
+      setProofAnswers({});
+      persistResultToSession(nextResult);
       setResult(nextResult);
       window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Opção A: auto-salva imediatamente na conta autenticada e aplica trava de 1 consulta grátis
+      if (user) {
+        if (!isAdmin) setLockedByAccount(true);
+        void persistFreeAuditToSupabase(user.id, nextResult, true);
+      }
     } catch (err: any) {
       setError(err?.message || fa.errConnect);
     } finally {
       setLoading(false);
     }
+  }, [fa.errCalcFailed, fa.errConnect, fa.errIncomplete, fa.errSelectPastCity, fa.travelerDefault, getHouseV2, isAdmin, persistFreeAuditToSupabase, ui.common.houseUpper, user]);
+
+  // Opção A: ao carregar com conta autenticada, checa se já usou a 1 consulta grátis em Supabase
+  useEffect(() => {
+    if (!user) {
+      setLockedByAccount(false);
+      return;
+    }
+    let cancelled = false;
+    const syncAccountFreeAudit = async () => {
+      setCheckingAccountLock(true);
+      try {
+        const { data: rows } = await supabase
+          .from("consultations")
+          .select("id, name, birthdate, birthtime, birth_place, year, goal, origin, result")
+          .eq("user_id", user.id)
+          .eq("mode", "passado")
+          .order("created_at", { ascending: false })
+          .limit(1);
+
+        if (cancelled) return;
+        const existing = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+
+        if (existing && !isAdmin) {
+          const resObj = (existing.result && typeof existing.result === "object" ? existing.result : {}) as Record<string, any>;
+          const houseId = Math.min(12, Math.max(1, Math.trunc(Number(existing.goal || resObj.house || 1))));
+          const cityDisplay = String(existing.origin || resObj.chosen_city || existing.birth_place || "");
+          const cityShort = cityDisplay.split(",")[0].trim() || cityDisplay;
+          const bDate = String(existing.birthdate || profile?.birth_date || "");
+          const pastYear = String(existing.year || (bDate ? getCurrentSolarYear(bDate) : new Date().getFullYear()));
+          const nextYear = bDate ? getNextBirthdayYear(bDate) : String(Number(pastYear) + 1);
+          const hydrated: NonNullable<typeof result> = {
+            house: getHouseV2(houseId),
+            pastYear,
+            nextYear,
+            cityDisplay,
+            cityShort,
+            sign: String(resObj.sun_sign || getSolarSign(bDate)),
+            userName: String(existing.name || profile?.full_name || fa.travelerDefault),
+            birthDate: bDate,
+            birthTime: String(existing.birthtime || "12:00"),
+            birthCity: String(existing.birth_place || ""),
+            usedApproximateTime: String(existing.birthtime || "") === "12:00",
+            pastLat: typeof resObj.past_lat === "number" ? resObj.past_lat : null,
+            pastLon: typeof resObj.past_lon === "number" ? resObj.past_lon : null,
+            returnDate: resObj.return_date || null,
+            returnTimeUtc: resObj.return_time_utc || null,
+            ascendant: resObj.ascendant || null,
+            savedId: existing.id
+          };
+          setLockedByAccount(true);
+          setResult(hydrated);
+          persistResultToSession(hydrated);
+          try { sessionStorage.removeItem(PENDING_FREE_AUDIT_KEY); } catch { /* ignore */ }
+          if (searchParams.get("autorun") === "1") {
+            searchParams.delete("autorun");
+            setSearchParams(searchParams, { replace: true });
+          }
+          return;
+        }
+
+        // Conta livre (ou admin): se retornou de /entrar com ?autorun=1, executa o rascunho pendente
+        if (searchParams.get("autorun") === "1" && !autorunTriggeredRef.current) {
+          autorunTriggeredRef.current = true;
+          searchParams.delete("autorun");
+          setSearchParams(searchParams, { replace: true });
+          const rawDraft = sessionStorage.getItem(PENDING_FREE_AUDIT_KEY);
+          if (rawDraft) {
+            try { sessionStorage.removeItem(PENDING_FREE_AUDIT_KEY); } catch { /* ignore */ }
+            const parsed = JSON.parse(rawDraft) as PendingFreeAuditDraft;
+            if (parsed?.birthDate && parsed?.birthCity) {
+              setName(parsed.name || "");
+              setBirthDate(parsed.birthDate);
+              setBirthTime(parsed.birthTime || "");
+              setNoTime(Boolean(parsed.noTime));
+              setBirthCity(parsed.birthCity);
+              setBirthCoords(parsed.birthCoords);
+              setPastCity(parsed.pastCity || "");
+              setPastCoords(parsed.pastCoords);
+              setSameCity(Boolean(parsed.sameCity));
+              void executeFreeAudit(parsed);
+            }
+          }
+        }
+      } finally {
+        if (!cancelled) setCheckingAccountLock(false);
+      }
+    };
+    void syncAccountFreeAudit();
+    return () => { cancelled = true; };
+  }, [user?.id, isAdmin]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (lockedByAccount && !isAdmin) return;
+    if (!birthDate) { setError(fa.errBirthDate); return; }
+    const targetCityRaw = sameCity ? birthCity : pastCity;
+    if (!birthCity.trim() || !targetCityRaw.trim()) {
+      setError(fa.errCitiesRequired);
+      return;
+    }
+
+    const draft: PendingFreeAuditDraft = {
+      name: name.trim() || fa.travelerDefault,
+      birthDate,
+      birthTime,
+      noTime,
+      birthCity: birthCity.trim(),
+      birthCoords,
+      pastCity: targetCityRaw.trim(),
+      pastCoords: sameCity ? birthCoords : pastCoords,
+      sameCity
+    };
+
+    // Opção A: visitante faz login grátis (Google ou e-mail) para liberar sua 1 consulta grátis por conta
+    if (!user) {
+      try {
+        sessionStorage.setItem(PENDING_FREE_AUDIT_KEY, JSON.stringify(draft));
+        sessionStorage.setItem("ps_natal_name", draft.name);
+        sessionStorage.setItem("ps_natal_date", draft.birthDate);
+        sessionStorage.setItem("ps_natal_time", normalizeBirthTime(draft.noTime ? "12:00" : draft.birthTime || "12:00") || "12:00");
+        sessionStorage.setItem("ps_natal_place", draft.birthCity);
+        sessionStorage.setItem("ps_natal_unknown_time", draft.noTime ? "1" : "0");
+      } catch { /* ignore */ }
+      navigate(`/entrar?returnTo=${encodeURIComponent("/consulta-gratis?autorun=1")}`);
+      return;
+    }
+
+    await executeFreeAudit(draft);
   };
 
   const activeHouse = result ? getHouseV2(result.house.id) : null;
@@ -430,7 +600,7 @@ export default function FreeAuditV2() {
             </p>
           </div>
 
-          {!loading && !result && (
+          {!loading && !checkingAccountLock && !result && (
             <div
               style={{
                 borderRadius: isMob ? 26 : 34,
@@ -742,16 +912,16 @@ export default function FreeAuditV2() {
               )}
 
               <button className="v2-specular-btn" style={{ width: "100%", marginTop: 20 }} type="submit">
-                {fa.submitBtn}
+                {user ? fa.submitBtn : pastUi.submitGuestBtn}
               </button>
-              <p style={{ marginTop: 14, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.56)" }}>
-                {fa.complianceLine}
+              <p style={{ marginTop: 14, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.58)" }}>
+                {user ? fa.complianceLine : pastUi.freeGateNote}
               </p>
             </form>
             </div>
           )}
 
-          {loading && (
+          {(loading || (checkingAccountLock && !result)) && (
             <div style={{ maxWidth: 740, margin: "0 auto", background: "#0B101B", color: "#FFF8E6", borderRadius: 28, padding: "48px 28px", textAlign: "center", boxShadow: "0 32px 72px -20px rgba(11,16,27,0.45)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 14, color: "#F5D993", fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase" }}>
                 <SolarLoadingOrb label={fa.loadingLabel} />
@@ -765,294 +935,484 @@ export default function FreeAuditV2() {
             </div>
           )}
 
-          {result && activeHouse && pastDiag && (
-            <div
-              style={{
-                maxWidth: 1120,
-                margin: "0 auto",
-                display: "grid",
-                gridTemplateColumns: isMob ? "1fr" : "0.86fr 1.14fr",
-                gap: isMob ? 18 : 28,
-                alignItems: "start"
-              }}
-            >
-              {/* ESQUERDA: CRACHÁ LANYARD 3D HOLOGRÁFICO COM FÍSICA REAL */}
+          {result && activeHouse && pastDiag && (() => {
+            const proofRounds = [
+              { ...pastDiag.signals[0], isTrap: false },
+              { ...pastDiag.signals[1], isTrap: false },
+              { ...(pastDiag.trap || pastDiag.signals[2]), isTrap: Boolean(pastDiag.trap) }
+            ];
+            const answeredCount = Object.keys(proofAnswers).length;
+            const yesCount = Object.values(proofAnswers).filter((v) => v === "yes").length;
+            const precisionPct = answeredCount === 0 ? 0 : Math.round((yesCount / 3) * 100);
+            const showVerdict = yesCount >= 2 || answeredCount === 3;
+            const verdictText =
+              yesCount >= 2
+                ? formatUiTemplate(pastUi.verdictHigh, { pct: precisionPct, code: activeHouse.code, nextYear: result.nextYear })
+                : yesCount === 1
+                  ? formatUiTemplate(pastUi.verdictMid, { pct: precisionPct })
+                  : formatUiTemplate(pastUi.verdictLow, { nextYear: result.nextYear });
+            const isAccountLocked = Boolean(lockedByAccount && !isAdmin);
+
+            return (
               <div
                 style={{
-                  position: isMob ? "relative" : "sticky",
-                  top: isMob ? undefined : 90,
-                  background: `radial-gradient(circle at 50% 38%, ${activeHouse.env}36 0%, #0B101B 68%)`,
-                  border: "1.5px solid rgba(255,255,255,0.14)",
-                  borderRadius: isMob ? 24 : 28,
-                  minHeight: isMob ? 430 : 540,
+                  maxWidth: 860,
+                  margin: "0 auto",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "space-between",
-                  overflow: "hidden",
-                  boxShadow: "0 30px 70px -20px rgba(11,16,27,0.48)"
+                  gap: isMob ? 16 : 22
                 }}
               >
-                <div style={{ width: "100%", height: isMob ? 390 : 495, position: "relative" }}>
-                  <Lanyard3D
-                    key={`free-lanyard-${isMob ? "mob" : "desk"}-${activeHouse.id}-${result.cityShort}-${result.pastYear}`}
-                    frontImage={lanyardFrontUrl}
-                    backImage={lanyardBackUrl}
-                    cardColor={activeHouse.env}
-                    orientation="portrait"
-                    finish="holographic"
-                    cornerRadius={0.3}
-                    size={isMob ? 0.6 : 0.56}
-                    anchor="center"
-                    strapLength={isMob ? 0.34 : 0.32}
-                    strapColor="#11141D"
-                    metal="gold"
-                    interactive
-                    intro
-                  />
-                </div>
+                {/* AVISO DE TRAVA 1 CONSULTA GRÁTIS POR CONTA (OPÇÃO A) */}
+                {isAccountLocked && (
+                  <div
+                    style={{
+                      padding: "11px 16px",
+                      borderRadius: 16,
+                      background: "rgba(11,16,27,0.88)",
+                      color: "#FDE68A",
+                      border: "1px solid rgba(245,217,147,0.28)",
+                      fontSize: 12.5,
+                      fontWeight: 700,
+                      lineHeight: 1.45,
+                      textAlign: "center"
+                    }}
+                  >
+                    {formatUiTemplate(pastUi.alreadyUsedBanner, { year: result.pastYear, city: result.cityShort })}
+                  </div>
+                )}
+
+                {/* BLOCO 1 — PROTAGONISTA ACIMA DA DOBRA: DIAGNÓSTICO + VÍDEO DA CASA + PROVA ASTRONÔMICA */}
                 <div
                   style={{
-                    padding: "0 16px 16px",
-                    textAlign: "center",
-                    fontSize: 11,
-                    fontWeight: 800,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
-                    color: "rgba(255,248,230,0.62)"
+                    background: "rgba(255,255,255,0.96)",
+                    border: "1.5px solid rgba(255,255,255,0.98)",
+                    borderRadius: isMob ? 24 : 30,
+                    padding: isMob ? "20px 18px" : "30px 32px",
+                    boxShadow: "0 30px 68px -22px rgba(16,22,34,0.2)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 18
                   }}
                 >
-                  {pastUi.lanyardHint}
-                </div>
-              </div>
-
-              {/* DIREITA: VÍDEO DA CASA + PROVA REAL RETROSPECTIVA + PONTE PARA O PRÓXIMO ANO */}
-              <div
-                style={{
-                  background: "rgba(255,255,255,0.95)",
-                  border: "1.5px solid rgba(255,255,255,0.98)",
-                  borderRadius: isMob ? 24 : 28,
-                  padding: isMob ? "20px 18px" : 28,
-                  boxShadow: "0 28px 64px -22px rgba(16,22,34,0.18)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 18
-                }}
-              >
-                <div style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: 18, overflow: "hidden", background: activeHouse.envDark }}>
-                  <video
-                    src={activeHouse.video}
-                    poster={activeHouse.poster}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                  />
-                </div>
-
-                <div>
-                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.env, marginBottom: 6 }}>
-                    {formatUiTemplate(fa.diagBadge, { year: result.pastYear, city: result.cityShort.toUpperCase(), code: activeHouse.code })}
-                  </div>
-                  <h2 className="v2-serif" style={{ fontSize: "clamp(26px, 3vw, 38px)", lineHeight: 1.06, color: activeHouse.envDark, marginBottom: 8 }}>
-                    {activeHouse.title}
-                  </h2>
-                  <p style={{ fontSize: 15, lineHeight: 1.56, color: "#1E293B", margin: 0 }}>
-                    {formatUiTemplate(pastUi.diagSummaryTemplate, {
-                      year: result.pastYear,
-                      city: result.cityShort,
-                      code: activeHouse.code,
-                      cover: activeHouse.cover,
-                      summary: pastDiag.summary
-                    })}
-                  </p>
-                  {result.usedApproximateTime && (
-                    <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 12, background: "rgba(217, 119, 6, 0.1)", border: "1px solid rgba(217, 119, 6, 0.25)", fontSize: 12.5, color: "#92400E", fontWeight: 600 }}>
-                      {fa.approxTimeNote}
+                  <div>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                        padding: "5px 12px",
+                        borderRadius: 999,
+                        background: `${activeHouse.env}14`,
+                        border: `1px solid ${activeHouse.env}33`,
+                        fontSize: 11,
+                        fontWeight: 800,
+                        letterSpacing: "0.14em",
+                        textTransform: "uppercase",
+                        color: activeHouse.env,
+                        marginBottom: 10
+                      }}
+                    >
+                      {formatUiTemplate(fa.diagBadge, { year: result.pastYear, city: result.cityShort.toUpperCase(), code: activeHouse.code })}
                     </div>
-                  )}
-                </div>
-
-                {/* PROVA REAL INTERATIVA NO PASSADO — BATEU COM O QUE VOCÊ VIVEU? */}
-                <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 6 }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark }}>
-                      {formatUiTemplate(pastUi.checkEyebrow, { code: activeHouse.code })}
-                    </div>
-                    {checkedSignals.length > 0 && (
-                      <span
-                        style={{
-                          padding: "3px 9px",
-                          borderRadius: 999,
-                          background: activeHouse.env,
-                          color: "#FFFFFF",
-                          fontSize: 10.5,
-                          fontWeight: 800
-                        }}
-                      >
-                        {formatUiTemplate(pastUi.matchedCount, { count: checkedSignals.length })}
-                      </span>
+                    <h2 className="v2-serif" style={{ fontSize: "clamp(28px, 3.8vw, 44px)", lineHeight: 1.05, color: activeHouse.envDark, marginBottom: 10 }}>
+                      {activeHouse.title}
+                    </h2>
+                    <p style={{ fontSize: 15.5, lineHeight: 1.58, color: "#1E293B", margin: 0 }}>
+                      {formatUiTemplate(pastUi.diagSummaryTemplate, {
+                        year: result.pastYear,
+                        city: result.cityShort,
+                        code: activeHouse.code,
+                        cover: activeHouse.cover,
+                        summary: pastDiag.summary
+                      })}
+                    </p>
+                    {result.usedApproximateTime && (
+                      <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 12, background: "rgba(217, 119, 6, 0.1)", border: "1px solid rgba(217, 119, 6, 0.25)", fontSize: 12.5, color: "#92400E", fontWeight: 600 }}>
+                        {fa.approxTimeNote}
+                      </div>
                     )}
                   </div>
-                  <div style={{ fontSize: 12.5, color: "#54637F", marginBottom: 10 }}>
-                    {pastUi.checkPrompt}
+
+                  {/* VÍDEO 16:9 DA CASA — PROTAGONISTA */}
+                  <div style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: 20, overflow: "hidden", background: activeHouse.envDark, boxShadow: "0 18px 40px -18px rgba(16,22,34,0.38)" }}>
+                    <video
+                      src={activeHouse.video}
+                      poster={activeHouse.poster}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {pastDiag.signals.map((sig, idx) => {
-                      const picked = checkedSignals.includes(idx);
-                      return (
-                        <button
-                          key={sig.tag}
-                          type="button"
-                          onClick={() =>
-                            setCheckedSignals((prev) =>
-                              prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]
-                            )
-                          }
+
+                  {/* PROVA ASTRONÔMICA REAL (SWISS EPHEMERIS) */}
+                  <div
+                    style={{
+                      borderRadius: 16,
+                      padding: isMob ? "12px 14px" : "14px 18px",
+                      background: "#0B101B",
+                      color: "#FFFDF9",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 10
+                    }}
+                  >
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993" }}>
+                      {pastUi.astroProofEyebrow}
+                    </div>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: isMob ? "1fr 1fr" : "repeat(auto-fit, minmax(150px, 1fr))",
+                        gap: 10
+                      }}
+                    >
+                      <div style={{ padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.06)" }}>
+                        <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,253,249,0.56)", fontWeight: 700 }}>
+                          {formatUiTemplate(fa.sunIn || "Sol em {sign}", { sign: "" }).trim() || "Sol"}
+                        </div>
+                        <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFDF9", marginTop: 2 }}>
+                          {translateSign(result.sign || "Leão", locale)}
+                        </div>
+                      </div>
+
+                      {typeof result.pastLat === "number" && typeof result.pastLon === "number" && (
+                        <div style={{ padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.06)" }}>
+                          <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,253,249,0.56)", fontWeight: 700 }}>
+                            {pastUi.astroCoordLabel}
+                          </div>
+                          <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 12.5, fontWeight: 700, color: "#F5D993", marginTop: 2 }}>
+                            {result.pastLat.toFixed(2)}°, {result.pastLon.toFixed(2)}°
+                          </div>
+                        </div>
+                      )}
+
+                      {result.returnDate && (
+                        <div style={{ padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.06)" }}>
+                          <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,253,249,0.56)", fontWeight: 700 }}>
+                            {pastUi.astroReturnLabel}
+                          </div>
+                          <div style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 12.5, fontWeight: 700, color: "#FFFDF9", marginTop: 2 }}>
+                            {result.returnDate}{result.returnTimeUtc ? ` · ${result.returnTimeUtc}` : ""}
+                          </div>
+                        </div>
+                      )}
+
+                      {result.ascendant && (
+                        <div style={{ padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.06)" }}>
+                          <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,253,249,0.56)", fontWeight: 700 }}>
+                            {pastUi.astroAscLabel}
+                          </div>
+                          <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFDF9", marginTop: 2 }}>
+                            {translateSign(result.ascendant, locale)}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* BLOCO 2 — GAME: DETECTOR DE PROVA REAL (2 SINAIS + 1 PONTO CEGO) */}
+                <div
+                  style={{
+                    background: "rgba(255,255,255,0.96)",
+                    border: "1.5px solid rgba(255,255,255,0.98)",
+                    borderRadius: isMob ? 24 : 28,
+                    padding: isMob ? "20px 18px" : "26px 28px",
+                    boxShadow: "0 24px 56px -22px rgba(16,22,34,0.14)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 14
+                  }}
+                >
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                    <div>
+                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark }}>
+                        {formatUiTemplate(pastUi.checkEyebrow, { code: activeHouse.code })}
+                      </div>
+                      <div style={{ fontSize: 13.5, color: "#475569", marginTop: 3 }}>
+                        {pastUi.checkPrompt}
+                      </div>
+                    </div>
+
+                    {/* MEDIDOR DE PRECISÃO AO VIVO */}
+                    <div
+                      style={{
+                        minWidth: isMob ? "100%" : 196,
+                        padding: "9px 12px",
+                        borderRadius: 14,
+                        background: "#FAF6F0",
+                        border: "1px solid rgba(16,22,34,0.08)"
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 5 }}>
+                        <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#54637F" }}>
+                          {pastUi.precisionLabel}
+                        </span>
+                        <span style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace", fontSize: 14, fontWeight: 900, color: precisionPct >= 67 ? activeHouse.env : "#101622" }}>
+                          {precisionPct}%
+                        </span>
+                      </div>
+                      <div style={{ height: 6, borderRadius: 999, background: "rgba(16,22,34,0.1)", overflow: "hidden" }}>
+                        <div
                           style={{
+                            width: `${precisionPct}%`,
+                            height: "100%",
+                            borderRadius: 999,
+                            background: precisionPct >= 67 ? activeHouse.env : "#101622",
+                            transition: "width 320ms cubic-bezier(0.16, 1, 0.3, 1)"
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {proofRounds.map((item, idx) => {
+                      const ans = proofAnswers[idx];
+                      return (
+                        <div
+                          key={`${item.tag}-${idx}`}
+                          style={{
+                            padding: isMob ? "14px 14px" : "15px 18px",
+                            borderRadius: 16,
+                            background: ans === "yes" ? `${activeHouse.env}10` : ans === "no" ? "#F8FAFC" : "#FAF6F0",
+                            border: ans === "yes"
+                              ? `1.5px solid ${activeHouse.env}`
+                              : item.isTrap
+                                ? "1.5px solid rgba(180,83,9,0.22)"
+                                : "1px solid rgba(16,22,34,0.08)",
                             display: "flex",
-                            alignItems: "flex-start",
-                            gap: 10,
-                            padding: "11px 13px",
-                            borderRadius: 12,
-                            background: picked ? `${activeHouse.env}12` : "#FFFFFF",
-                            border: picked ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.08)",
-                            cursor: "pointer",
-                            textAlign: "left",
-                            transition: "all 150ms ease"
+                            flexDirection: isMob ? "column" : "row",
+                            alignItems: isMob ? "stretch" : "center",
+                            justifyContent: "space-between",
+                            gap: 12,
+                            transition: "all 180ms ease"
                           }}
                         >
-                          <span
-                            aria-hidden="true"
-                            style={{
-                              width: 20,
-                              height: 20,
-                              borderRadius: 999,
-                              display: "grid",
-                              placeItems: "center",
-                              background: picked ? activeHouse.env : "rgba(16,22,34,0.08)",
-                              color: picked ? "#FFFFFF" : "rgba(16,22,34,0.45)",
-                              fontWeight: 900,
-                              fontSize: 11,
-                              flexShrink: 0,
-                              marginTop: 1
-                            }}
-                          >
-                            ✓
-                          </span>
-                          <div style={{ fontSize: 13.5, lineHeight: 1.42, color: "#1E293B" }}>
-                            <strong style={{ color: "#101622" }}>{sig.tag}:</strong> {sig.line}
+                          <div style={{ flex: 1 }}>
+                            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
+                              <span
+                                style={{
+                                  fontSize: 9.5,
+                                  fontWeight: 800,
+                                  letterSpacing: "0.12em",
+                                  textTransform: "uppercase",
+                                  padding: "2px 8px",
+                                  borderRadius: 999,
+                                  background: item.isTrap ? "#101622" : `${activeHouse.env}18`,
+                                  color: item.isTrap ? "#F5D993" : activeHouse.envDark
+                                }}
+                              >
+                                {item.isTrap
+                                  ? formatUiTemplate(pastUi.trapBadge, { code: activeHouse.code })
+                                  : pastUi.signalBadge}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: 14, lineHeight: 1.45, color: "#1E293B" }}>
+                              <strong style={{ color: "#101622" }}>{item.tag}:</strong> {item.line}
+                            </div>
                           </div>
-                        </button>
+
+                          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                            <button
+                              type="button"
+                              onClick={() => setProofAnswers((prev) => ({ ...prev, [idx]: "yes" }))}
+                              style={{
+                                flex: isMob ? 1 : undefined,
+                                minHeight: 42,
+                                padding: "0 14px",
+                                borderRadius: 12,
+                                border: ans === "yes" ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.14)",
+                                background: ans === "yes" ? activeHouse.env : "#FFFFFF",
+                                color: ans === "yes" ? "#FFFFFF" : "#101622",
+                                fontSize: 12.5,
+                                fontWeight: 800,
+                                cursor: "pointer",
+                                transition: "all 150ms ease"
+                              }}
+                            >
+                              ✓ {pastUi.yesBtn}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setProofAnswers((prev) => ({ ...prev, [idx]: "no" }))}
+                              style={{
+                                flex: isMob ? 1 : undefined,
+                                minHeight: 42,
+                                padding: "0 14px",
+                                borderRadius: 12,
+                                border: ans === "no" ? "1.5px solid #475569" : "1px solid rgba(16,22,34,0.12)",
+                                background: ans === "no" ? "#E2E8F0" : "#FFFFFF",
+                                color: ans === "no" ? "#1E293B" : "#64748B",
+                                fontSize: 12.5,
+                                fontWeight: 700,
+                                cursor: "pointer",
+                                transition: "all 150ms ease"
+                              }}
+                            >
+                              ✕ {pastUi.noBtn}
+                            </button>
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
-                  {checkedSignals.length >= 2 && (
+
+                  {showVerdict && (
                     <div
                       style={{
-                        marginTop: 10,
-                        padding: "10px 12px",
-                        borderRadius: 12,
-                        background: activeHouse.envDark,
+                        padding: "14px 16px",
+                        borderRadius: 16,
+                        background: yesCount >= 2 ? activeHouse.envDark : "#1E293B",
                         color: "#FFF8E6",
-                        fontSize: 12.5,
+                        fontSize: 13.5,
                         fontWeight: 600,
-                        lineHeight: 1.45
+                        lineHeight: 1.5
                       }}
                     >
-                      {formatUiTemplate(pastUi.matchedAllNote, { nextYear: result.nextYear })}
+                      {verdictText}
                     </div>
                   )}
                 </div>
 
-                {/* TERMÔMETRO DAS 8 ÁREAS NO ÚLTIMO CICLO */}
-                {(() => {
-                  const matrixHouse = (focusMatrix as Record<string, any>)[String(activeHouse.id)] || {};
-                  const aff = AFFINITY_MATRIX_V2[activeHouse.id] || AFFINITY_MATRIX_V2[1];
-                  return (
-                    <div style={{ borderRadius: 20, padding: 18, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.08)" }}>
-                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark, marginBottom: 10 }}>
-                        {fa.areasEyebrow}
-                      </div>
-                      <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr 1fr" : "repeat(4, 1fr)", gap: 8 }}>
-                        {FOCUS_AREA_METADATA.map((area) => {
-                          const sc = matrixHouse[area.id]?.match ?? aff[area.id] ?? 80;
-                          const isTop = sc >= 88;
-                          const localizedAreaLabel = ui.common.areaLabels[area.id as keyof typeof ui.common.areaLabels] || area.label;
-                          return (
-                            <div
-                              key={area.id}
-                              style={{
-                                padding: "10px 12px",
-                                borderRadius: 12,
-                                background: "#FFFFFF",
-                                border: isTop ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.07)"
-                              }}
-                            >
-                              <div style={{ fontSize: 11.5, fontWeight: 700, color: "#384357", marginBottom: 4 }}>
-                                {localizedAreaLabel.split(" ")[0]}
-                              </div>
-                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                                <span style={{ fontSize: 15, fontWeight: 800, color: isTop ? activeHouse.env : "#101622" }}>
-                                  {sc}%
-                                </span>
-                                <div style={{ flex: 1, height: 5, borderRadius: 999, background: "rgba(16,22,34,0.08)", overflow: "hidden" }}>
-                                  <div style={{ width: `${sc}%`, height: "100%", borderRadius: 999, background: isTop ? activeHouse.env : "rgba(16,22,34,0.38)" }} />
+                {/* BLOCO 3 — PROVA GEOGRÁFICA RETROSPECTIVA (ZERO SPOILER DO PRÓXIMO ANO) + 8 ÁREAS */}
+                <div
+                  style={{
+                    background: "rgba(255,255,255,0.96)",
+                    border: "1.5px solid rgba(255,255,255,0.98)",
+                    borderRadius: isMob ? 24 : 28,
+                    padding: isMob ? "20px 18px" : "26px 28px",
+                    boxShadow: "0 24px 56px -22px rgba(16,22,34,0.14)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 18
+                  }}
+                >
+                  <div
+                    style={{
+                      borderRadius: 18,
+                      padding: isMob ? "16px 16px" : "18px 20px",
+                      background: `linear-gradient(135deg, ${activeHouse.env}12 0%, rgba(250,246,240,0.95) 100%)`,
+                      border: `1px solid ${activeHouse.env}28`
+                    }}
+                  >
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.env, marginBottom: 4 }}>
+                      {pastUi.contrastEyebrow}
+                    </div>
+                    <div className="v2-serif" style={{ fontSize: "clamp(19px, 2.2vw, 24px)", color: activeHouse.envDark, marginBottom: 6 }}>
+                      {pastUi.contrastTitle}
+                    </div>
+                    <p style={{ fontSize: 13.5, lineHeight: 1.55, color: "#334155", margin: 0 }}>
+                      {formatUiTemplate(pastUi.contrastBody, { year: result.pastYear })}
+                    </p>
+                  </div>
+
+                  {/* TERMÔMETRO DAS 8 ÁREAS NO ÚLTIMO CICLO */}
+                  {(() => {
+                    const matrixHouse = (focusMatrix as Record<string, any>)[String(activeHouse.id)] || {};
+                    const aff = AFFINITY_MATRIX_V2[activeHouse.id] || AFFINITY_MATRIX_V2[1];
+                    return (
+                      <div>
+                        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: activeHouse.envDark, marginBottom: 10 }}>
+                          {fa.areasEyebrow}
+                        </div>
+                        <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr 1fr" : "repeat(4, 1fr)", gap: 8 }}>
+                          {FOCUS_AREA_METADATA.map((area) => {
+                            const sc = matrixHouse[area.id]?.match ?? aff[area.id] ?? 80;
+                            const isTop = sc >= 88;
+                            const localizedAreaLabel = ui.common.areaLabels[area.id as keyof typeof ui.common.areaLabels] || area.label;
+                            return (
+                              <div
+                                key={area.id}
+                                style={{
+                                  padding: "10px 12px",
+                                  borderRadius: 12,
+                                  background: "#FAF6F0",
+                                  border: isTop ? `1.5px solid ${activeHouse.env}` : "1px solid rgba(16,22,34,0.07)"
+                                }}
+                              >
+                                <div style={{ fontSize: 11.5, fontWeight: 700, color: "#384357", marginBottom: 4 }}>
+                                  {localizedAreaLabel.split(" ")[0]}
+                                </div>
+                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                                  <span style={{ fontSize: 15, fontWeight: 800, color: isTop ? activeHouse.env : "#101622" }}>
+                                    {sc}%
+                                  </span>
+                                  <div style={{ flex: 1, height: 5, borderRadius: 999, background: "rgba(16,22,34,0.08)", overflow: "hidden" }}>
+                                    <div style={{ width: `${sc}%`, height: "100%", borderRadius: 999, background: isTop ? activeHouse.env : "rgba(16,22,34,0.38)" }} />
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
                       </div>
+                    );
+                  })()}
+
+                  {/* PONTE OBSIDIAN PARA O PRÓXIMO ANIVERSÁRIO + CTA */}
+                  <div style={{ borderRadius: 20, padding: isMob ? "18px 16px" : "22px 24px", background: "#0B101B", color: "#FFF8E6" }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
+                      {formatUiTemplate(pastUi.bridgeTitle, { year: result.nextYear })}
                     </div>
-                  );
-                })()}
-
-                <div style={{ borderRadius: 18, padding: 18, background: "#0B101B", color: "#FFF8E6" }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
-                    {formatUiTemplate(pastUi.bridgeTitle, { year: result.nextYear })}
-                  </div>
-                  <p style={{ fontSize: 14.5, lineHeight: 1.5, color: "rgba(255,248,230,0.9)", margin: 0 }}>
-                    {formatUiTemplate(pastUi.bridgeBody, {
-                      code: activeHouse.code,
-                      city: result.cityShort,
-                      year: result.nextYear
-                    })}
-                  </p>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  <button
-                    type="button"
-                    className="v2-specular-btn"
-                    style={{ width: "100%", height: 54 }}
-                    onClick={() => navigate("/consultar")}
-                  >
-                    {user && availableCredits > 0
-                      ? formatUiTemplate(fa.ctaWithCredits, { year: result.nextYear })
-                      : formatUiTemplate(fa.ctaPickHouse, { year: result.nextYear })}
-                  </button>
-
-                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, paddingTop: 4 }}>
+                    <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,248,230,0.9)", margin: "0 0 16px" }}>
+                      {formatUiTemplate(pastUi.bridgeBody, {
+                        code: activeHouse.code,
+                        city: result.cityShort,
+                        year: result.nextYear
+                      })}
+                    </p>
                     <button
                       type="button"
-                      onClick={() => {
-                        try { sessionStorage.removeItem(FREE_AUDIT_STORAGE_KEY); } catch { /* ignore */ }
-                        setCheckedSignals([]);
-                        setResult(null);
-                      }}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        padding: "6px 4px",
-                        fontSize: 13,
-                        fontWeight: 700,
-                        color: "rgba(16,22,34,0.68)",
-                        cursor: "pointer"
-                      }}
+                      className="v2-specular-btn v2-specular-gold"
+                      style={{ width: "100%", height: 54 }}
+                      onClick={() => navigate("/consultar")}
                     >
-                      {fa.tryOtherCity}
+                      {user && availableCredits > 0
+                        ? formatUiTemplate(fa.ctaWithCredits, { year: result.nextYear })
+                        : formatUiTemplate(fa.ctaPickHouse, { year: result.nextYear })}
                     </button>
+                  </div>
+
+                  {/* AÇÕES SECUNDÁRIAS (TRAVA OPÇÃO A VS ADMIN) */}
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                    {isAccountLocked ? (
+                      <Link
+                        to="/consultar?mode=city"
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 800,
+                          color: activeHouse.envDark,
+                          textDecoration: "none",
+                          padding: "6px 2px"
+                        }}
+                      >
+                        {pastUi.testOtherPaidCta}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try { sessionStorage.removeItem(FREE_AUDIT_STORAGE_KEY); } catch { /* ignore */ }
+                          setProofAnswers({});
+                          setResult(null);
+                        }}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          padding: "6px 4px",
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color: "rgba(16,22,34,0.68)",
+                          cursor: "pointer"
+                        }}
+                      >
+                        {fa.tryOtherCity}
+                      </button>
+                    )}
 
                     {user && (
                       <button
@@ -1074,9 +1434,55 @@ export default function FreeAuditV2() {
                     )}
                   </div>
                 </div>
+
+                {/* BLOCO 4 — SOUVENIR COMPACTO NO FINAL: CRACHÁ 3D (NUNCA COMPETE COM A RESPOSTA) */}
+                <div
+                  style={{
+                    background: `radial-gradient(circle at 75% 50%, ${activeHouse.env}36 0%, #0B101B 68%)`,
+                    border: "1.5px solid rgba(255,255,255,0.14)",
+                    borderRadius: isMob ? 24 : 28,
+                    padding: isMob ? "20px 18px 14px" : "20px 28px",
+                    display: "grid",
+                    gridTemplateColumns: isMob ? "1fr" : "0.95fr 1.05fr",
+                    gap: isMob ? 10 : 20,
+                    alignItems: "center",
+                    overflow: "hidden",
+                    boxShadow: "0 24px 60px -22px rgba(11,16,27,0.45)"
+                  }}
+                >
+                  <div style={{ color: "#FFFDF9", textAlign: isMob ? "center" : "left" }}>
+                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
+                      {formatUiTemplate(pastUi.rewardEyebrow, { year: result.pastYear })}
+                    </div>
+                    <h3 className="v2-serif" style={{ fontSize: "clamp(22px, 2.4vw, 28px)", lineHeight: 1.12, color: "#FFFDF9", margin: "0 0 8px" }}>
+                      {formatUiTemplate(pastUi.rewardTitle, { city: result.cityShort })}
+                    </h3>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,248,230,0.62)" }}>
+                      {pastUi.lanyardHint}
+                    </div>
+                  </div>
+                  <div style={{ width: "100%", height: isMob ? 290 : 310, position: "relative" }}>
+                    <Lanyard3D
+                      key={`free-lanyard-${isMob ? "mob" : "desk"}-${activeHouse.id}-${result.cityShort}-${result.pastYear}`}
+                      frontImage={lanyardFrontUrl}
+                      backImage={lanyardBackUrl}
+                      cardColor={activeHouse.env}
+                      orientation="portrait"
+                      finish="holographic"
+                      cornerRadius={0.3}
+                      size={isMob ? 0.56 : 0.54}
+                      anchor="center"
+                      strapLength={0.28}
+                      strapColor="#11141D"
+                      metal="gold"
+                      interactive
+                      intro
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       </main>
 

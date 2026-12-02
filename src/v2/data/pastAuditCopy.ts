@@ -8,6 +8,7 @@ export interface PastHouseSignal {
 export interface PastHouseDiagnostic {
   summary: string;
   signals: [PastHouseSignal, PastHouseSignal, PastHouseSignal];
+  trap?: PastHouseSignal;
 }
 
 export interface PastAuditUiLocale {
@@ -20,63 +21,189 @@ export interface PastAuditUiLocale {
   diagSummaryTemplate: string;
   bridgeTitle: string;
   bridgeBody: string;
+  yesBtn: string;
+  noBtn: string;
+  signalBadge: string;
+  trapBadge: string;
+  precisionLabel: string;
+  verdictHigh: string;
+  verdictMid: string;
+  verdictLow: string;
+  astroProofEyebrow: string;
+  astroCoordLabel: string;
+  astroReturnLabel: string;
+  astroAscLabel: string;
+  contrastEyebrow: string;
+  contrastTitle: string;
+  contrastBody: string;
+  alreadyUsedBanner: string;
+  testOtherPaidCta: string;
+  freeGateNote: string;
+  submitGuestBtn: string;
+  rewardEyebrow: string;
+  rewardTitle: string;
 }
 
 export const PAST_AUDIT_UI: Record<SupportedLocale, PastAuditUiLocale> = {
   pt: {
     heroProofNote: "Prova reversa em 30 segundos · Use seus dados reais e veja se o cálculo bate com o que você viveu.",
     lanyardHint: "Arraste ou toque no crachá para girar ↔",
-    checkEyebrow: "✦ ISSO BATEU COM O QUE VOCÊ VIVEU NA CASA {code}?",
-    checkPrompt: "Toque nos sinais que realmente apareceram no seu último ano:",
-    matchedCount: "{count} de 3 sinais confirmados neste ciclo",
-    matchedAllNote: "✓ Prova confirmada na prática: a geografia do seu último aniversário explica exatamente o ritmo deste ano. Em {nextYear}, você pode escolher essa energia de propósito.",
+    checkEyebrow: "✦ DETECTOR DE PROVA REAL · CASA {code}",
+    checkPrompt: "Responda com sinceridade: cada sinal abaixo aconteceu no seu último ciclo?",
+    matchedCount: "{count} de 3 confirmados",
+    matchedAllNote: "✓ Prova confirmada na prática: a geografia do seu último aniversário explica o ritmo deste ano. Em {nextYear}, você pode escolher essa energia de propósito.",
     diagSummaryTemplate: "Ao passar seu aniversário de {year} em {city}, seu mapa ativou a Casa {code} ({cover}). {summary}",
     bridgeTitle: "✦ SEU PRÓXIMO ANIVERSÁRIO ({year}) · NÃO DEIXE NO PILOTO AUTOMÁTICO",
-    bridgeBody: "Se a Casa {code} explica o que você viveu desde {city}, pense no impacto de escolher de propósito qual Casa abrir em {year}."
+    bridgeBody: "Se a Casa {code} explica o que você viveu desde {city}, pense no impacto de escolher de propósito qual Casa abrir em {year}.",
+    yesBtn: "Sim, aconteceu",
+    noBtn: "Não rolou",
+    signalBadge: "SINAL REAL",
+    trapBadge: "PONTO CEGO DA CASA {code}",
+    precisionLabel: "PRECISÃO NO SEU ANO",
+    verdictHigh: "✓ Prova real confirmada ({pct}%): até o padrão mais específico da Casa {code} apareceu no seu ciclo. Em {nextYear}, escolha a Casa que você quer viver de propósito.",
+    verdictMid: "Sinal parcial ({pct}%): se o seu horário de nascimento tiver 15–30 min de diferença, o Sol pode ter ficado na fronteira com a Casa vizinha — um horário exato afina o mapa ao minuto.",
+    verdictLow: "Leitura sincera (0%): quando a hora de nascimento é aproximada, o Sol pode cair na Casa ao lado. Vale conferir sua certidão antes de planejar {nextYear}.",
+    astroProofEyebrow: "✦ CÁLCULO ASTRONÔMICO REAL · SWISS EPHEMERIS",
+    astroCoordLabel: "Coordenada exata",
+    astroReturnLabel: "Retorno Solar",
+    astroAscLabel: "Ascendente do ciclo",
+    contrastEyebrow: "✦ PROVA GEOGRÁFICA · MESMA DATA, OUTRO MAPA",
+    contrastTitle: "Se você tivesse comemorado em outro lugar...",
+    contrastBody: "Na mesma data de {year}, bastava estar em outra longitude para o Sol cair em outra Casa — mudando o foco dominante dos seus últimos 12 meses. É isso que você controla no próximo aniversário.",
+    alreadyUsedBanner: "✓ Você já utilizou sua 1 consulta grátis nesta conta. Seu diagnóstico de {year} em {city} permanece salvo aqui.",
+    testOtherPaidCta: "Testar outra cidade (1 crédito) →",
+    freeGateNote: "1 consulta grátis por conta · Login grátis com Google ou e-mail desbloqueia seu diagnóstico completo.",
+    submitGuestBtn: "Entrar grátis e revelar meu ano →",
+    rewardEyebrow: "✦ SEU CRACHÁ DO CICLO {year}",
+    rewardTitle: "Sua credencial solar de {city}"
   },
   es: {
     heroProofNote: "Prueba real en 30 segundos · Usa tus datos reales y comprueba si coincide con lo que viviste.",
     lanyardHint: "Arrastra o toca la credencial para girar ↔",
-    checkEyebrow: "✦ ¿ESTO COINCIDE CON LO QUE VIVISTE EN LA CASA {code}?",
-    checkPrompt: "Toca las señales que realmente aparecieron en tu último año:",
-    matchedCount: "{count} de 3 señales confirmadas en este ciclo",
+    checkEyebrow: "✦ DETECTOR DE PRUEBA REAL · CASA {code}",
+    checkPrompt: "Responde con sinceridad: ¿cada señal de abajo ocurrió en tu último ciclo?",
+    matchedCount: "{count} de 3 confirmadas",
     matchedAllNote: "✓ Prueba confirmada en la práctica: la geografía de tu último cumpleaños explica el ritmo de este año. En {nextYear}, elige tu energía a propósito.",
     diagSummaryTemplate: "Al pasar tu cumpleaños de {year} en {city}, tu mapa activó la Casa {code} ({cover}). {summary}",
     bridgeTitle: "✦ TU PRÓXIMO CUMPLEAÑOS ({year}) · ELECCIÓN CONSCIENTE",
-    bridgeBody: "Si la Casa {code} explica lo que viviste desde {city}, imagina elegir a propósito qué Casa activar en {year}."
+    bridgeBody: "Si la Casa {code} explica lo que viviste desde {city}, imagina elegir a propósito qué Casa activar en {year}.",
+    yesBtn: "Sí, pasó",
+    noBtn: "No pasó",
+    signalBadge: "SEÑAL REAL",
+    trapBadge: "PUNTO CIEGO · CASA {code}",
+    precisionLabel: "PRECISIÓN EN TU AÑO",
+    verdictHigh: "✓ Prueba real confirmada ({pct}%): incluso el punto ciego de la Casa {code} apareció en tu ciclo. En {nextYear}, elige qué Casa abrir a propósito.",
+    verdictMid: "Coincidencia parcial ({pct}%): una diferencia de 15–30 min en tu hora de nacimiento puede mover el Sol a la Casa vecina.",
+    verdictLow: "Respuesta honesta (0%): si tu hora de nacimiento es aproximada, el Sol puede caer en la Casa contigua. Revisa tu acta antes de planear {nextYear}.",
+    astroProofEyebrow: "✦ CÁLCULO ASTRONÓMICO REAL · SWISS EPHEMERIS",
+    astroCoordLabel: "Coordenada exacta",
+    astroReturnLabel: "Retorno Solar",
+    astroAscLabel: "Ascendente del ciclo",
+    contrastEyebrow: "✦ PRUEBA GEOGRÁFICA · MISMA FECHA, OTRO MAPA",
+    contrastTitle: "Si hubieras celebrado en otro lugar...",
+    contrastBody: "En la misma fecha de {year}, bastaba cambiar de longitud para activar otra Casa y cambiar el eje de tus últimos 12 meses.",
+    alreadyUsedBanner: "✓ Ya utilizaste tu 1 consulta gratis en esta cuenta. Tu diagnóstico de {year} en {city} queda guardado aquí.",
+    testOtherPaidCta: "Probar otra ciudad (1 crédito) →",
+    freeGateNote: "1 consulta gratis por cuenta · Entra gratis con Google o correo para desbloquear tu diagnóstico.",
+    submitGuestBtn: "Entrar gratis y revelar mi año →",
+    rewardEyebrow: "✦ TU CREDENCIAL DEL CICLO {year}",
+    rewardTitle: "Tu pase solar de {city}"
   },
   en: {
     heroProofNote: "30-second reverse proof · Enter your real data and check if this matches your actual year.",
     lanyardHint: "Drag or tap the pass to flip 360° ↔",
-    checkEyebrow: "✦ DID THIS SHOW UP IN YOUR HOUSE {code} YEAR?",
-    checkPrompt: "Tap the signals that actually happened over the past 12 months:",
-    matchedCount: "{count} of 3 real-life signals confirmed",
+    checkEyebrow: "✦ REAL-LIFE PROOF DETECTOR · HOUSE {code}",
+    checkPrompt: "Answer honestly: did each of these actually show up in your last cycle?",
+    matchedCount: "{count} of 3 confirmed",
     matchedAllNote: "✓ Real-world proof confirmed: your last birthday's coordinates explain this year's focus. For {nextYear}, pick the cycle you actually want.",
     diagSummaryTemplate: "Spending your {year} birthday in {city} activated House {code} ({cover}). {summary}",
     bridgeTitle: "✦ YOUR NEXT BIRTHDAY ({year}) · CHOOSE ON PURPOSE",
-    bridgeBody: "If House {code} matches what you lived after {city}, don't leave {year} to chance — pick which House you want to open next."
+    bridgeBody: "If House {code} matches what you lived after {city}, don't leave {year} to chance — pick which House you want to open next.",
+    yesBtn: "Yes, happened",
+    noBtn: "Didn't happen",
+    signalBadge: "REAL SIGNAL",
+    trapBadge: "BLIND SPOT · HOUSE {code}",
+    precisionLabel: "MATCH ON YOUR YEAR",
+    verdictHigh: "✓ Real-world proof confirmed ({pct}%): even House {code}'s exact pattern showed up in your year. For {nextYear}, pick your House on purpose.",
+    verdictMid: "Partial match ({pct}%): if your birth time is off by 15–30 minutes, the Sun may sit on the cusp of the neighboring House.",
+    verdictLow: "Fair enough (0%): an approximate birth time can shift the Sun into the adjacent House. Double-check your birth record before planning {nextYear}.",
+    astroProofEyebrow: "✦ REAL ASTRONOMICAL PROOF · SWISS EPHEMERIS",
+    astroCoordLabel: "Exact coordinates",
+    astroReturnLabel: "Solar Return",
+    astroAscLabel: "Cycle Ascendant",
+    contrastEyebrow: "✦ GEOGRAPHIC PROOF · SAME DATE, DIFFERENT MAP",
+    contrastTitle: "Had you celebrated somewhere else...",
+    contrastBody: "On the exact same {year} date, a different longitude would have placed the Sun in another House — reshaping the main theme of your past 12 months.",
+    alreadyUsedBanner: "✓ You already used your 1 free audit on this account. Your {year} diagnosis in {city} stays saved here.",
+    testOtherPaidCta: "Test another city (1 credit) →",
+    freeGateNote: "1 free audit per account · Free Google or email sign-in unlocks your full diagnosis.",
+    submitGuestBtn: "Sign in free & reveal my year →",
+    rewardEyebrow: "✦ YOUR {year} CYCLE PASS",
+    rewardTitle: "Your solar badge from {city}"
   },
   fr: {
     heroProofNote: "Preuve réelle en 30 secondes · Vérifiez si le calcul correspond exactement à votre année vécue.",
     lanyardHint: "Glissez ou touchez le badge pour le retourner ↔",
-    checkEyebrow: "✦ CELA CORRESPOND-IL À VOTRE ANNÉE EN MAISON {code} ?",
-    checkPrompt: "Cochez les signes que vous avez réellement vécus depuis votre dernier anniversaire :",
-    matchedCount: "{count} sur 3 signes confirmés dans ce cycle",
+    checkEyebrow: "✦ DÉTECTEUR DE PREUVE RÉELLE · MAISON {code}",
+    checkPrompt: "Répondez franchement : chaque signe ci-dessous s'est-il produit cette année ?",
+    matchedCount: "{count} sur 3 confirmés",
     matchedAllNote: "✓ Preuve confirmée : le lieu de votre dernier anniversaire explique le rythme de cette année. Pour {nextYear}, choisissez votre prochain chapitre.",
     diagSummaryTemplate: "En fêtant votre anniversaire {year} à {city}, vous avez activé la Maison {code} ({cover}). {summary}",
     bridgeTitle: "✦ VOTRE PROCHAIN ANNIVERSAIRE ({year}) · CHOIX CONSCIENT",
-    bridgeBody: "Si la Maison {code} reflète ce que vous avez vécu depuis {city}, ne laissez pas {year} au hasard."
+    bridgeBody: "Si la Maison {code} reflète ce que vous avez vécu depuis {city}, ne laissez pas {year} au hasard.",
+    yesBtn: "Oui, vécu",
+    noBtn: "Pas vraiment",
+    signalBadge: "SIGNE RÉEL",
+    trapBadge: "ANGLE MORT · MAISON {code}",
+    precisionLabel: "PRÉCISION SUR VOTRE ANNÉE",
+    verdictHigh: "✓ Preuve confirmée ({pct}%) : même le motif le plus précis de la Maison {code} s'est vérifié. Pour {nextYear}, choisissez votre Maison volontairement.",
+    verdictMid: "Écho partiel ({pct}%) : un écart de 15 à 30 min sur l'heure de naissance peut décaler le Soleil vers la Maison voisine.",
+    verdictLow: "Réponse honnête (0%) : une heure approximative peut placer le Soleil dans la Maison voisine. Vérifiez votre acte avant de planifier {nextYear}.",
+    astroProofEyebrow: "✦ CALCUL ASTRONOMIQUE RÉEL · SWISS EPHEMERIS",
+    astroCoordLabel: "Coordonnées exactes",
+    astroReturnLabel: "Retour Solaire",
+    astroAscLabel: "Ascendant du cycle",
+    contrastEyebrow: "✦ PREUVE GÉOGRAPHIQUE · MÊME DATE, AUTRE CARTE",
+    contrastTitle: "Si vous aviez fêté ailleurs...",
+    contrastBody: "À la même date en {year}, une autre longitude aurait placé le Soleil dans une autre Maison, changeant l'axe majeur de vos 12 derniers mois.",
+    alreadyUsedBanner: "✓ Vous avez déjà utilisé votre 1 analyse gratuite sur ce compte. Votre diagnostic {year} à {city} reste enregistré ici.",
+    testOtherPaidCta: "Tester une autre ville (1 crédit) →",
+    freeGateNote: "1 analyse gratuite par compte · Connexion gratuite Google ou e-mail pour débloquer le diagnostic.",
+    submitGuestBtn: "Connexion gratuite & révéler mon année →",
+    rewardEyebrow: "✦ VOTRE BADGE DU CYCLE {year}",
+    rewardTitle: "Votre pass solaire de {city}"
   },
   it: {
     heroProofNote: "Prova reale in 30 secondi · Verifica subito se il calcolo rispecchia ciò che hai vissuto.",
     lanyardHint: "Trascina o tocca il pass per girarlo ↔",
-    checkEyebrow: "✦ QUESTO RISPECCHIA CIÒ CHE HAI VISSUTO IN CASA {code}?",
-    checkPrompt: "Tocca i segnali che si sono davvero manifestati nel tuo ultimo anno:",
-    matchedCount: "{count} su 3 segnali confermati in questo ciclo",
+    checkEyebrow: "✦ RILEVATORE DI PROVA REALE · CASA {code}",
+    checkPrompt: "Rispondi sinceramente: ciascuno di questi segnali è accaduto nel tuo ultimo ciclo?",
+    matchedCount: "{count} su 3 confermati",
     matchedAllNote: "✓ Prova reale confermata: le coordinate del tuo ultimo compleanno spiegano il ritmo di quest'anno. Nel {nextYear} scegli tu il focus.",
     diagSummaryTemplate: "Trascorrendo il compleanno {year} a {city}, hai attivato la Casa {code} ({cover}). {summary}",
     bridgeTitle: "✦ IL TUO PROSSIMO COMPLEANNO ({year}) · SCELTA CONSAPEVOLE",
-    bridgeBody: "Se la Casa {code} racconta davvero il tuo anno da {city}, non lasciare il {year} al caso."
+    bridgeBody: "Se la Casa {code} racconta davvero il tuo anno da {city}, non lasciare il {year} al caso.",
+    yesBtn: "Sì, successo",
+    noBtn: "Non è successo",
+    signalBadge: "SEGNALE REALE",
+    trapBadge: "PUNTO CIECO · CASA {code}",
+    precisionLabel: "PRECISIONE SUL TUO ANNO",
+    verdictHigh: "✓ Prova reale confermata ({pct}%): persino il punto cieco della Casa {code} è emerso nel tuo anno. Per il {nextYear}, scegli la tua Casa consapevolmente.",
+    verdictMid: "Riscontro parziale ({pct}%): uno scarto di 15–30 min sull'ora di nascita può spostare il Sole nella Casa accanto.",
+    verdictLow: "Risposta sincera (0%): con un'ora approssimativa il Sole può cadere nella Casa vicina. Controlla l'atto di nascita prima del {nextYear}.",
+    astroProofEyebrow: "✦ CALCOLO ASTRONOMICO REALE · SWISS EPHEMERIS",
+    astroCoordLabel: "Coordinate esatte",
+    astroReturnLabel: "Ritorno Solare",
+    astroAscLabel: "Ascendente del ciclo",
+    contrastEyebrow: "✦ PROVA GEOGRAFICA · STESSA DATA, ALTRA MAPPA",
+    contrastTitle: "Se avessi festeggiato altrove...",
+    contrastBody: "Nella stessa data del {year}, un'altra longitudine avrebbe spostato il Sole in un'altra Casa, cambiando il tema dominante degli ultimi 12 mesi.",
+    alreadyUsedBanner: "✓ Hai già usato la tua 1 analisi gratuita su questo account. La tua diagnosi {year} a {city} resta salvata qui.",
+    testOtherPaidCta: "Testa un'altra città (1 credito) →",
+    freeGateNote: "1 analisi gratuita per account · Accesso gratuito con Google o email per sbloccare la diagnosi.",
+    submitGuestBtn: "Accedi gratis e rivela il mio anno →",
+    rewardEyebrow: "✦ IL TUO PASS DEL CICLO {year}",
+    rewardTitle: "Il tuo badge solare da {city}"
   }
 };
 
@@ -278,12 +405,86 @@ const EN_HOUSES: Record<number, PastHouseDiagnostic> = {
   }
 };
 
+const HOUSE_TRAPS: Record<SupportedLocale, Record<number, PastHouseSignal>> = {
+  pt: {
+    1: { tag: "Impaciência para esperar os outros", line: "Em algum momento você acelerou sozinho e bateu de frente com quem não acompanhava seu ritmo." },
+    2: { tag: "Tensão com dinheiro ou apego", line: "Você pode ter adiado uma decisão boa por medo de mexer no caixa — ou sentido peso extra com contas." },
+    3: { tag: "Agenda fragmentada", line: "Muitas frentes, mensagens e ideias abertas ao mesmo tempo podem ter drenado seu foco do principal." },
+    4: { tag: "Peso emocional do passado", line: "Assuntos domésticos ou de família podem ter puxado sua energia mais do que você gostaria." },
+    5: { tag: "Risco ou exagero no impulso", line: "Quando algo não tinha brilho ou prazer, ficou bem mais difícil manter constância e disciplina." },
+    6: { tag: "Sobrecarga operacional", line: "Você correu o risco de abraçar tarefas demais no detalhe e sentir o cansaço bater no corpo." },
+    7: { tag: "Indecisão por depender do outro", line: "Esperar alinhamento de parceiro, sócio ou cliente pode ter atrasado passos que você já sabia dar." },
+    8: { tag: "Desgaste emocional silencioso", line: "Segurar controle ou carregar pendências difíceis sozinho cobrou um preço alto na sua energia." },
+    9: { tag: "Falta de paciência com a rotina", line: "Olhar longe demais pode ter deixado detalhes chatos do dia a dia acumulando sem resolver." },
+    10: { tag: "Cobrança excessiva por performance", line: "O peso de entregar resultado visível pode ter deixado sua vida pessoal em segundo plano." },
+    11: { tag: "Dispersão em grupos e projetos", line: "Muita gente, convites ou ideias coletivas podem ter tirado tempo do que realmente pagava a conta." },
+    12: { tag: "Sensação de isolamento ou pausa forçada", line: "Planos que você queria acelerar travaram nos bastidores e pediram mais silêncio do que ação." }
+  },
+  en: {
+    1: { tag: "Impatience with slower paces", line: "At some point you pushed ahead alone and clashed with people who couldn't match your speed." },
+    2: { tag: "Financial tension or hesitation", line: "You may have delayed a smart move out of cashflow caution — or felt extra pressure around bills." },
+    3: { tag: "Scattered attention", line: "Too many threads, messages, and parallel ideas risked pulling focus away from your main priority." },
+    4: { tag: "Heavy private load", line: "Family dynamics or home matters likely drained more emotional bandwidth than expected." },
+    5: { tag: "Hard to stick to boring tasks", line: "Whenever a project lacked spark or personal joy, staying disciplined felt twice as hard." },
+    6: { tag: "Operational burnout risk", line: "Taking on too many micro-tasks risked letting fatigue show up directly in your body." },
+    7: { tag: "Waiting on the other side", line: "Waiting for a partner, client, or ally to align may have slowed down moves you already saw." },
+    8: { tag: "Silent emotional toll", line: "Holding control or carrying heavy unresolved tensions alone likely cost real energy." },
+    9: { tag: "Impatience with routine details", line: "Looking far ahead may have left mundane daily loose ends piling up behind you." },
+    10: { tag: "Heavy performance pressure", line: "The pressure to deliver visible results risked pushing personal rest to the back burner." },
+    11: { tag: "Too many group distractions", line: "Social agendas, invites, or collective side-projects risked pulling focus from core income." },
+    12: { tag: "Forced slowdown behind the scenes", line: "Plans you wanted to rush stalled quietly, forcing more reflection than visible action." }
+  },
+  es: {
+    1: { tag: "Impaciencia con el ritmo ajeno", line: "En algún punto aceleraste solo y chocaste con quienes no seguían tu velocidad." },
+    2: { tag: "Tensión con caja o apego", line: "Pudiste frenar una buena jugada por miedo a mover dinero o sentir peso extra en cuentas." },
+    3: { tag: "Foco disperso", line: "Demasiados chats, frentes e ideas en paralelo pudieron restar fuerza a tu prioridad real." },
+    4: { tag: "Carga emocional en casa", line: "Temas domésticos o familiares absorbieron más energía emocional de la que esperabas." },
+    5: { tag: "Cuesta sostener lo aburrido", line: "Cuando algo perdió chispa o placer, mantener la rutina diaria se volvió mucho más difícil." },
+    6: { tag: "Desgaste operativo", line: "Cargar demasiados detalles diarios puso a prueba tu descanso y tu energía física." },
+    7: { tag: "Freno por esperar al otro", line: "Depender de la respuesta de pareja o socios pudo retrasar pasos que ya tenías claros." },
+    8: { tag: "Desgaste silencioso", line: "Sostener control o asuntos delicados en silencio cobró un costo real en tu energía." },
+    9: { tag: "Poca paciencia con lo cotidiano", line: "Mirar lejos pudo dejar pendientes prácticos del día a día acumulándose." },
+    10: { tag: "Autoexigencia al límite", line: "La presión por mostrar resultados públicos dejó poco margen para descansar." },
+    11: { tag: "Dispersión en red", line: "Demasiados grupos, eventos o planes colectivos pudieron distraerte de lo esencial." },
+    12: { tag: "Pausa forzada en bastidores", line: "Proyectos que querías acelerar se frenaron y pidieron silencio antes de avanzar." }
+  },
+  fr: {
+    1: { tag: "Impatience face aux autres", line: "Vous avez parfois avancé trop vite seul au risque de heurter des rythmes plus lents." },
+    2: { tag: "Tension financière", line: "La prudence budgétaire a peut-être retardé un choix ou pesé sur votre tranquillité." },
+    3: { tag: "Dispersion mentale", line: "Trop de pistes et d'échanges en parallèle ont risqué de diluer votre priorité." },
+    4: { tag: "Charge émotionnelle privée", line: "Les enjeux familiaux ou domestiques ont pris plus de place que prévu." },
+    5: { tag: "Lassitude face au banal", line: "Sans vrai plaisir, tenir la discipline sur les tâches répétitives est devenu pénible." },
+    6: { tag: "Surcharge quotidienne", line: "Vouloir tout gérer dans le détail a fait sentir la fatigue sur votre corps." },
+    7: { tag: "Attente de l'autre", line: "Attendre l'accord d'un partenaire ou allié a pu ralentir des décisions évidentes." },
+    8: { tag: "Tension intérieure discrète", line: "Porter seul des dossiers sensibles ou des fins de cycle a coûté beaucoup d'énergie." },
+    9: { tag: "Impatience envers la routine", line: "Regarder trop loin a pu laisser des détails pratiques s'accumuler." },
+    10: { tag: "Pression de performance", line: "L'exigence de résultats visibles a risqué de reléguer votre vie privée au second plan." },
+    11: { tag: "Dispersion collective", line: "Trop de sollicitations ou projets de groupe ont pu détourner votre focus." },
+    12: { tag: "Ralentissement imposé", line: "Des projets que vous vouliez accélérer ont demandé du recul plutôt que de l'action." }
+  },
+  it: {
+    1: { tag: "Impazienza verso gli altri", line: "In qualche momento hai accelerato da solo scontrandoti con chi andava più lento." },
+    2: { tag: "Tensione economica", line: "La cautela sui conti può averti frenato in una scelta o creato peso extra." },
+    3: { tag: "Attenzione frammentata", line: "Troppi fronti, messaggi e idee insieme hanno rischiato di togliere focus all'essenziale." },
+    4: { tag: "Peso emotivo domestico", line: "Questioni di casa o famiglia hanno assorbito più energie emotive del previsto." },
+    5: { tag: "Fatica nella routine noiosa", line: "Dove mancava entusiasmo vero, mantenere costanza è stato molto più faticoso." },
+    6: { tag: "Sovraccarico operativo", line: "Gestire troppi dettagli quotidiani ha rischiato di farsi sentire sul fisico." },
+    7: { tag: "Attesa dell'altra parte", line: "Aspettare il via libera di partner o soci può aver rallentato scelte già chiare." },
+    8: { tag: "Usura silenziosa", line: "Reggere da solo tensioni o chiusure delicate ha chiesto un prezzo energetico reale." },
+    9: { tag: "Insofferenza alla routine", line: "Guardare lontano può aver lasciato indietro piccoli dettagli pratici quotidiani." },
+    10: { tag: "Pressione da risultato", line: "Il peso delle aspettative pubbliche ha rischiato di comprimere il tuo riposo." },
+    11: { tag: "Dispersione sociale", line: "Troppi inviti, gruppi o progetti collettivi hanno rischiato di distrarti dal focus." },
+    12: { tag: "Frenata dietro le quinte", line: "Piani che volevi spingere si sono fermati chiedendo silenzio più che azione." }
+  }
+};
+
 export function getPastHouseDiagnostic(houseId: number, locale: SupportedLocale): PastHouseDiagnostic {
   const safeId = Math.min(12, Math.max(1, Math.trunc(houseId || 1)));
-  if (locale === "pt") return PT_HOUSES[safeId];
-  // English / Romance localized bridges reuse clear past diagnostic copy cleanly
-  if (locale === "en") return EN_HOUSES[safeId];
-  return locale === "es" || locale === "fr" || locale === "it" ? buildRomanceFallback(safeId, locale) : PT_HOUSES[safeId];
+  const trap = (HOUSE_TRAPS[locale] || HOUSE_TRAPS.pt)[safeId];
+  if (locale === "pt") return { ...PT_HOUSES[safeId], trap };
+  if (locale === "en") return { ...EN_HOUSES[safeId], trap };
+  const base = locale === "es" || locale === "fr" || locale === "it" ? buildRomanceFallback(safeId, locale) : PT_HOUSES[safeId];
+  return { ...base, trap };
 }
 
 function buildRomanceFallback(houseId: number, locale: "es" | "fr" | "it"): PastHouseDiagnostic {
