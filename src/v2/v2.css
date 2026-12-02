@@ -532,7 +532,7 @@
 
 .v2-ios-tabbar.v2-ios-tabbar-force {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   position: fixed;
   bottom: 0;
   left: 50%;
@@ -541,25 +541,32 @@
   max-width: 430px;
   z-index: 95;
   height: calc(62px + env(safe-area-inset-bottom, 0px));
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   background: color-mix(in srgb, var(--v2-house-bg, #F9F5F0) 42%, rgba(255, 255, 255, 0.92));
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-top: 1px solid rgba(16, 22, 34, 0.08);
   border-radius: 20px 20px 0 0;
 }
-.v2-ios-tabbar.v2-ios-tabbar-force a {
+.v2-ios-tabbar.v2-ios-tabbar-force a,
+.v2-ios-tabbar.v2-ios-tabbar-force button {
   text-decoration: none;
   color: rgba(16, 22, 34, 0.56);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
 }
-.v2-ios-tabbar.v2-ios-tabbar-force a.on {
+.v2-ios-tabbar.v2-ios-tabbar-force a.on,
+.v2-ios-tabbar.v2-ios-tabbar-force button.on {
   color: var(--v2-house-accent, var(--v2-ink));
 }
 
@@ -650,7 +657,7 @@
   .v2-ios-tabbar,
   .v2-ios-tabbar.v2-ios-tabbar-force {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     position: fixed;
     bottom: 0;
     left: 0;
@@ -660,24 +667,31 @@
     border-radius: 0;
     z-index: 95;
     height: calc(62px + env(safe-area-inset-bottom, 0px));
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     background: color-mix(in srgb, var(--v2-house-bg, #F9F5F0) 42%, rgba(255, 255, 255, 0.92));
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border-top: 1px solid rgba(16, 22, 34, 0.08);
   }
-  .v2-ios-tabbar a {
+  .v2-ios-tabbar a,
+  .v2-ios-tabbar button {
     text-decoration: none;
     color: rgba(16, 22, 34, 0.56);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .v2-ios-tabbar a.on {
+  .v2-ios-tabbar a.on,
+  .v2-ios-tabbar button.on {
     color: var(--v2-house-accent, var(--v2-ink));
   }
 }
@@ -860,8 +874,8 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-bottom: 6px;
+  gap: 12px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   -webkit-overflow-scrolling: touch;
 }
 
@@ -886,8 +900,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 50px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 15px;
   color: #101622;
   text-decoration: none;
   font-size: 15px;

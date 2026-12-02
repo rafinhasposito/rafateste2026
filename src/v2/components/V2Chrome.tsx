@@ -128,54 +128,75 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
 
 export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2Tab; forceMobile?: boolean }) {
   const { user, profile } = useAuth();
-  const { ui, fmt } = useV2Ui();
+  const { ui, fmt, locale } = useV2Ui();
+  const [menuOpen, setMenuOpen] = useState(false);
   const credits = profile?.credits ?? 0;
+  const menuLabel = locale === "es" ? "Menú" : "Menu";
 
   return (
-    <nav className={`v2-ios-tabbar${forceMobile ? " v2-ios-tabbar-force" : ""}`} aria-label={ui.chrome.bottomNavAria}>
-      <Link className={activeTab === "home" ? "on" : ""} to="/">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
-        </svg>
-        <span>{ui.chrome.navHome}</span>
-      </Link>
-      <Link className={activeTab === "free" ? "on" : ""} to="/consulta-gratis">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </svg>
-        <span>{ui.chrome.navFreeShort}</span>
-      </Link>
-      <Link className={activeTab === "consult" || activeTab === "houses" ? "on" : ""} to="/consultar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-        </svg>
-        <span>{ui.chrome.navConsult}</span>
-      </Link>
-      {user ? (
-        <Link className={activeTab === "account" || activeTab === "credits" ? "on" : ""} to="/perfil">
+    <>
+      <nav className={`v2-ios-tabbar${forceMobile ? " v2-ios-tabbar-force" : ""}`} aria-label={ui.chrome.bottomNavAria}>
+        <Link className={activeTab === "home" ? "on" : ""} to="/">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
           </svg>
-          <span>{credits > 0 ? fmt(ui.chrome.navAccountWithCredits, { count: credits }) : ui.chrome.navMyData}</span>
+          <span>{ui.chrome.navHome}</span>
         </Link>
-      ) : (
-        <Link className={activeTab === "credits" ? "on" : ""} to="/creditos">
+        <Link className={activeTab === "free" ? "on" : ""} to="/consulta-gratis">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-            <rect x="2" y="5" width="20" height="14" rx="2.5" />
-            <path d="M2 10h20" />
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
           </svg>
-          <span>{ui.chrome.navCredits}</span>
+          <span>{ui.chrome.navFreeShort}</span>
         </Link>
-      )}
-    </nav>
+        <Link className={activeTab === "consult" || activeTab === "houses" ? "on" : ""} to="/consultar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>{ui.chrome.navConsult}</span>
+        </Link>
+        {user ? (
+          <Link className={activeTab === "account" || activeTab === "credits" ? "on" : ""} to="/perfil">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+            </svg>
+            <span>{credits > 0 ? fmt(ui.chrome.navAccountWithCredits, { count: credits }) : ui.chrome.navMyData}</span>
+          </Link>
+        ) : (
+          <Link className={activeTab === "credits" ? "on" : ""} to="/creditos">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <rect x="2" y="5" width="20" height="14" rx="2.5" />
+              <path d="M2 10h20" />
+            </svg>
+            <span>{ui.chrome.navCredits}</span>
+          </Link>
+        )}
+        <button
+          type="button"
+          className={menuOpen || activeTab === "guide" ? "on" : ""}
+          onClick={() => setMenuOpen(true)}
+          aria-expanded={menuOpen}
+          aria-haspopup="dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+            <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+            <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+            <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+          </svg>
+          <span>{menuLabel}</span>
+        </button>
+      </nav>
+      <V2MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} />
+    </>
   );
 }
 
 export function V2MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { ui, locale } = useV2Ui();
+  const { setLocale } = useI18n();
 
   useEffect(() => {
     if (!open) return;
@@ -290,6 +311,39 @@ export function V2MenuSheet({ open, onClose }: { open: boolean; onClose: () => v
                   </div>
                 </div>
               ))}
+
+              {/* Seletor de idioma compacto no Super Menu mobile */}
+              <div className="v2-sheet-group">
+                <div className="v2-sheet-group-lbl">
+                  {locale === "en" ? "Language" : locale === "fr" ? "Langue" : locale === "it" ? "Lingua" : "Idioma"}
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
+                  {LOCALE_OPTIONS.map((opt) => {
+                    const active = opt.code === locale;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        onClick={() => {
+                          setLocale(opt.code as SupportedLocale);
+                        }}
+                        style={{
+                          height: 36,
+                          borderRadius: 10,
+                          border: active ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                          background: active ? "#101622" : "#FFFDF9",
+                          color: active ? "#FFFDF9" : "#101622",
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          cursor: "pointer"
+                        }}
+                      >
+                        {opt.short}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
