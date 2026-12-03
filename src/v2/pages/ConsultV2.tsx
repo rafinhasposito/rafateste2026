@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import GooeyNav from "../components/reactbits/GooeyNav";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
@@ -859,46 +861,29 @@ export default function ConsultV2() {
             </p>
           </div>
 
-          {/* 3-MODE SEGMENTED BAR */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 6,
-              padding: 6,
-              borderRadius: 999,
-              background: "rgba(255,255,255,0.78)",
-              backdropFilter: "blur(14px)",
-              border: "1px solid rgba(16,22,34,0.1)",
-              maxWidth: 520,
-              margin: "0 auto 22px",
-              boxShadow: "0 10px 26px -16px rgba(16,22,34,0.2)"
-            }}
-          >
-            {[
-              { id: "house" as const, label: cn.tabHouse },
-              { id: "city" as const, label: cn.tabCity },
-              { id: "intent" as const, label: diagnosticTabCopy.tabLabel }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMode(tab.id)}
-                style={{
-                  height: 44,
-                  border: 0,
-                  borderRadius: 999,
-                  background: mode === tab.id ? "#101622" : "transparent",
-                  color: mode === tab.id ? "#FFF8E6" : "#101622",
-                  fontSize: 13.5,
-                  fontWeight: 800,
-                  cursor: "pointer",
-                  transition: "background 220ms ease, color 220ms ease"
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
+          {/* 3-MODE SIGNATURE SOLAR ENERGY BAR (Mesmo GooeyNav WebGL2 de "Na Vida Real") */}
+          <div style={{ display: "flex", justifyContent: "center", margin: "0 auto 22px" }}>
+            <GooeyNav
+              items={[
+                { label: cn.tabHouse },
+                { label: cn.tabCity },
+                { label: diagnosticTabCopy.tabLabel }
+              ]}
+              activeIndex={mode === "house" ? 0 : mode === "city" ? 1 : 2}
+              onChange={(idx) => setMode(idx === 0 ? "house" : idx === 1 ? "city" : "intent")}
+              theme="light"
+              color="#101622"
+              activeTextColor="#FFFDF9"
+              colors={["#101622", "#E6A94C", stageAccent]}
+              size={isMob ? "sm" : "md"}
+              frame
+              particleCount={14}
+              spread={44}
+              animationTime={550}
+              timeVariance={240}
+              gooeyness={0.55}
+              wobble={0.5}
+            />
           </div>
 
           {/* FORM CARD PRINCIPAL */}
@@ -912,7 +897,15 @@ export default function ConsultV2() {
               boxShadow: "0 32px 72px -24px rgba(16,22,34,0.2)"
             }}
           >
-            {/* PASSO 1 · ESCOLHA CONTEXTUAL */}
+            {/* PASSO 1 · ESCOLHA CONTEXTUAL (com transição de energia blur-dissolve igual "Na Vida Real") */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={mode}
+                initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
             {mode === "house" && (
               <div id="consult-step1" style={{ marginBottom: 26, scrollMarginTop: 88 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
@@ -1331,6 +1324,8 @@ export default function ConsultV2() {
                 </div>
               </div>
             )}
+              </motion.div>
+            </AnimatePresence>
 
             {/* PASSO 2 · SEUS DADOS NATAIS + ANO DO ANIVERSÁRIO */}
             <div style={{ paddingTop: 20, borderTop: "1px solid rgba(16,22,34,0.08)" }}>

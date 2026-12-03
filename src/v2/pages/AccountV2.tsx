@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
+import GooeyNav from "../components/reactbits/GooeyNav";
 import CityAutocomplete from "@/components/CityAutocomplete";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -712,52 +714,42 @@ export default function AccountV2() {
               </div>
             </section>
 
-            {/* 3. NATIVE iOS SEGMENTED TAB BAR (Zero endless scrolling!) */}
-            <div
-              role="tablist"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gap: 4,
-                padding: 4,
-                borderRadius: 14,
-                background: "rgba(255,253,249,0.85)",
-                border: "1px solid rgba(16,22,34,0.08)"
-              }}
-            >
-              {(
-                [
-                  { id: "consults", label: `${mobileTabLabels.consults} (${consultations.length})` },
-                  { id: "natal", label: mobileTabLabels.natal },
-                  { id: "energy", label: mobileTabLabels.energy }
-                ] as const
-              ).map((t) => {
-                const active = mobileTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setMobileTab(t.id)}
-                    style={{
-                      height: 34,
-                      borderRadius: 10,
-                      border: "none",
-                      background: active ? "#101622" : "transparent",
-                      color: active ? "#FFFDF9" : "#54637F",
-                      fontSize: 12,
-                      fontWeight: 800,
-                      cursor: "pointer",
-                      transition: "background 160ms ease, color 160ms ease"
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
+            {/* 3. SIGNATURE SOLAR ENERGY TAB SWITCHER (Mesmo GooeyNav WebGL2 de "Na Vida Real") */}
+            <div style={{ display: "flex", justifyContent: "center", padding: "2px 0" }}>
+              <GooeyNav
+                items={[
+                  { label: `${mobileTabLabels.consults} (${consultations.length})` },
+                  { label: mobileTabLabels.natal },
+                  { label: mobileTabLabels.energy }
+                ]}
+                activeIndex={mobileTab === "consults" ? 0 : mobileTab === "natal" ? 1 : 2}
+                onChange={(idx) =>
+                  setMobileTab(idx === 0 ? "consults" : idx === 1 ? "natal" : "energy")
+                }
+                theme="light"
+                color="#101622"
+                activeTextColor="#FFFDF9"
+                colors={["#101622", "#E6A94C", "#9A7214"]}
+                size="sm"
+                frame
+                particleCount={14}
+                spread={44}
+                animationTime={550}
+                timeVariance={240}
+                gooeyness={0.55}
+                wobble={0.5}
+              />
             </div>
 
+            {/* 4. CONTEÚDO DA ABA COM TRANSIÇÃO DE ENERGIA (blur-dissolve igual "Na Vida Real") */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={mobileTab}
+                initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
             {/* 4A. TAB: CONSULTAS (Compact native feed — immediately above the fold!) */}
             {mobileTab === "consults" && (
               <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -1137,6 +1129,8 @@ export default function AccountV2() {
                 </div>
               </section>
             )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </main>
 

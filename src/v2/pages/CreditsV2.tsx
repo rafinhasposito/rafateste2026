@@ -15,6 +15,7 @@ import { AffiliateReferralBanner } from "@/components/AffiliateReferralBanner";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
+import GooeyNav from "../components/reactbits/GooeyNav";
 import { SolarLoadingOrb, SolarSuccessCheck, useSolarScrollReveal } from "../components/SolarMotion";
 import SolarAnimatedCardCheckout from "../components/SolarAnimatedCardCheckout";
 import "../v2.css";
@@ -663,26 +664,34 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
             </p>
           </div>
 
-          {/* KINETIC TIER SELECTOR */}
-          <div className="v2-tier-seg-wrap">
-            <div className="v2-tier-seg" role="tablist">
-              <div className="v2-tier-thumb" style={{ transform: `translateX(${current.idx * 100}%)` }} />
-              {(["single", "combo3", "full12"] as TierKey[]).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  className={`v2-tier-btn${tier === key ? " active" : ""}`}
-                  onClick={() => {
-                    setTier(key);
-                    setPixData(null);
-                    setPixError(null);
-                  }}
-                >
-                  {key === "single" ? cp.buy.tab1 : key === "combo3" ? cp.buy.tab3 : cp.buy.tab12}
-                </button>
-              ))}
-            </div>
+          {/* SIGNATURE SOLAR ENERGY TIER SELECTOR (Mesmo GooeyNav WebGL2 de "Na Vida Real") */}
+          <div className="v2-tier-seg-wrap" style={{ display: "flex", justifyContent: "center" }}>
+            <GooeyNav
+              items={[
+                { label: cp.buy.tab1 },
+                { label: cp.buy.tab3 },
+                { label: cp.buy.tab12 }
+              ]}
+              activeIndex={current.idx}
+              onChange={(idx) => {
+                const keys: TierKey[] = ["single", "combo3", "full12"];
+                setTier(keys[idx] || "single");
+                setPixData(null);
+                setPixError(null);
+              }}
+              theme="light"
+              color="#101622"
+              activeTextColor="#FFFDF9"
+              colors={["#101622", "#E6A94C", "#9A7214"]}
+              size={isMob ? "sm" : "md"}
+              frame
+              particleCount={14}
+              spread={44}
+              animationTime={550}
+              timeVariance={240}
+              gooeyness={0.55}
+              wobble={0.5}
+            />
           </div>
 
           {/* STAGE WITH 1 -> 3 -> 12 ENVELOPES + REAL PIX CHECKOUT */}
