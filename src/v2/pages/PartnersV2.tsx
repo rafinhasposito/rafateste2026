@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import GooeyNav from "../components/reactbits/GooeyNav";
 import { ArrowRight, Link2, ShieldCheck, Wallet } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -163,10 +164,12 @@ export default function PartnersV2() {
                 {ui.partners.simTitle}
               </h2>
 
-              <div style={{ display: "flex", justifyContent: isMob ? "center" : "flex-start", marginBottom: 18 }}>
+              <div style={{ display: "flex", justifyContent: isMob ? "center" : "flex-start", marginBottom: 18, maxWidth: "100%", minWidth: 0 }}>
                 <GooeyNav
                   items={packages.map((item) => ({
-                    label: `${item.label} · R$ ${item.price.toFixed(0)}`
+                    label: isMob
+                      ? item.label.replace(/Mapa 12 Casas/i, "Mapa 12").replace(/Cr[eé]ditos?/i, (m) => (m.endsWith("s") ? "Créd." : "Créd."))
+                      : `${item.label} · R$ ${item.price.toFixed(0)}`
                   }))}
                   activeIndex={selectedPkg}
                   onChange={(idx) => setSelectedPkg(idx)}
@@ -288,11 +291,21 @@ export default function PartnersV2() {
                       <span>{f.q}</span>
                       <span style={{ color: "#8D6914", fontSize: 18 }}>{open ? "−" : "+"}</span>
                     </button>
-                    {open && (
-                      <div style={{ padding: "0 16px 14px", fontSize: 13.5, lineHeight: 1.52, color: "#384357" }}>
-                        {f.a}
-                      </div>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {open && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, filter: "blur(3px)" }}
+                          animate={{ opacity: 1, height: "auto", filter: "blur(0px)" }}
+                          exit={{ opacity: 0, height: 0, filter: "blur(3px)" }}
+                          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                          style={{ overflow: "hidden" }}
+                        >
+                          <div style={{ padding: "0 16px 14px", fontSize: 13.5, lineHeight: 1.52, color: "#384357" }}>
+                            {f.a}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}

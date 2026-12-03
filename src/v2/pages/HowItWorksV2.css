@@ -1079,7 +1079,7 @@
   border-radius: 999px;
   background: rgba(245, 217, 147, 0.18);
   color: #FFFBF2;
-  font-size: 9.5px;
+  font-size: 10.5px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1092,10 +1092,10 @@
 
 .hw-passport-grid small {
   display: block;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: rgba(251, 246, 237, 0.58);
+  letter-spacing: 0.08em;
+  color: rgba(251, 246, 237, 0.62);
   margin-bottom: 2px;
 }
 
@@ -1150,9 +1150,9 @@
 
 .hw-price-label {
   display: block;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--v2-ink-soft);
   margin-bottom: 3px;
 }
@@ -1449,10 +1449,12 @@
     border-top: 1px dashed rgba(16, 22, 34, 0.14);
   }
 
+  .hw-cinema-player.is-mobile-9x16,
   .hw-video-frame,
   .hw-video-shell {
-    aspect-ratio: 16 / 9 !important;
-    max-height: 230px !important;
+    max-width: 215px !important;
+    max-height: 365px !important;
+    margin-inline: auto;
   }
 
   .hw-bp-head {

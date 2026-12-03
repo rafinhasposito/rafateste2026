@@ -177,18 +177,18 @@ export default function UnlockPremiumModal({
           </button>
 
           {/* Coluna Esquerda: Contexto e Valor */}
-          <div className="w-full md:w-1/2 p-6 sm:p-8 md:p-12 flex flex-col justify-center border-b md:border-b-0 md:border-r border-white/10">
+          <div className="w-full md:w-1/2 p-5 sm:p-8 md:p-12 flex flex-col justify-center border-b md:border-b-0 md:border-r border-white/10">
             <div
-              className="flex items-center gap-2.5 px-4 py-2 rounded-full w-fit mb-5 border shadow-sm backdrop-blur-sm"
+              className="flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full w-fit mb-3 sm:mb-5 border shadow-sm backdrop-blur-sm"
               style={{ borderColor: `${color}50`, backgroundColor: `${color}15` }}
             >
               <Lock className="w-3.5 h-3.5 shrink-0" style={{ color }} />
-              <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-bold" style={{ color }}>
+              <span className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] font-bold" style={{ color }}>
                 {badgeText}
               </span>
             </div>
 
-            <h2 className="font-ps-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white font-bold tracking-tight mb-4 leading-[1.1]">
+            <h2 className="font-ps-display text-[22px] sm:text-3xl md:text-4xl lg:text-5xl text-white font-bold tracking-tight mb-2.5 sm:mb-4 leading-[1.12]">
               {titlePrefix} <br />
               <span
                 className="inline-block mt-1 drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] font-extrabold"
@@ -198,7 +198,7 @@ export default function UnlockPremiumModal({
               </span>
             </h2>
 
-            <p className="text-white/70 text-sm sm:text-base md:text-lg leading-relaxed mb-6 font-light">
+            <p className="text-white/75 text-[13.5px] sm:text-base md:text-lg leading-relaxed mb-3 sm:mb-6 font-light">
               {isAllFocuses ? (
                 <>
                   {remainingFocusesCount

@@ -935,8 +935,10 @@ export default function ConsultV2() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: isMob ? "repeat(3, 1fr)" : "repeat(6, 1fr)",
-                    gap: 8
+                    gridTemplateColumns: isMob ? "repeat(3, minmax(0, 1fr))" : "repeat(6, minmax(0, 1fr))",
+                    gap: isMob ? 6 : 8,
+                    width: "100%",
+                    maxWidth: "100%"
                   }}
                 >
                   {housesV2.map((h, i) => {
@@ -950,7 +952,10 @@ export default function ConsultV2() {
                         onClick={() => handlePickEnvelope(h.id)}
                         style={{
                           position: "relative",
-                          padding: "10px 6px",
+                          minWidth: 0,
+                          width: "100%",
+                          boxSizing: "border-box",
+                          padding: isMob ? "8px 4px" : "10px 6px",
                           borderRadius: 16,
                           border: active ? `2px solid ${h.env}` : "1.5px solid rgba(16,22,34,0.08)",
                           background: active ? h.bg1 : "#FAF6F0",
@@ -959,6 +964,7 @@ export default function ConsultV2() {
                           alignItems: "center",
                           gap: 6,
                           cursor: "pointer",
+                          overflow: "hidden",
                           transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease"
                         }}
                       >

@@ -151,6 +151,11 @@ const V3Redirect = () => {
 
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
+function HouseSingularRedirect() {
+  const { houseId } = useParams();
+  return <Navigate to={houseId ? `/casas/${houseId}` : "/#colecao"} replace />;
+}
+
 const App = () => (
   <ErrorBoundary>
     <I18nProvider>
@@ -174,6 +179,8 @@ const App = () => (
             {/* 1. SITE OFICIAL PROTOCOLO SOLAR (Rotas limpas direto em www.protocolosolar.com.br) */}
             <Route path="/" element={<HomeEntry />} />
             <Route path="/casas" element={<Navigate to="/#colecao" replace />} />
+            <Route path="/casa" element={<Navigate to="/#colecao" replace />} />
+            <Route path="/casa/:houseId" element={<HouseSingularRedirect />} />
             <Route path="/casas/:houseId" element={<Suspense fallback={v2Fallback}><HouseV2 /></Suspense>} />
             <Route path="/consulta-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
             <Route path="/teste-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />

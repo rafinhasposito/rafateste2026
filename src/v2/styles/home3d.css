@@ -1543,6 +1543,9 @@
       #autoBtn {
         top: 132px;
         right: 16px;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 0 9px;
       }
       .auto-lbl { display: none; }
 
@@ -1627,16 +1630,24 @@
       #colecao .sec-caption { display: none; }
       .cards-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
       }
       .h-card {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         min-height: 0;
         aspect-ratio: 1 / 1.16;
         padding: 10px 6px 8px;
         border-radius: 16px;
         gap: 6px;
         justify-content: space-between;
+        overflow: hidden;
       }
       .h-card-art-slot { min-height: 0; flex: 1; }
       .h-card-art { height: 78px; }

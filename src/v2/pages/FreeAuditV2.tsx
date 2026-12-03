@@ -626,20 +626,20 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
       <main
         style={{
           minHeight: "100svh",
-          padding: isMob ? "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))" : "94px min(4vw, 56px) 84px",
+          padding: isMob ? "60px 14px calc(86px + env(safe-area-inset-bottom, 0px))" : "94px min(4vw, 56px) 84px",
           background: `linear-gradient(155deg, ${bg1} 0%, ${bg2} 100%)`,
           transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)"
         }}
       >
         <div style={{ maxWidth: 1140, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", maxWidth: 680, margin: isMob ? "0 auto 16px" : "0 auto 26px" }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 8 }}>
+          <div style={{ textAlign: "center", maxWidth: 680, margin: isMob ? "0 auto 10px" : "0 auto 26px" }}>
+            <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#9A6E14", marginBottom: isMob ? 4 : 8 }}>
               {fa.heroEyebrow}
             </div>
-            <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(26px, 7.2vw, 32px)" : "clamp(32px, 4.8vw, 56px)", lineHeight: 1.04, letterSpacing: "-0.02em", color: deep, marginBottom: 10 }}>
+            <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(23px, 6.2vw, 28px)" : "clamp(32px, 4.8vw, 56px)", lineHeight: 1.06, letterSpacing: "-0.02em", color: deep, marginBottom: isMob ? 4 : 10 }}>
               {fa.heroTitle}
             </h1>
-            <p style={{ fontSize: isMob ? 14 : "clamp(14.5px, 1.4vw, 16.5px)", lineHeight: 1.48, color: "rgba(16,22,34,0.74)", margin: 0 }}>
+            <p style={{ fontSize: isMob ? 13 : "clamp(14.5px, 1.4vw, 16.5px)", lineHeight: 1.42, color: "rgba(16,22,34,0.74)", margin: 0 }}>
               {fa.heroSub}
             </p>
           </div>
@@ -742,7 +742,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                     }}
                   >
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,248,230,0.58)", marginBottom: 2 }}>
+                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(255,248,230,0.62)", marginBottom: 2 }}>
                         {fa.labelPastCity.split("?")[0]}
                       </div>
                       <div style={{ fontSize: 13.5, fontWeight: 700, color: "#F5D993", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -778,13 +778,13 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                 style={{
                   width: "100%",
                   background: "#FFFDF9",
-                  padding: isMob ? "24px 20px" : "36px 36px",
+                  padding: isMob ? "16px 14px" : "36px 36px",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center"
                 }}
               >
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 16 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: isMob ? 10 : 16 }}>
                 <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: deep, opacity: 0.7 }}>
                   {birthDate && birthCity.trim() && !editingNatal ? fa.savedDataHeader : ui.chrome.navMyData}
                 </span>
@@ -815,7 +815,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "1fr 1fr", gap: isMob ? 10 : 14 }}>
                 {birthDate && birthCity.trim() && !editingNatal ? (
                   <div
                     style={{

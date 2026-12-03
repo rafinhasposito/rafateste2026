@@ -151,6 +151,12 @@
     0 0 18px 2px var(--glow-color-20, hsl(40deg 80% 80% / 20%));
 }
 
+@media (max-width: 640px) {
+  .border-glow-card {
+    --glow-padding: 12px;
+  }
+}
+
 .border-glow-inner {
   display: flex;
   flex-direction: column;

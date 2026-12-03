@@ -532,15 +532,21 @@ export function IntentDiagnosticPanel({
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 8,
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              gap: isMob ? 6 : 8,
+              width: "100%",
+              maxWidth: "100%"
             }}
           >
             {recommendation.triadHouses.map((h, idx) => (
               <div
                 key={h.id}
                 style={{
-                  padding: isMob ? "8px 6px" : "10px 10px",
+                  minWidth: 0,
+                  width: "100%",
+                  boxSizing: "border-box",
+                  overflow: "hidden",
+                  padding: isMob ? "8px 5px" : "10px 10px",
                   borderRadius: 14,
                   background: idx === 0 ? h.bg1 : "#FAF6F0",
                   border:
@@ -556,11 +562,15 @@ export function IntentDiagnosticPanel({
               >
                 <span
                   style={{
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: 800,
-                    letterSpacing: "0.06em",
+                    letterSpacing: "0.04em",
                     textTransform: "uppercase",
                     color: idx === 0 ? h.envDark : "rgba(16,22,34,0.56)",
+                    maxWidth: "100%",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
                   }}
                 >
                   {copy.roleLabels[idx]}
@@ -568,14 +578,16 @@ export function IntentDiagnosticPanel({
                 <img
                   src={envUrls[h.id - 1]}
                   alt={`Casa ${h.code}`}
-                  style={{ height: 42, width: "auto" }}
+                  style={{ height: isMob ? 38 : 42, width: "auto", maxWidth: "100%" }}
                 />
                 <span
                   style={{
-                    fontSize: 11,
+                    fontSize: isMob ? 10.5 : 11,
                     fontWeight: 800,
                     color: "#101622",
                     lineHeight: 1.2,
+                    width: "100%",
+                    overflowWrap: "break-word",
                   }}
                 >
                   Casa {h.code} · {h.cover.split(" & ")[0]}

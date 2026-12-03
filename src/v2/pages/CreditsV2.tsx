@@ -635,31 +635,31 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
         style={{
           minHeight: "100svh",
           background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
-          padding: isMob ? "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))" : "96px min(4vw, 56px) 84px"
+          padding: isMob ? "60px 14px calc(86px + env(safe-area-inset-bottom, 0px))" : "96px min(4vw, 56px) 84px"
         }}
       >
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
-          <div style={{ marginBottom: 14 }}>
+          <div style={{ marginBottom: isMob ? 6 : 14 }}>
             <AffiliateReferralBanner />
           </div>
 
-          <div className="solar-hero-in" style={{ textAlign: "center", maxWidth: 720, margin: isMob ? "0 auto 14px" : "0 auto 22px" }}>
+          <div className="solar-hero-in" style={{ textAlign: "center", maxWidth: 720, margin: isMob ? "0 auto 10px" : "0 auto 22px" }}>
             <div
               style={{
-                fontSize: 11,
+                fontSize: 10.5,
                 fontWeight: 800,
-                letterSpacing: "0.18em",
+                letterSpacing: "0.16em",
                 textTransform: "uppercase",
                 color: "#9A6E14",
-                marginBottom: 8
+                marginBottom: isMob ? 4 : 8
               }}
             >
               {ft(cp.buy.eyebrow, { status: cp.buy.pixOrCard })}
             </div>
-            <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(26px, 7vw, 31px)" : "clamp(32px, 4.4vw, 50px)", lineHeight: 1.05, color: "#101622", marginBottom: 6 }}>
+            <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(23px, 6.2vw, 28px)" : "clamp(32px, 4.4vw, 50px)", lineHeight: 1.05, color: "#101622", marginBottom: isMob ? 4 : 6 }}>
               {cp.buy.title}
             </h1>
-            <p style={{ fontSize: isMob ? 14 : 15.5, lineHeight: 1.48, color: "#384357", margin: "0 auto" }}>
+            <p style={{ fontSize: isMob ? 13 : 15.5, lineHeight: 1.42, color: "#384357", margin: "0 auto" }}>
               {cp.buy.subPrefix} <strong>{cp.buy.subStrong}</strong> {cp.buy.subSuffix}
             </p>
           </div>
@@ -758,9 +758,9 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                 <span style={{ fontSize: 12.5, fontWeight: 700, color: "#54637F" }}>{ui.home.oneTimePayment}</span>
               </div>
 
-              <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, marginBottom: 22, padding: 0, textAlign: "left", maxWidth: 420, marginInline: "auto" }}>
+              <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: isMob ? 6 : 10, marginBottom: isMob ? 14 : 22, padding: 0, textAlign: "left", maxWidth: 420, marginInline: "auto" }}>
                 {current.bullets.map((b, i) => (
-                  <li key={i} style={{ display: "flex", gap: 8, fontSize: 14.5, lineHeight: 1.48, color: "#384357" }}>
+                  <li key={i} style={{ display: "flex", gap: 8, fontSize: isMob ? 13.5 : 14.5, lineHeight: 1.42, color: "#384357" }}>
                     <span style={{ color: "#C9A227", fontWeight: 900 }}>✦</span>
                     <span>{b}</span>
                   </li>
@@ -777,7 +777,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                     padding: 4,
                     borderRadius: 999,
                     background: "rgba(16,22,34,0.06)",
-                    marginBottom: 16,
+                    marginBottom: isMob ? 12 : 16,
                     width: "100%",
                     maxWidth: 380
                   }}
@@ -789,7 +789,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                       setPixError(null);
                     }}
                     style={{
-                      height: 38,
+                      height: 42,
                       borderRadius: 999,
                       border: 0,
                       fontSize: 12.5,
@@ -810,7 +810,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                       setPixError(null);
                     }}
                     style={{
-                      height: 38,
+                      height: 42,
                       borderRadius: 999,
                       border: 0,
                       fontSize: 12.5,

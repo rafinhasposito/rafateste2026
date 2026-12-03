@@ -22,10 +22,10 @@
 @media (max-width: 480px) {
   .gooey-nav--sm {
     --gn-pad: 3px;
-    --gn-gap: 2px;
+    --gn-gap: 3px;
     --gn-font: 10.5px;
     --gn-x: 8.5px;
-    --gn-y: 8px;
+    --gn-y: 11px;
   }
 
   .gooey-nav--sm .gooey-nav__link {

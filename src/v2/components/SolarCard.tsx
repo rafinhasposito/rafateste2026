@@ -303,9 +303,9 @@ const SolarCard: React.FC<SolarCardProps> = ({
           <span className="solar-card__holo" aria-hidden="true" />
 
           {/* Camada 4 (Topo): Etiqueta dourada do arquétipo + % real dinâmico */}
-          <div className="relative z-10 flex items-center justify-between gap-1">
+          <div className="relative z-10 flex items-center justify-between gap-1 min-w-0">
             <span
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[6.8px] font-extrabold uppercase tracking-[0.1em] whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-[0.06em] whitespace-nowrap truncate min-w-0"
               style={{
                 background: isTop
                   ? "linear-gradient(135deg, #FFF5D1 0%, #F2C14E 100%)"
@@ -319,7 +319,7 @@ const SolarCard: React.FC<SolarCardProps> = ({
               {isTop ? ui.dossierCards.solarCard.topAreaBadge : `✦ ${archetypeTag}`}
             </span>
             <span
-              className="v2-serif text-[17px] leading-none"
+              className="v2-serif text-[16px] leading-none shrink-0"
               style={{
                 fontFamily: "'Marcellus', Georgia, serif",
                 color: isLight ? "#0B1A33" : "#FFFFFF"
@@ -342,7 +342,7 @@ const SolarCard: React.FC<SolarCardProps> = ({
           {/* Camada 4 (Base): Tipografia HTML real e traduzível (Marcellus + DM Sans) */}
           <div className="relative z-10 text-center">
             <h3
-              className="v2-serif text-[26px] leading-[1.02] tracking-[-0.015em]"
+              className="v2-serif text-[25px] leading-[1.04] tracking-[-0.015em]"
               style={{
                 fontFamily: "'Marcellus', Georgia, serif",
                 color: isLight ? "#0B1A33" : "#FFFFFF"
@@ -351,7 +351,7 @@ const SolarCard: React.FC<SolarCardProps> = ({
               {name}
             </h3>
             <p
-              className="text-[8.5px] font-bold uppercase tracking-[0.15em] mt-1"
+              className="text-[10px] font-bold uppercase tracking-[0.12em] mt-1"
               style={{ color: isLight ? "#7A5512" : "#F5D993" }}
             >
               {subtitle}

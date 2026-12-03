@@ -127,7 +127,8 @@
     display: none;
   }
   .v2-nav.has-back .v2-back-btn {
-    width: 32px;
+    width: 38px;
+    height: 38px;
     padding: 0;
     justify-content: center;
   }
@@ -824,7 +825,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .v2-sheet-backdrop {

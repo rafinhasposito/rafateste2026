@@ -796,16 +796,26 @@ export default function HowItWorksV2() {
                           {open ? "−" : "+"}
                         </span>
                       </button>
-                      {open && (
-                        <div className="hw-faq-body">
-                          <p>{item.a}</p>
-                          {item.ctaTo && (
-                            <Link to={item.ctaTo} className="hw-inline-link" style={{ marginTop: 10 }}>
-                              <span>{item.ctaLabel}</span>
-                            </Link>
-                          )}
-                        </div>
-                      )}
+                      <AnimatePresence initial={false}>
+                        {open && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0, filter: "blur(3px)" }}
+                            animate={{ opacity: 1, height: "auto", filter: "blur(0px)" }}
+                            exit={{ opacity: 0, height: 0, filter: "blur(3px)" }}
+                            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                            style={{ overflow: "hidden" }}
+                          >
+                            <div className="hw-faq-body">
+                              <p>{item.a}</p>
+                              {item.ctaTo && (
+                                <Link to={item.ctaTo} className="hw-inline-link" style={{ marginTop: 10 }}>
+                                  <span>{item.ctaLabel}</span>
+                                </Link>
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   );
                 })}

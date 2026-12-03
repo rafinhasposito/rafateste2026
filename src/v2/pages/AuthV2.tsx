@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import GooeyNav from "../components/reactbits/GooeyNav";
 import { supabase } from "@/integrations/supabase/client";
@@ -338,17 +338,27 @@ export default function AuthV2() {
           </div>
 
           <div style={{ padding: isDesktop ? "38px 36px" : "20px 16px" }}>
-          <div style={{ textAlign: isDesktop ? "left" : "center", marginBottom: isDesktop ? 22 : 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 6 }}>
-              {ui.auth.eyebrow}
-            </div>
-            <h1 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 26, lineHeight: 1.08, color: "#101622", marginBottom: 5 }}>
-              {mode === "login" ? ui.auth.titleLogin : mode === "signup" ? ui.auth.titleSignup : ui.auth.titleReset}
-            </h1>
-            <p style={{ fontSize: 13.5, color: "#384357", margin: 0 }}>
-              {ui.auth.sub}
-            </p>
-          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={mode}
+              initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div style={{ textAlign: isDesktop ? "left" : "center", marginBottom: isDesktop ? 22 : 16 }}>
+                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 6 }}>
+                  {ui.auth.eyebrow}
+                </div>
+                <h1 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 26, lineHeight: 1.08, color: "#101622", marginBottom: 5 }}>
+                  {mode === "login" ? ui.auth.titleLogin : mode === "signup" ? ui.auth.titleSignup : ui.auth.titleReset}
+                </h1>
+                <p style={{ fontSize: 13.5, color: "#384357", margin: 0 }}>
+                  {ui.auth.sub}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
 
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
             <GooeyNav

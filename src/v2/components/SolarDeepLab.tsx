@@ -137,10 +137,10 @@ export const SolarDeepLab: React.FC<SolarDeepLabProps> = ({
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeFolderId}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2 }}
+                initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                 className="rounded-2xl p-4 lg:p-5 bg-[#0B1A33]/[0.03] border border-[#0B1A33]/[0.07]"
               >
                 {activeFolderId === "origem" && (

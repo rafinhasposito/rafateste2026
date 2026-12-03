@@ -24,7 +24,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { AFFINITY_MATRIX_V2 } from "../data/housesV2";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
-import { V2TopNav, V2IosTabBar } from "../components/V2Chrome";
+import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { CreditsStageV2 } from "../components/CreditsStageV2";
 import { SolarFocusShowcase } from "../components/SolarFocusShowcase";
 import { SolarSignalsMeter } from "../components/SolarSignalsMeter";
@@ -90,7 +90,16 @@ export default function HouseV2() {
   const nextId = h.id === 12 ? 1 : h.id + 1;
 
   return (
-    <div ref={rootRef} className="v2-root">
+    <div
+      ref={rootRef}
+      className="v2-root"
+      style={
+        {
+          "--v2-house-bg": h.bg1,
+          "--v2-house-accent": h.env
+        } as React.CSSProperties
+      }
+    >
       {/* Barra solar dourada vinculada 1:1 ao scroll — exclusiva Desktop (>=1024px) */}
       <div
         aria-hidden="true"
@@ -596,7 +605,7 @@ export default function HouseV2() {
       {/* ATO 4: CRÉDITOS + NAVEGAÇÃO ENTRE CASAS */}
       <CreditsStageV2 id="planos" focusHouseId={h.id} initialPkg="3" />
 
-      <div style={{ background: "#F4EAE0", padding: isMob ? "18px 20px 104px" : "22px min(4vw, 56px) 44px" }}>
+      <div style={{ background: "#F4EAE0", padding: isMob ? "18px 20px 28px" : "22px min(4vw, 56px) 44px" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
           <Link className="v2-pill-btn" to={`/casas/${prevId}`}>← {ui.common.houseWord} {String(prevId).padStart(2, "0")}</Link>
           <Link className="v2-pill-btn" to="/#colecao">{hp.all12Link}</Link>
@@ -604,6 +613,7 @@ export default function HouseV2() {
         </div>
       </div>
 
+      <V2Footer />
       <V2IosTabBar activeTab="houses" />
 
       <style>{`

@@ -113,8 +113,8 @@ const CITY_PHOTOS_NORMALIZED: Record<string, string> = {
   "salvador": "https://images.unsplash.com/photo-1564659907532-6b5f98c8e70f?auto=format&fit=crop&w=1400&q=80",
   "fernando de noronha": "https://images.unsplash.com/photo-1614723141070-2eec18977122?auto=format&fit=crop&w=1400&q=80",
   "curitiba": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=80",
-  "montevideu": "https://images.unsplash.com/photo-1598439210625-5067c578f3f6?auto=format&fit=crop&w=1400&q=80",
-  "montevideo": "https://images.unsplash.com/photo-1598439210625-5067c578f3f6?auto=format&fit=crop&w=1400&q=80",
+  "montevideu": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=80",
+  "montevideo": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=80",
   "los angeles": "https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1400&q=80",
   "miami": "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?auto=format&fit=crop&w=1400&q=80",
   "vancouver": "https://images.unsplash.com/photo-1559511260-66a654ae982a?auto=format&fit=crop&w=1400&q=80",
@@ -1344,7 +1344,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   return (
     <div
       ref={rootRef}
-      className="v2-root min-h-screen text-[#f5f5f7] overflow-x-hidden transition-colors duration-1000"
+      className="v2-root min-h-screen text-[#f5f5f7] [overflow-x:clip] transition-colors duration-1000"
       style={
         {
           "--v2-house-bg": house.bg1,
