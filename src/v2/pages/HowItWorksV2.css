@@ -1422,72 +1422,111 @@
 
 @media (max-width: 820px) {
   .hw-band {
-    padding: 44px 16px;
+    padding: 32px 16px;
   }
 
   .hw-hero-band {
-    padding-top: 72px;
-    padding-bottom: 36px;
+    padding-top: 68px;
+    padding-bottom: 24px;
   }
 
   .hw-closing-band {
-    padding-bottom: calc(114px + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .hw-stack-lg {
-    gap: 40px;
+    gap: 24px;
   }
 
   .hw-bp-cinema {
-    border-radius: 24px;
+    border-radius: 22px;
   }
 
-  /* Igual HouseV2.tsx: no mobile o vídeo do filme já sobe para impacto visual imediato! */
+  /* Headline + CTA primeiro na 1ª dobra mobile, vídeo compacto logo abaixo */
   .hw-bp-stage {
-    order: -1;
-    padding: 14px;
-    border-bottom: 2px dashed rgba(16, 22, 34, 0.14);
+    order: 0;
+    padding: 12px 14px 16px;
+    border-top: 1px dashed rgba(16, 22, 34, 0.14);
+  }
+
+  .hw-video-frame,
+  .hw-video-shell {
+    aspect-ratio: 16 / 9 !important;
+    max-height: 230px !important;
   }
 
   .hw-bp-head {
     border-bottom: 0;
-    padding: 20px 18px 22px;
+    padding: 18px 16px 16px;
   }
 
   .hw-hero-title {
-    font-size: clamp(26px, 7.2vw, 34px);
+    font-size: clamp(26px, 7.2vw, 32px);
+  }
+
+  .hw-section-title,
+  .hw-sim-title,
+  .hw-offer-title,
+  .hw-final-title {
+    font-size: clamp(22px, 5.8vw, 25px) !important;
+    line-height: 1.12;
   }
 
   .hw-hero-sub {
-    font-size: 14.5px;
+    font-size: 14px;
   }
 
   .hw-hero-actions > a {
     width: 100%;
     height: auto;
-    min-height: 52px;
-    padding: 12px 16px;
+    min-height: 48px;
+    padding: 10px 16px;
     line-height: 1.24;
-    font-size: 13.8px;
+    font-size: 13.5px;
     text-align: center;
     white-space: normal;
   }
 
   .hw-play-orb {
-    width: 68px;
-    height: 68px;
+    width: 58px;
+    height: 58px;
   }
 
   .hw-sim-section,
   .hw-editorial-card,
   .hw-offer-panel,
   .hw-final-cta {
-    border-radius: 24px;
-    padding: 22px 18px;
+    border-radius: 20px;
+    padding: 18px 16px;
   }
 
-  .hw-path-card {
-    padding: 20px 16px;
+  .hw-path-card,
+  .hw-step-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .hw-steps-grid,
+  .hw-rings-grid,
+  .hw-paths-grid {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 12px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .hw-steps-grid::-webkit-scrollbar,
+  .hw-rings-grid::-webkit-scrollbar,
+  .hw-paths-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .hw-steps-grid > *,
+  .hw-rings-grid > *,
+  .hw-paths-grid > * {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
   }
 
   .hw-city-tabs {

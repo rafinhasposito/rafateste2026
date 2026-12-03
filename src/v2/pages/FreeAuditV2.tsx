@@ -626,20 +626,20 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
       <main
         style={{
           minHeight: "100svh",
-          padding: isMob ? "74px 16px calc(104px + env(safe-area-inset-bottom, 0px))" : "94px min(4vw, 56px) 84px",
+          padding: isMob ? "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))" : "94px min(4vw, 56px) 84px",
           background: `linear-gradient(155deg, ${bg1} 0%, ${bg2} 100%)`,
           transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)"
         }}
       >
         <div style={{ maxWidth: 1140, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 26px" }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 10 }}>
+          <div style={{ textAlign: "center", maxWidth: 680, margin: isMob ? "0 auto 16px" : "0 auto 26px" }}>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 8 }}>
               {fa.heroEyebrow}
             </div>
-            <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.8vw, 56px)", lineHeight: 1.02, letterSpacing: "-0.02em", color: deep, marginBottom: 12 }}>
+            <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(26px, 7.2vw, 32px)" : "clamp(32px, 4.8vw, 56px)", lineHeight: 1.04, letterSpacing: "-0.02em", color: deep, marginBottom: 10 }}>
               {fa.heroTitle}
             </h1>
-            <p style={{ fontSize: "clamp(14.5px, 1.4vw, 16.5px)", lineHeight: 1.5, color: "rgba(16,22,34,0.74)", margin: 0 }}>
+            <p style={{ fontSize: isMob ? 14 : "clamp(14.5px, 1.4vw, 16.5px)", lineHeight: 1.48, color: "rgba(16,22,34,0.74)", margin: 0 }}>
               {fa.heroSub}
             </p>
           </div>
@@ -647,7 +647,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
           {!loading && !checkingAccountLock && !result && (
             <div
               style={{
-                borderRadius: isMob ? 26 : 34,
+                borderRadius: isMob ? 22 : 34,
                 overflow: "hidden",
                 background: "#FFFDF9",
                 border: "1px solid rgba(16,22,34,0.08)",
@@ -657,17 +657,18 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                 alignItems: "stretch"
               }}
             >
-              {/* PALCO CINEMA EDITORIAL ESQUERDO: THEO NO ESTÚDIO + ÓRBITA + ROTA AO VIVO */}
+              {/* PALCO CINEMA EDITORIAL: no mobile vai abaixo do formulário para os inputs + CTA ficarem na 1ª dobra! */}
               <div
                 style={{
                   position: "relative",
+                  order: isMob ? 2 : 0,
                   background: "#0B101B",
                   color: "#FFFDF9",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "flex-end",
-                  padding: isMob ? "200px 18px 20px" : "240px 30px 28px",
-                  minHeight: isMob ? 340 : 540,
+                  padding: isMob ? "128px 16px 18px" : "240px 30px 28px",
+                  minHeight: isMob ? 230 : 540,
                   overflow: "hidden"
                 }}
               >

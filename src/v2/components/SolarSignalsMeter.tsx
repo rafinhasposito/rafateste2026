@@ -103,7 +103,7 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
           </span>
         </div>
         <h2
-          className="v2-serif text-[28px] lg:text-[38px] leading-[1.08] mt-1.5 text-[#0B1A33]"
+          className="v2-serif text-[24px] lg:text-[38px] leading-[1.08] mt-1.5 text-[#0B1A33]"
           style={{ fontFamily: "'Marcellus', Georgia, serif" }}
         >
           {resolvedTitle}

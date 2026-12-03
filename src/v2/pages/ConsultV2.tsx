@@ -785,7 +785,7 @@ export default function ConsultV2() {
             : formatUiTemplate(cn.submitHouseSingle, { code: activeHouseObj.code });
 
   const inputStyle: React.CSSProperties = {
-    height: 50,
+    height: isMob ? 46 : 50,
     padding: "0 14px",
     borderRadius: 14,
     border: "1.5px solid rgba(16,22,34,0.15)",
@@ -802,14 +802,14 @@ export default function ConsultV2() {
       <main
         style={{
           minHeight: "100svh",
-          padding: isMob ? "80px 18px 88px" : "96px min(4vw, 56px) 84px",
+          padding: isMob ? "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))" : "96px min(4vw, 56px) 84px",
           background: stageBg,
           transition: "background 420ms cubic-bezier(0.22, 1, 0.36, 1)"
         }}
       >
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           {/* CABEÇALHO EDITORIAL */}
-          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 24px" }}>
+          <div style={{ textAlign: "center", maxWidth: 680, margin: isMob ? "0 auto 16px" : "0 auto 24px" }}>
             <div
               style={{
                 display: "inline-flex",
@@ -1181,7 +1181,7 @@ export default function ConsultV2() {
                     }}
                     placeholder={cityModeCopy.placeholder}
                     variant="light"
-                    className="!min-h-[56px] !h-[56px] !pl-11 !pr-4 !rounded-[16px] !border-[1.8px] !border-[#B88A1E]/55 !bg-white !text-[#101622] !text-[15.5px] !font-semibold !shadow-[0_12px_28px_-14px_rgba(184,138,30,0.42)] focus:!border-[#9A7214] focus:!ring-4 focus:!ring-[#D99B26]/20"
+                    className="!min-h-[48px] sm:!min-h-[56px] !h-[48px] sm:!h-[56px] !pl-11 !pr-4 !rounded-[16px] !border-[1.8px] !border-[#B88A1E]/55 !bg-white !text-[#101622] !text-[16px] !font-semibold !shadow-[0_12px_28px_-14px_rgba(184,138,30,0.42)] focus:!border-[#9A7214] focus:!ring-4 focus:!ring-[#D99B26]/20"
                   />
                 </div>
 

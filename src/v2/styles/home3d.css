@@ -1528,11 +1528,12 @@
        MOBILE (< 820px) — THUMB-ZONE FIRST
        ============================================================ */
     @media (max-width: 819px) {
-      #nav { height: 60px; padding: 0 16px; }
+      #nav { height: 58px; padding: 0 16px; }
       .brand-name { font-size: 13px; }
       .nav-pill { display: none !important; }
       .nav-hi { display: none; }
-      .chip-cta { height: 34px; padding: 0 13px; font-size: 11.5px; }
+      .chip-cta { height: 36px; padding: 0 14px; font-size: 12px; }
+      #inside { height: 260vh; }
 
       #count {
         top: 66px;
@@ -1619,10 +1620,10 @@
         pointer-events: auto;
       }
 
-      /* Section 3 mobile: Compact 3x4 Grid with mathematical 20px side margins */
-      #colecao { padding: 56px 20px 56px; }
-      #colecao .sec-head { margin-bottom: 18px; }
-      #colecao .sec-title { font-size: 30px; }
+      /* Section 3 mobile: Compact 3x4 Grid with clean 16px side margins */
+      #colecao { padding: 40px 16px; }
+      #colecao .sec-head { margin-bottom: 16px; }
+      #colecao .sec-title { font-size: 25px; }
       #colecao .sec-caption { display: none; }
       .cards-grid {
         display: grid;
@@ -1631,21 +1632,21 @@
       }
       .h-card {
         min-height: 0;
-        aspect-ratio: 1 / 1.18;
+        aspect-ratio: 1 / 1.16;
         padding: 10px 6px 8px;
         border-radius: 16px;
         gap: 6px;
         justify-content: space-between;
       }
       .h-card-art-slot { min-height: 0; flex: 1; }
-      .h-card-art { height: 82px; }
+      .h-card-art { height: 78px; }
       .h-card-hook, .h-card-actions { display: none; }
       .h-card-mob-lbl {
         display: block;
         text-align: center;
-        font-size: 9px;
+        font-size: 10.5px;
         font-weight: 800;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.02em;
         text-transform: uppercase;
         color: var(--ink);
         line-height: 1.15;
@@ -1655,48 +1656,48 @@
         width: 100%;
       }
 
-      /* Dedicated Free Consultation iOS-Native Centered Card (20px outer margin, zero flat web banner!) */
-      #freeBand { padding: 12px 20px 44px; background: var(--cream); }
+      /* Dedicated Free Consultation iOS-Native Centered Card */
+      #freeBand { padding: 10px 16px 34px; background: var(--cream); }
       #freeBand::before { display: none; }
       .free-band-wrap {
-        border-radius: 28px;
-        padding: 30px 22px 26px;
+        border-radius: 22px;
+        padding: 22px 18px;
         background: radial-gradient(circle at 50% 0%, #172747 0%, #090D18 72%, #060912 100%);
         box-shadow: 0 24px 52px -16px rgba(9, 13, 24, 0.34);
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 20px;
+        gap: 16px;
       }
-      .free-band-left { flex-direction: column; align-items: center; text-align: center; gap: 14px; }
-      .free-globe { width: 64px; height: 64px; }
-      .free-band-title { font-size: 25px; line-height: 1.1; }
+      .free-band-left { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+      .free-globe { width: 58px; height: 58px; }
+      .free-band-title { font-size: 24px; line-height: 1.1; }
       .free-band-sub { font-size: 13.5px; max-width: 30ch; margin: 0 auto; }
-      .specular-btn { width: 100%; height: 52px; font-size: 14px; }
+      .specular-btn { width: 100%; height: 48px; font-size: 14px; }
 
-      /* Section 4 mobile: Mathematical 20px margins + 108px clearance above fixed iOS Tab Bar */
-      #ciclo { padding: 52px 20px calc(108px + env(safe-area-inset-bottom, 0px)); }
-      .plans-head { margin-bottom: 20px; }
-      .builder-title { font-size: 30px; margin-bottom: 6px; }
+      /* Section 4 mobile: Clean 16px margins + safe clearance above fixed iOS Tab Bar */
+      #ciclo { padding: 40px 16px calc(88px + env(safe-area-inset-bottom, 0px)); }
+      .plans-head { margin-bottom: 18px; }
+      .builder-title { font-size: 25px; margin-bottom: 6px; }
       .builder-sub { display: none; }
-      .tier-seg-wrap { margin-bottom: 20px; }
+      .tier-seg-wrap { margin-bottom: 16px; }
       .tier-seg { width: 100%; }
-      .tier-seg-btn { font-size: 12px; padding: 0 6px; height: 42px; }
-      .pricing-stage { grid-template-columns: 1fr; padding: 26px 20px 24px; gap: 20px; border-radius: 26px; }
-      .morph-deck { height: 176px; }
-      .morph-card { height: 132px; }
+      .tier-seg-btn { font-size: 12px; padding: 0 6px; height: 40px; }
+      .pricing-stage { grid-template-columns: 1fr; padding: 20px 16px; gap: 18px; border-radius: 22px; }
+      .morph-deck { height: 152px; }
+      .morph-card { height: 116px; }
       .tier-meta-row { margin-bottom: 8px; gap: 6px; }
-      .tier-credit-pill, .tier-save-pill { font-size: 9.5px; padding: 5px 11px; }
-      .tier-title { font-size: 23px; margin-bottom: 10px; }
-      .odo-row { margin-bottom: 16px; }
-      .odo-price { font-size: 44px; }
-      .tier-bullets { gap: 10px; margin-bottom: 22px; }
+      .tier-credit-pill, .tier-save-pill { font-size: 11px; padding: 5px 11px; }
+      .tier-title { font-size: 22px; margin-bottom: 8px; }
+      .odo-row { margin-bottom: 14px; }
+      .odo-price { font-size: 40px; }
+      .tier-bullets { gap: 10px; margin-bottom: 18px; }
       .tier-bullets li { font-size: 13.5px; line-height: 1.44; }
-      .slide-commit { height: 54px; }
-      .sc-knob { width: 44px; height: 44px; font-size: 16px; }
+      .slide-commit { height: 50px; }
+      .sc-knob { width: 42px; height: 42px; font-size: 16px; }
       .sc-label { font-size: 13px; padding-left: 30px; }
-      .compliance-note { margin-top: 22px; font-size: 11.5px; padding: 0 4px; }
-      .drawer { padding: 20px 18px 22px; border-radius: 22px; }
+      .compliance-note { margin-top: 18px; font-size: 11.5px; padding: 0 4px; }
+      .drawer { padding: 18px 16px 20px; border-radius: 20px; }
       .drawer-pillars { grid-template-columns: 1fr; }
     }
 

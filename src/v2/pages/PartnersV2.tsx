@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import GooeyNav from "../components/reactbits/GooeyNav";
 import { ArrowRight, Link2, ShieldCheck, Wallet } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAffiliate } from "@/hooks/useIsAffiliate";
@@ -33,17 +34,23 @@ export default function PartnersV2() {
     price: PACKAGE_PRICES[idx] ?? 19.9
   }));
   const pkg = packages[selectedPkg] || packages[1];
+  const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
+  useEffect(() => {
+    const onResize = () => setIsMob(window.innerWidth < 820);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const monthlyCommission = pkg.price * 0.2 * referralsCount;
 
   return (
     <div className="v2-root">
       <V2TopNav activeTab="home" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
-      <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: "94px min(4vw, 56px) 92px" }}>
-        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 32 }}>
+      <main style={{ background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)", padding: isMob ? "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))" : "94px min(4vw, 56px) 92px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: isMob ? 20 : 32 }}>
           <header
             style={{
-              borderRadius: 32,
+              borderRadius: isMob ? 22 : 32,
               overflow: "hidden",
               background: "linear-gradient(135deg, #0B101B 0%, #141E33 65%, #0B101B 100%)",
               border: "1px solid rgba(245,217,147,0.22)",
@@ -54,7 +61,7 @@ export default function PartnersV2() {
               alignItems: "center"
             }}
           >
-            <div style={{ padding: "clamp(28px, 4vw, 48px)", textAlign: "left" }}>
+            <div style={{ padding: isMob ? "20px 16px" : "clamp(28px, 4vw, 48px)", textAlign: "left" }}>
               <span
                 style={{
                   display: "inline-flex",
@@ -63,22 +70,22 @@ export default function PartnersV2() {
                   background: "rgba(245,217,147,0.12)",
                   border: "1px solid rgba(245,217,147,0.34)",
                   color: "#F5D993",
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: 800,
                   letterSpacing: "0.16em",
                   textTransform: "uppercase",
-                  marginBottom: 16
+                  marginBottom: isMob ? 12 : 16
                 }}
               >
                 {ui.partners.eyebrow}
               </span>
-              <h1 className="v2-serif" style={{ fontSize: "clamp(30px, 4vw, 48px)", lineHeight: 1.05, marginBottom: 14, color: "#FFFFFF" }}>
+              <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(26px, 7vw, 31px)" : "clamp(30px, 4vw, 48px)", lineHeight: 1.06, marginBottom: 12, color: "#FFFFFF" }}>
                 {ui.partners.headline}
               </h1>
-              <p style={{ fontSize: 15.5, lineHeight: 1.56, color: "rgba(255,248,230,0.78)", maxWidth: "46ch", marginBottom: 24 }}>
+              <p style={{ fontSize: isMob ? 14 : 15.5, lineHeight: 1.52, color: "rgba(255,248,230,0.78)", maxWidth: "46ch", marginBottom: isMob ? 18 : 24 }}>
                 {ui.partners.sub}
               </p>
-              <button type="button" className="v2-specular-btn v2-specular-gold" onClick={handleOpenPanel}>
+              <button type="button" className="v2-specular-btn v2-specular-gold" style={isMob ? { width: "100%" } : undefined} onClick={handleOpenPanel}>
                 {isAffiliate ? ui.partners.ctaPartner : user ? ui.partners.ctaActivate : ui.partners.ctaLoginActivate}
               </button>
             </div>
@@ -86,7 +93,7 @@ export default function PartnersV2() {
             <div
               style={{
                 position: "relative",
-                minHeight: 360,
+                minHeight: isMob ? 210 : 360,
                 height: "100%",
                 alignSelf: "stretch",
                 background: "#0B101B",
@@ -156,37 +163,26 @@ export default function PartnersV2() {
                 {ui.partners.simTitle}
               </h2>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginBottom: 18 }}>
-                {packages.map((item, idx) => {
-                  const active = idx === selectedPkg;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedPkg(idx)}
-                      style={{
-                        padding: "10px 8px",
-                        borderRadius: 16,
-                        border: `1.5px solid ${active ? "#101622" : "rgba(16,22,34,0.12)"}`,
-                        background: active ? "#101622" : "#FAF6F0",
-                        color: active ? "#FFF8E6" : "#101622",
-                        fontSize: 12.5,
-                        fontWeight: 800,
-                        cursor: "pointer",
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: 2,
-                        textAlign: "center"
-                      }}
-                    >
-                      <span>{item.label}</span>
-                      <span style={{ fontSize: 11.5, opacity: active ? 0.85 : 0.65, fontVariantNumeric: "tabular-nums" }}>
-                        R$ {item.price.toFixed(2).replace(".", ",")}
-                      </span>
-                    </button>
-                  );
-                })}
+              <div style={{ display: "flex", justifyContent: isMob ? "center" : "flex-start", marginBottom: 18 }}>
+                <GooeyNav
+                  items={packages.map((item) => ({
+                    label: `${item.label} · R$ ${item.price.toFixed(0)}`
+                  }))}
+                  activeIndex={selectedPkg}
+                  onChange={(idx) => setSelectedPkg(idx)}
+                  theme="light"
+                  color="#101622"
+                  activeTextColor="#FFFDF9"
+                  colors={["#101622", "#E6A94C", "#9A7214"]}
+                  size="sm"
+                  frame
+                  particleCount={14}
+                  spread={44}
+                  animationTime={550}
+                  timeVariance={240}
+                  gooeyness={0.55}
+                  wobble={0.5}
+                />
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, fontWeight: 800, color: "#384357", marginBottom: 8 }}>

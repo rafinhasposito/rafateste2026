@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import GooeyNav from "../components/reactbits/GooeyNav";
 import {
   ArrowRight,
   Check,
@@ -506,42 +508,35 @@ export default function HowItWorksV2() {
                 </p>
               </div>
 
-              <div className="hw-city-tabs" role="tablist" aria-label="Simular cidade do aniversário">
-                {CITY_SCENARIOS.map((sc, idx) => {
-                  const scHouse = getHouseV2(sc.houseId);
-                  const selected = idx === scenarioIdx;
-                  return (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setScenarioIdx(idx)}
-                      className={`hw-city-tab${selected ? " active" : ""}`}
-                    >
-                      <div className="hw-city-tab-top">
-                        <span className="hw-city-tab-name">
-                          <MapPin size={13} aria-hidden="true" />
-                          {sc.city}
-                        </span>
-                        <span
-                          className="hw-city-house-chip"
-                          style={{ background: scHouse.env }}
-                        >
-                          CASA {scHouse.code}
-                        </span>
-                      </div>
-                      <div className="hw-city-tab-meta">
-                        <span>{sc.badge}</span>
-                        <span>·</span>
-                        <span className="hw-tabular">{sc.coords}</span>
-                      </div>
-                    </button>
-                  );
-                })}
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+                <GooeyNav
+                  items={CITY_SCENARIOS.map((sc) => ({ label: sc.city }))}
+                  activeIndex={scenarioIdx}
+                  onChange={(idx) => setScenarioIdx(idx)}
+                  theme="light"
+                  color={activeHouse.envDark}
+                  activeTextColor="#FFFDF9"
+                  colors={[activeHouse.env, "#E6A94C", activeHouse.envDark]}
+                  size="sm"
+                  frame
+                  particleCount={14}
+                  spread={44}
+                  animationTime={550}
+                  timeVariance={240}
+                  gooeyness={0.55}
+                  wobble={0.5}
+                />
               </div>
 
-              <div className="hw-sim-stage">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeScenario.id}
+                  initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="hw-sim-stage"
+                >
                 {/* Vídeo LIMPO do Theo (mesma estética limpa de HouseV2) */}
                 <div className="hw-sim-media">
                   <video
@@ -621,7 +616,8 @@ export default function HowItWorksV2() {
                     </span>
                   </div>
                 </div>
-              </div>
+              </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </section>

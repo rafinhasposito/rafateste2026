@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import GooeyNav from "../components/reactbits/GooeyNav";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocalizedData } from "@/i18n/dataLoader";
@@ -196,7 +197,7 @@ export default function AuthV2() {
       <main
         style={{
           background: "linear-gradient(155deg, #F4EAE0 0%, #E9DAC9 100%)",
-          padding: isDesktop ? "96px min(4vw, 56px) 84px" : "80px 18px 96px",
+          padding: isDesktop ? "96px min(4vw, 56px) 84px" : "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))",
           display: "grid",
           placeItems: "center"
         }}
@@ -207,7 +208,7 @@ export default function AuthV2() {
             maxWidth: isDesktop ? 1020 : 460,
             background: "#FFFDF9",
             border: "1px solid rgba(16,22,34,0.08)",
-            borderRadius: 32,
+            borderRadius: isDesktop ? 32 : 22,
             overflow: "hidden",
             boxShadow: "0 34px 80px -28px rgba(16,22,34,0.26)",
             display: "grid",
@@ -220,7 +221,7 @@ export default function AuthV2() {
               position: "relative",
               background: "radial-gradient(circle at 50% 24%, #FFF7E6 0%, #F4E6D3 54%, #E8D2B5 100%)",
               color: "#101622",
-              padding: isDesktop ? "38px 34px" : "18px 20px",
+              padding: isDesktop ? "38px 34px" : "14px 16px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
@@ -336,62 +337,40 @@ export default function AuthV2() {
             </div>
           </div>
 
-          <div style={{ padding: isDesktop ? "38px 36px" : "26px 22px" }}>
-          <div style={{ textAlign: isDesktop ? "left" : "center", marginBottom: 22 }}>
-            <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 8 }}>
+          <div style={{ padding: isDesktop ? "38px 36px" : "20px 16px" }}>
+          <div style={{ textAlign: isDesktop ? "left" : "center", marginBottom: isDesktop ? 22 : 16 }}>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 6 }}>
               {ui.auth.eyebrow}
             </div>
-            <h1 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 30, lineHeight: 1.06, color: "#101622", marginBottom: 6 }}>
+            <h1 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 26, lineHeight: 1.08, color: "#101622", marginBottom: 5 }}>
               {mode === "login" ? ui.auth.titleLogin : mode === "signup" ? ui.auth.titleSignup : ui.auth.titleReset}
             </h1>
-            <p style={{ fontSize: 14, color: "#384357" }}>
+            <p style={{ fontSize: 13.5, color: "#384357", margin: 0 }}>
               {ui.auth.sub}
             </p>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 6,
-              padding: 4,
-              borderRadius: 999,
-              background: "#FAF6F0",
-              marginBottom: 20
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setMode("login")}
-              style={{
-                height: 40,
-                border: 0,
-                borderRadius: 999,
-                background: mode === "login" ? "#101622" : "transparent",
-                color: mode === "login" ? "#FFF8E6" : "#101622",
-                fontWeight: 800,
-                fontSize: 13,
-                cursor: "pointer"
-              }}
-            >
-              {ui.auth.tabHaveAccount}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("signup")}
-              style={{
-                height: 40,
-                border: 0,
-                borderRadius: 999,
-                background: mode === "signup" ? "#101622" : "transparent",
-                color: mode === "signup" ? "#FFF8E6" : "#101622",
-                fontWeight: 800,
-                fontSize: 13,
-                cursor: "pointer"
-              }}
-            >
-              {ui.auth.tabSignup}
-            </button>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+            <GooeyNav
+              items={[
+                { label: ui.auth.tabHaveAccount },
+                { label: ui.auth.tabSignup }
+              ]}
+              activeIndex={mode === "signup" ? 1 : 0}
+              onChange={(idx) => setMode(idx === 1 ? "signup" : "login")}
+              theme="light"
+              color="#101622"
+              activeTextColor="#FFFDF9"
+              colors={["#101622", "#E6A94C", "#9A7214"]}
+              size={isDesktop ? "md" : "sm"}
+              frame
+              particleCount={14}
+              spread={44}
+              animationTime={550}
+              timeVariance={240}
+              gooeyness={0.55}
+              wobble={0.5}
+            />
           </div>
 
           {mode !== "reset" && (

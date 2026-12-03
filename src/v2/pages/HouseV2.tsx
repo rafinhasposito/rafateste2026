@@ -173,7 +173,7 @@ export default function HouseV2() {
       <section
         id="sinais"
         style={{
-          padding: isMob ? "56px 20px" : "80px min(4vw, 56px)",
+          padding: isMob ? "34px 16px" : "80px min(4vw, 56px)",
           background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`,
           scrollMarginTop: 60
         }}
@@ -193,18 +193,18 @@ export default function HouseV2() {
       </section>
 
       {/* ATO 2.5: GUIA DECISÓRIO DA CASA */}
-      <section id="guia-pratico" style={{ padding: isMob ? "56px 20px" : "80px min(4vw, 56px)", background: "#FFFDF9", scrollMarginTop: 60 }}>
-        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: isMob ? 40 : 56 }}>
+      <section id="guia-pratico" style={{ padding: isMob ? "34px 16px" : "80px min(4vw, 56px)", background: "#FFFDF9", scrollMarginTop: 60 }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: isMob ? 24 : 56 }}>
           {/* Bloco 1: Para quem é + Energia + Cidade */}
           <div>
             <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: h.envDark, opacity: 0.72, marginBottom: 8 }}>
               {fmt(hp.beforeDecideEyebrow, { code: h.code })}
             </div>
-            <h2 className="v2-serif" style={{ fontSize: "clamp(28px, 3.8vw, 48px)", lineHeight: 1.04, marginBottom: 24, color: "#101622" }}>
+            <h2 className="v2-serif" style={{ fontSize: isMob ? "clamp(22px, 5.8vw, 25px)" : "clamp(28px, 3.8vw, 48px)", lineHeight: 1.08, marginBottom: isMob ? 16 : 24, color: "#101622" }}>
               {fmt(hp.beforeDecideTitle, { code: h.code })}
             </h2>
 
-            <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 16 }}>
+            <div className={isMob ? "v2-mob-snap-row" : undefined} style={isMob ? undefined : { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
               {/* Progressão cromática harmônica (claro → médio → profundo da própria Casa) + DepthCard 3D */}
               <DepthCard
                 glareColor="rgba(16, 22, 34, 0.06)"
@@ -386,17 +386,17 @@ export default function HouseV2() {
           </div>
 
           {/* Bloco 2: Como funciona na prática */}
-          <div style={{ padding: isMob ? "24px 18px" : "34px 32px", borderRadius: 28, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
-            <div style={{ marginBottom: 22 }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 6 }}>
+          <div style={{ padding: isMob ? "18px 16px" : "34px 32px", borderRadius: isMob ? 22 : 28, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
+            <div style={{ marginBottom: isMob ? 14 : 22 }}>
+              <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 6 }}>
                 {hp.inPracticeEyebrow}
               </div>
-              <h3 className="v2-serif" style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.08, color: "#101622" }}>
+              <h3 className="v2-serif" style={{ fontSize: isMob ? "clamp(21px, 5.4vw, 24px)" : "clamp(24px, 3vw, 34px)", lineHeight: 1.1, color: "#101622" }}>
                 {fmt(hp.inPracticeTitle, { code: h.code })}
               </h3>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: isMob ? "1fr" : "repeat(3, 1fr)", gap: 14 }}>
+            <div className={isMob ? "v2-mob-snap-row" : undefined} style={isMob ? undefined : { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
               {showcase.inPractice.map((item, idx) => (
                 <div
                   key={`${h.id}-prac-${idx}`}

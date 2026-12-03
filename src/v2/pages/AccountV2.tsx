@@ -515,7 +515,7 @@ export default function AccountV2() {
                     <h1
                       className="v2-serif"
                       style={{
-                        fontSize: 19,
+                        fontSize: 22,
                         lineHeight: 1.12,
                         color: "#101622",
                         margin: 0,
@@ -987,40 +987,40 @@ export default function AccountV2() {
                     }}
                   >
                     <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 4 }}>
-                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                      <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#54637F" }}>
                         {ac.labelFullName}
                       </label>
                       <input
                         type="text"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        style={{ height: 42, padding: "0 12px", borderRadius: 11, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 14 }}
+                        style={{ height: 46, padding: "0 12px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16 }}
                       />
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                      <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#54637F" }}>
                         {ac.labelBirthDate}
                       </label>
                       <input
                         type="date"
                         value={birthDate}
                         onChange={(e) => setBirthDate(e.target.value)}
-                        style={{ height: 42, padding: "0 10px", borderRadius: 11, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 13.5 }}
+                        style={{ height: 46, padding: "0 10px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16 }}
                       />
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                      <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#54637F" }}>
                         {ac.labelBirthTime}
                       </label>
                       <input
                         type="time"
                         value={birthTime}
                         onChange={(e) => setBirthTime(e.target.value)}
-                        style={{ height: 42, padding: "0 10px", borderRadius: 11, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 13.5 }}
+                        style={{ height: 46, padding: "0 10px", borderRadius: 12, border: "1.5px solid rgba(16,22,34,0.14)", fontSize: 16 }}
                       />
                     </div>
                     <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 4 }}>
-                      <label style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#54637F" }}>
+                      <label style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#54637F" }}>
                         {ac.labelBirthCity}
                       </label>
                       <CityAutocomplete
@@ -1036,16 +1036,12 @@ export default function AccountV2() {
                     <button
                       type="submit"
                       disabled={saving}
+                      className="v2-specular-btn"
                       style={{
                         gridColumn: "1 / -1",
-                        height: 42,
-                        borderRadius: 12,
-                        border: "none",
-                        background: "#101622",
-                        color: "#FFFDF9",
-                        fontSize: 13,
-                        fontWeight: 800,
-                        cursor: "pointer"
+                        width: "100%",
+                        height: 48,
+                        fontSize: 14
                       }}
                     >
                       {saving ? ui.common.saving : ac.saveBirthBtn}

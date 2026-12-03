@@ -1482,12 +1482,12 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
 
                   <div className="absolute top-2.5 left-2.5 lg:top-5 lg:left-5 flex flex-col lg:flex-row items-start lg:items-center gap-1.5 lg:gap-2.5">
                     <span
-                      className="inline-flex items-center px-2.5 lg:px-4 py-1 lg:py-1.5 rounded-full text-[8.5px] lg:text-[10.5px] font-extrabold uppercase tracking-[0.13em] shadow-sm whitespace-nowrap"
+                      className="inline-flex items-center px-2.5 lg:px-4 py-1 lg:py-1.5 rounded-full text-[11px] lg:text-[10.5px] font-extrabold uppercase tracking-[0.11em] shadow-sm whitespace-nowrap"
                       style={{ backgroundColor: house.env, color: "#FFFDF9" }}
                     >
                       {cm.houseWord} {house.code} · {house.cover}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 h-6 lg:h-7 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[8.5px] lg:text-[10.5px] font-bold uppercase tracking-[0.11em] text-white whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 h-6 lg:h-7 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[11px] lg:text-[10.5px] font-bold uppercase tracking-[0.1em] text-white whitespace-nowrap">
                       <MapPin className="w-3 h-3 shrink-0" style={{ color: house.ticket }} />
                       <span>{activeCityObj.country || translateCountry(houseResultRich.country || "", locale) || activeCityObj.city}</span>
                     </span>
@@ -1509,11 +1509,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                 </div>
 
                 <h1
-                  className="relative z-20 v2-serif text-center lg:text-left tracking-[-0.028em] leading-[0.94] mb-3.5 lg:mb-4 lg:pr-[330px]"
+                  className="relative z-20 v2-serif text-center lg:text-left tracking-[-0.028em] leading-[0.98] mb-3.5 lg:mb-4 lg:pr-[330px]"
                   style={{
                     fontFamily: "'Marcellus', Georgia, serif",
                     fontWeight: 400,
-                    fontSize: isDesktop ? "clamp(64px, 6.2vw, 90px)" : "clamp(46px, 16vw, 66px)"
+                    fontSize: isDesktop ? "clamp(64px, 6.2vw, 90px)" : "clamp(28px, 8.2vw, 34px)"
                   }}
                 >
                   <GradientText

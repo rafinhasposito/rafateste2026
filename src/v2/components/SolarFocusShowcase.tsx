@@ -98,7 +98,7 @@ export const SolarFocusShowcase: React.FC<SolarFocusShowcaseProps> = ({
         </div>
 
         <h2
-          className="v2-serif text-[31px] lg:text-[46px] leading-[1.06] tracking-[-0.026em]"
+          className="v2-serif text-[24px] lg:text-[46px] leading-[1.08] tracking-[-0.024em]"
           style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400 }}
         >
           <span className="block lg:inline" style={{ color: "#0B1A33" }}>
@@ -130,9 +130,9 @@ export const SolarFocusShowcase: React.FC<SolarFocusShowcaseProps> = ({
         <AnimatePresence mode="wait">
           <motion.div
             key={`solar-focus-reading-${selectedId}`}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0, y: 8, filter: "blur(3px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -5, filter: "blur(3px)" }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="relative w-full text-left lg:text-center"
           >
@@ -168,7 +168,7 @@ export const SolarFocusShowcase: React.FC<SolarFocusShowcaseProps> = ({
             </div>
 
             <h3
-              className="v2-serif text-[30px] lg:text-[42px] leading-[1.08] tracking-[-0.024em] mb-2.5"
+              className="v2-serif text-[23px] lg:text-[42px] leading-[1.08] tracking-[-0.022em] mb-2.5"
               style={{ fontFamily: "'Marcellus', Georgia, serif", fontWeight: 400, color: "#0B1A33" }}
             >
               {selectedLabel}

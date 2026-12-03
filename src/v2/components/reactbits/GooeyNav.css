@@ -13,10 +13,10 @@
 
 .gooey-nav--sm {
   --gn-pad: 4px;
-  --gn-gap: 2px;
+  --gn-gap: 3px;
   --gn-font: 11px;
   --gn-x: 12px;
-  --gn-y: 7px;
+  --gn-y: 9px;
 }
 
 .gooey-nav--lg {

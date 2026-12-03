@@ -337,13 +337,13 @@ export function IntentDiagnosticPanel({
           placeholder={copy.inputPlaceholder}
           style={{
             width: "100%",
-            height: 50,
+            height: isMob ? 46 : 50,
             padding: "0 15px",
             borderRadius: 14,
             border: "1.6px solid rgba(184, 138, 30, 0.45)",
             background: "#FFFFFF",
             color: "#101622",
-            fontSize: 14.5,
+            fontSize: isMob ? 16 : 14.5,
             fontWeight: 600,
             outline: "none",
             boxShadow: "0 10px 24px -16px rgba(184,138,30,0.45)",

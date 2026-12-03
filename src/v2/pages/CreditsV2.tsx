@@ -635,15 +635,15 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
         style={{
           minHeight: "100svh",
           background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
-          padding: isMob ? "78px 20px 64px" : "96px min(4vw, 56px) 84px"
+          padding: isMob ? "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))" : "96px min(4vw, 56px) 84px"
         }}
       >
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
-          <div style={{ marginBottom: 16 }}>
+          <div style={{ marginBottom: 14 }}>
             <AffiliateReferralBanner />
           </div>
 
-          <div className="solar-hero-in" style={{ textAlign: "center", maxWidth: 720, margin: "0 auto 22px" }}>
+          <div className="solar-hero-in" style={{ textAlign: "center", maxWidth: 720, margin: isMob ? "0 auto 14px" : "0 auto 22px" }}>
             <div
               style={{
                 fontSize: 11,
@@ -651,15 +651,15 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
                 color: "#9A6E14",
-                marginBottom: 10
+                marginBottom: 8
               }}
             >
               {ft(cp.buy.eyebrow, { status: cp.buy.pixOrCard })}
             </div>
-            <h1 className="v2-serif" style={{ fontSize: "clamp(32px, 4.4vw, 50px)", lineHeight: 1.04, color: "#101622", marginBottom: 8 }}>
+            <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(26px, 7vw, 31px)" : "clamp(32px, 4.4vw, 50px)", lineHeight: 1.05, color: "#101622", marginBottom: 6 }}>
               {cp.buy.title}
             </h1>
-            <p style={{ fontSize: 15.5, lineHeight: 1.5, color: "#384357", margin: "0 auto" }}>
+            <p style={{ fontSize: isMob ? 14 : 15.5, lineHeight: 1.48, color: "#384357", margin: "0 auto" }}>
               {cp.buy.subPrefix} <strong>{cp.buy.subStrong}</strong> {cp.buy.subSuffix}
             </p>
           </div>
@@ -732,7 +732,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
             </div>
 
             <div style={{ textAlign: "center" }}>
-              <h2 className="v2-serif" style={{ fontSize: "clamp(28px, 3.2vw, 38px)", color: "#101622", marginBottom: 8, letterSpacing: "-0.015em" }}>
+              <h2 className="v2-serif" style={{ fontSize: isMob ? "clamp(22px, 5.8vw, 25px)" : "clamp(28px, 3.2vw, 38px)", color: "#101622", marginBottom: 8, letterSpacing: "-0.015em" }}>
                 {current.title}
               </h2>
 

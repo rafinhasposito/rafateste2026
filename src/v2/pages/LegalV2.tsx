@@ -17,6 +17,7 @@ export default function LegalV2({ doc }: { doc: "terms" | "privacy" }) {
       <V2TopNav activeTab="home" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main
+        className="v2-page-main"
         style={{
           background: "linear-gradient(155deg, #F4EAE0 0%, #EADAC8 100%)",
           padding: "102px 20px 96px",
