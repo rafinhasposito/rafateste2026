@@ -7,7 +7,7 @@ import { usePricing } from "@/hooks/usePricing";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import GradientText from "../components/reactbits/GradientText";
 import { V2_UI } from "../data/housesV2";
-import { V2Footer, V2MenuSheet } from "../components/V2Chrome";
+import { V2Footer, V2IosTabBar, V2MenuSheet } from "../components/V2Chrome";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { mountHome3D } from "../components/mountHome3D";
 import "../styles/home3d.css";
@@ -606,6 +606,7 @@ export default function HomeV2() {
       </div>
 
       <V2Footer />
+      <V2IosTabBar activeTab="home" />
       <V2MenuSheet open={menuSheetOpen} onClose={() => setMenuSheetOpen(false)} />
 
       {/* Hidden video elements for Three.js VideoTexture */}

@@ -6,6 +6,7 @@ import { LOCALE_OPTIONS, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useV2Ui } from "../i18n/useV2Ui";
 import { SolarCoin, formatCredits } from "./SolarCoin";
+import "../v2.css";
 
 export type V2Tab = "home" | "free" | "houses" | "credits" | "consult" | "account" | "guide";
 
@@ -133,9 +134,8 @@ export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2T
   const credits = profile?.credits ?? 0;
   const menuLabel = locale === "es" ? "Menú" : "Menu";
 
-  return (
-    <>
-      <nav className={`v2-ios-tabbar${forceMobile ? " v2-ios-tabbar-force" : ""}`} aria-label={ui.chrome.bottomNavAria}>
+  const navNode = (
+    <nav className={`v2-ios-tabbar${forceMobile ? " v2-ios-tabbar-force" : ""}`} aria-label={ui.chrome.bottomNavAria}>
         <Link className={activeTab === "home" ? "on" : ""} to="/">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
             <circle cx="12" cy="12" r="4" />
@@ -188,7 +188,12 @@ export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2T
           </svg>
           <span>{menuLabel}</span>
         </button>
-      </nav>
+    </nav>
+  );
+
+  return (
+    <>
+      {typeof document !== "undefined" ? createPortal(navNode, document.body) : navNode}
       <V2MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} />
     </>
   );
