@@ -1563,18 +1563,15 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
                     <button
                       type="button"
                       onClick={() => setA4PreviewOpen(true)}
-                      className="no-print whitespace-nowrap w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer active:scale-[0.98] transition-transform"
+                      className="no-print v2-specular-btn v2-specular-gold whitespace-nowrap w-full sm:w-auto inline-flex items-center justify-center gap-2 cursor-pointer"
                       style={{
-                        height: isDesktop ? 54 : 48,
-                        padding: isDesktop ? "0 22px" : "0 18px",
-                        fontSize: isDesktop ? 13.5 : 13,
-                        backgroundColor: "rgba(11, 26, 51, 0.055)",
-                        color: house.envDark,
-                        border: "1px solid rgba(11, 26, 51, 0.14)"
+                        height: isDesktop ? 54 : 50,
+                        padding: isDesktop ? "0 26px" : "0 22px",
+                        fontSize: isDesktop ? 14 : 13.5
                       }}
                     >
-                      <Printer className="w-4 h-4" />
-                      {ru.printA4Btn}
+                      <Printer className="w-4 h-4 shrink-0" />
+                      <span>{ru.printA4Btn}</span>
                     </button>
                   )}
                 </div>

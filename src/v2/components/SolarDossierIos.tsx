@@ -1108,23 +1108,6 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             definitiveGuide={definitiveGuide}
           />
 
-          {/* Ação discreta para imprimir / salvar PDF com a capa oficial */}
-          <div className="flex justify-center pt-1">
-            <button
-              type="button"
-              data-desk-magnetic
-              onClick={onPrint}
-              className="no-print w-full sm:w-auto sm:min-w-[300px] sm:px-8 h-12 rounded-full flex items-center justify-center gap-2 text-[13px] font-bold bg-[#FFFDF9] text-[#0B1A33] cursor-pointer active:scale-[0.98] transition-transform"
-              style={{
-                border: "1px solid rgba(11, 26, 51, 0.12)",
-                boxShadow: "0 8px 20px -14px rgba(11, 26, 51, 0.25)"
-              }}
-            >
-              <Printer className="w-4 h-4" style={{ color: house.envDark }} />
-              {ds.printA4Action}
-            </button>
-          </div>
-
           {/* Guia Definitivo Gamificado (Pasta + Arquétipos + Radar + Escudo) */}
           {definitiveGuide && (
             <SolarDeepLab
@@ -1520,6 +1503,95 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
             </div>
           )}
         </div>
+      </RevealOnce>
+
+      {/* =====================================================================
+          FECHAMENTO OFICIAL · SALVAR / IMPRIMIR DOSSIÊ A4 COM DESTAQUE SPECULAR
+          ===================================================================== */}
+      <RevealOnce>
+        {(() => {
+          const printFinale = {
+            pt: {
+              eyebrow: "✦ VERSÃO OFICIAL PARA GUARDAR",
+              title: "Leve seu Dossiê A4 com você o ano inteiro",
+              sub: `${activeCity.city} · Casa ${house.code} · Ciclo ${targetYear} — pronto para salvar em PDF ou imprimir em alta definição.`
+            },
+            es: {
+              eyebrow: "✦ VERSIÓN OFICIAL PARA GUARDAR",
+              title: "Lleva tu Dosier A4 contigo todo el año",
+              sub: `${activeCity.city} · Casa ${house.code} · Ciclo ${targetYear} — listo para guardar en PDF o imprimir.`
+            },
+            en: {
+              eyebrow: "✦ OFFICIAL KEEPSAKE EDITION",
+              title: "Keep your A4 Solar Dossier with you all year",
+              sub: `${activeCity.city} · House ${house.code} · Cycle ${targetYear} — ready to save as PDF or print in high resolution.`
+            },
+            fr: {
+              eyebrow: "✦ ÉDITION OFFICIELLE À CONSERVER",
+              title: "Gardez votre Dossier A4 toute l'année",
+              sub: `${activeCity.city} · Maison ${house.code} · Cycle ${targetYear} — prêt à enregistrer en PDF ou imprimer.`
+            },
+            it: {
+              eyebrow: "✦ EDIZIONE UFFICIALE DA CONSERVARE",
+              title: "Porta il tuo Dossier A4 con te tutto l'anno",
+              sub: `${activeCity.city} · Casa ${house.code} · Ciclo ${targetYear} — pronto da salvare in PDF o stampare.`
+            }
+          }[locale] || {
+            eyebrow: "✦ VERSÃO OFICIAL PARA GUARDAR",
+            title: "Leve seu Dossiê A4 com você o ano inteiro",
+            sub: `${activeCity.city} · Casa ${house.code} · Ciclo ${targetYear} — pronto para salvar em PDF ou imprimir em alta definição.`
+          };
+
+          return (
+            <div
+              className="no-print relative overflow-hidden rounded-[28px] lg:rounded-[34px] p-6 sm:p-9 lg:p-11 text-center"
+              style={{
+                background: `linear-gradient(145deg, #0B101B 0%, ${house.envDark} 100%)`,
+                border: "1px solid rgba(245, 217, 147, 0.34)",
+                boxShadow: "0 28px 64px -26px rgba(11, 16, 27, 0.52)"
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[360px] h-[220px] rounded-full blur-3xl opacity-35"
+                style={{ background: "radial-gradient(circle, #F5D993 0%, transparent 72%)" }}
+              />
+              <div className="relative z-10 max-w-xl mx-auto flex flex-col items-center gap-3.5">
+                <span
+                  className="inline-flex items-center px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-[0.18em]"
+                  style={{
+                    background: "rgba(245, 217, 147, 0.14)",
+                    border: "1px solid rgba(245, 217, 147, 0.34)",
+                    color: "#F5D993"
+                  }}
+                >
+                  {printFinale.eyebrow}
+                </span>
+                <h2
+                  className="v2-serif text-[24px] sm:text-[32px] leading-[1.1] text-[#FFFDF9]"
+                  style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                >
+                  {printFinale.title}
+                </h2>
+                <p className="text-[13.5px] sm:text-[15px] leading-[1.55] text-[#FFF8E6]/80 max-w-[48ch]">
+                  {printFinale.sub}
+                </p>
+                <div className="pt-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    data-desk-magnetic
+                    onClick={onPrint}
+                    className="v2-specular-btn v2-specular-gold w-full sm:w-auto sm:min-w-[320px] inline-flex items-center justify-center gap-2.5 cursor-pointer"
+                    style={{ height: 54, padding: "0 30px", fontSize: 14.5 }}
+                  >
+                    <Printer className="w-4 h-4 shrink-0" />
+                    <span>{ds.printA4Action}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </RevealOnce>
     </section>
   );
