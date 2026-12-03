@@ -274,42 +274,114 @@ export default function HouseV2() {
                 </p>
               </DepthCard>
 
-              <DepthCard
-                glareColor="rgba(245, 217, 147, 0.22)"
-                style={{
-                  padding: "26px 24px",
-                  borderRadius: 24,
-                  background: `linear-gradient(155deg, ${h.env} 0%, ${h.envDark} 100%)`,
-                  color: "#FFFDF9",
-                  border: "1px solid rgba(255,255,255,0.14)",
-                  boxShadow: `0 22px 44px -22px ${h.envDark}`
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                  <span
+              {(() => {
+                const uniqueCityCard = {
+                  pt: {
+                    label: "Sua Cidade É Única",
+                    bodyBefore: "Não existe uma cidade fixa para a ",
+                    bodyMid: ". Cada pessoa nasce em uma data, hora e local diferentes — por isso o seu Sol natal define ",
+                    bodyBold: "coordenadas exclusivas no planeta",
+                    bodyAfter: ", inclusive opções perto de você.",
+                    cta: `Descobrir minhas cidades da Casa ${h.code} →`
+                  },
+                  es: {
+                    label: "Tu Ciudad Es Única",
+                    bodyBefore: "No existe una ciudad fija para la ",
+                    bodyMid: ". Cada persona nace en una fecha, hora y lugar distintos — tu Sol natal define ",
+                    bodyBold: "coordenadas exclusivas en el planeta",
+                    bodyAfter: ", incluso destinos cerca de ti.",
+                    cta: `Descubrir mis ciudades de la Casa ${h.code} →`
+                  },
+                  en: {
+                    label: "Your City Is Unique",
+                    bodyBefore: "There is no fixed city for ",
+                    bodyMid: ". Because every person is born on a unique date, time, and place, your natal Sun maps ",
+                    bodyBold: "exclusive coordinates on Earth",
+                    bodyAfter: ", including options closer than you think.",
+                    cta: `Find my House ${h.code} cities →`
+                  },
+                  fr: {
+                    label: "Votre Ville Est Unique",
+                    bodyBefore: "Il n'existe pas de ville fixe pour la ",
+                    bodyMid: ". Votre date, heure et lieu de naissance définissent des ",
+                    bodyBold: "coordonnées uniques sur Terre",
+                    bodyAfter: " pour activer ce cycle.",
+                    cta: `Découvrir mes villes Maison ${h.code} →`
+                  },
+                  it: {
+                    label: "La Tua Città È Unica",
+                    bodyBefore: "Non esiste una città fissa per la ",
+                    bodyMid: ". La tua data, ora e luogo di nascita definiscono ",
+                    bodyBold: "coordinate esclusive sul pianeta",
+                    bodyAfter: " per attivare questa energia.",
+                    cta: `Scopri le mie città Casa ${h.code} →`
+                  }
+                }[locale];
+
+                return (
+                  <DepthCard
+                    glareColor="rgba(245, 217, 147, 0.22)"
                     style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 11,
-                      background: "rgba(245,217,147,0.16)",
-                      border: "1px solid rgba(245,217,147,0.34)",
-                      color: "#F5D993",
-                      display: "grid",
-                      placeItems: "center",
-                      flexShrink: 0
+                      padding: "26px 24px",
+                      borderRadius: 24,
+                      background: `linear-gradient(155deg, ${h.env} 0%, ${h.envDark} 100%)`,
+                      color: "#FFFDF9",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      boxShadow: `0 22px 44px -22px ${h.envDark}`,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: 14
                     }}
                   >
-                    <Globe2 className="w-4 h-4" />
-                  </span>
-                  <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
-                    {stripNumberPrefix(fmt(hp.card3Label, { city: showcase.symbolCity.name }))}
-                  </span>
-                </div>
-                <p style={{ fontSize: 14.5, lineHeight: 1.58, color: "rgba(255,253,249,0.9)" }}>
-                  {hp.card3Prefix}{" "}
-                  <strong style={{ color: "#FFFFFF" }}>{showcase.symbolCity.name}</strong> {hp.card3Verb} {showcase.symbolCity.reason}
-                </p>
-              </DepthCard>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                        <span
+                          style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: 11,
+                            background: "rgba(245,217,147,0.16)",
+                            border: "1px solid rgba(245,217,147,0.34)",
+                            color: "#F5D993",
+                            display: "grid",
+                            placeItems: "center",
+                            flexShrink: 0
+                          }}
+                        >
+                          <Globe2 className="w-4 h-4" />
+                        </span>
+                        <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
+                          {uniqueCityCard.label}
+                        </span>
+                      </div>
+                      <p style={{ fontSize: 14.5, lineHeight: 1.58, color: "rgba(255,253,249,0.9)", margin: 0 }}>
+                        {uniqueCityCard.bodyBefore}
+                        <strong style={{ color: "#FFFFFF" }}>
+                          {ui.common.houseWord} {h.code}
+                        </strong>
+                        {uniqueCityCard.bodyMid}
+                        <strong style={{ color: "#FFFFFF" }}>{uniqueCityCard.bodyBold}</strong>
+                        {uniqueCityCard.bodyAfter}
+                      </p>
+                    </div>
+                    <Link
+                      to={`/consultar?mode=house&house=${h.id}`}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        fontSize: 12.5,
+                        fontWeight: 800,
+                        color: "#F5D993",
+                        textDecoration: "none"
+                      }}
+                    >
+                      <span>{uniqueCityCard.cta}</span>
+                    </Link>
+                  </DepthCard>
+                );
+              })()}
             </div>
           </div>
 
