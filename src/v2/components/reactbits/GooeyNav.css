@@ -19,6 +19,20 @@
   --gn-y: 9px;
 }
 
+@media (max-width: 480px) {
+  .gooey-nav--sm {
+    --gn-pad: 3px;
+    --gn-gap: 2px;
+    --gn-font: 10.5px;
+    --gn-x: 8.5px;
+    --gn-y: 8px;
+  }
+
+  .gooey-nav--sm .gooey-nav__link {
+    letter-spacing: 0.04em;
+  }
+}
+
 .gooey-nav--lg {
   --gn-pad: 7px;
   --gn-gap: 6px;

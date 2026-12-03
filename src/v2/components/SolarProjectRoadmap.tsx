@@ -316,10 +316,14 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
     [quarters]
   );
 
+  const showFocusLens =
+    Boolean(current.focusLensBody?.trim()) &&
+    current.focusLensBody.trim().toLowerCase() !== current.executionBody.trim().toLowerCase();
+
   return (
     <BorderGlow
       backgroundColor="#FFFDF9"
-      borderRadius={26}
+      borderRadius={24}
       glowColor="40 80 65"
       glowRadius={28}
       glowIntensity={0.68}
@@ -328,37 +332,44 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
       animated
     >
       {/* Cabeçalho com GooeyNav WebGL2 líquido */}
-      <div className="p-5 pb-4" style={{ borderBottom: "1px solid rgba(11, 26, 51, 0.07)" }}>
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] whitespace-nowrap" style={{ color: envDark }}>
+      <div className="px-4 pt-4 pb-3.5 sm:px-6 sm:pt-5 sm:pb-4 lg:px-8 min-w-0" style={{ borderBottom: "1px solid rgba(11, 26, 51, 0.07)" }}>
+        <div className="flex items-center justify-between gap-2 mb-1.5 min-w-0">
+          <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.12em] whitespace-nowrap" style={{ color: envDark }}>
             <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: env }} />
             {rm.eyebrow}
           </span>
-          <span className="text-[10px] font-bold text-[#5B708E] whitespace-nowrap">
+          <span
+            className="text-[10.5px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
+            style={{ backgroundColor: "rgba(11, 26, 51, 0.05)", color: "#475B78" }}
+          >
             {cycleMonths[0]?.label} → {cycleMonths[11]?.label}
           </span>
         </div>
 
         <h3
-          className="v2-serif text-[24px] leading-[1.12] text-[#0B1A33]"
+          className="v2-serif text-[22px] sm:text-[24px] leading-[1.14] text-[#0B1A33]"
           style={{ fontFamily: "'Marcellus', Georgia, serif" }}
         >
           {rm.title}
         </h3>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
-            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.12em]"
-            style={{ backgroundColor: `${env}16`, color: envDark }}
+            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-[0.1em]"
+            style={{
+              backgroundColor: `${env}1A`,
+              border: `1px solid ${env}30`,
+              color: envDark
+            }}
           >
             {rx.focusPrefix} {resolvedAreaLabel}
           </span>
-          <span className="text-[12.5px] text-[#5B708E]">
+          <span className="text-[12.5px] sm:text-[13px] text-[#5B708E]">
             {formatUiTemplate(rx.planSub, { city })}
           </span>
         </div>
 
         {/* Seletor líquido WebGL2 React Bits */}
-        <div className="mt-4 flex justify-center">
+        <div className="mt-3.5 sm:mt-4 flex justify-center w-full min-w-0">
           <GooeyNav
             items={gooeyItems}
             activeIndex={safeIdx}
@@ -380,76 +391,77 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
       </div>
 
       {/* Palco animado horizontal do trimestre + PixelCard + Stepper Mês a Mês */}
-      <div className="p-4 sm:p-6 lg:p-8 overflow-hidden">
+      <div className="p-4 sm:p-6 lg:p-8 overflow-hidden min-w-0">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${houseId}-${selectedAreaId || "default"}-q-${current.id}`}
-            initial={{ opacity: 0, x: direction * 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction * -20 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-5 lg:space-y-6"
+            initial={{ opacity: 0, x: direction * 12, filter: "blur(3px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, x: direction * -12, filter: "blur(3px)" }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="space-y-4 sm:space-y-5 lg:space-y-6 min-w-0"
           >
-            {/* PixelCard em azul profundo da Casa para destacar o brilho dos pixels dourados */}
-            <div>
+            {/* PixelCard na cor profunda da Casa para destacar o brilho dos pixels solares */}
+            <div className="min-w-0">
             <PixelCard
               theme="dark"
-              colors={["#FFF3CC", "#F5D993", "#93C5FD"]}
+              colors={[env, "#F5D993", "#FFF3CC"]}
               glowColor="#F5D993"
               gap={6}
               pixelSize={2.2}
               speed={26}
-              opacity={0.44}
+              opacity={0.38}
               fade={0.72}
-              glow={0.55}
+              glow={0.52}
               trigger="always"
-              radius={20}
+              radius={18}
               clickPulse
               style={{
-                background: `linear-gradient(155deg, ${envDark} 0%, #071226 100%)`,
-                boxShadow: `0 18px 36px -18px ${envDark}99`
+                background: `linear-gradient(150deg, ${envDark} 0%, color-mix(in srgb, ${envDark} 58%, #070B12) 100%)`,
+                boxShadow: `0 16px 32px -18px ${envDark}88`
               }}
             >
               <div className="p-4 sm:p-5 lg:p-6 space-y-3 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 md:items-center text-white">
-                <div className="md:col-span-6 space-y-2">
-                  <div className="flex items-center justify-between md:justify-start gap-3 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#F5D993]">
+                <div className="md:col-span-6 space-y-1.5 sm:space-y-2">
+                  <div className="flex flex-wrap items-center justify-between md:justify-start gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-[#F5D993]">
                     <span>{current.code}</span>
-                    <span className="opacity-75">· {current.fullRange}</span>
+                    <span className="opacity-80">· {current.fullRange}</span>
                   </div>
 
                   <div>
                     <h4
-                      className="v2-serif text-[21px] lg:text-[24px] leading-[1.18] text-white"
+                      className="v2-serif text-[20px] sm:text-[22px] lg:text-[24px] leading-[1.18] text-white"
                       style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                     >
                       {current.title}
                     </h4>
-                    <p className="text-[14px] leading-[1.58] text-white/85 mt-1.5">
+                    <p className="text-[13.5px] sm:text-[14px] leading-[1.56] text-white/88 mt-1.5">
                       {current.objective}
                     </p>
                   </div>
                 </div>
 
                 <div
-                  className="md:col-span-6 rounded-xl p-3.5 lg:p-4"
+                  className="md:col-span-6 rounded-xl p-3 sm:p-3.5 lg:p-4"
                   style={{
                     backgroundColor: "rgba(255, 255, 255, 0.08)",
-                    border: "1px solid rgba(245, 217, 147, 0.24)"
+                    border: "1px solid rgba(245, 217, 147, 0.26)",
+                    backdropFilter: "blur(8px)"
                   }}
                 >
-                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] mb-1 text-[#F5D993]">
-                    {safeIdx === 2 ? <Compass className="w-3.5 h-3.5" /> : <Target className="w-3.5 h-3.5" />}
+                  <div className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] mb-1 text-[#F5D993]">
+                    {safeIdx === 2 ? <Compass className="w-3.5 h-3.5 shrink-0" /> : <Target className="w-3.5 h-3.5 shrink-0" />}
                     <span>{current.executionLabel}</span>
                   </div>
-                  <p className="text-[13px] leading-[1.54] text-white/90">{current.executionBody}</p>
+                  <p className="text-[13px] leading-[1.52] text-white/92">{current.executionBody}</p>
                 </div>
               </div>
             </PixelCard>
             </div>
 
             {/* Stepper animado conduzindo os 3 meses reais do trimestre */}
-            <div className="pt-1">
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.15em] px-1 mb-2" style={{ color: envDark }}>
+            <div className="min-w-0">
+              <div className="text-[10.5px] font-extrabold uppercase tracking-[0.13em] px-0.5 mb-2" style={{ color: envDark }}>
                 {formatUiTemplate(rm.executionTitle, { range: current.fullRange })}
               </div>
 
@@ -471,33 +483,43 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
               >
                 {current.months.map((m) => (
                   <Step key={m.month} title={m.label}>
-                    <div className="rounded-2xl p-4 bg-white border border-[#0B1A33]/[0.08] space-y-2.5 shadow-sm">
+                    <div
+                      className="rounded-2xl p-4 bg-white space-y-2.5"
+                      style={{
+                        border: `1px solid ${env}26`,
+                        boxShadow: `0 10px 24px -18px ${envDark}55`
+                      }}
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.13em]"
-                          style={{ backgroundColor: `${env}18`, color: envDark }}
+                          className="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-[0.11em]"
+                          style={{
+                            backgroundColor: `${env}18`,
+                            border: `1px solid ${env}2E`,
+                            color: envDark
+                          }}
                         >
                           {formatUiTemplate(rm.monthLineTitle, { num: String(m.month).padStart(2, "0"), label: m.label })}
                         </span>
                       </div>
 
                       <h5
-                        className="v2-serif text-[18px] leading-[1.2] text-[#0B1A33]"
+                        className="v2-serif text-[17.5px] sm:text-[18px] leading-[1.22] text-[#0B1A33]"
                         style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                       >
                         {m.title}
                       </h5>
 
-                      <p className="text-[13.5px] leading-[1.58] text-[#243A59]">
+                      <p className="text-[13.5px] leading-[1.56] text-[#243A59]">
                         {m.action}
                       </p>
 
-                      {current.focusLensBody && (
+                      {showFocusLens && (
                         <div
                           className="rounded-xl p-3"
                           style={{ backgroundColor: `${env}0F`, border: `1px solid ${env}26` }}
                         >
-                          <div className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] mb-1" style={{ color: envDark }}>
+                          <div className="text-[10px] font-extrabold uppercase tracking-[0.13em] mb-1" style={{ color: envDark }}>
                             {current.focusLensLabel}
                           </div>
                           <p className="text-[12.5px] leading-[1.5] text-[#243A59]">
@@ -511,7 +533,7 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
                         style={{ backgroundColor: "rgba(180, 83, 9, 0.06)", border: "1px solid rgba(180, 83, 9, 0.14)" }}
                       >
                         <AlertTriangle className="w-3.5 h-3.5 text-[#92400E] shrink-0 mt-0.5" />
-                        <p className="text-[12px] leading-[1.48] text-[#6B370D]">
+                        <p className="text-[12.5px] leading-[1.48] text-[#6B370D]">
                           <strong>{rm.attentionStrong}</strong> {m.attention}
                         </p>
                       </div>
@@ -522,14 +544,14 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
 
               {/* Marco real de conferência para reabertura trimestral */}
               <div
-                className="mt-4 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="mt-3.5 sm:mt-4 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 style={{
-                  backgroundColor: "rgba(11, 26, 51, 0.035)",
-                  border: "1px solid rgba(11, 26, 51, 0.09)"
+                  backgroundColor: `${env}0A`,
+                  border: `1px solid ${env}24`
                 }}
               >
                 <div className="min-w-0">
-                  <div className="text-[9.5px] font-extrabold uppercase tracking-[0.14em]" style={{ color: envDark }}>
+                  <div className="text-[10.5px] font-extrabold uppercase tracking-[0.12em]" style={{ color: envDark }}>
                     {formatUiTemplate(rm.checkpointTitle, { label: current.checkLabel })}
                   </div>
                   <p className="text-[12.5px] leading-[1.48] text-[#243A59] mt-0.5">
@@ -561,7 +583,7 @@ export const SolarProjectRoadmap: React.FC<SolarProjectRoadmapProps> = ({
                       })
                     })
                   }
-                  className="shrink-0 h-9 px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 text-[#FFFDF9] cursor-pointer active:scale-[0.98] transition-transform"
+                  className="w-full sm:w-auto shrink-0 min-h-[42px] px-4 rounded-full text-[11.5px] font-extrabold inline-flex items-center justify-center gap-1.5 text-[#FFFDF9] cursor-pointer active:scale-[0.98] transition-transform"
                   style={{
                     backgroundColor: envDark,
                     boxShadow: `0 8px 16px -10px ${envDark}`

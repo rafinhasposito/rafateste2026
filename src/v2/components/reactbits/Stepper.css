@@ -110,8 +110,9 @@
 }
 
 .stepper__badge[data-status="active"] {
-  box-shadow: inset 0 0 0 1.5px var(--stepper-ink);
-  color: var(--stepper-ink);
+  background: var(--stepper-solid);
+  box-shadow: none;
+  color: var(--stepper-solid-ink);
 }
 
 .stepper__badge[data-status="complete"] {
@@ -147,6 +148,10 @@
 
 .stepper__title:not([data-status="upcoming"]) {
   color: var(--stepper-ink);
+}
+
+.stepper__title[data-status="active"] {
+  color: var(--stepper-solid);
 }
 
 .stepper__description {
@@ -361,6 +366,44 @@
   filter: var(--stepper-press);
   transform: scale(0.96);
   transition-duration: 0s;
+}
+
+@media (max-width: 480px) {
+  .stepper__track {
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .stepper__segment {
+    height: 36px;
+    padding: 0 5px;
+    gap: 5px;
+  }
+
+  .stepper__badge {
+    width: 19px;
+    height: 19px;
+    font-size: 10.5px;
+  }
+
+  .stepper__title {
+    font-size: 11.5px;
+  }
+
+  .stepper__body {
+    padding: 12px var(--stepper-inset) var(--stepper-inset);
+  }
+
+  .stepper__footer {
+    padding-top: 12px;
+    gap: 8px;
+  }
+
+  .stepper__button {
+    height: 40px;
+    padding: 0 15px;
+    font-size: 12.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

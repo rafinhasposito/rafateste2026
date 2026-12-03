@@ -8,10 +8,14 @@
   --cone-spread: 25;
 
   position: relative;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: var(--border-radius);
   isolation: isolate;
   transform: translate3d(0, 0, 0.01px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: var(--card-bg, #120f17);
   overflow: visible;
@@ -151,6 +155,10 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   overflow: visible;
   z-index: 1;
 }
