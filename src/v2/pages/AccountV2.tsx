@@ -85,29 +85,29 @@ const FOCUS_PREF_COPY: Record<
   }
 > = {
   pt: {
-    header: "✦ SUA ENERGIA DO ANO",
-    helper: "Escolha a energia principal que deseja vibrar — ela tinge seu cartão de perfil e já fica pré-selecionada nas consultas.",
-    savedToast: "Energia do perfil salva: {name}"
+    header: "✦ SEU FOCO DO ANO",
+    helper: "Escolha o foco principal do seu ano — ele tinge seu cartão de perfil e já fica pré-selecionado nas consultas.",
+    savedToast: "Foco do perfil salvo: {name}"
   },
   es: {
-    header: "✦ TU ENERGÍA DEL AÑO",
-    helper: "Elige la energía que deseas vivir — personaliza tu tarjeta y queda preseleccionada en tus consultas.",
-    savedToast: "Energía guardada: {name}"
+    header: "✦ TU FOCO DEL AÑO",
+    helper: "Elige el foco principal que deseas vivir — personaliza tu tarjeta y queda preseleccionado en tus consultas.",
+    savedToast: "Foco guardado: {name}"
   },
   en: {
-    header: "✦ YOUR ENERGY FOR THE YEAR",
-    helper: "Pick the focus energy you want next — it styles your portrait card and pre-selects your consultations.",
-    savedToast: "Focus energy saved: {name}"
+    header: "✦ YOUR FOCUS FOR THE YEAR",
+    helper: "Pick the main focus you want next — it styles your portrait card and pre-selects your consultations.",
+    savedToast: "Profile focus saved: {name}"
   },
   fr: {
-    header: "✦ VOTRE ÉNERGIE DE L'ANNÉE",
-    helper: "Choisissez l'énergie que vous souhaitez vivre — elle habille votre carte et pré-sélectionne vos consultations.",
-    savedToast: "Énergie enregistrée : {name}"
+    header: "✦ VOTRE FOCUS DE L'ANNÉE",
+    helper: "Choisissez le focus principal de votre année — il habille votre carte et pré-sélectionne vos consultations.",
+    savedToast: "Focus enregistré : {name}"
   },
   it: {
-    header: "✦ LA TUA ENERGIA DELL'ANNO",
-    helper: "Scegli l'energia che vuoi vivere — personalizza la tua card e pre-imposta le tue consulenze.",
-    savedToast: "Energia salvata: {name}"
+    header: "✦ IL TUO FOCUS DELL'ANNO",
+    helper: "Scegli il focus principale del tuo anno — personalizza la tua card e pre-imposta le tue consulenze.",
+    savedToast: "Focus salvato: {name}"
   }
 };
 
@@ -388,11 +388,11 @@ export default function AccountV2() {
     .join("")
     .toUpperCase() || "PS";
   const mobileTabLabels = {
-    pt: { consults: "Consultas", natal: "Dados", energy: "Energia", open: "Abrir", buyShort: "+ Créditos", consultShort: "Nova consulta" },
-    es: { consults: "Consultas", natal: "Datos", energy: "Energía", open: "Abrir", buyShort: "+ Créditos", consultShort: "Nueva consulta" },
-    en: { consults: "Readings", natal: "Birth Data", energy: "Energy", open: "Open", buyShort: "+ Credits", consultShort: "New reading" },
-    fr: { consults: "Lectures", natal: "Naissance", energy: "Énergie", open: "Ouvrir", buyShort: "+ Crédits", consultShort: "Nouvelle lecture" },
-    it: { consults: "Letture", natal: "Dati", energy: "Energia", open: "Apri", buyShort: "+ Crediti", consultShort: "Nuova lettura" }
+    pt: { consults: "Consultas", natal: "Dados", energy: "Foco", open: "Abrir", buyShort: "+ Créditos", consultShort: "Nova consulta" },
+    es: { consults: "Consultas", natal: "Datos", energy: "Foco", open: "Abrir", buyShort: "+ Créditos", consultShort: "Nueva consulta" },
+    en: { consults: "Readings", natal: "Birth Data", energy: "Focus", open: "Open", buyShort: "+ Credits", consultShort: "New reading" },
+    fr: { consults: "Lectures", natal: "Naissance", energy: "Focus", open: "Ouvrir", buyShort: "+ Crédits", consultShort: "Nouvelle lecture" },
+    it: { consults: "Letture", natal: "Dati", energy: "Focus", open: "Apri", buyShort: "+ Crediti", consultShort: "Nuova lettura" }
   }[locale];
 
   // ── MOBILE NATIVE APP ARCHITECTURE (< 820px: Instagram / Apple Wallet density) ──
