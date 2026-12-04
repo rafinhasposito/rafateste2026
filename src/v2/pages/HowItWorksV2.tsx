@@ -820,20 +820,64 @@ export default function HowItWorksV2() {
         </section>
 
         {/* ==============================================================
-            ATO 3 · FAIXA CREME V2 · SIMULADOR AO VIVO COM OS 4 VÍDEOS DO THEO
-            (100% vídeos reais do Theo: Zurique, Paris, Roma, Nova York)
+            ATO 3 · FAIXA CROMÁTICA VIVA DA CASA (EXATAMENTE IGUAL A /casas/:id E /resultado)
+            Muda a cor de fundo inteira ao vivo conforme o destino escolhido:
+            Zurique (Casa 02 Esmeralda) · Paris (Casa 07 Rosa/Vinho) · Roma (Casa 09 Índigo) · NY (Casa 10 Ouro)
             ============================================================== */}
-        <section className="hw-band hw-band-cream solar-reveal" aria-label="Simulador interativo de coordenadas com o Theo">
+        <section
+          className="hw-band solar-reveal"
+          aria-label="Simulador interativo de coordenadas com o Theo"
+          style={{
+            background: `linear-gradient(155deg, ${activeHouse.bg1} 0%, ${activeHouse.bg2} 100%)`,
+            transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)"
+          }}
+        >
           <div className="hw-rail">
-            <div className="hw-sim-section">
+            <div
+              className="hw-sim-section"
+              style={{
+                background: "transparent",
+                border: 0,
+                boxShadow: "none",
+                padding: 0,
+                color: "#101622"
+              }}
+            >
               <div className="hw-sim-header">
                 <div>
-                  <span className="hw-kicker-gold">✦ A REGRA DE OURO DA REVOLUÇÃO SOLAR</span>
-                  <h2 className="v2-serif hw-sim-title">
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                    <span
+                      style={{
+                        padding: "5px 12px",
+                        borderRadius: 999,
+                        background: activeHouse.env,
+                        color: "#FFFDF9",
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                        letterSpacing: "0.13em",
+                        textTransform: "uppercase"
+                      }}
+                    >
+                      CASA {activeHouse.code} · {activeHouse.cover}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                        letterSpacing: "0.14em",
+                        textTransform: "uppercase",
+                        color: activeHouse.envDark,
+                        opacity: 0.78
+                      }}
+                    >
+                      ✦ A REGRA DE OURO
+                    </span>
+                  </div>
+                  <h2 className="v2-serif hw-sim-title" style={{ color: activeHouse.envDark }}>
                     Mesma pessoa. Outra coordenada. Outro ano.
                   </h2>
                 </div>
-                <p className="hw-sim-intro">
+                <p className="hw-sim-intro" style={{ color: "rgba(16, 22, 34, 0.78)" }}>
                   Toque nos 4 destinos abaixo e veja o Theo no mesmo mapa natal ativando outra Casa ao mudar de coordenada no aniversário.
                 </p>
               </div>
@@ -843,10 +887,10 @@ export default function HowItWorksV2() {
                   items={CITY_SCENARIOS.map((sc) => ({ label: sc.city }))}
                   activeIndex={scenarioIdx}
                   onChange={(idx) => setScenarioIdx(idx)}
-                  theme="dark"
-                  color="#F5D993"
-                  activeTextColor="#101622"
-                  colors={["#F5D993", activeHouse.env, "#D69B2B"]}
+                  theme="light"
+                  color={activeHouse.envDark}
+                  activeTextColor="#FFFDF9"
+                  colors={[activeHouse.env, "#E6A94C", activeHouse.envDark]}
                   size="sm"
                   frame
                   particleCount={14}
@@ -867,8 +911,14 @@ export default function HowItWorksV2() {
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="hw-sim-stage"
                 >
-                {/* Vídeo LIMPO do Theo (mesma estética limpa de HouseV2) */}
-                <div className="hw-sim-media">
+                {/* Vídeo LIMPO do Theo (mesma moldura luminosa de HouseV2) */}
+                <div
+                  className="hw-sim-media"
+                  style={{
+                    border: "1.5px solid rgba(255, 255, 255, 0.78)",
+                    boxShadow: `0 22px 44px -18px ${activeHouse.envDark}66`
+                  }}
+                >
                   <video
                     key={activeScenario.video}
                     src={activeScenario.video}
@@ -902,7 +952,8 @@ export default function HowItWorksV2() {
                   radius={22}
                   clickPulse
                   style={{
-                    background: `radial-gradient(circle at 82% 18%, ${activeHouse.env}55 0%, rgba(11,16,27,0.96) 68%)`
+                    background: `linear-gradient(150deg, ${activeHouse.envDark} 0%, color-mix(in srgb, ${activeHouse.envDark} 58%, #070B12) 100%)`,
+                    boxShadow: `0 20px 42px -18px ${activeHouse.envDark}88`
                   }}
                 >
                 <div className="hw-sim-readout" style={{ background: "transparent", border: 0 }}>
