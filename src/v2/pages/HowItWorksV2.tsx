@@ -23,6 +23,8 @@ import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import DepthCard from "../components/reactbits/DepthCard";
 import PixelCard from "../components/reactbits/PixelCard";
 import BorderGlow from "../components/reactbits/BorderGlow";
+import Folder, { type FolderSheetItem } from "../components/reactbits/Folder";
+import CardSwap, { SwapCard, type CardSwapHandle } from "../components/CardSwap";
 import "../v2.css";
 import "./HowItWorksV2.css";
 
@@ -187,20 +189,35 @@ const THREE_PILLARS = [
 
 const DISTANCE_RINGS = [
   {
+    id: "ring-1",
+    shortLabel: "Até 1.000 km",
     ring: "ATÉ 1.000 KM",
     tag: "Perto de casa, sem passaporte",
+    exampleCity: "Florianópolis",
+    exampleRegion: "Rota regional · fim de semana",
+    photo: "https://images.unsplash.com/photo-1565574337618-b08146e94992?auto=format&fit=crop&w=900&q=80",
     desc: "Muitas vezes um fim de semana de carro ou voo curto dentro do próprio país já reposiciona a Casa dominante.",
     icon: "pin" as const
   },
   {
+    id: "ring-2",
+    shortLabel: "Até 3.000 km",
     ring: "ATÉ 3.000 KM",
     tag: "Capitais no Brasil e América do Sul",
+    exampleCity: "Rio de Janeiro",
+    exampleRegion: "Brasil & América do Sul",
+    photo: "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=900&q=80",
     desc: "Amplia o leque de combinações para destravar eixos como Prosperidade (Casa 02), Rotina (Casa 06) ou Amor (Casa 07).",
     icon: "sparkles" as const
   },
   {
+    id: "ring-3",
+    shortLabel: "+3.000 km",
     ring: "ACIMA DE 3.000 KM",
     tag: "Destinos internacionais estratégicos",
+    exampleCity: "Roma",
+    exampleRegion: "Giro completo de meridiano",
+    photo: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=900&q=80",
     desc: "Permite um giro completo de meridiano quando você busca um salto de eixo ou já planeja uma viagem marcante.",
     icon: "globe" as const
   }
@@ -249,10 +266,13 @@ export default function HowItWorksV2() {
   );
   const [scenarioIdx, setScenarioIdx] = useState(0); // Zurique (Theo) default
   const [mobilePathIdx, setMobilePathIdx] = useState(0); // 0 = Na sua cidade | 1 = Viajando
+  const [stepFolderIdx, setStepFolderIdx] = useState(0); // 0 = Dados | 1 = Cidade | 2 = Mapa
+  const [ringIdx, setRingIdx] = useState(0); // 0 = 1000km | 1 = 3000km | 2 = +3000km
   const [openFaq, setOpenFaq] = useState<number>(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const filmVideoRef = useRef<HTMLVideoElement>(null);
+  const ringDeckRef = useRef<CardSwapHandle>(null);
   const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
 
   useSolarScrollReveal(rootRef);
@@ -528,7 +548,7 @@ export default function HowItWorksV2() {
               )}
             </div>
 
-            {/* Bloco 2: 3 Passos (Progressão tonal harmônica claro → creme → profundo igual HouseV2) + 3 Pilares */}
+            {/* Bloco 2: 3 Passos com Pasta Física 3D (Folder + GooeyNav igual /resultado) + 3 Pilares */}
             <div>
               <div className="hw-section-head">
                 <div>
@@ -543,22 +563,87 @@ export default function HowItWorksV2() {
                 </Link>
               </div>
 
-              <div className="hw-steps-grid">
-                {THREE_STEPS.map((st) => (
-                  <DepthCard
-                    key={st.num}
-                    glareColor={st.tone === "deep" ? "rgba(245, 217, 147, 0.16)" : "rgba(16, 22, 34, 0.05)"}
-                    className={`hw-step-card is-${st.tone}`}
+              {(() => {
+                const stepFolderItems: FolderSheetItem[] = THREE_STEPS.map((st, idx) => ({
+                  id: `step-${idx}`,
+                  tag: st.num,
+                  title: idx === 0 ? "Dados Natais" : idx === 1 ? "Cidade ou Casa" : "Mapa Prático",
+                  subtitle: st.tag
+                }));
+                const activeStep = THREE_STEPS[stepFolderIdx] || THREE_STEPS[0];
+                return (
+                  <div
+                    className="rounded-[24px] p-4 sm:p-6 lg:p-7"
+                    style={{
+                      background: "linear-gradient(180deg, #FAF6F0 0%, #F4ECE1 100%)",
+                      border: "1px solid rgba(16, 22, 34, 0.08)",
+                      boxShadow: "0 18px 40px -28px rgba(16, 22, 34, 0.22)"
+                    }}
                   >
-                    <div className="hw-step-top">
-                      <span className="hw-step-num v2-serif">{st.num}</span>
-                      <span className="hw-step-tag">{st.tag}</span>
+                    <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
+                      <div className="lg:col-span-5">
+                        <Folder
+                          label="Protocolo · 3 passos"
+                          color="#B88A1E"
+                          items={stepFolderItems}
+                          activeId={`step-${stepFolderIdx}`}
+                          onSelect={(item) => {
+                            const idx = stepFolderItems.findIndex((f) => f.id === item.id);
+                            if (idx >= 0) setStepFolderIdx(idx);
+                          }}
+                          defaultOpen
+                          theme="light"
+                          showPills={false}
+                        />
+                      </div>
+
+                      <div className="lg:col-span-7 space-y-4">
+                        <div className="flex justify-center lg:justify-start">
+                          <GooeyNav
+                            items={[
+                              { label: "01 Dados" },
+                              { label: "02 Cidade" },
+                              { label: "03 Mapa" }
+                            ]}
+                            activeIndex={stepFolderIdx}
+                            onChange={(idx) => setStepFolderIdx(idx)}
+                            theme="light"
+                            color="#101622"
+                            activeTextColor="#FFFDF9"
+                            colors={["#101622", "#E6A94C", "#8D6914"]}
+                            size="sm"
+                            frame
+                            particleCount={14}
+                            spread={44}
+                            animationTime={550}
+                            timeVariance={240}
+                            gooeyness={0.55}
+                            wobble={0.5}
+                          />
+                        </div>
+
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={activeStep.num}
+                            initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            className="rounded-2xl p-4 sm:p-5 bg-white border border-[#101622]/[0.08] space-y-2 shadow-sm"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="hw-step-num v2-serif">{activeStep.num}</span>
+                              <span className="hw-step-tag">{activeStep.tag}</span>
+                            </div>
+                            <h3 className="hw-step-title">{activeStep.title}</h3>
+                            <p className="hw-step-body">{activeStep.body}</p>
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
                     </div>
-                    <h3 className="hw-step-title">{st.title}</h3>
-                    <p className="hw-step-body">{st.body}</p>
-                  </DepthCard>
-                ))}
-              </div>
+                  </div>
+                );
+              })()}
 
               {/* 3 Pilares obrigatórios preservados */}
               <div className="hw-pillars-bar">
@@ -746,25 +831,131 @@ export default function HowItWorksV2() {
                   </p>
                 </div>
 
-                <div className="hw-rings-list">
-                  {DISTANCE_RINGS.map((r) => (
-                    <div key={r.ring} className="hw-ring-row">
-                      <div className="hw-ring-icon" aria-hidden="true">
-                        {r.icon === "globe" ? (
-                          <Globe2 size={17} />
-                        ) : r.icon === "sparkles" ? (
-                          <Sparkles size={17} />
-                        ) : (
-                          <MapPin size={17} />
-                        )}
-                      </div>
-                      <div>
-                        <span className="hw-ring-code">{r.ring}</span>
-                        <h3>{r.tag}</h3>
-                        <p>{r.desc}</p>
-                      </div>
-                    </div>
-                  ))}
+                {/* Baralho 3D Fotográfico (CardSwap + GooeyNav igual "Outros Destinos" em /resultado) */}
+                <div className="space-y-3">
+                  <div className="h-[268px] w-full flex items-center justify-center overflow-visible">
+                    <CardSwap
+                      ref={ringDeckRef}
+                      width={isMobileVp ? 274 : 310}
+                      height={isMobileVp ? 190 : 210}
+                      cardDistance={22}
+                      verticalDistance={20}
+                      depth={48}
+                      skewAmount={3}
+                      visibleCards={3}
+                      autoplay
+                      delay={4200}
+                      pauseOnHover
+                      theme="dark"
+                      onChange={(idx) => setRingIdx(idx)}
+                      onCardClick={(idx) => setRingIdx(idx)}
+                    >
+                      {DISTANCE_RINGS.map((r, idx) => (
+                        <SwapCard key={r.id}>
+                          <div className="relative w-full h-full overflow-hidden">
+                            <img
+                              src={r.photo}
+                              alt={r.exampleCity}
+                              className="absolute inset-0 w-full h-full object-cover"
+                              draggable={false}
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0"
+                              style={{
+                                background: "linear-gradient(180deg, rgba(6,13,26,0.16) 0%, rgba(6,13,26,0.88) 100%)"
+                              }}
+                            />
+                            <div className="relative z-10 h-full p-4 flex flex-col justify-between text-left">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.12em]"
+                                  style={{
+                                    backgroundColor: idx === ringIdx ? "#F5D993" : "rgba(255,253,249,0.22)",
+                                    color: idx === ringIdx ? "#101622" : "#FFFDF9",
+                                    backdropFilter: "blur(8px)"
+                                  }}
+                                >
+                                  {r.ring}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/45 text-[#F5D993]">
+                                  Raio 0{idx + 1}
+                                </span>
+                              </div>
+                              <div>
+                                <div
+                                  className="v2-serif text-[23px] leading-tight text-white"
+                                  style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                                >
+                                  {r.exampleCity}
+                                </div>
+                                <div className="text-[11.5px] text-white/80">
+                                  {r.exampleRegion}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </SwapCard>
+                      ))}
+                    </CardSwap>
+                  </div>
+
+                  <div className="flex justify-center">
+                    <GooeyNav
+                      items={DISTANCE_RINGS.map((r) => ({ label: r.shortLabel }))}
+                      activeIndex={ringIdx}
+                      onChange={(idx) => {
+                        if (idx !== ringIdx) {
+                          const steps = (idx - ringIdx + DISTANCE_RINGS.length) % DISTANCE_RINGS.length;
+                          for (let s = 0; s < steps; s++) ringDeckRef.current?.next();
+                          setRingIdx(idx);
+                        }
+                      }}
+                      theme="light"
+                      color="#101622"
+                      activeTextColor="#FFFDF9"
+                      colors={["#101622", "#E6A94C", "#8D6914"]}
+                      size="sm"
+                      frame
+                      particleCount={14}
+                      spread={44}
+                      animationTime={550}
+                      timeVariance={240}
+                      gooeyness={0.55}
+                      wobble={0.5}
+                    />
+                  </div>
+
+                  <AnimatePresence mode="wait">
+                    {(() => {
+                      const activeRing = DISTANCE_RINGS[ringIdx] || DISTANCE_RINGS[0];
+                      return (
+                        <motion.div
+                          key={activeRing.id}
+                          initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          className="hw-ring-row"
+                        >
+                          <div className="hw-ring-icon" aria-hidden="true">
+                            {activeRing.icon === "globe" ? (
+                              <Globe2 size={17} />
+                            ) : activeRing.icon === "sparkles" ? (
+                              <Sparkles size={17} />
+                            ) : (
+                              <MapPin size={17} />
+                            )}
+                          </div>
+                          <div>
+                            <span className="hw-ring-code">{activeRing.ring}</span>
+                            <h3>{activeRing.tag}</h3>
+                            <p>{activeRing.desc}</p>
+                          </div>
+                        </motion.div>
+                      );
+                    })()}
+                  </AnimatePresence>
                 </div>
               </div>
 
