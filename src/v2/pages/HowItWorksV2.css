@@ -509,8 +509,6 @@
   min-height: 48px;
   padding: 11px 16px;
   border-radius: 999px;
-  background: var(--v2-ink);
-  color: #FFF8E6;
   font-size: 13.5px;
   line-height: 1.25;
   font-weight: 800;
@@ -520,11 +518,6 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform 160ms var(--v2-ease), background 180ms ease;
-}
-
-.hw-path-cta:hover {
-  background: #1A2438;
 }
 
 .hw-path-cta:active {
@@ -1410,14 +1403,88 @@
   }
 }
 
+/* 3D FLIP CARD DUPLA-FACE (NA SUA CIDADE <-> VIAJANDO) */
+.hw-flip-scene {
+  perspective: 1200px;
+  width: 100%;
+}
+
+.hw-flip-card {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hw-flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 22px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hw-flip-front {
+  background: #FAF5EB;
+  border: 1px solid rgba(184, 138, 30, 0.24);
+  box-shadow: 0 18px 36px -22px rgba(16, 22, 34, 0.2);
+}
+
+.hw-flip-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, #0D1422 0%, #17233B 100%);
+  border: 1px solid rgba(245, 217, 147, 0.32);
+  box-shadow: 0 22px 44px -20px rgba(6, 13, 26, 0.56);
+  color: #FFFDF9;
+}
+
+.hw-flip-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(16, 22, 34, 0.14);
+  color: #101622;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hw-flip-trigger-dark {
+  background: rgba(245, 217, 147, 0.14);
+  border-color: rgba(245, 217, 147, 0.34);
+  color: #F5D993;
+}
+
+.hw-path-icon-gold {
+  background: rgba(245, 217, 147, 0.16) !important;
+  color: #F5D993 !important;
+  border: 1px solid rgba(245, 217, 147, 0.32);
+}
+
+.hw-path-bullets-dark li {
+  color: rgba(255, 248, 230, 0.92);
+}
+
+.hw-path-check-dark {
+  background: rgba(245, 217, 147, 0.18);
+  color: #F5D993;
+}
+
 @media (max-width: 820px) {
   .hw-band {
-    padding: 32px 16px;
+    padding: 28px 12px;
   }
 
   .hw-hero-band {
-    padding-top: 68px;
-    padding-bottom: 24px;
+    padding-top: 66px;
+    padding-bottom: 22px;
   }
 
   .hw-closing-band {
@@ -1425,35 +1492,42 @@
   }
 
   .hw-stack-lg {
-    gap: 24px;
+    gap: 26px;
   }
 
+  /* ZERO caixas dentro de caixas no mobile: Hero limpo e vídeo full-width! */
   .hw-bp-cinema {
-    border-radius: 22px;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
   }
 
-  /* Headline + CTA primeiro na 1ª dobra mobile, vídeo compacto logo abaixo */
+  .hw-bp-head {
+    border-bottom: 0;
+    padding: 0 2px 16px;
+  }
+
   .hw-bp-stage {
     order: 0;
-    padding: 12px 14px 16px;
-    border-top: 1px dashed rgba(16, 22, 34, 0.14);
+    padding: 0;
+    border-top: 0;
   }
 
   .hw-cinema-player.is-mobile-9x16,
   .hw-video-frame,
   .hw-video-shell {
-    max-width: 215px !important;
-    max-height: 365px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 9 / 13.5 !important;
+    max-height: 490px !important;
+    border-radius: 22px !important;
+    box-shadow: 0 22px 48px -18px rgba(11, 16, 27, 0.45);
     margin-inline: auto;
   }
 
-  .hw-bp-head {
-    border-bottom: 0;
-    padding: 18px 16px 16px;
-  }
-
   .hw-hero-title {
-    font-size: clamp(26px, 7.2vw, 32px);
+    font-size: clamp(25px, 7vw, 31px);
   }
 
   .hw-section-title,
@@ -1480,8 +1554,8 @@
   }
 
   .hw-play-orb {
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
   }
 
   .hw-sim-section,
@@ -1489,7 +1563,7 @@
   .hw-offer-panel,
   .hw-final-cta {
     border-radius: 20px;
-    padding: 18px 16px;
+    padding: 16px 12px;
   }
 
   .hw-path-card,

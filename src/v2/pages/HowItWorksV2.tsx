@@ -12,6 +12,7 @@ import {
   MapPin,
   Plane,
   Play,
+  RotateCw,
   ShieldCheck,
   Sparkles
 } from "lucide-react";
@@ -23,7 +24,6 @@ import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import DepthCard from "../components/reactbits/DepthCard";
 import PixelCard from "../components/reactbits/PixelCard";
 import BorderGlow from "../components/reactbits/BorderGlow";
-import Folder, { type FolderSheetItem } from "../components/reactbits/Folder";
 import CardSwap, { SwapCard, type CardSwapHandle } from "../components/CardSwap";
 import "../v2.css";
 import "./HowItWorksV2.css";
@@ -148,22 +148,28 @@ const TWO_PATHS = [
 const THREE_STEPS = [
   {
     num: "01",
+    pillLabel: "01 · Dados Natais",
     tag: "30 SEGUNDOS",
     tone: "light" as const,
+    photo: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=900&q=80",
     title: "Informe seus dados natais",
     body: "Data, cidade e horário de nascimento. Não sabe o minuto exato? Você pode usar horário aproximado e testar grátis no seu último aniversário."
   },
   {
     num: "02",
+    pillLabel: "02 · Cidade ou Casa",
     tag: "SUA ESCOLHA",
     tone: "warm" as const,
+    photo: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
     title: "Busque por Cidade ou por Casa",
     body: "Digite a sua cidade atual para ver qual Casa cai sem viajar — ou selecione a Casa desejada para descobrir destinos em 3 raios."
   },
   {
     num: "03",
+    pillLabel: "03 · Mapa Prático",
     tag: "SWISS EPHEMERIS",
     tone: "deep" as const,
+    photo: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80",
     title: "Receba o mapa prático do ano",
     body: "Com cálculo astronômico real, entregamos a Casa dominante, o horário exato da virada solar e o dossiê prático das 8 áreas da vida."
   }
@@ -272,6 +278,7 @@ export default function HowItWorksV2() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const filmVideoRef = useRef<HTMLVideoElement>(null);
+  const stepDeckRef = useRef<CardSwapHandle>(null);
   const ringDeckRef = useRef<CardSwapHandle>(null);
   const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
 
@@ -372,7 +379,7 @@ export default function HowItWorksV2() {
                   </div>
 
                   <div className="hw-hero-actions">
-                    <Link to="/consulta-gratis" className="v2-specular-btn hw-cta-primary">
+                    <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold hw-cta-primary">
                       <span>Testar meu último aniversário grátis</span>
                       <ArrowRight size={17} aria-hidden="true" />
                     </Link>
@@ -461,52 +468,90 @@ export default function HowItWorksV2() {
                       wobble={0.5}
                     />
                   </div>
-                  <AnimatePresence mode="wait">
-                    {(() => {
-                      const p = TWO_PATHS[mobilePathIdx] || TWO_PATHS[0];
-                      return (
-                        <motion.div
-                          key={p.id}
-                          initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                          exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
-                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                        >
-                          <DepthCard
-                            glareColor="rgba(16, 22, 34, 0.05)"
-                            className={`hw-path-card${p.id === "stay" ? " is-stay" : " is-travel"}`}
+
+                  {/* CARTÃO FÍSICO 3D DUPLA-FACE QUE VIRA (rotateY 180deg com mola iOS) */}
+                  <div className="hw-flip-scene">
+                    <motion.div
+                      className="hw-flip-card"
+                      animate={{ rotateY: mobilePathIdx === 1 ? 180 : 0 }}
+                      transition={{ type: "spring", stiffness: 240, damping: 24 }}
+                      style={{ transformStyle: "preserve-3d" }}
+                    >
+                      {/* FRENTE · NA SUA CIDADE */}
+                      <div className="hw-flip-face hw-flip-front">
+                        <div className="hw-path-top">
+                          <span className="hw-path-icon" aria-hidden="true">
+                            <Home size={18} />
+                          </span>
+                          <button
+                            type="button"
+                            className="hw-flip-trigger"
+                            onClick={() => setMobilePathIdx(1)}
                           >
-                            <div className="hw-path-top">
-                              <span className="hw-path-icon" aria-hidden="true">
-                                {p.icon === "home" ? <Home size={18} /> : <Plane size={18} />}
+                            <RotateCw size={12} aria-hidden="true" />
+                            <span>Virar: Viajando</span>
+                          </button>
+                        </div>
+
+                        <span className="hw-path-kicker">{TWO_PATHS[0].kicker}</span>
+                        <h3 className="v2-serif hw-path-title">{TWO_PATHS[0].title}</h3>
+                        <p className="hw-path-desc">{TWO_PATHS[0].desc}</p>
+
+                        <ul className="hw-path-bullets">
+                          {TWO_PATHS[0].bullets.map((b) => (
+                            <li key={b}>
+                              <span className="hw-path-check" aria-hidden="true">
+                                <Check size={12} />
                               </span>
-                              <span className="hw-path-badge">{p.badge}</span>
-                            </div>
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
 
-                            <span className="hw-path-kicker">{p.kicker}</span>
-                            <h3 className="v2-serif hw-path-title">{p.title}</h3>
-                            <p className="hw-path-desc">{p.desc}</p>
+                        <Link to={TWO_PATHS[0].ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
+                          <span>{TWO_PATHS[0].ctaLabel}</span>
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                      </div>
 
-                            <ul className="hw-path-bullets">
-                              {p.bullets.map((b) => (
-                                <li key={b}>
-                                  <span className="hw-path-check" aria-hidden="true">
-                                    <Check size={12} />
-                                  </span>
-                                  <span>{b}</span>
-                                </li>
-                              ))}
-                            </ul>
+                      {/* VERSO · VIAJANDO (OBSIDIAN SOLAR + OURO) */}
+                      <div className="hw-flip-face hw-flip-back">
+                        <div className="hw-path-top">
+                          <span className="hw-path-icon hw-path-icon-gold" aria-hidden="true">
+                            <Plane size={18} />
+                          </span>
+                          <button
+                            type="button"
+                            className="hw-flip-trigger hw-flip-trigger-dark"
+                            onClick={() => setMobilePathIdx(0)}
+                          >
+                            <RotateCw size={12} aria-hidden="true" />
+                            <span>Virar: Na sua cidade</span>
+                          </button>
+                        </div>
 
-                            <Link to={p.ctaTo} className="v2-specular-btn hw-path-cta">
-                              <span>{p.ctaLabel}</span>
-                              <ArrowRight size={15} aria-hidden="true" />
-                            </Link>
-                          </DepthCard>
-                        </motion.div>
-                      );
-                    })()}
-                  </AnimatePresence>
+                        <span className="hw-kicker-gold">{TWO_PATHS[1].kicker}</span>
+                        <h3 className="v2-serif hw-path-title" style={{ color: "#FFFFFF" }}>{TWO_PATHS[1].title}</h3>
+                        <p className="hw-path-desc" style={{ color: "rgba(255,248,230,0.82)" }}>{TWO_PATHS[1].desc}</p>
+
+                        <ul className="hw-path-bullets hw-path-bullets-dark">
+                          {TWO_PATHS[1].bullets.map((b) => (
+                            <li key={b}>
+                              <span className="hw-path-check hw-path-check-dark" aria-hidden="true">
+                                <Check size={12} />
+                              </span>
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <Link to={TWO_PATHS[1].ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
+                          <span>{TWO_PATHS[1].ctaLabel}</span>
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </motion.div>
+                  </div>
                 </div>
               ) : (
                 <div className="hw-paths-grid">
@@ -538,7 +583,7 @@ export default function HowItWorksV2() {
                         ))}
                       </ul>
 
-                      <Link to={p.ctaTo} className="v2-specular-btn hw-path-cta">
+                      <Link to={p.ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
                         <span>{p.ctaLabel}</span>
                         <ArrowRight size={15} aria-hidden="true" />
                       </Link>
@@ -548,7 +593,7 @@ export default function HowItWorksV2() {
               )}
             </div>
 
-            {/* Bloco 2: 3 Passos com Pasta Física 3D (Folder + GooeyNav igual /resultado) + 3 Pilares */}
+            {/* Bloco 2: 3 Passos em Baralho 3D Empilhado (CardSwap + pílulas diretas igual "Outros Destinos" de /resultado) */}
             <div>
               <div className="hw-section-head">
                 <div>
@@ -563,87 +608,104 @@ export default function HowItWorksV2() {
                 </Link>
               </div>
 
-              {(() => {
-                const stepFolderItems: FolderSheetItem[] = THREE_STEPS.map((st, idx) => ({
-                  id: `step-${idx}`,
-                  tag: st.num,
-                  title: idx === 0 ? "Dados Natais" : idx === 1 ? "Cidade ou Casa" : "Mapa Prático",
-                  subtitle: st.tag
-                }));
-                const activeStep = THREE_STEPS[stepFolderIdx] || THREE_STEPS[0];
-                return (
-                  <div
-                    className="rounded-[24px] p-4 sm:p-6 lg:p-7"
-                    style={{
-                      background: "linear-gradient(180deg, #FAF6F0 0%, #F4ECE1 100%)",
-                      border: "1px solid rgba(16, 22, 34, 0.08)",
-                      boxShadow: "0 18px 40px -28px rgba(16, 22, 34, 0.22)"
-                    }}
+              <div className="space-y-3">
+                <div className="h-[264px] sm:h-[290px] w-full flex items-center justify-center overflow-visible">
+                  <CardSwap
+                    ref={stepDeckRef}
+                    width={isMobileVp ? 304 : 380}
+                    height={isMobileVp ? 204 : 230}
+                    cardDistance={22}
+                    verticalDistance={18}
+                    depth={50}
+                    skewAmount={3}
+                    visibleCards={3}
+                    autoplay
+                    delay={4600}
+                    pauseOnHover
+                    theme="dark"
+                    onChange={(idx) => setStepFolderIdx(idx)}
+                    onCardClick={(idx) => setStepFolderIdx(idx)}
                   >
-                    <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
-                      <div className="lg:col-span-5">
-                        <Folder
-                          label="Protocolo · 3 passos"
-                          color="#B88A1E"
-                          items={stepFolderItems}
-                          activeId={`step-${stepFolderIdx}`}
-                          onSelect={(item) => {
-                            const idx = stepFolderItems.findIndex((f) => f.id === item.id);
-                            if (idx >= 0) setStepFolderIdx(idx);
-                          }}
-                          defaultOpen
-                          theme="light"
-                          showPills={false}
-                        />
-                      </div>
-
-                      <div className="lg:col-span-7 space-y-4">
-                        <div className="flex justify-center lg:justify-start">
-                          <GooeyNav
-                            items={[
-                              { label: "01 Dados" },
-                              { label: "02 Cidade" },
-                              { label: "03 Mapa" }
-                            ]}
-                            activeIndex={stepFolderIdx}
-                            onChange={(idx) => setStepFolderIdx(idx)}
-                            theme="light"
-                            color="#101622"
-                            activeTextColor="#FFFDF9"
-                            colors={["#101622", "#E6A94C", "#8D6914"]}
-                            size="sm"
-                            frame
-                            particleCount={14}
-                            spread={44}
-                            animationTime={550}
-                            timeVariance={240}
-                            gooeyness={0.55}
-                            wobble={0.5}
+                    {THREE_STEPS.map((st, idx) => (
+                      <SwapCard key={st.num}>
+                        <div className="relative w-full h-full overflow-hidden">
+                          <img
+                            src={st.photo}
+                            alt={st.title}
+                            className="absolute inset-0 w-full h-full object-cover"
+                            draggable={false}
                           />
-                        </div>
-
-                        <AnimatePresence mode="wait">
-                          <motion.div
-                            key={activeStep.num}
-                            initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-                            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                            exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
-                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                            className="rounded-2xl p-4 sm:p-5 bg-white border border-[#101622]/[0.08] space-y-2 shadow-sm"
-                          >
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0"
+                            style={{
+                              background: "linear-gradient(180deg, rgba(8,13,24,0.34) 0%, rgba(8,13,24,0.88) 64%, rgba(8,13,24,0.96) 100%)"
+                            }}
+                          />
+                          <div className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-between text-left">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="hw-step-num v2-serif">{activeStep.num}</span>
-                              <span className="hw-step-tag">{activeStep.tag}</span>
+                              <span
+                                className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-[0.13em]"
+                                style={{
+                                  backgroundColor: idx === stepFolderIdx ? "#F5D993" : "rgba(255,253,249,0.2)",
+                                  color: idx === stepFolderIdx ? "#101622" : "#FFFDF9",
+                                  backdropFilter: "blur(8px)"
+                                }}
+                              >
+                                PASSO {st.num} · {st.tag}
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-black/50 text-[#F5D993]">
+                                {st.num}/03
+                              </span>
                             </div>
-                            <h3 className="hw-step-title">{activeStep.title}</h3>
-                            <p className="hw-step-body">{activeStep.body}</p>
-                          </motion.div>
-                        </AnimatePresence>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
+
+                            <div className="space-y-1.5">
+                              <h3
+                                className="v2-serif text-[21px] sm:text-[24px] leading-[1.12] text-white"
+                                style={{ fontFamily: "'Marcellus', Georgia, serif" }}
+                              >
+                                {st.title}
+                              </h3>
+                              <p className="text-[12.5px] sm:text-[13.5px] leading-[1.44] text-white/86 m-0">
+                                {st.body}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </SwapCard>
+                    ))}
+                  </CardSwap>
+                </div>
+
+                {/* Pílulas diretas abaixo do baralho 3D (idêntico ao Print 3 de /resultado) */}
+                <div className="flex items-center justify-center gap-2 flex-wrap">
+                  {THREE_STEPS.map((st, idx) => {
+                    const active = idx === stepFolderIdx;
+                    return (
+                      <button
+                        key={st.num}
+                        type="button"
+                        onClick={() => {
+                          if (idx !== stepFolderIdx) {
+                            const steps = (idx - stepFolderIdx + THREE_STEPS.length) % THREE_STEPS.length;
+                            for (let s = 0; s < steps; s++) stepDeckRef.current?.next();
+                            setStepFolderIdx(idx);
+                          }
+                        }}
+                        className="px-3.5 py-2 rounded-full text-[12px] font-extrabold cursor-pointer transition-all active:scale-95"
+                        style={{
+                          background: active ? "#101622" : "#FAF6F0",
+                          color: active ? "#F5D993" : "#101622",
+                          border: active ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.12)",
+                          boxShadow: active ? "0 8px 18px -10px rgba(16,22,34,0.45)" : "none"
+                        }}
+                      >
+                        {st.pillLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               {/* 3 Pilares obrigatórios preservados */}
               <div className="hw-pillars-bar">
@@ -686,15 +748,15 @@ export default function HowItWorksV2() {
                 </p>
               </div>
 
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
                 <GooeyNav
                   items={CITY_SCENARIOS.map((sc) => ({ label: sc.city }))}
                   activeIndex={scenarioIdx}
                   onChange={(idx) => setScenarioIdx(idx)}
-                  theme="light"
-                  color={activeHouse.envDark}
-                  activeTextColor="#FFFDF9"
-                  colors={[activeHouse.env, "#E6A94C", activeHouse.envDark]}
+                  theme="dark"
+                  color="#F5D993"
+                  activeTextColor="#101622"
+                  colors={["#F5D993", activeHouse.env, "#D69B2B"]}
                   size="sm"
                   frame
                   particleCount={14}
@@ -1025,7 +1087,7 @@ export default function HowItWorksV2() {
                 </div>
 
                 <div className="hw-offer-actions">
-                  <Link to="/consulta-gratis" className="v2-specular-btn hw-cta-full">
+                  <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold hw-cta-full">
                     <span>Provar grátis no meu passado</span>
                     <ArrowRight size={16} aria-hidden="true" />
                   </Link>
