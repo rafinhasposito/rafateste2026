@@ -1403,6 +1403,164 @@
   }
 }
 
+/* ILUSTRAÇÕES SOLARES VIVAS DENTRO DOS CARDS (ZERO PAREDE DE TEXTO!) */
+.hw-path-visual {
+  position: relative;
+  height: 98px;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.hw-path-visual.is-stay {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4E9D8 100%);
+  border: 1px solid rgba(184, 138, 30, 0.22);
+}
+
+.hw-path-visual.is-travel {
+  background: radial-gradient(circle at 30% 50%, rgba(245, 217, 147, 0.16) 0%, rgba(16, 22, 34, 0.92) 72%);
+  border: 1px solid rgba(245, 217, 147, 0.26);
+}
+
+.hw-path-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hw-orbit-sun-dot {
+  animation: hwSunPulse 2.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes hwSunPulse {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+.hw-pv-pin {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hw-pv-pin-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #101622;
+  color: #F5D993;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 18px -6px rgba(16, 22, 34, 0.35);
+}
+
+.hw-pv-pin small {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #8D6914;
+}
+
+.hw-pv-pin strong {
+  font-family: "Marcellus", Georgia, serif;
+  font-size: 16px;
+  color: #101622;
+}
+
+.hw-pv-mystery-env {
+  position: relative;
+  z-index: 2;
+  height: 76px;
+  width: auto;
+  transform: rotate(5deg);
+  filter: drop-shadow(0 10px 16px rgba(16, 22, 34, 0.22));
+}
+
+.hw-pv-fan {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 78px;
+  padding-left: 6px;
+}
+
+.hw-pv-fan-img {
+  height: 70px;
+  width: auto;
+  border-radius: 6px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+
+.hw-pv-fan-img.is-left {
+  transform: rotate(-10deg) translateY(4px);
+  z-index: 1;
+}
+
+.hw-pv-fan-img.is-center {
+  margin-left: -18px;
+  height: 76px;
+  z-index: 3;
+}
+
+.hw-pv-fan-img.is-right {
+  margin-left: -18px;
+  transform: rotate(10deg) translateY(4px);
+  z-index: 2;
+}
+
+.hw-pv-radii {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.hw-pv-radii span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(245, 217, 147, 0.14);
+  border: 1px solid rgba(245, 217, 147, 0.34);
+  color: #F5D993;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.hw-path-card.is-travel-dark {
+  background: linear-gradient(155deg, #0D1422 0%, #17233B 100%) !important;
+  border: 1px solid rgba(245, 217, 147, 0.3) !important;
+  color: #FFFDF9;
+}
+
+.hw-path-badge-dark {
+  background: rgba(245, 217, 147, 0.14) !important;
+  border-color: rgba(245, 217, 147, 0.34) !important;
+  color: #F5D993 !important;
+}
+
+.hw-path-bullets-scannable {
+  gap: 7px;
+  margin: 2px 0 6px;
+}
+
+.hw-path-bullets-scannable li {
+  font-size: 13px;
+  line-height: 1.38;
+}
+
 /* 3D FLIP CARD DUPLA-FACE (NA SUA CIDADE <-> VIAJANDO) */
 .hw-flip-scene {
   perspective: 1200px;

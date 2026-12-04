@@ -20,7 +20,7 @@ import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { useSolarScrollReveal } from "../components/SolarMotion";
 import { useDesktopSolarChoreography } from "../components/useDesktopSolarChoreography";
 import { useLocalizedData } from "@/i18n/dataLoader";
-import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
+import { getCityMysteryEnvelopeDataUrl, getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import DepthCard from "../components/reactbits/DepthCard";
 import PixelCard from "../components/reactbits/PixelCard";
 import BorderGlow from "../components/reactbits/BorderGlow";
@@ -335,6 +335,11 @@ export default function HowItWorksV2() {
     [all12Houses, locale]
   );
 
+  const cityMysteryUrl = useMemo(
+    () => getCityMysteryEnvelopeDataUrl("Sua Cidade", locale),
+    [locale]
+  );
+
   return (
     <div className="v2-root hw-v2-root" ref={rootRef}>
       {/* Barra solar dourada vinculada 1:1 ao scroll — idêntica a /casas/:id e /resultado */}
@@ -444,7 +449,62 @@ export default function HowItWorksV2() {
                 </p>
               </div>
 
-              {isMobileVp ? (
+              {(() => {
+                const StayVisual = (
+                  <div className="hw-path-visual is-stay" aria-hidden="true">
+                    <svg className="hw-path-orbit-svg" viewBox="0 0 320 92" fill="none">
+                      <defs>
+                        <linearGradient id="hwStayArc" x1="156" y1="62" x2="262" y2="42" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stopColor="#C9A227" stopOpacity="0.25" />
+                          <stop offset="50%" stopColor="#D69B2B" stopOpacity="0.9" />
+                          <stop offset="100%" stopColor="#8D6914" stopOpacity="0.35" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M162 60 Q 206 16 252 46" stroke="url(#hwStayArc)" strokeWidth="1.6" strokeDasharray="4 4" />
+                      <circle cx="206" cy="30" r="4.5" fill="#D69B2B" className="hw-orbit-sun-dot" />
+                      <circle cx="206" cy="30" r="10" stroke="#D69B2B" strokeOpacity="0.28" strokeWidth="1.2" />
+                    </svg>
+                    <div className="hw-pv-pin">
+                      <span className="hw-pv-pin-dot">
+                        <MapPin size={14} />
+                      </span>
+                      <div>
+                        <small>0 KM · ONDE VOCÊ ESTÁ</small>
+                        <strong>Sua Cidade</strong>
+                      </div>
+                    </div>
+                    <img src={cityMysteryUrl} alt="" className="hw-pv-mystery-env" />
+                  </div>
+                );
+
+                const TravelVisual = (
+                  <div className="hw-path-visual is-travel" aria-hidden="true">
+                    <div className="hw-pv-fan">
+                      <img src={all12EnvUrls[1]} alt="" className="hw-pv-fan-img is-left" />
+                      <img src={all12EnvUrls[6]} alt="" className="hw-pv-fan-img is-center" />
+                      <img src={all12EnvUrls[9]} alt="" className="hw-pv-fan-img is-right" />
+                    </div>
+                    <div className="hw-pv-radii">
+                      <span>✦ 1.000 km</span>
+                      <span>✦ 3.000 km</span>
+                      <span>✦ Mundo</span>
+                    </div>
+                  </div>
+                );
+
+                const stayHighlights = [
+                  { strong: "Zero gasto com viagem", rest: "— ativa onde você mora" },
+                  { strong: "Tema exato do ano", rest: "— saiba onde focar sua energia" },
+                  { strong: "Viagem já marcada?", rest: "— confira antes de embarcar" }
+                ];
+
+                const travelHighlights = [
+                  { strong: "Escolha a área do ano", rest: "— Dinheiro, Amor ou Carreira" },
+                  { strong: "Cidades em 3 raios", rest: "— perto de casa ou exterior" },
+                  { strong: "Virada no fuso exato", rest: "— protocolo simples de 24h" }
+                ];
+
+                return isMobileVp ? (
                 <div>
                   <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
                     <GooeyNav
@@ -469,7 +529,7 @@ export default function HowItWorksV2() {
                     />
                   </div>
 
-                  {/* CARTÃO FÍSICO 3D DUPLA-FACE QUE VIRA (rotateY 180deg com mola iOS) */}
+                  {/* CARTÃO FÍSICO 3D DUPLA-FACE ILUSTRADO (rotateY 180deg com mola iOS) */}
                   <div className="hw-flip-scene">
                     <motion.div
                       className="hw-flip-card"
@@ -480,9 +540,7 @@ export default function HowItWorksV2() {
                       {/* FRENTE · NA SUA CIDADE */}
                       <div className="hw-flip-face hw-flip-front">
                         <div className="hw-path-top">
-                          <span className="hw-path-icon" aria-hidden="true">
-                            <Home size={18} />
-                          </span>
+                          <span className="hw-path-kicker" style={{ margin: 0 }}>✦ SEM PRECISAR VIAJAR</span>
                           <button
                             type="button"
                             className="hw-flip-trigger"
@@ -493,17 +551,25 @@ export default function HowItWorksV2() {
                           </button>
                         </div>
 
-                        <span className="hw-path-kicker">{TWO_PATHS[0].kicker}</span>
-                        <h3 className="v2-serif hw-path-title">{TWO_PATHS[0].title}</h3>
-                        <p className="hw-path-desc">{TWO_PATHS[0].desc}</p>
+                        {StayVisual}
 
-                        <ul className="hw-path-bullets">
-                          {TWO_PATHS[0].bullets.map((b) => (
-                            <li key={b}>
+                        <h3 className="v2-serif hw-path-title">
+                          Fique na sua cidade{" "}
+                          <span className="hw-amber-ink">e ative sua Casa.</span>
+                        </h3>
+                        <p className="hw-path-desc">
+                          <strong>Qualquer lugar do mundo</strong> acende 1 das 12 Casas no seu aniversário — inclusive onde você já mora.
+                        </p>
+
+                        <ul className="hw-path-bullets hw-path-bullets-scannable">
+                          {stayHighlights.map((item) => (
+                            <li key={item.strong}>
                               <span className="hw-path-check" aria-hidden="true">
                                 <Check size={12} />
                               </span>
-                              <span>{b}</span>
+                              <span>
+                                <strong>{item.strong}</strong> {item.rest}
+                              </span>
                             </li>
                           ))}
                         </ul>
@@ -517,9 +583,7 @@ export default function HowItWorksV2() {
                       {/* VERSO · VIAJANDO (OBSIDIAN SOLAR + OURO) */}
                       <div className="hw-flip-face hw-flip-back">
                         <div className="hw-path-top">
-                          <span className="hw-path-icon hw-path-icon-gold" aria-hidden="true">
-                            <Plane size={18} />
-                          </span>
+                          <span className="hw-kicker-gold" style={{ margin: 0 }}>✦ ESCOLHA A ENERGIA</span>
                           <button
                             type="button"
                             className="hw-flip-trigger hw-flip-trigger-dark"
@@ -530,17 +594,25 @@ export default function HowItWorksV2() {
                           </button>
                         </div>
 
-                        <span className="hw-kicker-gold">{TWO_PATHS[1].kicker}</span>
-                        <h3 className="v2-serif hw-path-title" style={{ color: "#FFFFFF" }}>{TWO_PATHS[1].title}</h3>
-                        <p className="hw-path-desc" style={{ color: "rgba(255,248,230,0.82)" }}>{TWO_PATHS[1].desc}</p>
+                        {TravelVisual}
 
-                        <ul className="hw-path-bullets hw-path-bullets-dark">
-                          {TWO_PATHS[1].bullets.map((b) => (
-                            <li key={b}>
+                        <h3 className="v2-serif hw-path-title" style={{ color: "#FFFFFF" }}>
+                          Viaje para ativar{" "}
+                          <span className="hw-gold-ink">a área que deseja.</span>
+                        </h3>
+                        <p className="hw-path-desc" style={{ color: "rgba(255,248,230,0.84)" }}>
+                          Escolha <strong>Dinheiro, Amor, Carreira ou Saúde</strong> e veja as cidades reais que abrem esse ciclo.
+                        </p>
+
+                        <ul className="hw-path-bullets hw-path-bullets-dark hw-path-bullets-scannable">
+                          {travelHighlights.map((item) => (
+                            <li key={item.strong}>
                               <span className="hw-path-check hw-path-check-dark" aria-hidden="true">
                                 <Check size={12} />
                               </span>
-                              <span>{b}</span>
+                              <span>
+                                <strong style={{ color: "#F5D993" }}>{item.strong}</strong> {item.rest}
+                              </span>
                             </li>
                           ))}
                         </ul>
@@ -555,42 +627,60 @@ export default function HowItWorksV2() {
                 </div>
               ) : (
                 <div className="hw-paths-grid">
-                  {TWO_PATHS.map((p) => (
-                    <DepthCard
-                      key={p.id}
-                      glareColor="rgba(16, 22, 34, 0.05)"
-                      className={`hw-path-card${p.id === "stay" ? " is-stay" : " is-travel"}`}
-                    >
-                      <div className="hw-path-top">
-                        <span className="hw-path-icon" aria-hidden="true">
-                          {p.icon === "home" ? <Home size={18} /> : <Plane size={18} />}
-                        </span>
-                        <span className="hw-path-badge">{p.badge}</span>
-                      </div>
+                  {TWO_PATHS.map((p, idx) => {
+                    const isTravel = idx === 1;
+                    const list = isTravel ? travelHighlights : stayHighlights;
+                    return (
+                      <DepthCard
+                        key={p.id}
+                        glareColor={isTravel ? "rgba(245, 217, 147, 0.14)" : "rgba(16, 22, 34, 0.05)"}
+                        className={`hw-path-card${isTravel ? " is-travel is-travel-dark" : " is-stay"}`}
+                      >
+                        <div className="hw-path-top">
+                          <span className={isTravel ? "hw-kicker-gold" : "hw-path-kicker"} style={{ margin: 0 }}>
+                            ✦ {p.kicker}
+                          </span>
+                          <span className={isTravel ? "hw-path-badge hw-path-badge-dark" : "hw-path-badge"}>{p.badge}</span>
+                        </div>
 
-                      <span className="hw-path-kicker">{p.kicker}</span>
-                      <h3 className="v2-serif hw-path-title">{p.title}</h3>
-                      <p className="hw-path-desc">{p.desc}</p>
+                        {isTravel ? TravelVisual : StayVisual}
 
-                      <ul className="hw-path-bullets">
-                        {p.bullets.map((b) => (
-                          <li key={b}>
-                            <span className="hw-path-check" aria-hidden="true">
-                              <Check size={12} />
-                            </span>
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
+                        <h3 className="v2-serif hw-path-title" style={isTravel ? { color: "#FFFFFF" } : undefined}>
+                          {isTravel ? (
+                            <>Viaje para ativar <span className="hw-gold-ink">a área que deseja.</span></>
+                          ) : (
+                            <>Fique na sua cidade <span className="hw-amber-ink">e ative sua Casa.</span></>
+                          )}
+                        </h3>
+                        <p className="hw-path-desc" style={isTravel ? { color: "rgba(255,248,230,0.84)" } : undefined}>
+                          {isTravel
+                            ? "Escolha Dinheiro, Amor, Carreira ou Saúde e veja as cidades reais que abrem esse ciclo."
+                            : "Qualquer lugar do mundo acende 1 das 12 Casas no seu aniversário — inclusive onde você já mora."}
+                        </p>
 
-                      <Link to={p.ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
-                        <span>{p.ctaLabel}</span>
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </Link>
-                    </DepthCard>
-                  ))}
+                        <ul className={`hw-path-bullets hw-path-bullets-scannable${isTravel ? " hw-path-bullets-dark" : ""}`}>
+                          {list.map((item) => (
+                            <li key={item.strong}>
+                              <span className={`hw-path-check${isTravel ? " hw-path-check-dark" : ""}`} aria-hidden="true">
+                                <Check size={12} />
+                              </span>
+                              <span>
+                                <strong style={isTravel ? { color: "#F5D993" } : undefined}>{item.strong}</strong> {item.rest}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <Link to={p.ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
+                          <span>{p.ctaLabel}</span>
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                      </DepthCard>
+                    );
+                  })}
                 </div>
-              )}
+              );
+              })()}
             </div>
 
             {/* Bloco 2: 3 Passos em Baralho 3D Empilhado (CardSwap + pílulas diretas igual "Outros Destinos" de /resultado) */}
