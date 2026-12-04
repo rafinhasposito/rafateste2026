@@ -245,6 +245,7 @@ export default function HowItWorksV2() {
     typeof window !== "undefined" ? window.innerWidth <= 820 : false
   );
   const [scenarioIdx, setScenarioIdx] = useState(0); // Zurique (Theo) default
+  const [mobilePathIdx, setMobilePathIdx] = useState(0); // 0 = Na sua cidade | 1 = Viajando
   const [openFaq, setOpenFaq] = useState<number>(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -397,42 +398,115 @@ export default function HowItWorksV2() {
                 </p>
               </div>
 
-              <div className="hw-paths-grid">
-                {TWO_PATHS.map((p) => (
-                  <DepthCard
-                    key={p.id}
-                    glareColor="rgba(16, 22, 34, 0.05)"
-                    className={`hw-path-card${p.id === "stay" ? " is-stay" : " is-travel"}`}
-                  >
-                    <div className="hw-path-top">
-                      <span className="hw-path-icon" aria-hidden="true">
-                        {p.icon === "home" ? <Home size={18} /> : <Plane size={18} />}
-                      </span>
-                      <span className="hw-path-badge">{p.badge}</span>
-                    </div>
+              {isMobileVp ? (
+                <div>
+                  <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+                    <GooeyNav
+                      items={[
+                        { label: "Na sua cidade" },
+                        { label: "Viajando" }
+                      ]}
+                      activeIndex={mobilePathIdx}
+                      onChange={(idx) => setMobilePathIdx(idx)}
+                      theme="light"
+                      color="#101622"
+                      activeTextColor="#FFFDF9"
+                      colors={["#101622", "#E6A94C", "#9A7214"]}
+                      size="sm"
+                      frame
+                      particleCount={14}
+                      spread={44}
+                      animationTime={550}
+                      timeVariance={240}
+                      gooeyness={0.55}
+                      wobble={0.5}
+                    />
+                  </div>
+                  <AnimatePresence mode="wait">
+                    {(() => {
+                      const p = TWO_PATHS[mobilePathIdx] || TWO_PATHS[0];
+                      return (
+                        <motion.div
+                          key={p.id}
+                          initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                        >
+                          <DepthCard
+                            glareColor="rgba(16, 22, 34, 0.05)"
+                            className={`hw-path-card${p.id === "stay" ? " is-stay" : " is-travel"}`}
+                          >
+                            <div className="hw-path-top">
+                              <span className="hw-path-icon" aria-hidden="true">
+                                {p.icon === "home" ? <Home size={18} /> : <Plane size={18} />}
+                              </span>
+                              <span className="hw-path-badge">{p.badge}</span>
+                            </div>
 
-                    <span className="hw-path-kicker">{p.kicker}</span>
-                    <h3 className="v2-serif hw-path-title">{p.title}</h3>
-                    <p className="hw-path-desc">{p.desc}</p>
+                            <span className="hw-path-kicker">{p.kicker}</span>
+                            <h3 className="v2-serif hw-path-title">{p.title}</h3>
+                            <p className="hw-path-desc">{p.desc}</p>
 
-                    <ul className="hw-path-bullets">
-                      {p.bullets.map((b) => (
-                        <li key={b}>
-                          <span className="hw-path-check" aria-hidden="true">
-                            <Check size={12} />
-                          </span>
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
+                            <ul className="hw-path-bullets">
+                              {p.bullets.map((b) => (
+                                <li key={b}>
+                                  <span className="hw-path-check" aria-hidden="true">
+                                    <Check size={12} />
+                                  </span>
+                                  <span>{b}</span>
+                                </li>
+                              ))}
+                            </ul>
 
-                    <Link to={p.ctaTo} className="hw-path-cta">
-                      <span>{p.ctaLabel}</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-                  </DepthCard>
-                ))}
-              </div>
+                            <Link to={p.ctaTo} className="hw-path-cta">
+                              <span>{p.ctaLabel}</span>
+                              <ArrowRight size={15} aria-hidden="true" />
+                            </Link>
+                          </DepthCard>
+                        </motion.div>
+                      );
+                    })()}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <div className="hw-paths-grid">
+                  {TWO_PATHS.map((p) => (
+                    <DepthCard
+                      key={p.id}
+                      glareColor="rgba(16, 22, 34, 0.05)"
+                      className={`hw-path-card${p.id === "stay" ? " is-stay" : " is-travel"}`}
+                    >
+                      <div className="hw-path-top">
+                        <span className="hw-path-icon" aria-hidden="true">
+                          {p.icon === "home" ? <Home size={18} /> : <Plane size={18} />}
+                        </span>
+                        <span className="hw-path-badge">{p.badge}</span>
+                      </div>
+
+                      <span className="hw-path-kicker">{p.kicker}</span>
+                      <h3 className="v2-serif hw-path-title">{p.title}</h3>
+                      <p className="hw-path-desc">{p.desc}</p>
+
+                      <ul className="hw-path-bullets">
+                        {p.bullets.map((b) => (
+                          <li key={b}>
+                            <span className="hw-path-check" aria-hidden="true">
+                              <Check size={12} />
+                            </span>
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <Link to={p.ctaTo} className="hw-path-cta">
+                        <span>{p.ctaLabel}</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    </DepthCard>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Bloco 2: 3 Passos (Progressão tonal harmônica claro → creme → profundo igual HouseV2) + 3 Pilares */}

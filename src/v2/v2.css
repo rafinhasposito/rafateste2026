@@ -677,20 +677,11 @@
   }
   .v2-mob-snap-row {
     display: flex !important;
-    flex-direction: row !important;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    gap: 12px;
-    padding-bottom: 6px;
-    scrollbar-width: none;
-  }
-  .v2-mob-snap-row::-webkit-scrollbar {
-    display: none;
+    flex-direction: column !important;
+    gap: 10px;
   }
   .v2-mob-snap-row > * {
-    flex: 0 0 82%;
-    scroll-snap-align: start;
+    width: 100%;
   }
   .v2-footer-links-desktop {
     display: none !important;

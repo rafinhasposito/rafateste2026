@@ -632,58 +632,66 @@ export default function AccountV2() {
                 </div>
               </div>
 
-              {/* 2. SLIM HORIZONTAL WALLET STRIP (Nubank / Apple Wallet style) */}
+              {/* 2. NATIVE MOBILE WALLET CARD (Apple Wallet / Nubank — 2 clean rows, ZERO text overlap) */}
               <div
                 style={{
-                  borderRadius: 15,
-                  padding: "10px 12px",
+                  borderRadius: 16,
+                  padding: "12px 13px",
                   background: "linear-gradient(135deg, #0B101B 0%, #162238 100%)",
                   color: "#FFF8E6",
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8
+                  flexDirection: "column",
+                  gap: 10
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
-                  <div
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 10,
-                      background: "rgba(245,217,147,0.12)",
-                      border: "1px solid rgba(245,217,147,0.3)",
-                      display: "grid",
-                      placeItems: "center",
-                      flexShrink: 0
-                    }}
-                  >
-                    <SolarCoin size={18} />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993", whiteSpace: "nowrap" }}>
-                      {locale === "en" ? "BALANCE" : locale === "fr" ? "SOLDE" : "SALDO"}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                    <div
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 11,
+                        background: "rgba(245,217,147,0.12)",
+                        border: "1px solid rgba(245,217,147,0.3)",
+                        display: "grid",
+                        placeItems: "center",
+                        flexShrink: 0
+                      }}
+                    >
+                      <SolarCoin size={20} />
                     </div>
-                    <div className="v2-serif" style={{ fontSize: 15.5, lineHeight: 1.1, color: "#FFFFFF", whiteSpace: "nowrap" }}>
-                      {formatCredits(creditsCount, locale)}
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993" }}>
+                        {locale === "en" ? "SOLAR BALANCE" : locale === "fr" ? "SOLDE SOLAIRE" : "SALDO SOLAR"}
+                      </div>
+                      <div className="v2-serif" style={{ fontSize: 19, lineHeight: 1.12, color: "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>
+                        {formatCredits(creditsCount, locale)}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: creditsCount > 0 || isAdmin ? "1fr 1fr" : "1fr",
+                    gap: 8
+                  }}
+                >
                   {(creditsCount > 0 || isAdmin) && (
                     <Link
                       to={`/consultar?mode=house&house=${activeFocusConsult.house}`}
                       style={{
-                        height: 34,
+                        height: 40,
                         padding: "0 12px",
                         borderRadius: 999,
                         background: "linear-gradient(135deg, #F5D993 0%, #D99B26 100%)",
                         color: "#101622",
-                        fontSize: 11.5,
+                        fontSize: 12.5,
                         fontWeight: 800,
                         display: "inline-flex",
                         alignItems: "center",
+                        justifyContent: "center",
                         textDecoration: "none",
                         whiteSpace: "nowrap"
                       }}
@@ -694,16 +702,17 @@ export default function AccountV2() {
                   <Link
                     to="/creditos"
                     style={{
-                      height: 34,
-                      padding: "0 11px",
+                      height: 40,
+                      padding: "0 12px",
                       borderRadius: 999,
                       background: creditsCount > 0 || isAdmin ? "rgba(255,255,255,0.12)" : "linear-gradient(135deg, #F5D993 0%, #D99B26 100%)",
                       color: creditsCount > 0 || isAdmin ? "#FFFDF9" : "#101622",
                       border: creditsCount > 0 || isAdmin ? "1px solid rgba(255,255,255,0.22)" : "none",
-                      fontSize: 11.5,
+                      fontSize: 12.5,
                       fontWeight: 800,
                       display: "inline-flex",
                       alignItems: "center",
+                      justifyContent: "center",
                       textDecoration: "none",
                       whiteSpace: "nowrap"
                     }}

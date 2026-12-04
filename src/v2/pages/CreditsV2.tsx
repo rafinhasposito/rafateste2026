@@ -477,54 +477,60 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
               </p>
             </header>
 
-            {isMob && (
-              <div
-                style={{
-                  width: "calc(100% + 32px)",
-                  margin: "0 -16px",
-                  height: "clamp(198px, 29svh, 244px)",
-                  position: "relative",
-                  overflow: "hidden",
-                  WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 9%, #000 90%, transparent 100%)",
-                  maskImage: "linear-gradient(180deg, transparent 0%, #000 9%, #000 90%, transparent 100%)",
-                  pointerEvents: "none"
-                }}
-              >
-                <video
-                  src="/images/abertura/theo-gift-v2.mp4"
-                  poster="/images/abertura/theo-gift-v2.jpg"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    objectPosition: "26% 50%",
-                    transform: redeemSuccess ? "scale(1.03)" : "scale(1)",
-                    transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
-                    display: "block"
-                  }}
-                />
-              </div>
-            )}
-
             <section
               style={{
                 width: "100%",
-                maxWidth: isMob ? 390 : 440,
-                background: "rgba(11, 16, 27, 0.90)",
+                maxWidth: isMob ? 364 : 440,
+                background: isMob ? "#0B101B" : "rgba(11, 16, 27, 0.90)",
                 backdropFilter: "blur(24px) saturate(160%)",
                 WebkitBackdropFilter: "blur(24px) saturate(160%)",
-                borderRadius: isMob ? 22 : 26,
-                padding: isMob ? "16px 14px" : "24px 24px",
-                border: "1px solid rgba(245, 217, 147, 0.36)",
-                boxShadow: "0 28px 64px -18px rgba(11, 16, 27, 0.52)",
+                borderRadius: isMob ? 24 : 26,
+                overflow: "hidden",
+                border: "1px solid rgba(245, 217, 147, 0.34)",
+                boxShadow: "0 24px 56px -18px rgba(11, 16, 27, 0.46)",
                 color: "#FFFFFF"
               }}
             >
+              {isMob && (
+                <div
+                  style={{
+                    width: "100%",
+                    height: 176,
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "#E8DDD0"
+                  }}
+                >
+                  <video
+                    src="/images/abertura/theo-gift-v2.mp4"
+                    poster="/images/abertura/theo-gift-v2.jpg"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: "50% 24%",
+                      transform: redeemSuccess ? "scale(1.03)" : "scale(1)",
+                      transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      display: "block"
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "linear-gradient(180deg, rgba(11,16,27,0) 42%, rgba(11,16,27,0.72) 82%, #0B101B 100%)",
+                      pointerEvents: "none"
+                    }}
+                  />
+                </div>
+              )}
+              <div style={{ padding: isMob ? "10px 16px 18px" : "24px 24px" }}>
               {redeemSuccess ? (
                 <div style={{ textAlign: "center", padding: "4px 2px" }}>
                   <SolarSuccessCheck title={cp.redeem.successTitle} subtitle={redeemSuccess} />
@@ -617,6 +623,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                   </Link>
                 </div>
               )}
+              </div>
             </section>
           </div>
         </main>
