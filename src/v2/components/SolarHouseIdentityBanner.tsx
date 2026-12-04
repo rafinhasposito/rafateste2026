@@ -168,7 +168,7 @@ export const SolarHouseIdentityBanner: React.FC<SolarHouseIdentityBannerProps> =
       : copy.unlockedTitleNoCity.replace("{code}", houseCode);
     const dossierUrl = unlocked.isLocalAudit
       ? "/consulta-gratis"
-      : `/resultado/${houseId}?cid=${encodeURIComponent(unlocked.consultationId)}`;
+      : `/resultado/${houseId}?consultationId=${encodeURIComponent(unlocked.consultationId)}`;
 
     return (
       <div

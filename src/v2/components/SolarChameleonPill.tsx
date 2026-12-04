@@ -322,7 +322,7 @@ export const SolarChameleonPill: React.FC<SolarChameleonPillProps> = ({
           to={
             currentHouseUnlocked.isLocalAudit
               ? "/consulta-gratis"
-              : `/resultado/${currentHouseUnlocked.houseId}?cid=${encodeURIComponent(currentHouseUnlocked.consultationId)}`
+              : `/resultado/${currentHouseUnlocked.houseId}?consultationId=${encodeURIComponent(currentHouseUnlocked.consultationId)}`
           }
           style={{
             pointerEvents: "auto",

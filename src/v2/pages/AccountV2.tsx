@@ -20,6 +20,8 @@ import { SOLAR_CARD_THEMES } from "../components/SolarCard";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
+import { SolarCockpit365Card } from "../components/SolarCockpit365Card";
+import { SolarYearsPassport } from "../components/SolarYearsPassport";
 import "../v2.css";
 
 export type SolarFocusId =
@@ -319,6 +321,7 @@ export default function AccountV2() {
       await supabase.auth.updateUser({ data: { preferred_focus: focusId, preferred_house: mapped.house } });
     } catch { /* fallback localStorage já salvo */ } finally {
       setSavingFocus(false);
+      window.dispatchEvent(new Event("ps:identity-updated"));
       toast.success(fmt(focusCopy.savedToast, { name: chosenName }));
     }
   };
@@ -365,6 +368,7 @@ export default function AccountV2() {
       sessionStorage.setItem("ps_natal_time", safeTime);
       if (birthCity) sessionStorage.setItem("ps_natal_place", birthCity.trim());
       await refreshProfile();
+      window.dispatchEvent(new Event("ps:identity-updated"));
       toast.success(ac.toastProfileSaved);
       setEditingBirth(false);
     } catch (err: any) {
@@ -723,6 +727,9 @@ export default function AccountV2() {
               </div>
             </section>
 
+            {/* 2.5 COCKPIT 365 DIAS (Ciclo Hoje + Trimestre Ativo + Contagem Regressiva) */}
+            <SolarCockpit365Card isMob onRequestEditBirth={() => setMobileTab("natal")} />
+
             {/* 3. SIGNATURE SOLAR ENERGY TAB SWITCHER (Mesmo GooeyNav WebGL2 de "Na Vida Real") */}
             <div style={{ display: "flex", justifyContent: "center", padding: "2px 0" }}>
               <GooeyNav
@@ -762,6 +769,7 @@ export default function AccountV2() {
             {/* 4A. TAB: CONSULTAS (Compact native feed — immediately above the fold!) */}
             {mobileTab === "consults" && (
               <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <SolarYearsPassport consultations={consultations} isMob />
                 {years.length > 1 && (
                   <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
                     {["all", ...years].map((yr) => {
@@ -1516,6 +1524,11 @@ export default function AccountV2() {
             </div>
           </div>
 
+          {/* COCKPIT 365 DIAS (Desktop) */}
+          <div style={{ marginBottom: 24 }}>
+            <SolarCockpit365Card isMob={false} onRequestEditBirth={() => setEditingBirth(true)} />
+          </div>
+
           {/* HISTÓRICO DE CONSULTAS — PADRÃO BOARDING PASS COM ENVELOPE LATERAL */}
           <section
             style={{
@@ -1571,6 +1584,8 @@ export default function AccountV2() {
                 );
               })()}
             </div>
+
+            <SolarYearsPassport consultations={consultations} isMob={false} />
 
             {consultations.length === 0 ? (
               <div style={{ padding: 24, borderRadius: 20, background: "#FAF6F0", textAlign: "center" }}>
