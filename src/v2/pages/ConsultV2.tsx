@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { FOCUS_TO_CONSULT, useSolarIdentity, type SolarFocusId } from "../context/SolarIdentityContext";
 import { AnimatePresence, motion } from "framer-motion";
 import GooeyNav from "../components/reactbits/GooeyNav";
 import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
@@ -69,8 +70,13 @@ export default function ConsultV2() {
     [cn.intents12]
   );
 
+  const { unlockedHousesMap } = useSolarIdentity();
   const urlHouseRaw = searchParams.get("house");
+  const urlFocusRaw = searchParams.get("focus") as SolarFocusId | null;
+  const urlYearRaw = searchParams.get("year");
+  const focusMappedHouse = urlFocusRaw && FOCUS_TO_CONSULT[urlFocusRaw] ? FOCUS_TO_CONSULT[urlFocusRaw].house : null;
   const savedPreferredHouse = (() => {
+    if (focusMappedHouse) return focusMappedHouse;
     const fromMeta = Number(user?.user_metadata?.preferred_house);
     if (Number.isFinite(fromMeta) && fromMeta >= 1 && fromMeta <= 12) return fromMeta;
     try {
@@ -132,9 +138,13 @@ export default function ConsultV2() {
 
   const [targetCity, setTargetCity] = useState("");
   const [targetCoords, setTargetCoords] = useState<CityCoords | undefined>();
-  const [targetYear, setTargetYear] = useState(() =>
-    getNextBirthdayYear(profile?.birth_date || (!user ? sessionStorage.getItem("ps_natal_date") : null) || null)
-  );
+  const [targetYear, setTargetYear] = useState(() => {
+    const parsedUrlYear = Number(urlYearRaw);
+    if (Number.isInteger(parsedUrlYear) && parsedUrlYear >= 1950 && parsedUrlYear <= 2050) {
+      return parsedUrlYear;
+    }
+    return getNextBirthdayYear(profile?.birth_date || (!user ? sessionStorage.getItem("ps_natal_date") : null) || null);
+  });
   const profileHydratedSigRef = useRef<string | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -1058,6 +1068,7 @@ export default function ConsultV2() {
                     const isPrimary = h.id === selectedHouse;
                     const comboSlot = effectiveScope === "combo3" ? chosenThreeIds.indexOf(h.id) : -1;
                     const active = effectiveScope === "combo3" ? comboSlot !== -1 : isPrimary;
+                    const unlockedEntry = unlockedHousesMap[h.id];
                     return (
                       <button
                         key={h.id}
@@ -1070,7 +1081,11 @@ export default function ConsultV2() {
                           boxSizing: "border-box",
                           padding: isMob ? "7px 4px" : "10px 6px",
                           borderRadius: isMob ? 14 : 16,
-                          border: active ? `2px solid ${h.env}` : "1.5px solid rgba(16,22,34,0.08)",
+                          border: active
+                            ? `2px solid ${h.env}`
+                            : unlockedEntry
+                              ? "1.5px solid rgba(214, 155, 43, 0.55)"
+                              : "1.5px solid rgba(16,22,34,0.08)",
                           background: active ? h.bg1 : "#FAF6F0",
                           boxShadow: active ? `0 8px 18px -8px ${h.env}88` : "none",
                           transform: active ? "translateY(-1px)" : "none",
@@ -1083,6 +1098,28 @@ export default function ConsultV2() {
                           transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease"
                         }}
                       >
+                        {unlockedEntry && (
+                          <span
+                            title={`${unlockedEntry.year}${unlockedEntry.city ? ` · ${unlockedEntry.city}` : ""}`}
+                            style={{
+                              position: "absolute",
+                              top: 4,
+                              left: 4,
+                              padding: "1px 5px",
+                              borderRadius: 999,
+                              background: "rgba(11, 16, 27, 0.86)",
+                              color: "#F5D993",
+                              fontSize: isMob ? 7.5 : 8.5,
+                              fontWeight: 800,
+                              letterSpacing: "0.04em",
+                              lineHeight: 1.3,
+                              zIndex: 2,
+                              pointerEvents: "none",
+                            }}
+                          >
+                            ✦ {unlockedEntry.year}
+                          </span>
+                        )}
                         {effectiveScope === "combo3" && comboSlot !== -1 ? (
                           <span
                             style={{

@@ -827,15 +827,19 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     // =========================================================================
     // STATE & UI REFERENCES
     // =========================================================================
-    let target = 0; // Starts at Casa 01 (Azul-Noite Real)
-    let pos = reducedMotion ? 0 : -2.6;
-    let slideStartPos = pos, slideTargetPos = 0, slideStartTime = 0, slideDur = reducedMotion ? 0 : 1450, isIntroSlide = true;
+    const initOffset =
+      callbacks.initialHouseId && callbacks.initialHouseId >= 1 && callbacks.initialHouseId <= N
+        ? callbacks.initialHouseId - 1
+        : 0;
+    let target = initOffset;
+    let pos = reducedMotion ? initOffset : initOffset - 2.6;
+    let slideStartPos = pos, slideTargetPos = initOffset, slideStartTime = 0, slideDur = reducedMotion ? 0 : 1450, isIntroSlide = true;
     let autoplayOn = !reducedMotion;
     let lastInteraction = performance.now();
     let dragging = false, dragStartX = 0, dragStartPos = 0, dragVel = 0, dragLastX = 0, dragLastT = 0, dragMoved = false;
 
     // Color reveal state
-    let revealActive = false, revealStart = 0, revealDur = 420, revealColor = HOUSES[0].stage;
+    let revealActive = false, revealStart = 0, revealDur = 420, revealColor = HOUSES[initOffset].stage;
 
     // Section 2 step + flip + ticket extraction state
     let currentStep = 0;
@@ -2103,17 +2107,6 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       });
       updateNavHighlight();
       rafId = requestAnimationFrame(tick);
-      if (callbacks.initialHouseId && callbacks.initialHouseId >= 2 && callbacks.initialHouseId <= N) {
-        const initIdx = callbacks.initialHouseId - 1;
-        setTimeout(() => {
-          if (disposed) return;
-          const curMod = modN(target);
-          let diff = initIdx - curMod;
-          if (diff > N / 2) diff -= N;
-          if (diff < -N / 2) diff += N;
-          if (diff !== 0) goTo(target + diff, 820);
-        }, 520);
-      }
     });
   
   })();

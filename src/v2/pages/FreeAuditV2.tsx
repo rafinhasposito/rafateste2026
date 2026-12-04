@@ -459,6 +459,22 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
       setProofAnswers({});
       setProofStep(0);
       persistResultToSession(nextResult);
+      try {
+        localStorage.setItem(
+          "ps_free_audit_last_result",
+          JSON.stringify({
+            house: { id: nextResult.house.id },
+            year: nextResult.year,
+            city: nextResult.pastCity,
+            userName: nextResult.userName,
+            created_at: new Date().toISOString(),
+          })
+        );
+        if (nextResult.birthDate && /^\d{4}-\d{2}-\d{2}/.test(nextResult.birthDate)) {
+          localStorage.setItem("ps_birthday_md", nextResult.birthDate.slice(5, 10));
+        }
+        window.dispatchEvent(new Event("ps:identity-updated"));
+      } catch { /* ignore */ }
       setResult(nextResult);
       window.scrollTo({ top: 0, behavior: "smooth" });
 

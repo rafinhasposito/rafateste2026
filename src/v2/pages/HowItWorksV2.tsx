@@ -26,6 +26,7 @@ import PixelCard from "../components/reactbits/PixelCard";
 import BorderGlow from "../components/reactbits/BorderGlow";
 import SolarBadgeParallaxCarousel, { type ParallaxBadgeSlide } from "../components/SolarBadgeParallaxCarousel";
 import SolarSignalMap from "../components/SolarSignalMap";
+import { useSolarIdentity } from "../context/SolarIdentityContext";
 import "../v2.css";
 import "./HowItWorksV2.css";
 
@@ -286,6 +287,19 @@ export default function HowItWorksV2() {
   const rootRef = useRef<HTMLDivElement>(null);
   const filmVideoRef = useRef<HTMLVideoElement>(null);
   const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
+  const {
+    level: identityLevel,
+    preferredFocus,
+    recommendedHouseId,
+    birthdayMonthDay,
+    daysUntilBirthday,
+    natal,
+  } = useSolarIdentity();
+  const personalizedPassportHouse = getHouseV2(recommendedHouseId || 2);
+  const shortMonthsPt = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const personalizedTurnLabel = birthdayMonthDay
+    ? `${String(birthdayMonthDay.day).padStart(2, "0")} ${shortMonthsPt[birthdayMonthDay.month - 1] || "Mai"} · fuso local`
+    : "14 Mai · 16h42";
 
   useSolarScrollReveal(rootRef);
   useDesktopSolarChoreography(rootRef, `how-it-works-${scenarioIdx}`);
@@ -972,23 +986,35 @@ export default function HowItWorksV2() {
                   Um dossiê tático do seu ano — não um horóscopo genérico.
                 </h2>
 
-                <div className="hw-mini-passport" aria-label="Exemplo de Passaporte Solar">
+                <div className="hw-mini-passport" aria-label="Exemplo de Passaporte Solar" data-hw-passport={identityLevel > 0 ? "tuned" : "example"}>
                   <div className="hw-passport-head">
-                    <span>✦ PASSAPORTE SOLAR · EXEMPLO</span>
-                    <span className="hw-passport-pill">JANELA 24H</span>
+                    <span>
+                      {identityLevel > 0 ? "✦ PRÉVIA DO SEU PASSAPORTE" : "✦ PASSAPORTE SOLAR · EXEMPLO"}
+                    </span>
+                    <span className="hw-passport-pill">
+                      {daysUntilBirthday !== null
+                        ? daysUntilBirthday === 0
+                          ? "VIRADA HOJE"
+                          : `${daysUntilBirthday}D PRA VIRADA`
+                        : "JANELA 24H"}
+                    </span>
                   </div>
                   <div className="hw-passport-grid">
                     <div>
                       <small>CIDADE ESCOLHIDA</small>
-                      <strong>Sua cidade ou destino</strong>
+                      <strong>{natal.birthCity ? `${natal.birthCity} ou destino` : "Sua cidade ou destino"}</strong>
                     </div>
                     <div>
                       <small>CASA ATIVADA</small>
-                      <strong className="hw-gold-ink">Casa 02 · Prosperidade</strong>
+                      <strong className="hw-gold-ink">
+                        {identityLevel > 0
+                          ? `Casa ${personalizedPassportHouse.code} · ${personalizedPassportHouse.cover}`
+                          : "Casa 02 · Prosperidade"}
+                      </strong>
                     </div>
                     <div>
                       <small>VIRADA EXATA (LOCAL)</small>
-                      <strong>14 Mai · 16h42</strong>
+                      <strong>{personalizedTurnLabel}</strong>
                     </div>
                     <div>
                       <small>LEITURA COMPLETA</small>
@@ -1025,7 +1051,7 @@ export default function HowItWorksV2() {
                     <span>Provar grátis no meu passado</span>
                     <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                  <Link to="/consultar?mode=city" className="hw-btn-outline-v2 hw-cta-full">
+                  <Link to={`/consultar?mode=city${preferredFocus ? `&focus=${preferredFocus}` : ""}`} className="hw-btn-outline-v2 hw-cta-full">
                     <span>Ver qual Casa cai na minha cidade</span>
                   </Link>
                 </div>

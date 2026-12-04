@@ -1,8 +1,20 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass } from "lucide-react";
 import type { DefinitiveHouseGuide } from "@/data/definitiveGuides";
+import type { SupportedLocale } from "@/lib/i18n";
+import { useLocalizedData } from "@/i18n/dataLoader";
+import { useSolarIdentity } from "../context/SolarIdentityContext";
 import GooeyNav from "./reactbits/GooeyNav";
+
+const LIVE_LOCALE: Record<SupportedLocale, { here: string; backToNow: string; cockpit: string; nowDot: string }> = {
+  pt: { here: "VOCÊ ESTÁ AQUI · Mês {m}/12 · Dia {day}/365", backToNow: "Voltar ao mês atual", cockpit: "Cockpit 365d →", nowDot: "AGORA" },
+  es: { here: "ESTÁS AQUÍ · Mes {m}/12 · Día {day}/365", backToNow: "Volver al mes actual", cockpit: "Cockpit 365d →", nowDot: "HOY" },
+  en: { here: "YOU ARE HERE · Month {m}/12 · Day {day}/365", backToNow: "Jump to current month", cockpit: "365d Cockpit →", nowDot: "NOW" },
+  fr: { here: "VOUS ÊTES ICI · Mois {m}/12 · Jour {day}/365", backToNow: "Revenir au mois actuel", cockpit: "Cockpit 365j →", nowDot: "ICI" },
+  it: { here: "SEI QUI · Mese {m}/12 · Giorno {day}/365", backToNow: "Torna al mese attuale", cockpit: "Cockpit 365g →", nowDot: "ORA" },
+};
 
 interface SolarMonthsTimelineProps {
   guide: DefinitiveHouseGuide;
@@ -11,10 +23,29 @@ interface SolarMonthsTimelineProps {
 }
 
 export default function SolarMonthsTimeline({ guide, accent, accentDark }: SolarMonthsTimelineProps) {
-  const [monthIdx, setMonthIdx] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const { locale } = useLocalizedData();
+  const liveCopy = LIVE_LOCALE[locale] || LIVE_LOCALE.pt;
+  const { cycleStatus } = useSolarIdentity();
 
   const months = guide.months;
+  const liveMonthIdx = useMemo(() => {
+    if (!cycleStatus || months.length === 0) return null;
+    return Math.min(
+      months.length - 1,
+      Math.max(0, Math.floor(((cycleStatus.dayOfYear - 1) / cycleStatus.totalDays) * months.length))
+    );
+  }, [cycleStatus, months.length]);
+
+  const [monthIdx, setMonthIdx] = useState(() => liveMonthIdx ?? 0);
+  const [direction, setDirection] = useState(1);
+  const userTouchedRef = useRef(false);
+
+  useEffect(() => {
+    if (!userTouchedRef.current && liveMonthIdx !== null) {
+      setMonthIdx(liveMonthIdx);
+    }
+  }, [liveMonthIdx]);
+
   const safeIdx = Math.min(monthIdx, Math.max(0, months.length - 1));
   const current = months[safeIdx];
   const currentPhase = current?.phase ?? 1;
@@ -41,6 +72,7 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
   const monthCode = String(current.month).padStart(2, "0");
 
   const selectPhase = (phaseIndexZeroBased: number) => {
+    userTouchedRef.current = true;
     const targetPhase = (phaseIndexZeroBased + 1) as 1 | 2 | 3;
     const firstInPhase = months.findIndex((m) => m.phase === targetPhase);
     if (firstInPhase !== -1) {
@@ -50,24 +82,71 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
   };
 
   const jumpToMonth = (idx: number) => {
+    userTouchedRef.current = true;
     setDirection(idx >= safeIdx ? 1 : -1);
     setMonthIdx(idx);
   };
 
   const prev = () => {
     if (safeIdx <= 0) return;
+    userTouchedRef.current = true;
     setDirection(-1);
     setMonthIdx(safeIdx - 1);
   };
 
   const next = () => {
     if (safeIdx >= months.length - 1) return;
+    userTouchedRef.current = true;
     setDirection(1);
     setMonthIdx(safeIdx + 1);
   };
 
   return (
     <div className="w-full flex flex-col items-center">
+      {cycleStatus && liveMonthIdx !== null && (
+        <div
+          data-timeline-live-marker
+          className="mb-3.5 px-3.5 py-2 rounded-full flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold"
+          style={{
+            background: "#0B101B",
+            color: "#FFF8E6",
+            border: "1px solid rgba(245, 217, 147, 0.35)",
+            boxShadow: "0 10px 24px -12px rgba(11, 16, 27, 0.45)",
+          }}
+        >
+          <span className="inline-flex items-center gap-1.5" style={{ color: "#F5D993" }}>
+            <Compass size={12} />
+            <span>
+              ✦{" "}
+              {liveCopy.here
+                .replace("{m}", String(liveMonthIdx + 1))
+                .replace("{day}", String(cycleStatus.dayOfYear))}
+            </span>
+          </span>
+          {safeIdx !== liveMonthIdx && (
+            <button
+              type="button"
+              onClick={() => jumpToMonth(liveMonthIdx)}
+              className="px-2 py-0.5 rounded-full cursor-pointer text-[10.5px] font-extrabold"
+              style={{
+                background: "rgba(245, 217, 147, 0.18)",
+                color: "#F5D993",
+                border: "1px solid rgba(245, 217, 147, 0.3)",
+              }}
+            >
+              {liveCopy.backToNow}
+            </button>
+          )}
+          <Link
+            to="/perfil"
+            className="underline decoration-dotted"
+            style={{ color: "rgba(255,248,230,0.8)", textDecoration: "none", fontWeight: 700 }}
+          >
+            {liveCopy.cockpit}
+          </Link>
+        </div>
+      )}
+
       {/* 1. SELETOR DE FASES LÍQUIDO (FASE 1 · FASE 2 · FASE 3) — LIMPO E ÓBVIO! */}
       <div className="mb-3">
         <GooeyNav
@@ -120,13 +199,14 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
         >
           {monthsInCurrentPhase.map((m) => {
             const active = m.idx === safeIdx;
+            const isLiveNow = liveMonthIdx === m.idx;
             const num = String(m.month).padStart(2, "0");
             return (
               <button
                 key={`phase-m-${m.month}`}
                 type="button"
                 onClick={() => jumpToMonth(m.idx)}
-                className="flex-1 h-9 rounded-full text-[11px] font-extrabold tracking-[0.08em] transition-all active:scale-[0.95] cursor-pointer"
+                className="relative flex-1 h-9 rounded-full text-[11px] font-extrabold tracking-[0.08em] transition-all active:scale-[0.95] cursor-pointer"
                 style={
                   active
                     ? {
@@ -136,11 +216,27 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
                       }
                     : {
                         backgroundColor: "rgba(11, 26, 51, 0.045)",
-                        color: "rgba(11, 26, 51, 0.58)"
+                        color: "rgba(11, 26, 51, 0.58)",
+                        border: isLiveNow ? "1.5px solid #D69B2B" : undefined,
                       }
                 }
               >
                 M{num}
+                {isLiveNow && (
+                  <span
+                    aria-label={liveCopy.nowDot}
+                    style={{
+                      position: "absolute",
+                      top: -3,
+                      right: 6,
+                      width: 7,
+                      height: 7,
+                      borderRadius: "50%",
+                      background: "#D69B2B",
+                      boxShadow: "0 0 0 2px #FFFDF9",
+                    }}
+                  />
+                )}
               </button>
             );
           })}
