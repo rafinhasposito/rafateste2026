@@ -24,8 +24,8 @@ import { getCityMysteryEnvelopeDataUrl, getEnvelopeDataUrl } from "../components
 import DepthCard from "../components/reactbits/DepthCard";
 import PixelCard from "../components/reactbits/PixelCard";
 import BorderGlow from "../components/reactbits/BorderGlow";
-import CardSwap, { SwapCard, type CardSwapHandle } from "../components/CardSwap";
 import SolarBadgeParallaxCarousel, { type ParallaxBadgeSlide } from "../components/SolarBadgeParallaxCarousel";
+import SolarSignalMap from "../components/SolarSignalMap";
 import "../v2.css";
 import "./HowItWorksV2.css";
 
@@ -285,7 +285,6 @@ export default function HowItWorksV2() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const filmVideoRef = useRef<HTMLVideoElement>(null);
-  const ringDeckRef = useRef<CardSwapHandle>(null);
   const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
 
   useSolarScrollReveal(rootRef);
@@ -948,132 +947,12 @@ export default function HowItWorksV2() {
                   </p>
                 </div>
 
-                {/* Baralho 3D Fotográfico (CardSwap + GooeyNav igual "Outros Destinos" em /resultado) */}
-                <div className="space-y-3">
-                  <div className="h-[268px] w-full flex items-center justify-center overflow-visible">
-                    <CardSwap
-                      ref={ringDeckRef}
-                      width={isMobileVp ? 274 : 310}
-                      height={isMobileVp ? 190 : 210}
-                      cardDistance={22}
-                      verticalDistance={20}
-                      depth={48}
-                      skewAmount={3}
-                      visibleCards={3}
-                      autoplay
-                      delay={4200}
-                      pauseOnHover
-                      theme="dark"
-                      onChange={(idx) => setRingIdx(idx)}
-                      onCardClick={(idx) => setRingIdx(idx)}
-                    >
-                      {DISTANCE_RINGS.map((r, idx) => (
-                        <SwapCard key={r.id}>
-                          <div className="relative w-full h-full overflow-hidden">
-                            <img
-                              src={r.photo}
-                              alt={r.exampleCity}
-                              className="absolute inset-0 w-full h-full object-cover"
-                              draggable={false}
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0"
-                              style={{
-                                background: "linear-gradient(180deg, rgba(6,13,26,0.16) 0%, rgba(6,13,26,0.88) 100%)"
-                              }}
-                            />
-                            <div className="relative z-10 h-full p-4 flex flex-col justify-between text-left">
-                              <div className="flex items-center justify-between gap-2">
-                                <span
-                                  className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.12em]"
-                                  style={{
-                                    backgroundColor: idx === ringIdx ? "#F5D993" : "rgba(255,253,249,0.22)",
-                                    color: idx === ringIdx ? "#101622" : "#FFFDF9",
-                                    backdropFilter: "blur(8px)"
-                                  }}
-                                >
-                                  {r.ring}
-                                </span>
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/45 text-[#F5D993]">
-                                  Raio 0{idx + 1}
-                                </span>
-                              </div>
-                              <div>
-                                <div
-                                  className="v2-serif text-[23px] leading-tight text-white"
-                                  style={{ fontFamily: "'Marcellus', Georgia, serif" }}
-                                >
-                                  {r.exampleCity}
-                                </div>
-                                <div className="text-[11.5px] text-white/80">
-                                  {r.exampleRegion}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </SwapCard>
-                      ))}
-                    </CardSwap>
-                  </div>
-
-                  <div className="flex justify-center">
-                    <GooeyNav
-                      items={DISTANCE_RINGS.map((r) => ({ label: r.shortLabel }))}
-                      activeIndex={ringIdx}
-                      onChange={(idx) => {
-                        if (idx !== ringIdx) {
-                          const steps = (idx - ringIdx + DISTANCE_RINGS.length) % DISTANCE_RINGS.length;
-                          for (let s = 0; s < steps; s++) ringDeckRef.current?.next();
-                          setRingIdx(idx);
-                        }
-                      }}
-                      theme="light"
-                      color="#101622"
-                      activeTextColor="#FFFDF9"
-                      colors={["#101622", "#E6A94C", "#8D6914"]}
-                      size="sm"
-                      frame
-                      particleCount={14}
-                      spread={44}
-                      animationTime={550}
-                      timeVariance={240}
-                      gooeyness={0.55}
-                      wobble={0.5}
-                    />
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    {(() => {
-                      const activeRing = DISTANCE_RINGS[ringIdx] || DISTANCE_RINGS[0];
-                      return (
-                        <motion.div
-                          key={activeRing.id}
-                          initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                          exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
-                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                          className="hw-ring-row"
-                        >
-                          <div className="hw-ring-icon" aria-hidden="true">
-                            {activeRing.icon === "globe" ? (
-                              <Globe2 size={17} />
-                            ) : activeRing.icon === "sparkles" ? (
-                              <Sparkles size={17} />
-                            ) : (
-                              <MapPin size={17} />
-                            )}
-                          </div>
-                          <div>
-                            <span className="hw-ring-code">{activeRing.ring}</span>
-                            <h3>{activeRing.tag}</h3>
-                            <p>{activeRing.desc}</p>
-                          </div>
-                        </motion.div>
-                      );
-                    })()}
-                  </AnimatePresence>
-                </div>
+                {/* Signal Map Interativo em 3 Raios de Distância (zero repetição com CardSwap de /resultado) */}
+                <SolarSignalMap
+                  rings={DISTANCE_RINGS}
+                  activeIndex={ringIdx}
+                  onChange={setRingIdx}
+                />
               </div>
 
               {/* Direita: O que você recebe + Mini Passaporte Solar tátil (com BorderGlow igual /resultado) */}
