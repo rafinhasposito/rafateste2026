@@ -25,6 +25,7 @@ import DepthCard from "../components/reactbits/DepthCard";
 import PixelCard from "../components/reactbits/PixelCard";
 import BorderGlow from "../components/reactbits/BorderGlow";
 import CardSwap, { SwapCard, type CardSwapHandle } from "../components/CardSwap";
+import SolarBadgeParallaxCarousel, { type ParallaxBadgeSlide } from "../components/SolarBadgeParallaxCarousel";
 import "../v2.css";
 import "./HowItWorksV2.css";
 
@@ -145,33 +146,39 @@ const TWO_PATHS = [
   }
 ];
 
-const THREE_STEPS = [
+const THREE_STEPS: ParallaxBadgeSlide[] = [
   {
     num: "01",
     pillLabel: "01 · Dados Natais",
     tag: "30 SEGUNDOS",
-    tone: "light" as const,
-    photo: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=900&q=80",
     title: "Informe seus dados natais",
-    body: "Data, cidade e horário de nascimento. Não sabe o minuto exato? Você pode usar horário aproximado e testar grátis no seu último aniversário."
+    body: "Data, cidade e horário de nascimento. Não sabe o minuto exato? Você pode usar horário aproximado e testar grátis no seu último aniversário.",
+    surfaceBg: "linear-gradient(145deg, #0D2958 0%, #16488F 48%, #0A1B3D 100%)",
+    auraBg: "radial-gradient(circle at 22% 18%, rgba(120, 198, 255, 0.34), transparent 54%), radial-gradient(circle at 86% 84%, rgba(245, 217, 147, 0.32), transparent 56%)",
+    rimBg: "linear-gradient(135deg, rgba(162, 218, 255, 0.72), rgba(245, 217, 147, 0.55), rgba(255, 255, 255, 0.2))",
+    shadow: "0 22px 44px -20px rgba(13, 41, 88, 0.65)"
   },
   {
     num: "02",
     pillLabel: "02 · Cidade ou Casa",
     tag: "SUA ESCOLHA",
-    tone: "warm" as const,
-    photo: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
     title: "Busque por Cidade ou por Casa",
-    body: "Digite a sua cidade atual para ver qual Casa cai sem viajar — ou selecione a Casa desejada para descobrir destinos em 3 raios."
+    body: "Digite a sua cidade atual para ver qual Casa cai sem viajar — ou selecione a Casa desejada para descobrir destinos em 3 raios.",
+    surfaceBg: "linear-gradient(145deg, #063829 0%, #0D6B50 48%, #04241B 100%)",
+    auraBg: "radial-gradient(circle at 78% 18%, rgba(110, 240, 196, 0.3), transparent 54%), radial-gradient(circle at 18% 82%, rgba(245, 217, 147, 0.34), transparent 56%)",
+    rimBg: "linear-gradient(135deg, rgba(145, 245, 210, 0.68), rgba(245, 217, 147, 0.58), rgba(255, 255, 255, 0.2))",
+    shadow: "0 22px 44px -20px rgba(6, 56, 41, 0.65)"
   },
   {
     num: "03",
     pillLabel: "03 · Mapa Prático",
     tag: "SWISS EPHEMERIS",
-    tone: "deep" as const,
-    photo: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80",
     title: "Receba o mapa prático do ano",
-    body: "Com cálculo astronômico real, entregamos a Casa dominante, o horário exato da virada solar e o dossiê prático das 8 áreas da vida."
+    body: "Com cálculo astronômico real, entregamos a Casa dominante, o horário exato da virada solar e o dossiê prático das 8 áreas da vida.",
+    surfaceBg: "linear-gradient(145deg, #161A26 0%, #312714 52%, #090C14 100%)",
+    auraBg: "radial-gradient(circle at 76% 22%, rgba(245, 217, 147, 0.42), transparent 56%), radial-gradient(circle at 18% 85%, rgba(214, 155, 43, 0.28), transparent 56%)",
+    rimBg: "linear-gradient(135deg, rgba(255, 243, 204, 0.8), rgba(214, 155, 43, 0.52), rgba(255, 255, 255, 0.18))",
+    shadow: "0 22px 44px -20px rgba(16, 22, 34, 0.72)"
   }
 ];
 
@@ -278,7 +285,6 @@ export default function HowItWorksV2() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const filmVideoRef = useRef<HTMLVideoElement>(null);
-  const stepDeckRef = useRef<CardSwapHandle>(null);
   const ringDeckRef = useRef<CardSwapHandle>(null);
   const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
 
@@ -698,104 +704,12 @@ export default function HowItWorksV2() {
                 </Link>
               </div>
 
-              <div className="space-y-3">
-                <div className="h-[264px] sm:h-[290px] w-full flex items-center justify-center overflow-visible">
-                  <CardSwap
-                    ref={stepDeckRef}
-                    width={isMobileVp ? 304 : 380}
-                    height={isMobileVp ? 204 : 230}
-                    cardDistance={22}
-                    verticalDistance={18}
-                    depth={50}
-                    skewAmount={3}
-                    visibleCards={3}
-                    autoplay
-                    delay={4600}
-                    pauseOnHover
-                    theme="dark"
-                    onChange={(idx) => setStepFolderIdx(idx)}
-                    onCardClick={(idx) => setStepFolderIdx(idx)}
-                  >
-                    {THREE_STEPS.map((st, idx) => (
-                      <SwapCard key={st.num}>
-                        <div className="relative w-full h-full overflow-hidden">
-                          <img
-                            src={st.photo}
-                            alt={st.title}
-                            className="absolute inset-0 w-full h-full object-cover"
-                            draggable={false}
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-0"
-                            style={{
-                              background: "linear-gradient(180deg, rgba(8,13,24,0.34) 0%, rgba(8,13,24,0.88) 64%, rgba(8,13,24,0.96) 100%)"
-                            }}
-                          />
-                          <div className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-between text-left">
-                            <div className="flex items-center justify-between gap-2">
-                              <span
-                                className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-[0.13em]"
-                                style={{
-                                  backgroundColor: idx === stepFolderIdx ? "#F5D993" : "rgba(255,253,249,0.2)",
-                                  color: idx === stepFolderIdx ? "#101622" : "#FFFDF9",
-                                  backdropFilter: "blur(8px)"
-                                }}
-                              >
-                                PASSO {st.num} · {st.tag}
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-black/50 text-[#F5D993]">
-                                {st.num}/03
-                              </span>
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <h3
-                                className="v2-serif text-[21px] sm:text-[24px] leading-[1.12] text-white"
-                                style={{ fontFamily: "'Marcellus', Georgia, serif" }}
-                              >
-                                {st.title}
-                              </h3>
-                              <p className="text-[12.5px] sm:text-[13.5px] leading-[1.44] text-white/86 m-0">
-                                {st.body}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </SwapCard>
-                    ))}
-                  </CardSwap>
-                </div>
-
-                {/* Pílulas diretas abaixo do baralho 3D (idêntico ao Print 3 de /resultado) */}
-                <div className="flex items-center justify-center gap-2 flex-wrap">
-                  {THREE_STEPS.map((st, idx) => {
-                    const active = idx === stepFolderIdx;
-                    return (
-                      <button
-                        key={st.num}
-                        type="button"
-                        onClick={() => {
-                          if (idx !== stepFolderIdx) {
-                            const steps = (idx - stepFolderIdx + THREE_STEPS.length) % THREE_STEPS.length;
-                            for (let s = 0; s < steps; s++) stepDeckRef.current?.next();
-                            setStepFolderIdx(idx);
-                          }
-                        }}
-                        className="px-3.5 py-2 rounded-full text-[12px] font-extrabold cursor-pointer transition-all active:scale-95"
-                        style={{
-                          background: active ? "#101622" : "#FAF6F0",
-                          color: active ? "#F5D993" : "#101622",
-                          border: active ? "1.5px solid #101622" : "1px solid rgba(16,22,34,0.12)",
-                          boxShadow: active ? "0 8px 18px -10px rgba(16,22,34,0.45)" : "none"
-                        }}
-                      >
-                        {st.pillLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <SolarBadgeParallaxCarousel
+                slides={THREE_STEPS}
+                activeIndex={stepFolderIdx}
+                onChange={setStepFolderIdx}
+                isMobile={isMobileVp}
+              />
 
               {/* 3 Pilares obrigatórios preservados */}
               <div className="hw-pillars-bar">
