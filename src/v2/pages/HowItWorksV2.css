@@ -1684,6 +1684,44 @@
   }
 }
 
+/* ==========================================================================
+   MOBILE-NATIVE + APPLE HIG FLUID FEEDBACK (zero stuck hover, instant press)
+   ========================================================================== */
+.hw-v2-root button,
+.hw-v2-root a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hw-v2-root button,
+.hw-btn-outline-v2,
+.hw-btn-ghost-dark,
+.hw-path-cta,
+.hw-house-tile,
+.hw-faq-btn {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hw-house-tile:active,
+.hw-faq-btn:active,
+.hw-btn-outline-v2:active,
+.hw-btn-ghost-dark:active,
+.hw-path-cta:active {
+  transform: scale(0.97);
+  transition: transform 100ms ease-out;
+}
+
+@media (hover: none) {
+  .hw-house-tile:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .hw-house-tile:hover .hw-house-env-img {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hw-city-tab,
   .hw-house-tile,

@@ -17,9 +17,12 @@ import {
 } from "lucide-react";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { useSolarScrollReveal } from "../components/SolarMotion";
+import { useDesktopSolarChoreography } from "../components/useDesktopSolarChoreography";
 import { useLocalizedData } from "@/i18n/dataLoader";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import DepthCard from "../components/reactbits/DepthCard";
+import PixelCard from "../components/reactbits/PixelCard";
+import BorderGlow from "../components/reactbits/BorderGlow";
 import "../v2.css";
 import "./HowItWorksV2.css";
 
@@ -253,6 +256,7 @@ export default function HowItWorksV2() {
   const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
 
   useSolarScrollReveal(rootRef);
+  useDesktopSolarChoreography(rootRef, `how-it-works-${scenarioIdx}`);
 
   useEffect(() => {
     document.title =
@@ -306,6 +310,16 @@ export default function HowItWorksV2() {
 
   return (
     <div className="v2-root hw-v2-root" ref={rootRef}>
+      {/* Barra solar dourada vinculada 1:1 ao scroll — idêntica a /casas/:id e /resultado */}
+      <div
+        aria-hidden="true"
+        data-desk-scroll-progress
+        className="hidden lg:block fixed top-0 left-0 right-0 h-[3px] z-[70] origin-left pointer-events-none"
+        style={{
+          transform: "scaleX(0)",
+          background: "linear-gradient(90deg, #C9A227 0%, #F5D993 55%, #101622 100%)"
+        }}
+      />
       <V2TopNav activeTab="guide" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
 
       <main className="hw-v2-main">
@@ -464,7 +478,7 @@ export default function HowItWorksV2() {
                               ))}
                             </ul>
 
-                            <Link to={p.ctaTo} className="hw-path-cta">
+                            <Link to={p.ctaTo} className="v2-specular-btn hw-path-cta">
                               <span>{p.ctaLabel}</span>
                               <ArrowRight size={15} aria-hidden="true" />
                             </Link>
@@ -504,7 +518,7 @@ export default function HowItWorksV2() {
                         ))}
                       </ul>
 
-                      <Link to={p.ctaTo} className="hw-path-cta">
+                      <Link to={p.ctaTo} className="v2-specular-btn hw-path-cta">
                         <span>{p.ctaLabel}</span>
                         <ArrowRight size={15} aria-hidden="true" />
                       </Link>
@@ -637,12 +651,24 @@ export default function HowItWorksV2() {
                   </div>
                 </div>
 
-                <div
-                  className="hw-sim-readout"
+                <PixelCard
+                  theme="dark"
+                  colors={[activeHouse.env, "#F5D993", "#FFF3CC"]}
+                  glowColor="#F5D993"
+                  gap={7}
+                  pixelSize={2.1}
+                  speed={24}
+                  opacity={0.34}
+                  fade={0.74}
+                  glow={0.48}
+                  trigger="always"
+                  radius={22}
+                  clickPulse
                   style={{
                     background: `radial-gradient(circle at 82% 18%, ${activeHouse.env}55 0%, rgba(11,16,27,0.96) 68%)`
                   }}
                 >
+                <div className="hw-sim-readout" style={{ background: "transparent", border: 0 }}>
                   <div className="hw-sim-orbital-row">
                     <div className="hw-orbital-dial" aria-hidden="true">
                       <svg viewBox="0 0 140 140">
@@ -695,6 +721,7 @@ export default function HowItWorksV2() {
                     </span>
                   </div>
                 </div>
+                </PixelCard>
               </motion.div>
               </AnimatePresence>
             </div>
@@ -741,8 +768,18 @@ export default function HowItWorksV2() {
                 </div>
               </div>
 
-              {/* Direita: O que você recebe + Mini Passaporte Solar tátil */}
-              <div className="hw-offer-panel">
+              {/* Direita: O que você recebe + Mini Passaporte Solar tátil (com BorderGlow igual /resultado) */}
+              <BorderGlow
+                backgroundColor="#FFFDF9"
+                borderRadius={24}
+                glowColor="40 80 65"
+                glowRadius={26}
+                glowIntensity={0.62}
+                colors={["#D69B2B", "#F5D993", "#101622"]}
+                fillOpacity={0.2}
+                animated
+              >
+              <div className="hw-offer-panel" style={{ background: "transparent", border: 0, boxShadow: "none" }}>
                 <span className="hw-kicker-amber">✦ O QUE VOCÊ RECEBE NA TELA</span>
                 <h2 className="v2-serif hw-offer-title">
                   Um dossiê tático do seu ano — não um horóscopo genérico.
@@ -806,6 +843,7 @@ export default function HowItWorksV2() {
                   </Link>
                 </div>
               </div>
+              </BorderGlow>
             </div>
           </div>
         </section>
@@ -909,8 +947,27 @@ export default function HowItWorksV2() {
               </div>
             </div>
 
-            {/* CTA Final */}
-            <div className="hw-final-cta solar-reveal" aria-label="Começar consulta">
+            {/* CTA Final com PixelCard Solar Obsidian (mesmo Grand Finale de /resultado) */}
+            <PixelCard
+              theme="dark"
+              colors={["#F5D993", "#D69B2B", "#FFF3CC"]}
+              glowColor="#F5D993"
+              gap={7}
+              pixelSize={2.1}
+              speed={22}
+              opacity={0.34}
+              fade={0.74}
+              glow={0.5}
+              trigger="always"
+              radius={26}
+              clickPulse
+              className="solar-reveal"
+              style={{
+                background: "radial-gradient(circle at 50% 0%, #192848 0%, #090E1A 74%, #060912 100%)",
+                boxShadow: "0 28px 64px -26px rgba(11, 16, 27, 0.56)"
+              }}
+            >
+            <div className="hw-final-cta" style={{ background: "transparent", border: 0, boxShadow: "none" }} aria-label="Começar consulta">
               <span className="hw-eyebrow-pill hw-eyebrow-dark">
                 <Clock size={13} aria-hidden="true" />
                 RESULTADO NA TELA EM MENOS DE 1 MINUTO
@@ -931,6 +988,7 @@ export default function HowItWorksV2() {
                 </Link>
               </div>
             </div>
+            </PixelCard>
           </div>
         </section>
       </main>

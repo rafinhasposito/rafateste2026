@@ -36,6 +36,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.v2-root button,
+.v2-root a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .v2-root > main {
   flex: 1 0 auto;
 }
