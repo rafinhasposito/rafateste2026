@@ -907,8 +907,8 @@ export default function ConsultV2() {
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
             {mode === "house" && (
-              <div id="consult-step1" style={{ marginBottom: 26, scrollMarginTop: 88 }}>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
+              <div id="consult-step1" style={{ marginBottom: 26, scrollMarginTop: 88, display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: isMob ? 10 : 12 }}>
                   <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: stageAccent }}>
                     {effectiveScope === "full_map"
                       ? formatUiTemplate(cn.step1HouseFullMap, { year: targetYear })
@@ -932,8 +932,121 @@ export default function ConsultV2() {
                     </span>
                   )}
                 </div>
+
+                {/* Palco Cinema ao Vivo: no mobile aparece ACIMA do grid (visível no exato momento do toque!), no desktop fica abaixo */}
                 <div
                   style={{
+                    order: isMob ? 1 : 2,
+                    marginTop: isMob ? 0 : 14,
+                    marginBottom: isMob ? 12 : 0
+                  }}
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`consult-stage-${activeHouseObj.id}`}
+                      initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      style={{
+                        borderRadius: isMob ? 18 : 22,
+                        overflow: "hidden",
+                        background: "#0B101B",
+                        border: `1.5px solid ${activeHouseObj.env}88`,
+                        boxShadow: `0 16px 36px -18px ${activeHouseObj.envDark}99`,
+                        display: "grid",
+                        gridTemplateColumns: isMob ? "118px minmax(0, 1fr)" : "240px minmax(0, 1fr)",
+                        alignItems: "stretch"
+                      }}
+                    >
+                      <div style={{ position: "relative", minHeight: isMob ? 112 : 136, background: "#060D1A", overflow: "hidden" }}>
+                        <video
+                          key={`consult-preview-${activeHouseObj.id}`}
+                          src={activeHouseObj.video}
+                          poster={activeHouseObj.poster}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        />
+                        <span
+                          style={{
+                            position: "absolute",
+                            top: isMob ? 7 : 10,
+                            left: isMob ? 7 : 10,
+                            padding: isMob ? "3px 7px" : "4px 10px",
+                            borderRadius: 999,
+                            background: activeHouseObj.env,
+                            color: "#FFFDF9",
+                            fontSize: isMob ? 9.5 : 10,
+                            fontWeight: 800,
+                            letterSpacing: "0.1em",
+                            textTransform: "uppercase",
+                            maxWidth: "calc(100% - 14px)",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          {isMob ? `${ui.common.houseUpper} ${activeHouseObj.code}` : `${ui.common.houseUpper} ${activeHouseObj.code} · ${activeHouseObj.cover}`}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          padding: isMob ? "11px 12px" : "18px 22px",
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "center",
+                          gap: isMob ? 4 : 6,
+                          color: "#FFF8E6",
+                          minWidth: 0
+                        }}
+                      >
+                        {isMob && (
+                          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#F5D993" }}>
+                            ✦ {activeHouseObj.cover}
+                          </span>
+                        )}
+                        <div className="v2-serif" style={{ fontSize: isMob ? 16.5 : 22, lineHeight: 1.15, color: "#FFFFFF" }}>
+                          {activeHouseObj.title}
+                        </div>
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: isMob ? 12 : 13.5,
+                            lineHeight: isMob ? 1.38 : 1.48,
+                            color: "rgba(255,248,230,0.82)",
+                            display: "-webkit-box",
+                            WebkitLineClamp: isMob ? 2 : 3,
+                            WebkitBoxOrient: "vertical",
+                            overflow: "hidden"
+                          }}
+                        >
+                          {activeHouseObj.oneLiner}
+                        </p>
+                        <div style={{ marginTop: 2 }}>
+                          <Link
+                            to={`/casas/${activeHouseObj.id}`}
+                            style={{
+                              fontSize: isMob ? 11.5 : 12,
+                              fontWeight: 800,
+                              color: "#F5D993",
+                              textDecoration: "underline",
+                              whiteSpace: "nowrap"
+                            }}
+                          >
+                            {formatUiTemplate(cn.viewHouseDetails, { code: activeHouseObj.code })}
+                          </Link>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div
+                  style={{
+                    order: isMob ? 2 : 1,
                     display: "grid",
                     gridTemplateColumns: isMob ? "repeat(3, minmax(0, 1fr))" : "repeat(6, minmax(0, 1fr))",
                     gap: isMob ? 6 : 8,
@@ -955,27 +1068,29 @@ export default function ConsultV2() {
                           minWidth: 0,
                           width: "100%",
                           boxSizing: "border-box",
-                          padding: isMob ? "8px 4px" : "10px 6px",
-                          borderRadius: 16,
+                          padding: isMob ? "7px 4px" : "10px 6px",
+                          borderRadius: isMob ? 14 : 16,
                           border: active ? `2px solid ${h.env}` : "1.5px solid rgba(16,22,34,0.08)",
                           background: active ? h.bg1 : "#FAF6F0",
+                          boxShadow: active ? `0 8px 18px -8px ${h.env}88` : "none",
+                          transform: active ? "translateY(-1px)" : "none",
                           display: "flex",
                           flexDirection: "column",
                           alignItems: "center",
-                          gap: 6,
+                          gap: isMob ? 4 : 6,
                           cursor: "pointer",
                           overflow: "hidden",
-                          transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease"
+                          transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease"
                         }}
                       >
-                        {effectiveScope === "combo3" && comboSlot !== -1 && (
+                        {effectiveScope === "combo3" && comboSlot !== -1 ? (
                           <span
                             style={{
                               position: "absolute",
-                              top: 6,
-                              right: 6,
-                              width: 19,
-                              height: 19,
+                              top: 5,
+                              right: 5,
+                              width: 18,
+                              height: 18,
                               borderRadius: 999,
                               background: h.env,
                               color: "#FFFDF9",
@@ -988,90 +1103,34 @@ export default function ConsultV2() {
                           >
                             {comboSlot + 1}
                           </span>
-                        )}
-                        <img src={envUrls[i]} alt={`${ui.common.houseWord} ${h.code}`} style={{ height: 52, width: "auto" }} />
-                        <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.06em", color: h.envDark }}>
+                        ) : active ? (
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              position: "absolute",
+                              top: 5,
+                              right: 5,
+                              width: 16,
+                              height: 16,
+                              borderRadius: 999,
+                              background: h.env,
+                              color: "#FFFDF9",
+                              fontSize: 9.5,
+                              fontWeight: 900,
+                              display: "grid",
+                              placeItems: "center"
+                            }}
+                          >
+                            ✓
+                          </span>
+                        ) : null}
+                        <img src={envUrls[i]} alt={`${ui.common.houseWord} ${h.code}`} style={{ height: isMob ? 40 : 52, width: "auto" }} />
+                        <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.04em", color: h.envDark, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {h.code} · {h.cover.split(" & ")[0]}
                         </span>
                       </button>
                     );
                   })}
-                </div>
-
-                {/* Palco Cinema ao Vivo da Casa selecionada (vídeo real casa-01..12.mp4 + resumo editorial) */}
-                <div
-                  style={{
-                    marginTop: 14,
-                    borderRadius: 22,
-                    overflow: "hidden",
-                    background: "#0B101B",
-                    border: `1px solid ${activeHouseObj.env}55`,
-                    boxShadow: "0 20px 44px -22px rgba(11,16,27,0.45)",
-                    display: "grid",
-                    gridTemplateColumns: isMob ? "1fr" : "240px 1fr",
-                    alignItems: "stretch"
-                  }}
-                >
-                  <div style={{ position: "relative", aspectRatio: isMob ? "16 / 9" : undefined, minHeight: isMob ? undefined : 136, background: "#060D1A", overflow: "hidden" }}>
-                    <video
-                      key={`consult-preview-${activeHouseObj.id}`}
-                      src={activeHouseObj.video}
-                      poster={activeHouseObj.poster}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                    />
-                    <span
-                      style={{
-                        position: "absolute",
-                        top: 10,
-                        left: 10,
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        background: activeHouseObj.env,
-                        color: "#FFFDF9",
-                        fontSize: 9.5,
-                        fontWeight: 800,
-                        letterSpacing: "0.14em",
-                        textTransform: "uppercase"
-                      }}
-                    >
-                      {ui.common.houseUpper} {activeHouseObj.code} · {activeHouseObj.cover}
-                    </span>
-                  </div>
-                  <div
-                    style={{
-                      padding: isMob ? "14px 16px" : "18px 22px",
-                      display: "flex",
-                      flexDirection: "column",
-                      justifyContent: "center",
-                      gap: 6,
-                      color: "#FFF8E6"
-                    }}
-                  >
-                    <div className="v2-serif" style={{ fontSize: isMob ? 19 : 22, lineHeight: 1.15, color: "#FFFFFF" }}>
-                      {activeHouseObj.title}
-                    </div>
-                    <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.48, color: "rgba(255,248,230,0.8)" }}>
-                      {activeHouseObj.oneLiner}
-                    </p>
-                    <div style={{ marginTop: 4 }}>
-                      <Link
-                        to={`/casas/${activeHouseObj.id}`}
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 800,
-                          color: "#F5D993",
-                          textDecoration: "underline",
-                          whiteSpace: "nowrap"
-                        }}
-                      >
-                        {formatUiTemplate(cn.viewHouseDetails, { code: activeHouseObj.code })}
-                      </Link>
-                    </div>
-                  </div>
                 </div>
               </div>
             )}

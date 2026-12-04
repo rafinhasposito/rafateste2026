@@ -195,30 +195,48 @@
       height: 38px;
       padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid rgba(20, 25, 35, 0.18);
-      background: rgba(255, 255, 255, 0.42);
-      backdrop-filter: blur(10px);
+      border: 1px solid rgba(16, 22, 34, 0.11);
+      background: rgba(255, 253, 249, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 2px 10px -4px rgba(16, 22, 34, 0.14);
       color: inherit;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: transform 0.2s, background 0.25s, border-color 0.25s;
+      transition: transform 0.2s, background 0.25s, border-color 0.25s, box-shadow 0.25s;
       position: relative;
     }
     #nav.dark .chip-btn {
-      border-color: rgba(240, 223, 178, 0.28);
-      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(240, 223, 178, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.4);
     }
-    .chip-btn:hover { transform: translateY(-1px); }
+    #nav.dark .v2-lang-select {
+      border-color: rgba(240, 223, 178, 0.22);
+      background-color: rgba(255, 255, 255, 0.09);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23F4EFE8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      color: #F4EFE8;
+    }
+    #nav.dark .v2-nav-account-divider {
+      background: rgba(244, 239, 232, 0.22);
+    }
+    #nav.dark .v2-nav-credits-inline {
+      color: #F5D993;
+    }
+    .chip-btn:hover { transform: translateY(-1px); background: rgba(255, 253, 249, 0.94); }
+    #nav.dark .chip-btn:hover { background: rgba(255, 255, 255, 0.15); }
     .chip-cta {
       background: var(--ink);
       color: #F8F4EC;
       border-color: transparent;
       padding: 0 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px -8px rgba(16, 22, 34, 0.45);
     }
+    .chip-cta:hover { background: #1A2334; }
     #nav.dark .chip-cta {
       background: var(--gold-light);
       color: #090D16;
@@ -1804,17 +1822,9 @@
       flex-shrink: 0;
     }
     .v2-home3d .v2-lang-select {
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(20, 25, 35, 0.16);
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(10px);
-      color: var(--ink);
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      cursor: pointer;
+      height: 38px;
+      padding: 0 28px 0 13px;
+      background-color: rgba(255, 253, 249, 0.78);
     }
     @media (max-width: 819px) {
       .v2-home3d #nav {

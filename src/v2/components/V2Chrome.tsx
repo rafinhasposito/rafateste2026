@@ -90,24 +90,13 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
           >
             <span>{ui.chrome.navAccount}</span>
             {typeof profile?.credits === "number" && (
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: "2px 8px 2px 5px",
-                  borderRadius: 999,
-                  background: "rgba(245, 196, 78, 0.18)",
-                  border: "1px solid rgba(245, 196, 78, 0.45)",
-                  color: "#FFF4CC",
-                  fontSize: 11.5,
-                  fontWeight: 800,
-                  lineHeight: 1
-                }}
-              >
-                <SolarCoin size={14} />
-                <span>{profile.credits}</span>
-              </span>
+              <>
+                <span className="v2-nav-account-divider" aria-hidden="true" />
+                <span className="v2-nav-credits-inline">
+                  <SolarCoin size={14} />
+                  <span>{profile.credits}</span>
+                </span>
+              </>
             )}
           </Link>
         ) : (

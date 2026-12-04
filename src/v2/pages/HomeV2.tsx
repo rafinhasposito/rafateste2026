@@ -284,24 +284,13 @@ export default function HomeV2() {
                 </span>
                 <span className="v2-nav-account-lbl">{ui.chrome.navAccount}</span>
                 {availableCredits > 0 && (
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      padding: "2px 7px 2px 5px",
-                      borderRadius: 999,
-                      background: "rgba(212, 145, 24, 0.14)",
-                      border: "1px solid rgba(212, 145, 24, 0.35)",
-                      color: "#7A4C05",
-                      fontSize: 11.5,
-                      fontWeight: 800,
-                      lineHeight: 1
-                    }}
-                  >
-                    <SolarCoin size={14} />
-                    <span>{availableCredits}</span>
-                  </span>
+                  <>
+                    <span className="v2-nav-account-divider" aria-hidden="true" />
+                    <span className="v2-nav-credits-inline">
+                      <SolarCoin size={14} />
+                      <span>{availableCredits}</span>
+                    </span>
+                  </>
                 )}
               </Link>
               <Link
