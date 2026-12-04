@@ -1655,35 +1655,27 @@ export default function ConsultV2() {
                 return (
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     {colCount > 1 && (
-                      <div
-                        className="v2-tier-seg"
-                        role="tablist"
-                        style={{
-                          gridTemplateColumns: `repeat(${colCount}, 1fr)`,
-                          maxWidth: 460,
-                          width: "100%",
-                          margin: "2px auto 0"
-                        }}
-                      >
-                        <div
-                          className="v2-tier-thumb"
-                          style={{
-                            width: `calc((100% - 10px) / ${colCount})`,
-                            transform: `translateX(${activeIdx * 100}%)`
+                      <div style={{ display: "flex", justifyContent: "center", margin: "2px auto 0" }}>
+                        <GooeyNav
+                          items={scopeOpts.map((opt) => ({ label: opt.tabLabel }))}
+                          activeIndex={activeIdx}
+                          onChange={(idx) => {
+                            const picked = scopeOpts[idx];
+                            if (picked) setConsultScope(picked.key);
                           }}
+                          theme="light"
+                          color="#101622"
+                          activeTextColor="#FFFDF9"
+                          colors={["#101622", "#E6A94C", stageAccent]}
+                          size={isMob ? "sm" : "md"}
+                          frame
+                          particleCount={14}
+                          spread={44}
+                          animationTime={550}
+                          timeVariance={240}
+                          gooeyness={0.55}
+                          wobble={0.5}
                         />
-                        {scopeOpts.map((opt) => (
-                          <button
-                            key={opt.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={effectiveScope === opt.key}
-                            className={`v2-tier-btn${effectiveScope === opt.key ? " active" : ""}`}
-                            onClick={() => setConsultScope(opt.key)}
-                          >
-                            {opt.tabLabel}
-                          </button>
-                        ))}
                       </div>
                     )}
 

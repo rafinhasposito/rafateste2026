@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import GooeyNav from "./reactbits/GooeyNav";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePricing } from "@/hooks/usePricing";
@@ -192,39 +193,31 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
           </p>
         </div>
 
-        <div
-          className="v2-tier-seg"
-          role="tablist"
-          aria-label={hasCreditsMode ? cs.tabAriaCredits : cs.tabAriaBuy}
-        >
-          <div className="v2-tier-thumb" style={{ transform: `translateX(${t.idx * 100}%)` }} />
-          <button
-            className={`v2-tier-btn${pkg === "single" ? " active" : ""}`}
-            type="button"
-            role="tab"
-            aria-selected={pkg === "single"}
-            onClick={() => setPkg("single")}
-          >
-            {hasCreditsMode ? cs.tab1House : v2Hero.tab1}
-          </button>
-          <button
-            className={`v2-tier-btn${pkg === "3" ? " active" : ""}`}
-            type="button"
-            role="tab"
-            aria-selected={pkg === "3"}
-            onClick={() => setPkg("3")}
-          >
-            {hasCreditsMode ? cs.tab3Houses : v2Hero.tab3}
-          </button>
-          <button
-            className={`v2-tier-btn${pkg === "full" ? " active" : ""}`}
-            type="button"
-            role="tab"
-            aria-selected={pkg === "full"}
-            onClick={() => setPkg("full")}
-          >
-            {hasCreditsMode ? cs.tabMap12 : v2Hero.tab12}
-          </button>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
+          <GooeyNav
+            items={[
+              { label: hasCreditsMode ? cs.tab1House : v2Hero.tab1 },
+              { label: hasCreditsMode ? cs.tab3Houses : v2Hero.tab3 },
+              { label: hasCreditsMode ? cs.tabMap12 : v2Hero.tab12 }
+            ]}
+            activeIndex={t.idx}
+            onChange={(idx) => {
+              const keys: PkgKey[] = ["single", "3", "full"];
+              setPkg(keys[idx] || "single");
+            }}
+            theme="light"
+            color="#101622"
+            activeTextColor="#FFFDF9"
+            colors={["#101622", "#E6A94C", heroHouse.env]}
+            size={isCompact ? "sm" : "md"}
+            frame
+            particleCount={14}
+            spread={44}
+            animationTime={550}
+            timeVariance={240}
+            gooeyness={0.55}
+            wobble={0.5}
+          />
         </div>
 
         <div className="v2-pricing-card">

@@ -774,62 +774,38 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                 ))}
               </ul>
 
-              {/* SELETOR LIMPO PIX | CARTÃO DE CRÉDITO DENTRO DO PRÓPRIO SHELL V2 */}
+              {/* SELETOR UNIFICADO PIX | CARTÃO DE CRÉDITO (Mesmo GooeyNav WebGL2 do sistema) */}
               {!approved && (
-                <div
-                  style={{
-                    display: "inline-grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 4,
-                    padding: 4,
-                    borderRadius: 999,
-                    background: "rgba(16,22,34,0.06)",
-                    marginBottom: isMob ? 12 : 16,
-                    width: "100%",
-                    maxWidth: 380
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPayMethod("pix");
-                      setPixError(null);
+                <div style={{ display: "flex", justifyContent: "center", marginBottom: isMob ? 12 : 16 }}>
+                  <GooeyNav
+                    items={[
+                      { label: cardCopy.pixTab },
+                      { label: cardCopy.cardTab }
+                    ]}
+                    activeIndex={payMethod === "pix" ? 0 : 1}
+                    onChange={(idx) => {
+                      if (idx === 0) {
+                        setPayMethod("pix");
+                        setPixError(null);
+                      } else {
+                        setPayMethod("card");
+                        setPixData(null);
+                        setPixError(null);
+                      }
                     }}
-                    style={{
-                      height: 42,
-                      borderRadius: 999,
-                      border: 0,
-                      fontSize: 12.5,
-                      fontWeight: 800,
-                      cursor: "pointer",
-                      background: payMethod === "pix" ? "#101622" : "transparent",
-                      color: payMethod === "pix" ? "#FFFDF9" : "#384357",
-                      transition: "all 180ms ease"
-                    }}
-                  >
-                    {cardCopy.pixTab}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPayMethod("card");
-                      setPixData(null);
-                      setPixError(null);
-                    }}
-                    style={{
-                      height: 42,
-                      borderRadius: 999,
-                      border: 0,
-                      fontSize: 12.5,
-                      fontWeight: 800,
-                      cursor: "pointer",
-                      background: payMethod === "card" ? "#101622" : "transparent",
-                      color: payMethod === "card" ? "#FFFDF9" : "#384357",
-                      transition: "all 180ms ease"
-                    }}
-                  >
-                    {cardCopy.cardTab}
-                  </button>
+                    theme="light"
+                    color="#101622"
+                    activeTextColor="#FFFDF9"
+                    colors={["#101622", "#E6A94C", "#9A7214"]}
+                    size="sm"
+                    frame
+                    particleCount={14}
+                    spread={44}
+                    animationTime={550}
+                    timeVariance={240}
+                    gooeyness={0.55}
+                    wobble={0.5}
+                  />
                 </div>
               )}
 

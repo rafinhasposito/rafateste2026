@@ -299,6 +299,11 @@ export default function HowItWorksV2() {
       : Array.from({ length: 12 }, (_, i) => getHouseV2(i + 1));
   }, [housesV2, getHouseV2]);
 
+  const all12EnvUrls = useMemo(
+    () => all12Houses.map((h) => getEnvelopeDataUrl(h, locale)),
+    [all12Houses, locale]
+  );
+
   return (
     <div className="v2-root hw-v2-root" ref={rootRef}>
       <V2TopNav activeTab="guide" backTo={{ label: `← ${ui.chrome.navHome}`, to: "/" }} />
@@ -823,18 +828,26 @@ export default function HowItWorksV2() {
               </div>
 
               <div className="hw-houses-strip">
-                {all12Houses.map((h) => (
+                {all12Houses.map((h, idx) => (
                   <Link
                     key={h.id}
                     to={`/casas/${h.id}`}
                     className="hw-house-tile"
-                    style={{ ["--tile-env" as string]: h.env }}
+                    style={{
+                      ["--tile-env" as string]: h.env,
+                      ["--tile-bg" as string]: h.bg1,
+                      ["--tile-dark" as string]: h.envDark
+                    }}
                   >
-                    <div className="hw-house-tile-top">
-                      <span className="hw-house-code">CASA {h.code}</span>
-                      <ArrowRight size={14} className="hw-house-arrow" aria-hidden="true" />
-                    </div>
-                    <div className="hw-house-cover">{h.cover}</div>
+                    <img
+                      src={all12EnvUrls[idx]}
+                      alt={`Casa ${h.code} — ${h.cover}`}
+                      className="hw-house-env-img"
+                      loading="lazy"
+                    />
+                    <span className="hw-house-code">
+                      {h.code} · {h.cover.split(" & ")[0]}
+                    </span>
                     <p className="hw-house-title">{h.title}</p>
                   </Link>
                 ))}

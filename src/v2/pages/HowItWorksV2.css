@@ -1205,77 +1205,67 @@
 
 .hw-houses-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .hw-house-tile {
   position: relative;
   overflow: hidden;
-  padding: 16px 16px 18px;
-  border-radius: 20px;
-  background: #FCF8F3;
-  border: 1px solid rgba(16, 22, 34, 0.08);
+  padding: 14px 10px 12px;
+  border-radius: 18px;
+  background: #FAF6F0;
+  border: 1.5px solid rgba(16, 22, 34, 0.08);
   text-decoration: none;
   color: var(--v2-ink);
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 6px;
-  transition: transform 200ms var(--v2-ease), box-shadow 200ms var(--v2-ease), border-color 200ms ease;
-}
-
-.hw-house-tile::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--tile-env, #C9A227);
+  transition: transform 200ms var(--v2-ease), box-shadow 200ms var(--v2-ease), border-color 200ms ease, background-color 200ms ease;
 }
 
 .hw-house-tile:hover {
   transform: translateY(-3px);
-  border-color: rgba(16, 22, 34, 0.18);
+  background: var(--tile-bg, #FAF6F0);
+  border-color: var(--tile-env, rgba(16, 22, 34, 0.22));
   box-shadow: 0 16px 32px -18px rgba(16, 22, 34, 0.25);
 }
 
-.hw-house-tile-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.hw-house-env-img {
+  height: 62px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  transition: transform 220ms var(--v2-ease);
+}
+
+.hw-house-tile:hover .hw-house-env-img {
+  transform: scale(1.06) rotate(-2deg);
 }
 
 .hw-house-code {
   font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  color: var(--tile-env, #8D6914);
-}
-
-.hw-house-arrow {
-  color: rgba(16, 22, 34, 0.4);
-  transition: transform 180ms var(--v2-ease), color 180ms ease;
-}
-
-.hw-house-tile:hover .hw-house-arrow {
-  transform: translateX(3px);
-  color: var(--v2-ink);
-}
-
-.hw-house-cover {
-  font-family: "Marcellus", Georgia, serif;
-  font-size: 17px;
-  line-height: 1.2;
-  color: var(--v2-ink);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tile-dark, #101622);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hw-house-title {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 11.5px;
+  line-height: 1.32;
   color: var(--v2-ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* FAQ */
@@ -1623,11 +1613,11 @@
     line-height: 1.42 !important;
   }
 
-  /* Native 2-Column iOS Bento Grid for the 12 Houses (ZERO sliced cards!) */
+  /* Native 3x4 Envelope Grid on Mobile (100% identical to Home & /consultar!) */
   .hw-houses-strip {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px;
     overflow: visible;
     padding: 0;
     margin: 0;
@@ -1637,26 +1627,22 @@
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
-    padding: 11px 11px 10px !important;
+    padding: 9px 5px 8px !important;
     border-radius: 14px !important;
-    gap: 3px !important;
+    gap: 4px !important;
   }
 
-  .hw-house-cover {
-    font-size: 13px !important;
-    line-height: 1.15 !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .hw-house-env-img {
+    height: 44px;
+  }
+
+  .hw-house-code {
+    font-size: 10px !important;
+    letter-spacing: 0.03em !important;
   }
 
   .hw-house-title {
-    font-size: 11.5px !important;
-    line-height: 1.32 !important;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: none;
   }
 
   .hw-offer-pricing-strip {
