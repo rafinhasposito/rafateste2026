@@ -1895,3 +1895,47 @@
     .v2-home3d .v2-nav-plus-mobile:active {
       transform: scale(0.92);
     }
+
+    /* Chameleon unlocked-house subtle indicators */
+    .v2-home3d .h-dot {
+      position: relative;
+    }
+    .v2-home3d .h-dot.is-in-map::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #D69B2B;
+      box-shadow: 0 0 0 2px rgba(255, 253, 249, 0.9);
+    }
+    .v2-home3d .h-card.is-in-map {
+      position: relative;
+      box-shadow: 0 0 0 1.5px rgba(214, 155, 43, 0.55), 0 18px 34px -18px rgba(16, 22, 34, 0.35);
+    }
+    .v2-home3d .h-card-map-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 4;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(11, 16, 27, 0.86);
+      color: #F5D993;
+      border: 1px solid rgba(245, 217, 147, 0.42);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    @media (max-width: 760px) {
+      .v2-home3d .h-card-map-badge {
+        top: 6px;
+        right: 6px;
+        font-size: 8px;
+        padding: 2px 6px;
+      }
+    }

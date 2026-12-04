@@ -10,6 +10,8 @@ export interface Home3DCallbacks {
   onOpenFreeAudit: () => void;
   onBuyPackage: (pkg: "single" | "3" | "full", houseId?: number) => void;
   onBuilderChange?: (pkg: "single" | "3" | "full", houseId: number) => void;
+  onActiveHouseChange?: (houseId: number) => void;
+  initialHouseId?: number;
   getCreditsTierOverride?: (
     pkg: "single" | "3" | "full",
     houseId: number
@@ -1393,6 +1395,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       [...houseDotsEl.children].forEach((d, i) => d.classList.toggle("active", i === idx));
       [...cardsGrid.children].forEach((c, i) => c.classList.toggle("live", i === idx));
 
+      callbacks.onActiveHouseChange?.(h.id);
       updateInsideCopy(currentStep);
     }
 
@@ -2071,6 +2074,18 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     applyActiveHouseUI(1, false);
     renderBuilder();
     addWinListener("resize", resizeGL);
+    addWinListener("ps:home-go-house", (ev: Event) => {
+      if (disposed) return;
+      const detail = (ev as CustomEvent<{ houseId?: number; dur?: number }>).detail;
+      const wantedId = Number(detail?.houseId);
+      if (!Number.isInteger(wantedId) || wantedId < 1 || wantedId > N) return;
+      const idx = wantedId - 1;
+      const curMod = modN(target);
+      let diff = idx - curMod;
+      if (diff > N / 2) diff -= N;
+      if (diff < -N / 2) diff += N;
+      if (diff !== 0) goTo(target + diff, detail?.dur);
+    });
 
     if (disposed) return;
     // Entrance choreography
@@ -2088,6 +2103,17 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       });
       updateNavHighlight();
       rafId = requestAnimationFrame(tick);
+      if (callbacks.initialHouseId && callbacks.initialHouseId >= 2 && callbacks.initialHouseId <= N) {
+        const initIdx = callbacks.initialHouseId - 1;
+        setTimeout(() => {
+          if (disposed) return;
+          const curMod = modN(target);
+          let diff = initIdx - curMod;
+          if (diff > N / 2) diff -= N;
+          if (diff < -N / 2) diff += N;
+          if (diff !== 0) goTo(target + diff, 820);
+        }, 520);
+      }
     });
   
   })();

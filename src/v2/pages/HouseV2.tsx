@@ -28,6 +28,8 @@ import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { CreditsStageV2 } from "../components/CreditsStageV2";
 import { SolarFocusShowcase } from "../components/SolarFocusShowcase";
 import { SolarSignalsMeter } from "../components/SolarSignalsMeter";
+import { SolarHouseIdentityBanner } from "../components/SolarHouseIdentityBanner";
+import { useSolarIdentity } from "../context/SolarIdentityContext";
 import { useDesktopSolarChoreography } from "../components/useDesktopSolarChoreography";
 import DepthCard from "../components/reactbits/DepthCard";
 import AnimatedList from "../components/reactbits/AnimatedList";
@@ -65,25 +67,31 @@ export default function HouseV2() {
 
   const [selectedFocus, setSelectedFocus] = useState(0);
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
+  const { preferredFocus } = useSolarIdentity();
 
   useDesktopSolarChoreography(rootRef, h.code);
 
+  const sortedFocos = useMemo(() => {
+    const scores = AFFINITY_MATRIX_V2[h.id] || AFFINITY_MATRIX_V2[1];
+    return lifeAreasV2.map((area) => ({ ...area, score: scores[area.id] ?? 70 })).sort((a, b) => b.score - a.score);
+  }, [h.id, lifeAreasV2]);
+
   useEffect(() => {
-    setSelectedFocus(0);
+    if (preferredFocus) {
+      const idx = sortedFocos.findIndex((f) => f.id === preferredFocus);
+      setSelectedFocus(idx >= 0 ? idx : 0);
+    } else {
+      setSelectedFocus(0);
+    }
     window.scrollTo({ top: 0 });
     document.title = fmt(hp.pageTitle, { code: h.code, title: h.title });
-  }, [h.id, h.code, h.title, hp.pageTitle, fmt]);
+  }, [h.id, h.code, h.title, hp.pageTitle, fmt, preferredFocus, sortedFocos]);
 
   useEffect(() => {
     const onResize = () => setIsMob(window.innerWidth < 820);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-
-  const sortedFocos = useMemo(() => {
-    const scores = AFFINITY_MATRIX_V2[h.id] || AFFINITY_MATRIX_V2[1];
-    return lifeAreasV2.map((area) => ({ ...area, score: scores[area.id] ?? 70 })).sort((a, b) => b.score - a.score);
-  }, [h.id, lifeAreasV2]);
 
   const activeFoco = sortedFocos[selectedFocus] || sortedFocos[0];
   const prevId = h.id === 1 ? 12 : h.id - 1;
@@ -146,7 +154,7 @@ export default function HouseV2() {
                 <Link
                   className="v2-specular-btn"
                   style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }}
-                  to={`/consultar?mode=house&house=${h.id}`}
+                  to={`/consultar?mode=house&house=${h.id}${preferredFocus ? `&focus=${preferredFocus}` : ""}`}
                 >
                   {fmt(hp.consultNow, { code: h.code })}
                 </Link>
@@ -176,6 +184,14 @@ export default function HouseV2() {
             </div>
           </div>
         </div>
+
+        <SolarHouseIdentityBanner
+          houseId={h.id}
+          houseCode={h.code}
+          accent={h.env}
+          accentDark={h.envDark}
+          isMob={isMob}
+        />
       </header>
 
       {/* ATO 2: TERMÔMETRO INTERATIVO */}

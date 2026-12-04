@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
+import { SolarIdentityProvider } from "@/v2/context/SolarIdentityContext";
 import { I18nProvider } from "@/lib/i18n";
 import { captureAffiliateRefCode, captureAffiliateRefFromUrl } from "@/lib/affiliates";
 
@@ -161,6 +162,7 @@ const App = () => (
     <I18nProvider>
     <QueryClientProvider client={queryClient}>
     <AuthProvider>
+      <SolarIdentityProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -290,6 +292,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </SolarIdentityProvider>
     </AuthProvider>
   </QueryClientProvider>
     </I18nProvider>
