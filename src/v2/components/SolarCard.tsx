@@ -305,7 +305,7 @@ const SolarCard: React.FC<SolarCardProps> = ({
           {/* Camada 4 (Topo): Etiqueta dourada do arquétipo + % real dinâmico */}
           <div className="relative z-10 flex items-center justify-between gap-1 min-w-0">
             <span
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-[0.06em] whitespace-nowrap truncate min-w-0"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[8.5px] font-extrabold uppercase tracking-[0.03em] whitespace-nowrap min-w-0"
               style={{
                 background: isTop
                   ? "linear-gradient(135deg, #FFF5D1 0%, #F2C14E 100%)"

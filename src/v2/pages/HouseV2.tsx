@@ -124,10 +124,67 @@ export default function HouseV2() {
       {/* ATO 1: BOARDING PASS HERO COM VÍDEO REAL DA CASA */}
       <header
         style={{
-          padding: isMob ? "76px 20px 36px" : "96px min(4vw, 56px) 64px",
+          padding: isMob ? "68px 20px 36px" : "88px min(4vw, 56px) 64px",
           background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`
         }}
       >
+        {/* Navegação rápida entre as 12 Casas no TOPO (sem precisar rolar até o rodapé) */}
+        <nav
+          aria-label="Navegação entre as 12 Casas"
+          data-house-top-nav
+          style={{
+            maxWidth: 1120,
+            margin: isMob ? "0 auto 14px" : "0 auto 18px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
+          <Link
+            className="v2-pill-btn"
+            to={`/casas/${prevId}`}
+            style={{
+              height: isMob ? 34 : 38,
+              padding: isMob ? "0 11px" : "0 15px",
+              fontSize: isMob ? 11.5 : 12.5,
+              background: "rgba(255,253,249,0.78)",
+              backdropFilter: "blur(10px)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            ← {ui.common.houseWord} {String(prevId).padStart(2, "0")}
+          </Link>
+          <Link
+            className="v2-pill-btn"
+            to="/#colecao"
+            style={{
+              height: isMob ? 34 : 38,
+              padding: isMob ? "0 12px" : "0 16px",
+              fontSize: isMob ? 11.5 : 12.5,
+              background: "rgba(255,253,249,0.78)",
+              backdropFilter: "blur(10px)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {hp.all12Link}
+          </Link>
+          <Link
+            className="v2-pill-btn"
+            to={`/casas/${nextId}`}
+            style={{
+              height: isMob ? 34 : 38,
+              padding: isMob ? "0 11px" : "0 15px",
+              fontSize: isMob ? 11.5 : 12.5,
+              background: "rgba(255,253,249,0.78)",
+              backdropFilter: "blur(10px)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {ui.common.houseWord} {String(nextId).padStart(2, "0")} →
+          </Link>
+        </nav>
+
         <div className="v2-bp-card">
           <div className="v2-bp-left">
             <div>

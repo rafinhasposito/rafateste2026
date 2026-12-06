@@ -1098,28 +1098,6 @@ export default function ConsultV2() {
                           transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease"
                         }}
                       >
-                        {unlockedEntry && (
-                          <span
-                            title={`${unlockedEntry.year}${unlockedEntry.city ? ` · ${unlockedEntry.city}` : ""}`}
-                            style={{
-                              position: "absolute",
-                              top: 4,
-                              left: 4,
-                              padding: "1px 5px",
-                              borderRadius: 999,
-                              background: "rgba(11, 16, 27, 0.86)",
-                              color: "#F5D993",
-                              fontSize: isMob ? 7.5 : 8.5,
-                              fontWeight: 800,
-                              letterSpacing: "0.04em",
-                              lineHeight: 1.3,
-                              zIndex: 2,
-                              pointerEvents: "none",
-                            }}
-                          >
-                            ✦ {unlockedEntry.year}
-                          </span>
-                        )}
                         {effectiveScope === "combo3" && comboSlot !== -1 ? (
                           <span
                             style={{
@@ -1165,6 +1143,24 @@ export default function ConsultV2() {
                         <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.04em", color: h.envDark, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {h.code} · {h.cover.split(" & ")[0]}
                         </span>
+                        {unlockedEntry && (
+                          <span
+                            title={`${unlockedEntry.year}${unlockedEntry.city ? ` · ${unlockedEntry.city}` : ""}`}
+                            style={{
+                              padding: "1px 6px",
+                              borderRadius: 999,
+                              background: "rgba(11, 16, 27, 0.86)",
+                              color: "#F5D993",
+                              fontSize: 8.5,
+                              fontWeight: 800,
+                              letterSpacing: "0.04em",
+                              lineHeight: 1.35,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            ✦ {unlockedEntry.year}
+                          </span>
+                        )}
                       </button>
                     );
                   })}

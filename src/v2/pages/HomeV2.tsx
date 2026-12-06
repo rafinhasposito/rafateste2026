@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -33,6 +33,7 @@ const HOME_EXTRA_LOCALE: Record<SupportedLocale, { navXray: string; missingShort
 export default function HomeV2() {
   const rootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const { setLocale } = useI18n();
   const { locale, ready, ui, home3d } = useLocalizedData();
   const fmt = formatUiTemplate;
@@ -151,7 +152,31 @@ export default function HomeV2() {
     return cleanup;
   }, [navigate, locale, ready, home3d, ui]);
 
-  // Mark unlocked houses in 3D dots & #colecao grid without remounting WebGL
+  // Scroll cleanly to hash anchor (e.g. /#colecao when returning from /casas/:id)
+  useEffect(() => {
+    const rawHash = location.hash || (typeof window !== "undefined" ? window.location.hash : "");
+    const hashId = rawHash ? rawHash.replace(/^#/, "") : "";
+    if (!hashId) return;
+    const scrollToTarget = () => {
+      const targetEl = document.getElementById(hashId);
+      if (targetEl) {
+        const y = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 68);
+        if (y > 0) window.scrollTo({ top: y, behavior: "auto" });
+      }
+    };
+    window.addEventListener("ps:home3d-ready", scrollToTarget);
+    const t1 = window.setTimeout(scrollToTarget, 160);
+    const t2 = window.setTimeout(scrollToTarget, 550);
+    const t3 = window.setTimeout(scrollToTarget, 1000);
+    return () => {
+      window.removeEventListener("ps:home3d-ready", scrollToTarget);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
+  }, [location.hash, location.key, ready]);
+
+  // Mark unlocked houses in 3D dots & #colecao grid cleanly (never overlapping envelope artwork)
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -166,16 +191,22 @@ export default function HomeV2() {
         const idx = Number(card.dataset.houseIdx ?? -1);
         const isUnlocked = idx >= 0 && unlockedSet.has(idx + 1);
         card.classList.toggle("is-in-map", isUnlocked);
-        const existing = card.querySelector(".h-card-map-badge");
-        if (isUnlocked && !existing) {
-          const badge = document.createElement("span");
-          badge.className = "h-card-map-badge";
-          badge.textContent = extra.inMapBadge;
-          card.appendChild(badge);
-        } else if (!isUnlocked && existing) {
-          existing.remove();
-        } else if (isUnlocked && existing) {
-          existing.textContent = extra.inMapBadge;
+        // Remove any legacy floating badge over artwork
+        card.querySelector(".h-card-map-badge")?.remove();
+        // Clean inline tag in desktop actions row (never touching envelope image)
+        const actions = card.querySelector(".h-card-actions");
+        const existingInline = actions?.querySelector(".h-card-in-map-inline");
+        if (actions) {
+          if (isUnlocked && !existingInline) {
+            const tag = document.createElement("span");
+            tag.className = "h-card-in-map-inline";
+            tag.textContent = extra.inMapBadge;
+            actions.appendChild(tag);
+          } else if (!isUnlocked && existingInline) {
+            existingInline.remove();
+          } else if (isUnlocked && existingInline) {
+            existingInline.textContent = extra.inMapBadge;
+          }
         }
       });
     };

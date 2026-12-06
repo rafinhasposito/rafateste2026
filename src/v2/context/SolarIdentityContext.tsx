@@ -96,6 +96,15 @@ export interface UnlockedHouseEntry {
   isLocalAudit?: boolean;
 }
 
+export interface PassportYearEntry {
+  year: number;
+  city: string;
+  houseId: number;
+  returnDate?: string | null;
+  consultationId?: string | null;
+  source: "manual" | "audit" | "consultation";
+}
+
 export interface SolarCycleStatus {
   dayOfYear: number;
   totalDays: number;
@@ -107,6 +116,7 @@ export interface SolarCycleStatus {
   activeConsultation: SolarConsultationSummary | null;
   activeHouseId: number | null;
   activeCity: string | null;
+  isConfirmedPassport: boolean;
 }
 
 export interface SolarIdentityState {
@@ -120,17 +130,34 @@ export interface SolarIdentityState {
   nextBirthdayYear: number | null;
   natal: NatalSummary;
   consultations: SolarConsultationSummary[];
+  officialPassportYears: Record<string, PassportYearEntry>;
   unlockedHousesMap: Record<number, UnlockedHouseEntry>;
   unlockedHouseIds: number[];
   cycleStatus: SolarCycleStatus | null;
   setQuickTune: (opts: { focus?: SolarFocusId | null; month?: number | null; day?: number | null }) => Promise<void>;
   setPreferredFocus: (focus: SolarFocusId) => Promise<void>;
+  savePassportYear: (entry: PassportYearEntry) => Promise<void>;
+  removePassportYear: (year: number) => Promise<void>;
   refreshIdentity: () => Promise<void>;
 }
 
 const LS_FOCUS_KEY = "ps_preferred_focus";
 const LS_HOUSE_KEY = "ps_preferred_house";
 const LS_BDAY_MD_KEY = "ps_birthday_md";
+const LS_PASSPORT_KEY = "ps_official_passport_years";
+
+function readLocalPassportYears(): Record<string, PassportYearEntry> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(LS_PASSPORT_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") return parsed as Record<string, PassportYearEntry>;
+  } catch {
+    /* ignore */
+  }
+  return {};
+}
 
 function isValidFocus(val: unknown): val is SolarFocusId {
   return typeof val === "string" && FOCUS_ORDER.includes(val as SolarFocusId);
@@ -297,8 +324,11 @@ export const SolarIdentityProvider: React.FC<{ children: React.ReactNode }> = ({
     isComplete: false,
   });
   const [consultations, setConsultations] = useState<SolarConsultationSummary[]>([]);
+  const [officialPassportYears, setOfficialPassportYears] = useState<Record<string, PassportYearEntry>>(() =>
+    readLocalPassportYears()
+  );
 
-  // Sync user_metadata.preferred_focus when auth loads
+  // Sync user_metadata.preferred_focus & solar_passport_years when auth loads
   useEffect(() => {
     const metaFocus = user?.user_metadata?.preferred_focus;
     if (isValidFocus(metaFocus)) {
@@ -310,7 +340,19 @@ export const SolarIdentityProvider: React.FC<{ children: React.ReactNode }> = ({
         /* ignore */
       }
     }
-  }, [user?.user_metadata?.preferred_focus]);
+    const metaPassport = user?.user_metadata?.solar_passport_years;
+    if (metaPassport && typeof metaPassport === "object") {
+      setOfficialPassportYears((prev) => {
+        const merged = { ...prev, ...(metaPassport as Record<string, PassportYearEntry>) };
+        try {
+          localStorage.setItem(LS_PASSPORT_KEY, JSON.stringify(merged));
+        } catch {
+          /* ignore */
+        }
+        return merged;
+      });
+    }
+  }, [user?.user_metadata?.preferred_focus, user?.user_metadata?.solar_passport_years]);
 
   const loadIdentity = useCallback(async () => {
     const localAudit = readLocalAuditFallback();
@@ -438,6 +480,62 @@ export const SolarIdentityProvider: React.FC<{ children: React.ReactNode }> = ({
     [setQuickTune]
   );
 
+  const savePassportYear = useCallback(
+    async (entry: PassportYearEntry) => {
+      const key = String(entry.year);
+      let nextMap: Record<string, PassportYearEntry> = {};
+      setOfficialPassportYears((prev) => {
+        nextMap = { ...prev, [key]: entry };
+        try {
+          localStorage.setItem(LS_PASSPORT_KEY, JSON.stringify(nextMap));
+        } catch {
+          /* ignore */
+        }
+        return nextMap;
+      });
+      if (user) {
+        try {
+          const existingMeta =
+            (user.user_metadata?.solar_passport_years as Record<string, PassportYearEntry> | undefined) || {};
+          await supabase.auth.updateUser({
+            data: { solar_passport_years: { ...existingMeta, [key]: entry } },
+          });
+        } catch {
+          /* localStorage fallback already persisted */
+        }
+      }
+    },
+    [user]
+  );
+
+  const removePassportYear = useCallback(
+    async (year: number) => {
+      const key = String(year);
+      setOfficialPassportYears((prev) => {
+        const copy = { ...prev };
+        delete copy[key];
+        try {
+          localStorage.setItem(LS_PASSPORT_KEY, JSON.stringify(copy));
+        } catch {
+          /* ignore */
+        }
+        return copy;
+      });
+      if (user) {
+        try {
+          const existingMeta = {
+            ...((user.user_metadata?.solar_passport_years as Record<string, PassportYearEntry> | undefined) || {}),
+          };
+          delete existingMeta[key];
+          await supabase.auth.updateUser({ data: { solar_passport_years: existingMeta } });
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+    [user]
+  );
+
   const value = useMemo<SolarIdentityState>(() => {
     const recommendedHouseId = preferredFocus ? FOCUS_TO_CONSULT[preferredFocus].house : 1;
 
@@ -466,25 +564,52 @@ export const SolarIdentityProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     }
 
+    // Also include houses registered in officialPassportYears
+    for (const entry of Object.values(officialPassportYears)) {
+      if (entry && entry.houseId >= 1 && entry.houseId <= 12 && !unlockedHousesMap[entry.houseId]) {
+        unlockedHousesMap[entry.houseId] = {
+          houseId: entry.houseId,
+          consultationId: entry.consultationId || `passport-${entry.year}`,
+          year: String(entry.year),
+          city: entry.city,
+          isPast: entry.year < nowYear,
+          mode: entry.source,
+          isLocalAudit: !entry.consultationId,
+        };
+      }
+    }
+
     const unlockedHouseIds = Object.keys(unlockedHousesMap)
       .map(Number)
       .sort((a, b) => a - b);
 
     const bdayMath = computeBirthdayCycleMath(birthdayMonthDay);
 
-    // Find active consultation matching current cycleStartYear (or most recent non-future / newest)
+    // Prioritize explicitly confirmed passport entry for current cycleStartYear
+    const targetCycleYear = bdayMath ? String(bdayMath.cycleStartYear) : String(nowYear);
+    const officialCurrent = officialPassportYears[targetCycleYear] || null;
+
     let activeConsultation: SolarConsultationSummary | null = null;
     if (consultations.length > 0) {
-      const targetCycleYear = bdayMath ? String(bdayMath.cycleStartYear) : String(nowYear);
-      activeConsultation =
-        consultations.find((c) => String(c.year) === targetCycleYear) ||
-        consultations.find((c) => Number(c.year) === nowYear) ||
-        consultations[0] ||
-        null;
+      if (officialCurrent?.consultationId) {
+        activeConsultation = consultations.find((c) => c.id === officialCurrent.consultationId) || null;
+      }
+      if (!activeConsultation) {
+        activeConsultation =
+          consultations.find((c) => String(c.year) === targetCycleYear) || null;
+      }
     }
 
-    const activeHouseId = activeConsultation ? extractHousesFromRow(activeConsultation)[0] ?? null : null;
-    const activeCity = activeConsultation ? extractCityFromRow(activeConsultation) : null;
+    const activeHouseId = officialCurrent
+      ? officialCurrent.houseId
+      : activeConsultation
+        ? extractHousesFromRow(activeConsultation)[0] ?? null
+        : null;
+    const activeCity = officialCurrent
+      ? officialCurrent.city
+      : activeConsultation
+        ? extractCityFromRow(activeConsultation)
+        : null;
 
     const cycleStatus: SolarCycleStatus | null = bdayMath
       ? {
@@ -498,11 +623,12 @@ export const SolarIdentityProvider: React.FC<{ children: React.ReactNode }> = ({
           activeConsultation,
           activeHouseId,
           activeCity,
+          isConfirmedPassport: Boolean(officialCurrent),
         }
       : null;
 
     const level: 0 | 1 | 2 =
-      natal.isComplete || consultations.length > 0
+      natal.isComplete || consultations.length > 0 || Object.keys(officialPassportYears).length > 0
         ? 2
         : preferredFocus || birthdayMonthDay
           ? 1
@@ -518,11 +644,14 @@ export const SolarIdentityProvider: React.FC<{ children: React.ReactNode }> = ({
       nextBirthdayYear: bdayMath?.nextBirthdayYear ?? null,
       natal,
       consultations,
+      officialPassportYears,
       unlockedHousesMap,
       unlockedHouseIds,
       cycleStatus,
       setQuickTune,
       setPreferredFocus,
+      savePassportYear,
+      removePassportYear,
       refreshIdentity: loadIdentity,
     };
   }, [
@@ -530,9 +659,12 @@ export const SolarIdentityProvider: React.FC<{ children: React.ReactNode }> = ({
     birthdayMonthDay,
     natal,
     consultations,
+    officialPassportYears,
     loadingIdentity,
     setQuickTune,
     setPreferredFocus,
+    savePassportYear,
+    removePassportYear,
     loadIdentity,
   ]);
 
@@ -560,11 +692,14 @@ export function useSolarIdentity(): SolarIdentityState {
         isComplete: false,
       },
       consultations: [],
+      officialPassportYears: {},
       unlockedHousesMap: {},
       unlockedHouseIds: [],
       cycleStatus: null,
       setQuickTune: async () => {},
       setPreferredFocus: async () => {},
+      savePassportYear: async () => {},
+      removePassportYear: async () => {},
       refreshIdentity: async () => {},
     };
   }

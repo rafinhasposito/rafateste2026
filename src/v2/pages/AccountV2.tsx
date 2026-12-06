@@ -769,7 +769,7 @@ export default function AccountV2() {
             {/* 4A. TAB: CONSULTAS (Compact native feed — immediately above the fold!) */}
             {mobileTab === "consults" && (
               <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <SolarYearsPassport consultations={consultations} isMob />
+                <SolarYearsPassport consultations={consultations} isMob onRequestEditBirth={() => setMobileTab("natal")} />
                 {years.length > 1 && (
                   <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
                     {["all", ...years].map((yr) => {
@@ -1585,7 +1585,7 @@ export default function AccountV2() {
               })()}
             </div>
 
-            <SolarYearsPassport consultations={consultations} isMob={false} />
+            <SolarYearsPassport consultations={consultations} isMob={false} onRequestEditBirth={() => setEditingBirth(true)} />
 
             {consultations.length === 0 ? (
               <div style={{ padding: 24, borderRadius: 20, background: "#FAF6F0", textAlign: "center" }}>

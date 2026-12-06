@@ -2107,6 +2107,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       });
       updateNavHighlight();
       rafId = requestAnimationFrame(tick);
+      window.dispatchEvent(new Event("ps:home3d-ready"));
     });
   
   })();

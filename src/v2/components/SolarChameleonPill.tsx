@@ -54,8 +54,8 @@ const COPY: Record<SupportedLocale, PillCopy> = {
     bdayLabel: "2. Dia e mês do seu aniversário (opcional)",
     dayPlaceholder: "Dia",
     monthPlaceholder: "Mês",
-    applyCta: "Sintonizar site agora →",
-    updateCta: "Atualizar minha sintonia →",
+    applyCta: "Sintonizar site agora",
+    updateCta: "Atualizar minha sintonia",
     openCockpit: "Abrir meu Cockpit 365d →",
     cycleSummary: "Ciclo ativo · Dia {day} de {total} · Q{q} · Faltam {days}d",
     months: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
@@ -76,8 +76,8 @@ const COPY: Record<SupportedLocale, PillCopy> = {
     bdayLabel: "2. Día y mes de tu cumpleaños (opcional)",
     dayPlaceholder: "Día",
     monthPlaceholder: "Mes",
-    applyCta: "Sintonizar sitio ahora →",
-    updateCta: "Actualizar mi sintonía →",
+    applyCta: "Sintonizar sitio ahora",
+    updateCta: "Actualizar mi sintonía",
     openCockpit: "Abrir mi Cockpit 365d →",
     cycleSummary: "Ciclo activo · Día {day} de {total} · Q{q} · Faltan {days}d",
     months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
@@ -98,8 +98,8 @@ const COPY: Record<SupportedLocale, PillCopy> = {
     bdayLabel: "2. Your birthday (optional)",
     dayPlaceholder: "Day",
     monthPlaceholder: "Month",
-    applyCta: "Tune site now →",
-    updateCta: "Update my tune →",
+    applyCta: "Tune site now",
+    updateCta: "Update my tune",
     openCockpit: "Open my 365d Cockpit →",
     cycleSummary: "Active cycle · Day {day} of {total} · Q{q} · {days}d left",
     months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -120,8 +120,8 @@ const COPY: Record<SupportedLocale, PillCopy> = {
     bdayLabel: "2. Jour et mois d'anniversaire (optionnel)",
     dayPlaceholder: "Jour",
     monthPlaceholder: "Mois",
-    applyCta: "Adapter le site →",
-    updateCta: "Mettre à jour →",
+    applyCta: "Adapter le site",
+    updateCta: "Mettre à jour",
     openCockpit: "Ouvrir mon Cockpit 365j →",
     cycleSummary: "Cycle actif · Jour {day}/{total} · T{q} · J-{days}",
     months: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
@@ -142,8 +142,8 @@ const COPY: Record<SupportedLocale, PillCopy> = {
     bdayLabel: "2. Giorno e mese di compleanno (opzionale)",
     dayPlaceholder: "Giorno",
     monthPlaceholder: "Mese",
-    applyCta: "Sintonizza il sito →",
-    updateCta: "Aggiorna sintonia →",
+    applyCta: "Sintonizza il sito",
+    updateCta: "Aggiorna sintonia",
     openCockpit: "Apri il mio Cockpit 365g →",
     cycleSummary: "Ciclo attivo · Giorno {day}/{total} · Q{q} · -{days}g",
     months: ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
@@ -232,14 +232,12 @@ export const SolarChameleonPill: React.FC<SolarChameleonPillProps> = ({
         variant === "home-floating"
           ? {
               position: "absolute",
-              top: "clamp(64px, 8.2vh, 84px)",
               left: "50%",
               transform: "translateX(-50%)",
               zIndex: 26,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 6,
               maxWidth: "calc(100vw - 24px)",
               pointerEvents: "none",
             }
@@ -255,22 +253,22 @@ export const SolarChameleonPill: React.FC<SolarChameleonPillProps> = ({
           display: "inline-flex",
           alignItems: "center",
           gap: 7,
-          height: variant === "home-floating" ? 34 : 38,
+          height: variant === "home-floating" ? 31 : 38,
           padding: variant === "home-floating" ? "0 13px" : "0 15px",
           borderRadius: 999,
           border:
             level > 0
-              ? "1px solid rgba(214, 155, 43, 0.45)"
+              ? "1px solid rgba(214, 155, 43, 0.36)"
               : "1px solid rgba(16, 22, 34, 0.14)",
           background:
             level > 0
-              ? "rgba(11, 16, 27, 0.84)"
-              : "rgba(255, 253, 249, 0.78)",
+              ? "rgba(11, 16, 27, 0.82)"
+              : "rgba(255, 253, 249, 0.8)",
           color: level > 0 ? "#FFF8E6" : "#101622",
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
-          boxShadow: "0 8px 24px -10px rgba(11, 16, 27, 0.28)",
-          fontSize: 11.5,
+          boxShadow: "0 8px 20px -12px rgba(11, 16, 27, 0.32)",
+          fontSize: 11,
           fontWeight: 700,
           letterSpacing: "0.02em",
           cursor: "pointer",
@@ -292,7 +290,7 @@ export const SolarChameleonPill: React.FC<SolarChameleonPillProps> = ({
                 src={FOCUS_SYMBOL_URLS[preferredFocus]}
                 alt=""
                 aria-hidden="true"
-                style={{ width: 15, height: 15, objectFit: "contain", flexShrink: 0 }}
+                style={{ width: 14, height: 14, objectFit: "contain", flexShrink: 0 }}
               />
             )}
             <span>
@@ -313,39 +311,22 @@ export const SolarChameleonPill: React.FC<SolarChameleonPillProps> = ({
                 <span style={{ opacity: 0.9 }}>{daysText}</span>
               </>
             )}
+            {variant === "home-floating" && currentHouseUnlocked && (
+              <span
+                title={copy.inYourMap}
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  background: "#F5D993",
+                  flexShrink: 0,
+                  marginLeft: 1,
+                }}
+              />
+            )}
           </>
         )}
       </button>
-
-      {variant === "home-floating" && currentHouseUnlocked && (
-        <Link
-          to={
-            currentHouseUnlocked.isLocalAudit
-              ? "/consulta-gratis"
-              : `/resultado/${currentHouseUnlocked.houseId}?consultationId=${encodeURIComponent(currentHouseUnlocked.consultationId)}`
-          }
-          style={{
-            pointerEvents: "auto",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 5,
-            height: 34,
-            padding: "0 11px",
-            borderRadius: 999,
-            background: "linear-gradient(135deg, #F5D993 0%, #D69B2B 100%)",
-            color: "#101622",
-            fontSize: 11,
-            fontWeight: 800,
-            letterSpacing: "0.02em",
-            textDecoration: "none",
-            boxShadow: "0 8px 20px -8px rgba(214, 155, 43, 0.55)",
-            whiteSpace: "nowrap",
-          }}
-        >
-          <CheckCircle2 size={13} />
-          <span>{copy.inYourMap}</span>
-        </Link>
-      )}
     </div>
   );
 

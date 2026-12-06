@@ -224,13 +224,19 @@ export default function SolarSignalMap({ rings, activeIndex, onChange }: SolarSi
                   stroke="#0B101B"
                   strokeWidth="2"
                 />
-                {/* Label chip above/beside node */}
-                <g transform={`translate(${node.cx}, ${node.cy - 16})`}>
+                {/* Label chip positioned cleanly away from trajectory arc */}
+                <g transform={`translate(${node.cx}, ${idx < 2 ? node.cy + 19 : node.cy - 15})`}>
                   <text
                     textAnchor="middle"
-                    fill={isSel ? "#FFFFFF" : "rgba(255,248,230,0.68)"}
+                    fill={isSel ? "#FFFFFF" : "rgba(255,248,230,0.82)"}
                     fontSize={isSel ? "11" : "9.5"}
                     fontWeight="800"
+                    style={{
+                      paintOrder: "stroke",
+                      stroke: "#090E19",
+                      strokeWidth: 4.5,
+                      strokeLinejoin: "round",
+                    }}
                   >
                     {node.exampleCity}
                   </text>
