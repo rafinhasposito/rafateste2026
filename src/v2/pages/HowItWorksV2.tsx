@@ -296,10 +296,10 @@ export default function HowItWorksV2() {
     natal,
   } = useSolarIdentity();
   const personalizedPassportHouse = getHouseV2(recommendedHouseId || 2);
-  const shortMonthsPt = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const fullMonthsPt = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   const personalizedTurnLabel = birthdayMonthDay
-    ? `${String(birthdayMonthDay.day).padStart(2, "0")} ${shortMonthsPt[birthdayMonthDay.month - 1] || "Mai"} · fuso local`
-    : "14 Mai · 16h42";
+    ? `${birthdayMonthDay.day} de ${fullMonthsPt[birthdayMonthDay.month - 1] || "Maio"} · fuso local`
+    : "14 de Maio · 16h42";
 
   useSolarScrollReveal(rootRef);
   useDesktopSolarChoreography(rootRef, `how-it-works-${scenarioIdx}`);
@@ -994,8 +994,10 @@ export default function HowItWorksV2() {
                     <span className="hw-passport-pill">
                       {daysUntilBirthday !== null
                         ? daysUntilBirthday === 0
-                          ? "VIRADA HOJE"
-                          : `${daysUntilBirthday}D PRA VIRADA`
+                          ? "Virada hoje"
+                          : daysUntilBirthday === 1
+                            ? "Falta 1 dia"
+                            : `Faltam ${daysUntilBirthday} dias`
                         : "JANELA 24H"}
                     </span>
                   </div>

@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Edit3, MapPin, Sparkles } from "lucide-react";
+import { CheckCircle2, Edit3, MapPin, Play, Sparkles } from "lucide-react";
 import type { SupportedLocale } from "@/lib/i18n";
 import { useLocalizedData } from "@/i18n/dataLoader";
 import {
@@ -13,9 +13,9 @@ import { SolarPassportCityModal } from "./SolarPassportCityModal";
 interface PassportCopy {
   eyebrow: string;
   title: string;
-  pastBadge: string;
-  activeBadge: string;
-  futureBadge: string;
+  pastLabel: string;
+  activeLabel: string;
+  futureLabel: string;
   openDossier: string;
   seeHouse: string;
   editCity: string;
@@ -26,93 +26,99 @@ interface PassportCopy {
   recommendedLabel: string;
   planNextCta: string;
   housePrefix: string;
+  previewEnergyAria: string;
 }
 
 const COPY: Record<SupportedLocale, PassportCopy> = {
   pt: {
-    eyebrow: "✦ PASSAPORTE DE ANOS · SUA LINHA DO TEMPO",
-    title: "Onde você passou × Ciclo Atual × Mais indicada pro próximo ano",
-    pastBadge: "PASSADO",
-    activeBadge: "ESTE ANO",
-    futureBadge: "RECOMENDADA",
+    eyebrow: "Sua jornada ano a ano",
+    title: "Do seu último aniversário ao próximo destino",
+    pastLabel: "Ciclo anterior · {year}",
+    activeLabel: "Ciclo atual · {year}",
+    futureLabel: "Indicação para {year}",
     openDossier: "Abrir dossiê →",
     seeHouse: "Explorar Casa →",
-    editCity: "Alterar",
-    addPastTitle: "Onde você passou em {year}?",
-    addPastCta: "+ Incluir cidade de {year}",
-    addNowTitle: "Onde você passou em {year}?",
-    addNowCta: "+ Informar cidade de {year}",
-    recommendedLabel: "Mais indicada pro seu Foco em {focus}",
+    editCity: "Alterar cidade",
+    addPastTitle: "Onde você passou seu aniversário de {year}?",
+    addPastCta: "Informar cidade de {year}",
+    addNowTitle: "Onde você passou seu aniversário de {year}?",
+    addNowCta: "Informar cidade de {year}",
+    recommendedLabel: "Mais indicada para o seu foco em {focus}",
     planNextCta: "Ver cidades para {year} →",
     housePrefix: "Casa",
+    previewEnergyAria: "Reproduzir energia da Casa",
   },
   es: {
-    eyebrow: "✦ PASAPORTE DE AÑOS · TU LÍNEA DE TIEMPO",
-    title: "Dónde estuviste × Ciclo Actual × Más indicada para el próximo año",
-    pastBadge: "PASADO",
-    activeBadge: "ESTE AÑO",
-    futureBadge: "RECOMENDADA",
+    eyebrow: "Tu recorrido año tras año",
+    title: "Desde tu último cumpleaños hasta tu próximo destino",
+    pastLabel: "Ciclo anterior · {year}",
+    activeLabel: "Ciclo actual · {year}",
+    futureLabel: "Indicación para {year}",
     openDossier: "Abrir dosier →",
     seeHouse: "Explorar Casa →",
-    editCity: "Cambiar",
-    addPastTitle: "¿Dónde pasaste {year}?",
-    addPastCta: "+ Añadir ciudad de {year}",
-    addNowTitle: "¿Dónde pasaste {year}?",
-    addNowCta: "+ Indicar ciudad de {year}",
-    recommendedLabel: "Más indicada para tu Foco en {focus}",
+    editCity: "Cambiar ciudad",
+    addPastTitle: "¿Dónde pasaste tu cumpleaños de {year}?",
+    addPastCta: "Indicar ciudad de {year}",
+    addNowTitle: "¿Dónde pasaste tu cumpleaños de {year}?",
+    addNowCta: "Indicar ciudad de {year}",
+    recommendedLabel: "Más indicada para tu foco en {focus}",
     planNextCta: "Ver ciudades para {year} →",
     housePrefix: "Casa",
+    previewEnergyAria: "Reproducir energía de la Casa",
   },
   en: {
-    eyebrow: "✦ YEARS PASSPORT · YOUR TIMELINE",
-    title: "Where you spent it × Current Cycle × Best match for next year",
-    pastBadge: "PAST",
-    activeBadge: "THIS YEAR",
-    futureBadge: "RECOMMENDED",
+    eyebrow: "Your journey year by year",
+    title: "From your last birthday to your next destination",
+    pastLabel: "Previous cycle · {year}",
+    activeLabel: "Current cycle · {year}",
+    futureLabel: "Recommended for {year}",
     openDossier: "Open dossier →",
     seeHouse: "Explore House →",
-    editCity: "Change",
-    addPastTitle: "Where were you in {year}?",
-    addPastCta: "+ Add {year} city",
-    addNowTitle: "Where were you in {year}?",
-    addNowCta: "+ Add {year} city",
-    recommendedLabel: "Top match for your {focus} Focus",
+    editCity: "Change city",
+    addPastTitle: "Where did you spend your {year} birthday?",
+    addPastCta: "Enter {year} city",
+    addNowTitle: "Where did you spend your {year} birthday?",
+    addNowCta: "Enter {year} city",
+    recommendedLabel: "Top match for your focus in {focus}",
     planNextCta: "Explore {year} cities →",
     housePrefix: "House",
+    previewEnergyAria: "Play House energy preview",
   },
   fr: {
-    eyebrow: "✦ PASSEPORT DES ANNÉES · VOTRE CHRONOLOGIE",
-    title: "Où vous l'avez passé × Cycle Actuel × Recommandée l'an prochain",
-    pastBadge: "PASSÉ",
-    activeBadge: "CETTE ANNÉE",
-    futureBadge: "RECOMMANDÉE",
-    openDossier: "Ouvrir dossier →",
-    seeHouse: "Explorer Maison →",
-    editCity: "Modifier",
-    addPastTitle: "Où étiez-vous en {year} ?",
-    addPastCta: "+ Ajouter la ville {year}",
-    addNowTitle: "Où étiez-vous en {year} ?",
-    addNowCta: "+ Indiquer la ville {year}",
-    recommendedLabel: "Idéale pour votre Focus {focus}",
-    planNextCta: "Voir les villes {year} →",
+    eyebrow: "Votre parcours année après année",
+    title: "De votre dernier anniversaire à votre prochaine destination",
+    pastLabel: "Cycle précédent · {year}",
+    activeLabel: "Cycle en cours · {year}",
+    futureLabel: "Suggestion pour {year}",
+    openDossier: "Ouvrir le dossier →",
+    seeHouse: "Explorer la Maison →",
+    editCity: "Changer la ville",
+    addPastTitle: "Où avez-vous passé votre anniversaire {year} ?",
+    addPastCta: "Indiquer la ville de {year}",
+    addNowTitle: "Où avez-vous passé votre anniversaire {year} ?",
+    addNowCta: "Indiquer la ville de {year}",
+    recommendedLabel: "La plus indiquée pour votre focus en {focus}",
+    planNextCta: "Voir les villes pour {year} →",
     housePrefix: "Maison",
+    previewEnergyAria: "Lire l'aperçu de la Maison",
   },
   it: {
-    eyebrow: "✦ PASSAPORTO DEGLI ANNI · LA TUA CRONOLOGIA",
-    title: "Dove sei stato × Ciclo Attuale × Consigliata per il prossimo anno",
-    pastBadge: "PASSATO",
-    activeBadge: "QUEST'ANNO",
-    futureBadge: "CONSIGLIATA",
+    eyebrow: "Il tuo percorso anno dopo anno",
+    title: "Dal tuo ultimo compleanno alla prossima destinazione",
+    pastLabel: "Ciclo precedente · {year}",
+    activeLabel: "Ciclo attuale · {year}",
+    futureLabel: "Indicazione per il {year}",
     openDossier: "Apri dossier →",
     seeHouse: "Esplora Casa →",
-    editCity: "Cambia",
-    addPastTitle: "Dove hai passato il {year}?",
-    addPastCta: "+ Aggiungi città {year}",
-    addNowTitle: "Dove hai passato il {year}?",
-    addNowCta: "+ Inserisci città {year}",
-    recommendedLabel: "Più indicata per il tuo Focus {focus}",
-    planNextCta: "Vedi città per il {year} →",
+    editCity: "Cambia città",
+    addPastTitle: "Dove hai trascorso il tuo compleanno del {year}?",
+    addPastCta: "Inserisci la città del {year}",
+    addNowTitle: "Dove hai trascorso il tuo compleanno del {year}?",
+    addNowCta: "Inserisci la città del {year}",
+    recommendedLabel: "Più indicata per il tuo focus in {focus}",
+    planNextCta: "Scopri le città per il {year} →",
     housePrefix: "Casa",
+    previewEnergyAria: "Riproduci energia della Casa",
   },
 };
 
@@ -130,6 +136,146 @@ function getRowCity(row: SolarConsultationSummary): string | null {
   if (typeof row.origin === "string" && row.origin.trim()) return row.origin.trim();
   return null;
 }
+
+interface EnergyMediaBannerProps {
+  poster: string;
+  video: string;
+  label: string;
+  accent: string;
+  isPlaying: boolean;
+  reducedMotion: boolean;
+  onTogglePlay: (e: React.MouseEvent) => void;
+  playAria: string;
+  isActiveBadge?: boolean;
+  isRecommended?: boolean;
+}
+
+const EnergyMediaBanner: React.FC<EnergyMediaBannerProps> = ({
+  poster,
+  video,
+  label,
+  accent,
+  isPlaying,
+  reducedMotion,
+  onTogglePlay,
+  playAria,
+  isActiveBadge,
+  isRecommended,
+}) => (
+  <div
+    style={{
+      position: "relative",
+      width: "100%",
+      height: 108,
+      overflow: "hidden",
+      background: "#0B101B",
+    }}
+  >
+    <img
+      src={poster}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      style={{
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+        display: "block",
+        transform: isPlaying ? "scale(1.03)" : "scale(1)",
+        transition: "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)",
+      }}
+    />
+    {isPlaying && !reducedMotion && (
+      <video
+        src={video}
+        poster={poster}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="none"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          display: "block",
+        }}
+      />
+    )}
+    <div
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 0,
+        background: "linear-gradient(180deg, rgba(8,12,22,0.52) 0%, rgba(8,12,22,0.12) 48%, rgba(8,12,22,0.68) 100%)",
+        pointerEvents: "none",
+      }}
+    />
+    <div
+      style={{
+        position: "absolute",
+        top: 10,
+        left: 12,
+        right: 12,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 8,
+      }}
+    >
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 5,
+          padding: "4px 10px",
+          borderRadius: 999,
+          background: isActiveBadge
+            ? accent
+            : isRecommended
+              ? "rgba(245, 217, 147, 0.94)"
+              : "rgba(11, 16, 27, 0.72)",
+          color: isRecommended ? "#101622" : "#FFFDF9",
+          backdropFilter: "blur(8px)",
+          WebkitBackdropFilter: "blur(8px)",
+          fontSize: 10.5,
+          fontWeight: 700,
+          letterSpacing: "0.02em",
+        }}
+      >
+        {isRecommended && <Sparkles size={11} />}
+        {isActiveBadge && <CheckCircle2 size={11} />}
+        <span>{label}</span>
+      </span>
+
+      {!reducedMotion && (
+        <button
+          type="button"
+          onClick={onTogglePlay}
+          aria-label={playAria}
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: "50%",
+            border: "1px solid rgba(255,255,255,0.28)",
+            background: isPlaying ? "rgba(245, 217, 147, 0.92)" : "rgba(11, 16, 27, 0.62)",
+            color: isPlaying ? "#101622" : "#FFFDF9",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            display: "grid",
+            placeItems: "center",
+            cursor: "pointer",
+            flexShrink: 0,
+          }}
+        >
+          <Play size={11} fill="currentColor" style={{ marginLeft: 1 }} />
+        </button>
+      )}
+    </div>
+  </div>
+);
 
 export interface SolarYearsPassportProps {
   consultations: SolarConsultationSummary[];
@@ -158,13 +304,23 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
 
   const [modalYear, setModalYear] = useState<number | null>(null);
   const [modalInitialCity, setModalInitialCity] = useState("");
+  const [playingSlot, setPlayingSlot] = useState<"past" | "active" | "future" | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
 
   const nowYear = new Date().getFullYear();
   const currentCycleYear = cycleStatus?.cycleStartYear ?? nowYear;
   const pastYear = currentCycleYear - 1;
   const futureYear = cycleStatus?.nextBirthdayYear ?? currentCycleYear + 1;
 
-  // Past year: official passport entry OR explicit past_audit consultation
   const officialPast = officialPassportYears[String(pastYear)] || null;
   const pastAuditRow = consultations.find(
     (c) => c.mode === "past_audit" && (Number(c.year) === pastYear || Number(c.year) < currentCycleYear)
@@ -187,10 +343,8 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
         }
       : null;
 
-  // Current year: ONLY confirmed official passport entry (so random simulations don't impersonate where user spent their birthday!)
   const officialCurrent = officialPassportYears[String(currentCycleYear)] || null;
 
-  // Future year: recommended House for the user's Focus (with direct link to plan)
   const recFocusKey: SolarFocusId = preferredFocus || "dinheiro";
   const recFocusName = focusMetas[recFocusKey]?.name || recFocusKey;
   const recHouse = getHouseV2(recommendedHouseId || 2);
@@ -207,16 +361,16 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: 10,
-          marginBottom: isMob ? 12 : 20,
+          gap: 12,
+          marginBottom: isMob ? 14 : 22,
         }}
       >
         <div>
-          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", color: "#9A6E14", marginBottom: 2 }}>
+          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9A6E14", marginBottom: 3 }}>
             {copy.eyebrow}
           </div>
           {!isMob && (
-            <div style={{ fontSize: 14, fontWeight: 700, color: "#101622" }}>{copy.title}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#101622" }}>{copy.title}</div>
           )}
         </div>
 
@@ -225,7 +379,7 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
             isMob
               ? {
                   display: "flex",
-                  gap: 10,
+                  gap: 12,
                   overflowX: "auto",
                   scrollSnapType: "x mandatory",
                   paddingBottom: 4,
@@ -234,11 +388,11 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
               : {
                   display: "grid",
                   gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                  gap: 12,
+                  gap: 14,
                 }
           }
         >
-          {/* SLOT 1: PASSADO (ex: 2025) */}
+          {/* SLOT 1: CICLO ANTERIOR (2025) */}
           {resolvedPast ? (
             (() => {
               const h = getHouseV2(resolvedPast.houseId);
@@ -249,61 +403,68 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                 : `/casas/${h.id}`;
               return (
                 <div
+                  onMouseEnter={() => !isMob && setPlayingSlot("past")}
+                  onMouseLeave={() => !isMob && setPlayingSlot((cur) => (cur === "past" ? null : cur))}
                   style={{
-                    flex: isMob ? "0 0 80%" : undefined,
+                    flex: isMob ? "0 0 82%" : undefined,
                     scrollSnapAlign: isMob ? "start" : undefined,
-                    borderRadius: 18,
-                    padding: "14px 15px",
-                    background: `linear-gradient(145deg, ${h.bg1}55 0%, #FFFDF9 72%)`,
+                    borderRadius: 20,
+                    overflow: "hidden",
+                    background: `linear-gradient(165deg, ${h.bg1}40 0%, #FFFDF9 72%)`,
                     border: "1px solid rgba(16, 22, 34, 0.1)",
                     display: "flex",
                     flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: 10,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                    <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.1em", padding: "3px 8px", borderRadius: 999, background: "rgba(16,22,34,0.08)", color: "#384357" }}>
-                      {copy.pastBadge}
-                    </span>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: h.envDark, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <CheckCircle2 size={13} />
-                      {resolvedPast.year}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="v2-serif" style={{ fontSize: 17, lineHeight: 1.15, color: h.envDark, marginBottom: 2 }}>
-                      {copy.housePrefix} {h.code} · {h.cover}
-                    </div>
-                    {resolvedPast.city && (
-                      <div style={{ fontSize: 12, color: "#54637F", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {resolvedPast.city}
+                  <EnergyMediaBanner
+                    poster={h.poster}
+                    video={h.video}
+                    label={copy.pastLabel.replace("{year}", String(resolvedPast.year))}
+                    accent={h.env}
+                    isPlaying={playingSlot === "past"}
+                    reducedMotion={reducedMotion}
+                    playAria={copy.previewEnergyAria}
+                    onTogglePlay={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setPlayingSlot((cur) => (cur === "past" ? null : "past"));
+                    }}
+                  />
+                  <div style={{ padding: "14px 15px 15px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10, flex: 1 }}>
+                    <div>
+                      <div className="v2-serif" style={{ fontSize: 17.5, lineHeight: 1.15, color: h.envDark, marginBottom: 3 }}>
+                        {copy.housePrefix} {h.code} · {h.cover}
                       </div>
-                    )}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <Link to={detailLink} style={{ fontSize: 11.5, fontWeight: 800, color: h.envDark, textDecoration: "none" }}>
-                      {resolvedPast.consultationId ? copy.openDossier : copy.seeHouse}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => openModalFor(pastYear, resolvedPast.city)}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: "#54637F",
-                        background: "transparent",
-                        border: 0,
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    >
-                      <Edit3 size={11} />
-                      <span>{copy.editCity}</span>
-                    </button>
+                      {resolvedPast.city && (
+                        <div style={{ fontSize: 12.5, color: "#54637F", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {resolvedPast.city}
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <Link to={detailLink} style={{ fontSize: 12, fontWeight: 800, color: h.envDark, textDecoration: "none" }}>
+                        {resolvedPast.consultationId ? copy.openDossier : copy.seeHouse}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => openModalFor(pastYear, resolvedPast.city)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          color: "#54637F",
+                          background: "transparent",
+                          border: 0,
+                          cursor: "pointer",
+                          padding: 0,
+                        }}
+                      >
+                        <Edit3 size={11} />
+                        <span>{copy.editCity}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -313,38 +474,36 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
               type="button"
               onClick={() => openModalFor(pastYear)}
               style={{
-                flex: isMob ? "0 0 80%" : undefined,
+                flex: isMob ? "0 0 82%" : undefined,
                 scrollSnapAlign: isMob ? "start" : undefined,
-                borderRadius: 18,
-                padding: "14px 15px",
+                borderRadius: 20,
+                padding: "18px 16px",
                 background: "#FAF6F0",
                 border: "1.5px dashed rgba(16, 22, 34, 0.18)",
                 color: "#101622",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                gap: 10,
+                gap: 14,
                 textAlign: "left",
                 cursor: "pointer",
+                minHeight: 204,
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 6 }}>
-                <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.1em", padding: "3px 8px", borderRadius: 999, background: "rgba(16,22,34,0.08)", color: "#54637F" }}>
-                  {copy.pastBadge}
-                </span>
-                <span style={{ fontSize: 13, fontWeight: 800, color: "#54637F" }}>{pastYear}</span>
-              </div>
-              <div style={{ fontSize: 13.5, fontWeight: 800, color: "#101622", display: "flex", alignItems: "center", gap: 6 }}>
-                <MapPin size={14} style={{ color: "#9A6E14", flexShrink: 0 }} />
+              <span style={{ fontSize: 11, fontWeight: 700, color: "#54637F" }}>
+                {copy.pastLabel.replace("{year}", String(pastYear))}
+              </span>
+              <div style={{ fontSize: 15, fontWeight: 800, color: "#101622", lineHeight: 1.35, display: "flex", alignItems: "flex-start", gap: 7 }}>
+                <MapPin size={16} style={{ color: "#9A6E14", flexShrink: 0, marginTop: 2 }} />
                 <span>{copy.addPastTitle.replace("{year}", String(pastYear))}</span>
               </div>
-              <div style={{ fontSize: 11.5, fontWeight: 800, color: "#9A6E14" }}>
-                {copy.addPastCta.replace("{year}", String(pastYear))}
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: "#9A6E14" }}>
+                {copy.addPastCta.replace("{year}", String(pastYear))} →
               </div>
             </button>
           )}
 
-          {/* SLOT 2: CICLO ATUAL (ex: 2026 — SEMPRE REAL/CONFIRMADO) */}
+          {/* SLOT 2: CICLO ATUAL (2026) */}
           {officialCurrent ? (
             (() => {
               const h = getHouseV2(officialCurrent.houseId);
@@ -353,60 +512,68 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                 : `/casas/${h.id}`;
               return (
                 <div
+                  onMouseEnter={() => !isMob && setPlayingSlot("active")}
+                  onMouseLeave={() => !isMob && setPlayingSlot((cur) => (cur === "active" ? null : cur))}
                   style={{
-                    flex: isMob ? "0 0 80%" : undefined,
+                    flex: isMob ? "0 0 82%" : undefined,
                     scrollSnapAlign: isMob ? "start" : undefined,
-                    borderRadius: 18,
-                    padding: "14px 15px",
-                    background: `linear-gradient(145deg, ${h.bg1}66 0%, #FFFDF9 72%)`,
+                    borderRadius: 20,
+                    overflow: "hidden",
+                    background: `linear-gradient(165deg, ${h.bg1}55 0%, #FFFDF9 72%)`,
                     border: `1.5px solid ${h.env}`,
-                    boxShadow: `0 12px 26px -18px ${h.env}`,
+                    boxShadow: `0 14px 28px -18px ${h.env}`,
                     display: "flex",
                     flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: 10,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                    <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.1em", padding: "3px 8px", borderRadius: 999, background: h.env, color: "#FFF8E6" }}>
-                      {copy.activeBadge}
-                    </span>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: h.envDark, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <CheckCircle2 size={13} />
-                      {officialCurrent.year}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="v2-serif" style={{ fontSize: 17, lineHeight: 1.15, color: h.envDark, marginBottom: 2 }}>
-                      {copy.housePrefix} {h.code} · {h.cover}
+                  <EnergyMediaBanner
+                    poster={h.poster}
+                    video={h.video}
+                    label={copy.activeLabel.replace("{year}", String(officialCurrent.year))}
+                    accent={h.env}
+                    isActiveBadge
+                    isPlaying={playingSlot === "active"}
+                    reducedMotion={reducedMotion}
+                    playAria={copy.previewEnergyAria}
+                    onTogglePlay={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setPlayingSlot((cur) => (cur === "active" ? null : "active"));
+                    }}
+                  />
+                  <div style={{ padding: "14px 15px 15px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10, flex: 1 }}>
+                    <div>
+                      <div className="v2-serif" style={{ fontSize: 17.5, lineHeight: 1.15, color: h.envDark, marginBottom: 3 }}>
+                        {copy.housePrefix} {h.code} · {h.cover}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: "#54637F", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {officialCurrent.city}
+                      </div>
                     </div>
-                    <div style={{ fontSize: 12, color: "#54637F", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {officialCurrent.city}
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <Link to={detailLink} style={{ fontSize: 12, fontWeight: 800, color: h.envDark, textDecoration: "none" }}>
+                        {officialCurrent.consultationId ? copy.openDossier : copy.seeHouse}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => openModalFor(currentCycleYear, officialCurrent.city)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          color: "#54637F",
+                          background: "transparent",
+                          border: 0,
+                          cursor: "pointer",
+                          padding: 0,
+                        }}
+                      >
+                        <Edit3 size={11} />
+                        <span>{copy.editCity}</span>
+                      </button>
                     </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <Link to={detailLink} style={{ fontSize: 11.5, fontWeight: 800, color: h.envDark, textDecoration: "none" }}>
-                      {officialCurrent.consultationId ? copy.openDossier : copy.seeHouse}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => openModalFor(currentCycleYear, officialCurrent.city)}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: "#54637F",
-                        background: "transparent",
-                        border: 0,
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    >
-                      <Edit3 size={11} />
-                      <span>{copy.editCity}</span>
-                    </button>
                   </div>
                 </div>
               );
@@ -416,87 +583,91 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
               type="button"
               onClick={() => openModalFor(currentCycleYear)}
               style={{
-                flex: isMob ? "0 0 80%" : undefined,
+                flex: isMob ? "0 0 82%" : undefined,
                 scrollSnapAlign: isMob ? "start" : undefined,
-                borderRadius: 18,
-                padding: "14px 15px",
+                borderRadius: 20,
+                padding: "18px 16px",
                 background: "rgba(245, 217, 147, 0.14)",
                 border: "1.5px dashed rgba(154, 110, 20, 0.58)",
                 color: "#101622",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                gap: 10,
+                gap: 14,
                 textAlign: "left",
                 cursor: "pointer",
+                minHeight: 204,
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 6 }}>
-                <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.1em", padding: "3px 8px", borderRadius: 999, background: "#101622", color: "#F5D993" }}>
-                  {copy.activeBadge}
-                </span>
-                <span style={{ fontSize: 13, fontWeight: 800, color: "#9A6E14" }}>{currentCycleYear}</span>
-              </div>
-              <div style={{ fontSize: 13.5, fontWeight: 800, color: "#101622", display: "flex", alignItems: "center", gap: 6 }}>
-                <MapPin size={14} style={{ color: "#9A6E14", flexShrink: 0 }} />
+              <span style={{ fontSize: 11, fontWeight: 800, color: "#9A6E14" }}>
+                {copy.activeLabel.replace("{year}", String(currentCycleYear))}
+              </span>
+              <div style={{ fontSize: 15, fontWeight: 800, color: "#101622", lineHeight: 1.35, display: "flex", alignItems: "flex-start", gap: 7 }}>
+                <MapPin size={16} style={{ color: "#9A6E14", flexShrink: 0, marginTop: 2 }} />
                 <span>{copy.addNowTitle.replace("{year}", String(currentCycleYear))}</span>
               </div>
-              <div style={{ fontSize: 11.5, fontWeight: 800, color: "#9A6E14" }}>
-                {copy.addNowCta.replace("{year}", String(currentCycleYear))}
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: "#9A6E14" }}>
+                {copy.addNowCta.replace("{year}", String(currentCycleYear))} →
               </div>
             </button>
           )}
 
-          {/* SLOT 3: PRÓXIMA VIRADA (ex: 2027 — A CASA MAIS INDICADA PRO SEU FOCO) */}
-          <Link
-            to={`/consultar?mode=house&house=${recHouse.id}&year=${futureYear}&focus=${recFocusKey}`}
+          {/* SLOT 3: INDICAÇÃO PARA O PRÓXIMO ANO (2027) */}
+          <div
+            onMouseEnter={() => !isMob && setPlayingSlot("future")}
+            onMouseLeave={() => !isMob && setPlayingSlot((cur) => (cur === "future" ? null : cur))}
             style={{
-              flex: isMob ? "0 0 80%" : undefined,
+              flex: isMob ? "0 0 82%" : undefined,
               scrollSnapAlign: isMob ? "start" : undefined,
-              borderRadius: 18,
-              padding: "14px 15px",
-              background: `linear-gradient(145deg, ${recHouse.bg1}4A 0%, #FFFDF9 75%)`,
+              borderRadius: 20,
+              overflow: "hidden",
+              background: `linear-gradient(165deg, ${recHouse.bg1}4A 0%, #FFFDF9 75%)`,
               border: `1px solid ${recHouse.env}44`,
-              textDecoration: "none",
-              color: "#101622",
               display: "flex",
               flexDirection: "column",
-              justifyContent: "space-between",
-              gap: 10,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-              <span
-                style={{
-                  fontSize: 9.5,
-                  fontWeight: 800,
-                  letterSpacing: "0.1em",
-                  padding: "3px 8px",
-                  borderRadius: 999,
-                  background: "rgba(214, 155, 43, 0.16)",
-                  color: "#8B5E12",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <Sparkles size={10} />
-                {copy.futureBadge}
-              </span>
-              <span style={{ fontSize: 13, fontWeight: 800, color: recHouse.envDark }}>{futureYear}</span>
-            </div>
-            <div>
-              <div className="v2-serif" style={{ fontSize: 17, lineHeight: 1.15, color: recHouse.envDark, marginBottom: 2 }}>
-                {copy.housePrefix} {recHouse.code} · {recHouse.cover}
+            <EnergyMediaBanner
+              poster={recHouse.poster}
+              video={recHouse.video}
+              label={copy.futureLabel.replace("{year}", String(futureYear))}
+              accent={recHouse.env}
+              isRecommended
+              isPlaying={playingSlot === "future"}
+              reducedMotion={reducedMotion}
+              playAria={copy.previewEnergyAria}
+              onTogglePlay={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setPlayingSlot((cur) => (cur === "future" ? null : "future"));
+              }}
+            />
+            <Link
+              to={`/consultar?mode=house&house=${recHouse.id}&year=${futureYear}&focus=${recFocusKey}`}
+              style={{
+                padding: "14px 15px 15px",
+                textDecoration: "none",
+                color: "#101622",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 10,
+                flex: 1,
+              }}
+            >
+              <div>
+                <div className="v2-serif" style={{ fontSize: 17.5, lineHeight: 1.15, color: recHouse.envDark, marginBottom: 3 }}>
+                  {copy.housePrefix} {recHouse.code} · {recHouse.cover}
+                </div>
+                <div style={{ fontSize: 12, color: "#54637F", fontWeight: 600 }}>
+                  {copy.recommendedLabel.replace("{focus}", recFocusName)}
+                </div>
               </div>
-              <div style={{ fontSize: 11.5, color: "#54637F", fontWeight: 600 }}>
-                {copy.recommendedLabel.replace("{focus}", recFocusName)}
+              <div style={{ fontSize: 12, fontWeight: 800, color: recHouse.envDark }}>
+                {copy.planNextCta.replace("{year}", String(futureYear))}
               </div>
-            </div>
-            <div style={{ fontSize: 11.5, fontWeight: 800, color: recHouse.envDark }}>
-              {copy.planNextCta.replace("{year}", String(futureYear))}
-            </div>
-          </Link>
+            </Link>
+          </div>
         </div>
       </div>
 

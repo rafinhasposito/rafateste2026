@@ -110,7 +110,7 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[1.12fr_0.88fr] gap-4 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-[1.06fr_0.94fr] gap-4 items-stretch">
         <div className="space-y-2.5">
           {signals.map((sig, idx) => {
             const on = checkedSignals[idx];
@@ -209,81 +209,102 @@ export const SolarSignalsMeter: React.FC<SolarSignalsMeterProps> = ({
             </div>
           </div>
 
-          {/* Desktop (>=1024px): Anel Orbital Solar animado em SVG + Envelope físico */}
-          <div className="hidden lg:flex items-center justify-between gap-6">
-            <div className="flex items-center gap-5 min-w-0">
-              <div className="relative w-[112px] h-[112px] shrink-0 flex items-center justify-center">
-                <svg className="w-full h-full -rotate-90" viewBox="-12 -12 132 132" style={{ overflow: "visible" }} aria-hidden="true">
-                  <circle
-                    cx="54"
-                    cy="54"
-                    r="46"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.14)"
-                    strokeWidth="6"
-                  />
-                  <circle
-                    cx="54"
-                    cy="54"
-                    r="46"
-                    fill="none"
-                    stroke="#F5D993"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                    strokeDasharray={2 * Math.PI * 46}
-                    strokeDashoffset={2 * Math.PI * 46 * (1 - feel.pct / 100)}
-                    style={{
-                      transition: "stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1)",
-                      filter: "drop-shadow(0 0 8px rgba(245, 217, 147, 0.65))"
-                    }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span
-                    className="v2-serif text-[28px] leading-none"
-                    style={{ fontFamily: "'Marcellus', Georgia, serif", color: "#F5D993", fontVariantNumeric: "tabular-nums" }}
+          {/* Desktop (>=1024px): 2 andares harmonizados — anel orbital + envelope em cima, leitura + barra dourada na base */}
+          <div className="hidden lg:flex flex-col justify-between flex-1 gap-6">
+            <div className="flex items-center justify-between gap-6">
+              <div className="flex items-center gap-5 min-w-0">
+                <div className="relative w-[116px] h-[116px] shrink-0 flex items-center justify-center">
+                  <svg className="w-full h-full -rotate-90" viewBox="-12 -12 132 132" style={{ overflow: "visible" }} aria-hidden="true">
+                    <circle
+                      cx="54"
+                      cy="54"
+                      r="46"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.14)"
+                      strokeWidth="6"
+                    />
+                    <circle
+                      cx="54"
+                      cy="54"
+                      r="46"
+                      fill="none"
+                      stroke="#F5D993"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 46}
+                      strokeDashoffset={2 * Math.PI * 46 * (1 - feel.pct / 100)}
+                      style={{
+                        transition: "stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+                        filter: "drop-shadow(0 0 8px rgba(245, 217, 147, 0.65))"
+                      }}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span
+                      className="v2-serif text-[30px] leading-none"
+                      style={{ fontFamily: "'Marcellus', Georgia, serif", color: "#F5D993", fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {feel.pct}%
+                    </span>
+                    <span className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/70 mt-1">
+                      {signalCount}/3 {SIGNALS_WORD[locale] || "sinais"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="min-w-0 space-y-1.5">
+                  <div className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#F5D993]">
+                    {fmt(sm.dialLabel, { code: houseCode })}
+                  </div>
+                  <div
+                    className="v2-serif text-[22px] leading-tight text-white"
+                    style={{ fontFamily: "'Marcellus', Georgia, serif" }}
                   >
-                    {feel.pct}%
-                  </span>
-                  <span className="text-[8.5px] font-extrabold uppercase tracking-[0.16em] text-white/65 mt-1">
-                    {signalCount}/3 {SIGNALS_WORD[locale] || "sinais"}
-                  </span>
+                    {houseCover}
+                  </div>
                 </div>
               </div>
 
-              <div className="min-w-0 space-y-1.5">
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5D993] whitespace-nowrap">
-                  {fmt(sm.dialLabel, { code: houseCode })}
-                </div>
-                <p className="text-[14.5px] font-semibold leading-snug text-white/95">
-                  {feel.msg}
-                </p>
+              <div
+                className="relative w-[90px] h-[106px] rounded-2xl flex items-center justify-center shrink-0"
+                style={{
+                  background:
+                    signalCount === 3
+                      ? "radial-gradient(circle at 50% 50%, rgba(245,217,147,0.32) 0%, rgba(255,255,255,0.08) 72%)"
+                      : "rgba(255,255,255,0.08)",
+                  border: `1px solid ${signalCount === 3 ? "rgba(245,217,147,0.5)" : "rgba(255,255,255,0.16)"}`
+                }}
+              >
+                <img
+                  src={envelopeUrl}
+                  alt={fmt(sm.cardAlt, { code: houseCode })}
+                  className="h-[84px] w-auto pointer-events-none"
+                  style={{
+                    transform: `scale(${ENV_SCALES[signalCount]}) rotate(${ENV_ROTS[signalCount]}deg)`,
+                    filter:
+                      signalCount === 3
+                        ? "drop-shadow(0 10px 18px rgba(245,217,147,0.5))"
+                        : "drop-shadow(0 8px 14px rgba(0,0,0,0.35))",
+                    transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease"
+                  }}
+                />
               </div>
             </div>
 
-            <div
-              className="relative w-[86px] h-[100px] rounded-2xl flex items-center justify-center shrink-0"
-              style={{
-                background:
-                  signalCount === 3
-                    ? "radial-gradient(circle at 50% 50%, rgba(245,217,147,0.32) 0%, rgba(255,255,255,0.08) 72%)"
-                    : "rgba(255,255,255,0.08)",
-                border: `1px solid ${signalCount === 3 ? "rgba(245,217,147,0.5)" : "rgba(255,255,255,0.16)"}`
-              }}
-            >
-              <img
-                src={envelopeUrl}
-                alt={fmt(sm.cardAlt, { code: houseCode })}
-                className="h-[80px] w-auto pointer-events-none"
-                style={{
-                  transform: `scale(${ENV_SCALES[signalCount]}) rotate(${ENV_ROTS[signalCount]}deg)`,
-                  filter:
-                    signalCount === 3
-                      ? "drop-shadow(0 10px 18px rgba(245,217,147,0.5))"
-                      : "drop-shadow(0 8px 14px rgba(0,0,0,0.35))",
-                  transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease"
-                }}
-              />
+            <div className="pt-5 border-t border-white/15 space-y-3.5">
+              <div className="h-[6px] rounded-full bg-white/15 overflow-hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${feel.pct}%`,
+                    background: "linear-gradient(90deg, #D69B2B 0%, #F5D993 100%)",
+                    transition: "width 460ms cubic-bezier(0.22, 1, 0.36, 1)"
+                  }}
+                />
+              </div>
+              <p className="text-[15px] font-semibold leading-relaxed text-white/95">
+                {feel.msg}
+              </p>
             </div>
           </div>
 

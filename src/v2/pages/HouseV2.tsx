@@ -286,80 +286,103 @@ export default function HouseV2() {
               {fmt(hp.beforeDecideTitle, { code: h.code })}
             </h2>
 
-            <div className={isMob ? "v2-mob-snap-row" : undefined} style={isMob ? undefined : { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
-              {/* Progressão cromática harmônica (claro → médio → profundo da própria Casa) + DepthCard 3D */}
-              <DepthCard
-                glareColor="rgba(16, 22, 34, 0.06)"
-                style={{
-                  padding: "26px 24px",
-                  borderRadius: 24,
-                  background: "#FAF6F0",
-                  border: `1px solid ${h.bg2}`,
-                  boxShadow: "0 14px 32px -22px rgba(16,22,34,0.16)"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                  <span
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 11,
-                      background: h.bg1,
-                      color: h.envDark,
-                      display: "grid",
-                      placeItems: "center",
-                      flexShrink: 0
-                    }}
-                  >
-                    <UserCheck className="w-4 h-4" />
-                  </span>
-                  <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark }}>
-                    {stripNumberPrefix(hp.card1Label)}
-                  </span>
-                </div>
-                <p style={{ fontSize: 15, lineHeight: 1.58, color: "#101622", fontWeight: 500 }}>
-                  {showcase.profile}
-                </p>
-              </DepthCard>
+            {/* Bento Assimétrico 2 Colunas no Desktop (esquerda: 01 Para quem é com imagem editorial + 02 Foco do ciclo | direita: Sua Cidade É Única em destaque escuro) */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: isMob ? "1fr" : "1.08fr 0.92fr",
+                gap: isMob ? 14 : 18,
+                alignItems: "stretch",
+              }}
+            >
+              <div style={{ display: "flex", flexDirection: "column", gap: isMob ? 14 : 18 }}>
+                {/* 01 · PARA QUEM É — Nota editorial com ilustração visual da energia (sem ícone quadrado no canto) */}
+                <DepthCard
+                  glareColor="rgba(16, 22, 34, 0.05)"
+                  style={{
+                    padding: isMob ? "20px 18px" : "24px 26px",
+                    borderRadius: 24,
+                    background: "#FAF6F0",
+                    border: `1px solid ${h.bg2}`,
+                    borderLeft: `3.5px solid ${h.env}`,
+                    boxShadow: "0 14px 32px -24px rgba(16,22,34,0.16)",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: isMob ? 14 : 18 }}>
+                    <img
+                      src={h.poster}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      style={{
+                        width: isMob ? 64 : 84,
+                        height: isMob ? 64 : 84,
+                        borderRadius: 18,
+                        objectFit: "cover",
+                        flexShrink: 0,
+                        border: `1.5px solid ${h.env}33`,
+                        boxShadow: "0 10px 22px -12px rgba(16,22,34,0.35)",
+                      }}
+                    />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
+                        <span className="v2-serif" style={{ fontSize: 18, color: h.env, lineHeight: 1 }}>01</span>
+                        <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark }}>
+                          {stripNumberPrefix(hp.card1Label)}
+                        </span>
+                      </div>
+                      <p style={{ fontSize: isMob ? 14.5 : 15.5, lineHeight: 1.58, color: "#101622", fontWeight: 500, margin: 0 }}>
+                        {showcase.profile}
+                      </p>
+                    </div>
+                  </div>
+                </DepthCard>
 
-              <DepthCard
-                glareColor="rgba(255, 255, 255, 0.34)"
-                style={{
-                  padding: "26px 24px",
-                  borderRadius: 24,
-                  background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`,
-                  border: "1px solid rgba(16,22,34,0.08)",
-                  boxShadow: "0 16px 36px -22px rgba(16,22,34,0.2)"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                  <span
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 11,
-                      background: "rgba(255,253,249,0.72)",
-                      color: h.envDark,
-                      display: "grid",
-                      placeItems: "center",
-                      flexShrink: 0
-                    }}
-                  >
-                    <Compass className="w-4 h-4" />
-                  </span>
-                  <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark }}>
-                    {stripNumberPrefix(hp.card2Label)}
-                  </span>
-                </div>
-                <p style={{ fontSize: 15, lineHeight: 1.58, color: "#101622", fontWeight: 500 }}>
-                  {showcase.cycleFocus}
-                </p>
-              </DepthCard>
+                {/* 02 · FOCO DO CICLO — Superfície cromática suave da Casa com pill editorial à direita */}
+                <DepthCard
+                  glareColor="rgba(255, 255, 255, 0.34)"
+                  style={{
+                    padding: isMob ? "20px 18px" : "24px 26px",
+                    borderRadius: 24,
+                    background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`,
+                    border: "1px solid rgba(16,22,34,0.08)",
+                    boxShadow: "0 16px 36px -22px rgba(16,22,34,0.2)",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, paddingBottom: 12, marginBottom: 12, borderBottom: `1px solid ${h.envDark}18` }}>
+                    <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                      <span className="v2-serif" style={{ fontSize: 18, color: h.envDark, lineHeight: 1 }}>02</span>
+                      <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark }}>
+                        {stripNumberPrefix(hp.card2Label)}
+                      </span>
+                    </div>
+                    <span
+                      style={{
+                        padding: "3px 10px",
+                        borderRadius: 999,
+                        background: "rgba(255,253,249,0.72)",
+                        color: h.envDark,
+                        fontSize: 10,
+                        fontWeight: 800,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {h.cover}
+                    </span>
+                  </div>
+                  <p style={{ fontSize: isMob ? 14.5 : 15.5, lineHeight: 1.58, color: "#101622", fontWeight: 500, margin: 0 }}>
+                    {showcase.cycleFocus}
+                  </p>
+                </DepthCard>
+              </div>
 
+              {/* 03 · SUA CIDADE É ÚNICA — Card editorial escuro em destaque vertical com órbita solar sutil */}
               {(() => {
                 const uniqueCityCard = {
                   pt: {
                     label: "Sua Cidade É Única",
+                    headline: "Coordenadas exclusivas do seu Sol natal",
                     bodyBefore: "Não existe uma cidade fixa para a ",
                     bodyMid: ". Cada pessoa nasce em uma data, hora e local diferentes — por isso o seu Sol natal define ",
                     bodyBold: "coordenadas exclusivas no planeta",
@@ -368,6 +391,7 @@ export default function HouseV2() {
                   },
                   es: {
                     label: "Tu Ciudad Es Única",
+                    headline: "Coordenadas exclusivas de tu Sol natal",
                     bodyBefore: "No existe una ciudad fija para la ",
                     bodyMid: ". Cada persona nace en una fecha, hora y lugar distintos — tu Sol natal define ",
                     bodyBold: "coordenadas exclusivas en el planeta",
@@ -376,6 +400,7 @@ export default function HouseV2() {
                   },
                   en: {
                     label: "Your City Is Unique",
+                    headline: "Exclusive coordinates mapped to your natal Sun",
                     bodyBefore: "There is no fixed city for ",
                     bodyMid: ". Because every person is born on a unique date, time, and place, your natal Sun maps ",
                     bodyBold: "exclusive coordinates on Earth",
@@ -384,6 +409,7 @@ export default function HouseV2() {
                   },
                   fr: {
                     label: "Votre Ville Est Unique",
+                    headline: "Des coordonnées propres à votre Soleil natal",
                     bodyBefore: "Il n'existe pas de ville fixe pour la ",
                     bodyMid: ". Votre date, heure et lieu de naissance définissent des ",
                     bodyBold: "coordonnées uniques sur Terre",
@@ -392,6 +418,7 @@ export default function HouseV2() {
                   },
                   it: {
                     label: "La Tua Città È Unica",
+                    headline: "Coordinate esclusive del tuo Sole natale",
                     bodyBefore: "Non esiste una città fissa per la ",
                     bodyMid: ". La tua data, ora e luogo di nascita definiscono ",
                     bodyBold: "coordinate esclusive sul pianeta",
@@ -404,40 +431,40 @@ export default function HouseV2() {
                   <DepthCard
                     glareColor="rgba(245, 217, 147, 0.22)"
                     style={{
-                      padding: "26px 24px",
+                      padding: isMob ? "24px 20px" : "30px 28px",
                       borderRadius: 24,
                       background: `linear-gradient(155deg, ${h.env} 0%, ${h.envDark} 100%)`,
                       color: "#FFFDF9",
                       border: "1px solid rgba(255,255,255,0.14)",
                       boxShadow: `0 22px 44px -22px ${h.envDark}`,
-                      display: "flex",
-                      flexDirection: "column",
                       justifyContent: "space-between",
-                      gap: 14
+                      gap: 20,
                     }}
                   >
-                    <div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                        <span
-                          style={{
-                            width: 34,
-                            height: 34,
-                            borderRadius: 11,
-                            background: "rgba(245,217,147,0.16)",
-                            border: "1px solid rgba(245,217,147,0.34)",
-                            color: "#F5D993",
-                            display: "grid",
-                            placeItems: "center",
-                            flexShrink: 0
-                          }}
-                        >
-                          <Globe2 className="w-4 h-4" />
-                        </span>
+                    {/* Marca d'água orbital sutil no canto superior direito */}
+                    <svg
+                      aria-hidden="true"
+                      width="150"
+                      height="150"
+                      viewBox="0 0 150 150"
+                      style={{ position: "absolute", top: -28, right: -28, opacity: 0.16, pointerEvents: "none" }}
+                    >
+                      <circle cx="75" cy="75" r="64" fill="none" stroke="#F5D993" strokeWidth="1" strokeDasharray="4 6" />
+                      <circle cx="75" cy="75" r="40" fill="none" stroke="#FFFDF9" strokeWidth="1" />
+                      <circle cx="75" cy="11" r="3.5" fill="#F5D993" />
+                    </svg>
+
+                    <div style={{ position: "relative" }}>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
+                        <span className="v2-serif" style={{ fontSize: 18, color: "#F5D993", lineHeight: 1 }}>03</span>
                         <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993" }}>
                           {uniqueCityCard.label}
                         </span>
                       </div>
-                      <p style={{ fontSize: 14.5, lineHeight: 1.58, color: "rgba(255,253,249,0.9)", margin: 0 }}>
+                      <h3 className="v2-serif" style={{ fontSize: isMob ? 21 : 25, lineHeight: 1.15, color: "#FFFDF9", margin: "0 0 14px" }}>
+                        {uniqueCityCard.headline}
+                      </h3>
+                      <p style={{ fontSize: 15, lineHeight: 1.62, color: "rgba(255,253,249,0.9)", margin: 0 }}>
                         {uniqueCityCard.bodyBefore}
                         <strong style={{ color: "#FFFFFF" }}>
                           {ui.common.houseWord} {h.code}
@@ -447,16 +474,23 @@ export default function HouseV2() {
                         {uniqueCityCard.bodyAfter}
                       </p>
                     </div>
+
                     <Link
                       to={`/consultar?mode=house&house=${h.id}`}
                       style={{
                         display: "inline-flex",
                         alignItems: "center",
-                        gap: 6,
-                        fontSize: 12.5,
+                        justifyContent: "center",
+                        alignSelf: isMob ? "stretch" : "flex-start",
+                        height: 44,
+                        padding: "0 20px",
+                        borderRadius: 999,
+                        background: "linear-gradient(135deg, #F5D993 0%, #D69B2B 100%)",
+                        fontSize: 13,
                         fontWeight: 800,
-                        color: "#F5D993",
-                        textDecoration: "none"
+                        color: "#101622",
+                        textDecoration: "none",
+                        boxShadow: "0 12px 24px -12px rgba(245, 217, 147, 0.5)",
                       }}
                     >
                       <span>{uniqueCityCard.cta}</span>
@@ -467,54 +501,73 @@ export default function HouseV2() {
             </div>
           </div>
 
-          {/* Bloco 2: Como funciona na prática */}
-          <div style={{ padding: isMob ? "18px 16px" : "34px 32px", borderRadius: isMob ? 22 : 28, background: "#FAF6F0", border: "1px solid rgba(16,22,34,0.08)" }}>
-            <div style={{ marginBottom: isMob ? 14 : 22 }}>
-              <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 6 }}>
+          {/* Bloco 2: Como funciona na prática — Editorial Split sem cards repetidos nem estrelinhas no canto */}
+          <div
+            style={{
+              padding: isMob ? "22px 18px" : "40px 38px",
+              borderRadius: isMob ? 22 : 30,
+              background: "#FAF6F0",
+              border: "1px solid rgba(16,22,34,0.08)",
+              display: "grid",
+              gridTemplateColumns: isMob ? "1fr" : "0.78fr 1.22fr",
+              gap: isMob ? 18 : 42,
+              alignItems: "start",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, marginBottom: 8 }}>
                 {hp.inPracticeEyebrow}
               </div>
-              <h3 className="v2-serif" style={{ fontSize: isMob ? "clamp(21px, 5.4vw, 24px)" : "clamp(24px, 3vw, 34px)", lineHeight: 1.1, color: "#101622" }}>
+              <h3 className="v2-serif" style={{ fontSize: isMob ? "clamp(22px, 5.6vw, 25px)" : "clamp(26px, 3vw, 36px)", lineHeight: 1.08, color: "#101622", margin: "0 0 14px" }}>
                 {fmt(hp.inPracticeTitle, { code: h.code })}
               </h3>
+              {!isMob && (
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 10, paddingTop: 10 }}>
+                  <img
+                    src={envUrl}
+                    alt=""
+                    aria-hidden="true"
+                    style={{ height: 54, width: "auto", filter: "drop-shadow(0 8px 14px rgba(16,22,34,0.16))" }}
+                  />
+                  <span style={{ fontSize: 12.5, lineHeight: 1.45, color: "#54637F", maxWidth: "24ch" }}>
+                    {h.oneLiner}
+                  </span>
+                </div>
+              )}
             </div>
 
-            <div className={isMob ? "v2-mob-snap-row" : undefined} style={isMob ? undefined : { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
+            <div style={{ display: "flex", flexDirection: "column" }}>
               {showcase.inPractice.map((item, idx) => (
                 <div
                   key={`${h.id}-prac-${idx}`}
                   style={{
-                    padding: "20px 18px",
-                    borderRadius: 20,
-                    background: "#FFFFFF",
-                    border: "1px solid rgba(16,22,34,0.08)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 8
+                    display: "grid",
+                    gridTemplateColumns: isMob ? "36px 1fr" : "48px 1fr",
+                    gap: isMob ? 10 : 16,
+                    padding: isMob ? "14px 0" : "18px 0",
+                    borderTop: idx === 0 ? "1px solid rgba(16,22,34,0.14)" : "1px solid rgba(16,22,34,0.1)",
+                    borderBottom: idx === showcase.inPractice.length - 1 ? "1px solid rgba(16,22,34,0.14)" : "none",
+                    alignItems: "baseline",
                   }}
                 >
                   <span
+                    className="v2-serif"
                     style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: 28,
-                      height: 28,
-                      borderRadius: 9,
-                      background: h.bg1,
-                      color: h.envDark,
-                      fontSize: 13,
-                      fontWeight: 800
+                      fontSize: isMob ? 20 : 24,
+                      lineHeight: 1,
+                      color: h.env,
                     }}
-                    aria-hidden="true"
                   >
-                    ✦
+                    0{idx + 1}
                   </span>
-                  <h4 style={{ fontSize: 16, fontWeight: 800, color: "#101622", lineHeight: 1.25 }}>
-                    {item.area}
-                  </h4>
-                  <p style={{ fontSize: 14, lineHeight: 1.55, color: "#384357" }}>
-                    {item.example}
-                  </p>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 style={{ fontSize: isMob ? 15.5 : 17, fontWeight: 800, color: "#101622", lineHeight: 1.25, margin: "0 0 5px" }}>
+                      {item.area}
+                    </h4>
+                    <p style={{ fontSize: isMob ? 13.8 : 14.5, lineHeight: 1.58, color: "#384357", margin: 0 }}>
+                      {item.example}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>

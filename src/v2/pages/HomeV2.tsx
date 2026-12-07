@@ -10,8 +10,6 @@ import { V2_UI } from "../data/housesV2";
 import { V2Footer, V2IosTabBar, V2MenuSheet } from "../components/V2Chrome";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { mountHome3D } from "../components/mountHome3D";
-import { SolarChameleonPill } from "../components/SolarChameleonPill";
-import { useSolarIdentity } from "../context/SolarIdentityContext";
 import "../styles/home3d.css";
 
 const LOCALES: { code: SupportedLocale; label: string }[] = [
@@ -22,12 +20,12 @@ const LOCALES: { code: SupportedLocale; label: string }[] = [
   { code: "it", label: "IT" }
 ];
 
-const HOME_EXTRA_LOCALE: Record<SupportedLocale, { navXray: string; missingShort: string; topUpCta: string; collectionEyebrow: string; inMapBadge: string }> = {
-  pt: { navXray: "Raio-X", missingShort: "Faltam {need}", topUpCta: "Completar saldo →", collectionEyebrow: "12 energias · 12 caminhos pro seu ano", inMapBadge: "✦ No seu mapa" },
-  es: { navXray: "Rayos X", missingShort: "Faltan {need}", topUpCta: "Completar saldo →", collectionEyebrow: "12 energías · 12 caminos para tu año", inMapBadge: "✦ En tu mapa" },
-  en: { navXray: "X-Ray", missingShort: "Need {need} more", topUpCta: "Top up credits →", collectionEyebrow: "12 energies · 12 paths for your year", inMapBadge: "✦ In your map" },
-  fr: { navXray: "Rayons X", missingShort: "Manque {need}", topUpCta: "Compléter le solde →", collectionEyebrow: "12 énergies · 12 chemins pour votre année", inMapBadge: "✦ Dans votre carte" },
-  it: { navXray: "Raggi X", missingShort: "Mancano {need}", topUpCta: "Ricarica saldo →", collectionEyebrow: "12 energie · 12 percorsi per il tuo anno", inMapBadge: "✦ Nella tua mappa" }
+const HOME_EXTRA_LOCALE: Record<SupportedLocale, { navXray: string; missingShort: string; topUpCta: string; collectionEyebrow: string }> = {
+  pt: { navXray: "Raio-X", missingShort: "Faltam {need}", topUpCta: "Completar saldo →", collectionEyebrow: "12 energias · 12 caminhos pro seu ano" },
+  es: { navXray: "Rayos X", missingShort: "Faltan {need}", topUpCta: "Completar saldo →", collectionEyebrow: "12 energías · 12 caminos para tu año" },
+  en: { navXray: "X-Ray", missingShort: "Need {need} more", topUpCta: "Top up credits →", collectionEyebrow: "12 energies · 12 paths for your year" },
+  fr: { navXray: "Rayons X", missingShort: "Manque {need}", topUpCta: "Compléter le solde →", collectionEyebrow: "12 énergies · 12 chemins pour votre année" },
+  it: { navXray: "Raggi X", missingShort: "Mancano {need}", topUpCta: "Ricarica saldo →", collectionEyebrow: "12 energie · 12 percorsi per il tuo anno" }
 };
 
 export default function HomeV2() {
@@ -49,12 +47,6 @@ export default function HomeV2() {
 
   const [homePkg, setHomePkg] = useState<"single" | "3" | "full">("3");
   const [homeHouseId, setHomeHouseId] = useState(1);
-  const [activeHouseId, setActiveHouseId] = useState(1);
-  const { preferredFocus, recommendedHouseId, unlockedHouseIds } = useSolarIdentity();
-  const initialHouseIdRef = useRef<number | undefined>(preferredFocus ? recommendedHouseId : undefined);
-  if (!initialHouseIdRef.current && preferredFocus && recommendedHouseId > 1) {
-    initialHouseIdRef.current = recommendedHouseId;
-  }
 
   const authStateRef = useRef({
     credits: availableCredits,
@@ -92,8 +84,6 @@ export default function HomeV2() {
     const cleanup = mountHome3D(root, {
       home3d,
       ui,
-      initialHouseId: initialHouseIdRef.current,
-      onActiveHouseChange: (houseId) => setActiveHouseId(houseId),
       onOpenHouse: (houseId) => navigate(`/casas/${houseId}`),
       onOpenFreeAudit: () => navigate("/consulta-gratis"),
       onBuilderChange: (pkg, houseId) => {
@@ -175,45 +165,6 @@ export default function HomeV2() {
       window.clearTimeout(t3);
     };
   }, [location.hash, location.key, ready]);
-
-  // Mark unlocked houses in 3D dots & #colecao grid cleanly (never overlapping envelope artwork)
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const unlockedSet = new Set(unlockedHouseIds);
-    const applyMarks = () => {
-      const dots = root.querySelectorAll<HTMLElement>("#houseDots .h-dot");
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle("is-in-map", unlockedSet.has(idx + 1));
-      });
-      const cards = root.querySelectorAll<HTMLElement>("#cardsGrid .h-card");
-      cards.forEach((card) => {
-        const idx = Number(card.dataset.houseIdx ?? -1);
-        const isUnlocked = idx >= 0 && unlockedSet.has(idx + 1);
-        card.classList.toggle("is-in-map", isUnlocked);
-        // Remove any legacy floating badge over artwork
-        card.querySelector(".h-card-map-badge")?.remove();
-        // Clean inline tag in desktop actions row (never touching envelope image)
-        const actions = card.querySelector(".h-card-actions");
-        const existingInline = actions?.querySelector(".h-card-in-map-inline");
-        if (actions) {
-          if (isUnlocked && !existingInline) {
-            const tag = document.createElement("span");
-            tag.className = "h-card-in-map-inline";
-            tag.textContent = extra.inMapBadge;
-            actions.appendChild(tag);
-          } else if (!isUnlocked && existingInline) {
-            existingInline.remove();
-          } else if (isUnlocked && existingInline) {
-            existingInline.textContent = extra.inMapBadge;
-          }
-        }
-      });
-    };
-    applyMarks();
-    const t = window.setTimeout(applyMarks, 350);
-    return () => window.clearTimeout(t);
-  }, [unlockedHouseIds, extra.inMapBadge, locale, ready]);
 
   const selectedCostCredits =
     homePkg === "single" ? houseCost : homePkg === "full" ? fullMapCost : combo3Cost;
@@ -403,13 +354,6 @@ export default function HomeV2() {
 
       {/* SECTION 1: HERO 3D ENVELOPES ARC */}
       <section id="casas" aria-label={ui.home.heroShowcaseAria}>
-        <SolarChameleonPill
-          variant="home-floating"
-          activeHouseId={activeHouseId}
-          onTuned={(houseId) => {
-            window.dispatchEvent(new CustomEvent("ps:home-go-house", { detail: { houseId, dur: 780 } }));
-          }}
-        />
         <div className="reveal" id="revealLayer" />
         <div className="rings" id="rings" />
         <div className="star-layer" id="starLayer" aria-hidden="true" />

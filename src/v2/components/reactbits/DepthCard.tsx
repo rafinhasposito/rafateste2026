@@ -47,7 +47,7 @@ export default function DepthCard({
   };
 
   return (
-    <div style={{ perspective: 950, height: "100%" }}>
+    <div style={{ perspective: 950, display: "flex", alignSelf: "stretch", width: "100%" }}>
       <motion.div
         ref={cardRef}
         className={className}
@@ -58,7 +58,9 @@ export default function DepthCard({
         onPointerLeave={handleLeave}
         style={{
           position: "relative",
-          height: "100%",
+          width: "100%",
+          display: "flex",
+          flexDirection: "column",
           transformStyle: "preserve-3d",
           rotateX,
           rotateY,
@@ -84,7 +86,18 @@ export default function DepthCard({
             "--gy": glareY,
           }}
         />
-        <div style={{ position: "relative", zIndex: 1, transform: "translateZ(16px)", height: "100%" }}>
+        <div
+          style={{
+            position: "relative",
+            zIndex: 1,
+            transform: "translateZ(16px)",
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: style?.justifyContent || "flex-start",
+            gap: style?.gap,
+          }}
+        >
           {children}
         </div>
       </motion.div>

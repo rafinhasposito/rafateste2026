@@ -9,142 +9,142 @@ import { SolarPassportCityModal } from "./SolarPassportCityModal";
 interface CockpitCopy {
   eyebrow: string;
   dayCounter: string;
-  daysLeft: string;
+  daysLeftPlural: string;
+  daysLeftSingular: string;
   birthdayToday: string;
   activeHouseCity: string;
   activeHouseOnly: string;
-  confirmedBadge: string;
   changeCity: string;
   addWhereSpentCta: string;
   addWhereSpentSub: string;
-  roadmapEyebrow: string;
-  monthLabel: string;
-  nowPill: string;
-  backToNow: string;
+  monthHeading: string;
+  youAreHere: string;
+  backToCurrent: string;
   attentionLabel: string;
   openActiveDossier: string;
   planNextYear: string;
   missingBirthTitle: string;
   missingBirthSub: string;
   fillBirthCta: string;
-  shortMonths: string[];
+  fullMonths: string[];
+  ordinals: string[];
 }
 
 const COPY: Record<SupportedLocale, CockpitCopy> = {
   pt: {
-    eyebrow: "✦ COCKPIT 365 DIAS · O ROTEIRO DO SEU ANO",
+    eyebrow: "Seu ciclo de 365 dias · Roteiro do ano",
     dayCounter: "Dia {day} de {total}",
-    daysLeft: "Faltam {days}d pra virada {year}",
-    birthdayToday: "✦ Virada Solar hoje!",
+    daysLeftPlural: "Faltam {days} dias para sua virada de {year}",
+    daysLeftSingular: "Falta 1 dia para sua virada de {year}",
+    birthdayToday: "Sua virada solar é hoje",
     activeHouseCity: "Casa {code} · {cover} em {city}",
     activeHouseOnly: "Casa {code} · {cover} ativa neste ciclo",
-    confirmedBadge: "Confirmado",
     changeCity: "Alterar cidade",
-    addWhereSpentCta: "+ Informar onde passei meu aniversário de {year}",
+    addWhereSpentCta: "Informar onde passei meu aniversário de {year}",
     addWhereSpentSub: "Informe a cidade real onde você passou a virada de {year} para ver sua Casa ativa e o roteiro exato de cada mês aqui no perfil.",
-    roadmapEyebrow: "O ROTEIRO DO SEU ANO",
-    monthLabel: "Mês {num} · {mon}/{yr}",
-    nowPill: "MÊS ATUAL",
-    backToNow: "Voltar ao atual",
+    monthHeading: "{ord} mês do ciclo · {month} de {year}",
+    youAreHere: "Você está neste mês",
+    backToCurrent: "Voltar ao mês atual",
     attentionLabel: "Atenção",
     openActiveDossier: "Abrir dossiê completo →",
-    planNextYear: "Planejar virada {year} →",
-    missingBirthTitle: "Ative seu Cockpit de 365 Dias",
+    planNextYear: "Planejar virada de {year} →",
+    missingBirthTitle: "Ative o roteiro do seu ano",
     missingBirthSub: "Informe sua data de nascimento nos Dados para acompanhar seu roteiro mês a mês e a contagem regressiva até a próxima virada.",
     fillBirthCta: "Informar data de nascimento →",
-    shortMonths: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+    fullMonths: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
+    ordinals: ["1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º", "10º", "11º", "12º"],
   },
   es: {
-    eyebrow: "✦ COCKPIT 365 DÍAS · LA RUTA DE TU AÑO",
+    eyebrow: "Tu ciclo de 365 días · Ruta del año",
     dayCounter: "Día {day} de {total}",
-    daysLeft: "Faltan {days}d para {year}",
-    birthdayToday: "✦ ¡Vuelta Solar hoy!",
+    daysLeftPlural: "Faltan {days} días para tu vuelta de {year}",
+    daysLeftSingular: "Falta 1 día para tu vuelta de {year}",
+    birthdayToday: "Tu vuelta solar es hoy",
     activeHouseCity: "Casa {code} · {cover} en {city}",
     activeHouseOnly: "Casa {code} · {cover} activa en este ciclo",
-    confirmedBadge: "Confirmado",
     changeCity: "Cambiar ciudad",
-    addWhereSpentCta: "+ Indicar dónde pasé mi cumpleaños de {year}",
-    addWhereSpentSub: "Indica la ciudad real de tu vuelta {year} para ver tu Casa activa y la guía mes a mes aquí en tu perfil.",
-    roadmapEyebrow: "LA RUTA DE TU AÑO",
-    monthLabel: "Mes {num} · {mon}/{yr}",
-    nowPill: "MES ACTUAL",
-    backToNow: "Volver al actual",
+    addWhereSpentCta: "Indicar dónde pasé mi cumpleaños de {year}",
+    addWhereSpentSub: "Indica la ciudad real de tu vuelta de {year} para ver tu Casa activa y la guía mes a mes aquí en tu perfil.",
+    monthHeading: "{ord} mes del ciclo · {month} de {year}",
+    youAreHere: "Estás en este mes",
+    backToCurrent: "Volver al mes actual",
     attentionLabel: "Atención",
     openActiveDossier: "Abrir dosier completo →",
-    planNextYear: "Planificar {year} →",
-    missingBirthTitle: "Activa tu Cockpit de 365 Días",
+    planNextYear: "Planificar vuelta de {year} →",
+    missingBirthTitle: "Activa la ruta de tu año",
     missingBirthSub: "Guarda tu fecha de nacimiento en Datos para seguir tu guía mes a mes y la cuenta regresiva.",
     fillBirthCta: "Completar fecha de nacimiento →",
-    shortMonths: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+    fullMonths: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+    ordinals: ["1.º", "2.º", "3.º", "4.º", "5.º", "6.º", "7.º", "8.º", "9.º", "10.º", "11.º", "12.º"],
   },
   en: {
-    eyebrow: "✦ 365-DAY COCKPIT · YOUR YEAR ROADMAP",
+    eyebrow: "Your 365-day cycle · Year roadmap",
     dayCounter: "Day {day} of {total}",
-    daysLeft: "{days}d until {year} return",
-    birthdayToday: "✦ Solar Return today!",
+    daysLeftPlural: "{days} days until your {year} Solar Return",
+    daysLeftSingular: "1 day until your {year} Solar Return",
+    birthdayToday: "Your Solar Return is today",
     activeHouseCity: "House {code} · {cover} in {city}",
     activeHouseOnly: "House {code} · {cover} active this cycle",
-    confirmedBadge: "Confirmed",
     changeCity: "Change city",
-    addWhereSpentCta: "+ Add where I spent my {year} birthday",
-    addWhereSpentSub: "Enter the real city of your {year} Solar Return to unlock your live House and month-by-month roadmap here.",
-    roadmapEyebrow: "YOUR YEAR ROADMAP",
-    monthLabel: "Month {num} · {mon}/{yr}",
-    nowPill: "CURRENT MONTH",
-    backToNow: "Back to current",
+    addWhereSpentCta: "Enter where I spent my {year} birthday",
+    addWhereSpentSub: "Enter the real city of your {year} Solar Return to unlock your active House and month-by-month roadmap here.",
+    monthHeading: "{ord} month of cycle · {month} {year}",
+    youAreHere: "You are in this month",
+    backToCurrent: "Back to current month",
     attentionLabel: "Watch out",
     openActiveDossier: "Open full dossier →",
     planNextYear: "Plan {year} return →",
-    missingBirthTitle: "Activate your 365-Day Cockpit",
+    missingBirthTitle: "Activate your year roadmap",
     missingBirthSub: "Add your birth date in Birth Data to unlock your live month-by-month guide and countdown.",
     fillBirthCta: "Add birth date →",
-    shortMonths: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    fullMonths: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    ordinals: ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"],
   },
   fr: {
-    eyebrow: "✦ COCKPIT 365 JOURS · FEUILLE DE ROUTE",
+    eyebrow: "Votre cycle de 365 jours · Feuille de route",
     dayCounter: "Jour {day} sur {total}",
-    daysLeft: "J-{days} avant {year}",
-    birthdayToday: "✦ Retour Solaire aujourd'hui !",
+    daysLeftPlural: "{days} jours avant votre retour solaire de {year}",
+    daysLeftSingular: "1 jour avant votre retour solaire de {year}",
+    birthdayToday: "Votre retour solaire est aujourd'hui",
     activeHouseCity: "Maison {code} · {cover} à {city}",
     activeHouseOnly: "Maison {code} · {cover} active ce cycle",
-    confirmedBadge: "Confirmé",
     changeCity: "Changer la ville",
-    addWhereSpentCta: "+ Indiquer où j'ai passé mon anniversaire {year}",
-    addWhereSpentSub: "Indiquez la ville réelle de votre retour {year} pour afficher votre Maison active et votre guide mois par mois.",
-    roadmapEyebrow: "FEUILLE DE ROUTE DE L'ANNÉE",
-    monthLabel: "Mois {num} · {mon}/{yr}",
-    nowPill: "MOIS ACTUEL",
-    backToNow: "Mois en cours",
+    addWhereSpentCta: "Indiquer où j'ai passé mon anniversaire de {year}",
+    addWhereSpentSub: "Indiquez la ville réelle de votre retour de {year} pour afficher votre Maison active et votre guide mensuel.",
+    monthHeading: "{ord} mois du cycle · {month} {year}",
+    youAreHere: "Vous êtes dans ce mois",
+    backToCurrent: "Revenir au mois en cours",
     attentionLabel: "Attention",
-    openActiveDossier: "Ouvrir le dossier →",
+    openActiveDossier: "Ouvrir le dossier complet →",
     planNextYear: "Planifier {year} →",
-    missingBirthTitle: "Activez votre Cockpit 365 Jours",
+    missingBirthTitle: "Activez la feuille de route de votre année",
     missingBirthSub: "Indiquez votre date de naissance dans Naissance pour débloquer votre guide mensuel.",
     fillBirthCta: "Indiquer ma date →",
-    shortMonths: ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"],
+    fullMonths: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
+    ordinals: ["1er", "2e", "3e", "4e", "5e", "6e", "7e", "8e", "9e", "10e", "11e", "12e"],
   },
   it: {
-    eyebrow: "✦ COCKPIT 365 GIORNI · LA TUA GUIDA",
+    eyebrow: "Il tuo ciclo di 365 giorni · Guida dell'anno",
     dayCounter: "Giorno {day} di {total}",
-    daysLeft: "-{days}g alla svolta {year}",
-    birthdayToday: "✦ Ritorno Solare oggi!",
+    daysLeftPlural: "Mancano {days} giorni al tuo ritorno solare del {year}",
+    daysLeftSingular: "Manca 1 giorno al tuo ritorno solare del {year}",
+    birthdayToday: "Il tuo ritorno solare è oggi",
     activeHouseCity: "Casa {code} · {cover} a {city}",
     activeHouseOnly: "Casa {code} · {cover} attiva in questo ciclo",
-    confirmedBadge: "Confermato",
     changeCity: "Cambia città",
-    addWhereSpentCta: "+ Inserisci dove ho passato il compleanno {year}",
-    addWhereSpentSub: "Inserisci la città reale del tuo compleanno {year} per attivare la Casa del ciclo e la guida mese per mese.",
-    roadmapEyebrow: "LA GUIDA DEL TUO ANNO",
-    monthLabel: "Mese {num} · {mon}/{yr}",
-    nowPill: "MESE ATTUALE",
-    backToNow: "Torna all'attuale",
+    addWhereSpentCta: "Inserisci dove ho passato il compleanno del {year}",
+    addWhereSpentSub: "Inserisci la città reale del tuo compleanno del {year} per attivare la Casa del ciclo e la guida mese per mese.",
+    monthHeading: "{ord} mese del ciclo · {month} {year}",
+    youAreHere: "Sei in questo mese",
+    backToCurrent: "Torna al mese attuale",
     attentionLabel: "Attenzione",
     openActiveDossier: "Apri dossier completo →",
-    planNextYear: "Pianifica {year} →",
-    missingBirthTitle: "Attiva il tuo Cockpit 365 Giorni",
+    planNextYear: "Pianifica il {year} →",
+    missingBirthTitle: "Attiva la guida del tuo anno",
     missingBirthSub: "Inserisci la tua data di nascita in Dati per sbloccare la guida mensile e il conto alla rovescia.",
     fillBirthCta: "Inserisci data di nascita →",
-    shortMonths: ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"],
+    fullMonths: ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
+    ordinals: ["1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º", "10º", "11º", "12º"],
   },
 };
 
@@ -192,14 +192,14 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", color: "#F5D993", marginBottom: 5 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#F5D993", marginBottom: 5 }}>
             <Sparkles size={12} />
             <span>{copy.eyebrow}</span>
           </div>
           <div className="v2-serif" style={{ fontSize: isMob ? 18 : 22, color: "#FFFDF9", marginBottom: 4 }}>
             {copy.missingBirthTitle}
           </div>
-          <p style={{ fontSize: 12.5, lineHeight: 1.45, color: "rgba(255, 248, 230, 0.72)", margin: 0, maxWidth: "60ch" }}>
+          <p style={{ fontSize: 13, lineHeight: 1.48, color: "rgba(255, 248, 230, 0.74)", margin: 0, maxWidth: "60ch" }}>
             {copy.missingBirthSub}
           </p>
         </div>
@@ -235,10 +235,10 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
   const calDate = birthdayMonthDay
     ? new Date(cycleStatus.cycleStartYear, birthdayMonthDay.month - 1 + viewMonthIdx, 1)
     : new Date(cycleStatus.cycleStartYear, viewMonthIdx, 1);
-  const monthHeaderLabel = copy.monthLabel
-    .replace("{num}", String(viewMonthIdx + 1).padStart(2, "0"))
-    .replace("{mon}", copy.shortMonths[calDate.getMonth()] || "")
-    .replace("{yr}", String(calDate.getFullYear()).slice(-2));
+  const monthHeaderLabel = copy.monthHeading
+    .replace("{ord}", copy.ordinals[viewMonthIdx] || `${viewMonthIdx + 1}º`)
+    .replace("{month}", copy.fullMonths[calDate.getMonth()] || "")
+    .replace("{year}", String(calDate.getFullYear()));
 
   const activeConsult = cycleStatus.activeConsultation;
   const activeDossierUrl = activeConsult
@@ -254,9 +254,11 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
   const countdownBadge =
     cycleStatus.daysRemaining === 0
       ? copy.birthdayToday
-      : copy.daysLeft
-          .replace("{days}", String(cycleStatus.daysRemaining))
-          .replace("{year}", String(cycleStatus.nextBirthdayYear));
+      : cycleStatus.daysRemaining === 1
+        ? copy.daysLeftSingular.replace("{year}", String(cycleStatus.nextBirthdayYear))
+        : copy.daysLeftPlural
+            .replace("{days}", String(cycleStatus.daysRemaining))
+            .replace("{year}", String(cycleStatus.nextBirthdayYear));
 
   return (
     <>
@@ -274,9 +276,9 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
           gap: isMob ? 12 : 16,
         }}
       >
-        {/* Top row: Eyebrow + Countdown pill */}
+        {/* Top row: Eyebrow + Countdown por extenso */}
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", color: "#F5D993" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#F5D993" }}>
             <Compass size={13} />
             <span>{copy.eyebrow}</span>
           </div>
@@ -284,22 +286,22 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 5,
-              padding: "4px 10px",
+              gap: 6,
+              padding: "4px 12px",
               borderRadius: 999,
               background: "rgba(245, 217, 147, 0.14)",
-              border: "1px solid rgba(245, 217, 147, 0.3)",
+              border: "1px solid rgba(245, 217, 147, 0.28)",
               color: "#F5D993",
-              fontSize: 11,
-              fontWeight: 800,
+              fontSize: 11.5,
+              fontWeight: 700,
             }}
           >
-            <Calendar size={11} />
+            <Calendar size={12} />
             <span>{countdownBadge}</span>
           </span>
         </div>
 
-        {/* Main status row: Day X/365 + Real House/City + Edit where spent */}
+        {/* Main status row: Dia X de 365 + Real House/City + Alterar cidade */}
         <div
           style={{
             display: "flex",
@@ -316,7 +318,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                   .replace("{day}", String(cycleStatus.dayOfYear))
                   .replace("{total}", String(cycleStatus.totalDays))}
               </span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#F5D993" }}>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: "#F5D993" }}>
                 {cycleStatus.progressPct}%
               </span>
             </div>
@@ -340,12 +342,12 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 4,
-                    padding: "2px 9px",
+                    padding: "3px 10px",
                     borderRadius: 999,
                     border: "1px solid rgba(255,255,255,0.2)",
                     background: "rgba(255,255,255,0.08)",
                     color: "#F5D993",
-                    fontSize: 10.5,
+                    fontSize: 11,
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
@@ -355,7 +357,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                 </button>
               </div>
             ) : (
-              <div style={{ fontSize: isMob ? 12.5 : 13.5, color: "rgba(255, 248, 230, 0.78)", lineHeight: 1.45, maxWidth: "58ch" }}>
+              <div style={{ fontSize: isMob ? 12.5 : 13.5, color: "rgba(255, 248, 230, 0.78)", lineHeight: 1.48, maxWidth: "58ch" }}>
                 {copy.addWhereSpentSub.replace("{year}", String(cycleStatus.cycleStartYear))}
               </div>
             )}
@@ -440,7 +442,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
               <button
                 key={idx}
                 type="button"
-                aria-label={`Mês ${idx + 1}`}
+                aria-label={`${copy.ordinals[idx] || idx + 1} mês`}
                 onClick={() => activeHouse && setViewMonthIdx(idx)}
                 style={{
                   height: 6,
@@ -462,7 +464,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
           })}
         </div>
 
-        {/* REAL MONTHLY GUIDE ("O Roteiro do Seu Ano") FROM DEFINITIVE GUIDES */}
+        {/* REAL MONTHLY GUIDE ("O Roteiro do Seu Ano") — ZERO ABREVIAÇÕES */}
         {monthEntry && (
           <div
             data-cockpit-monthly-guide
@@ -477,32 +479,22 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
             }}
           >
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#F5D993" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#F5D993" }}>
                   {monthHeaderLabel}
                 </span>
                 {viewMonthIdx === liveMonthIdx ? (
-                  <span
-                    style={{
-                      fontSize: 9.5,
-                      fontWeight: 800,
-                      letterSpacing: "0.1em",
-                      padding: "2px 8px",
-                      borderRadius: 999,
-                      background: "rgba(245, 217, 147, 0.2)",
-                      color: "#FFF3D1",
-                    }}
-                  >
-                    {copy.nowPill}
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "rgba(255, 248, 230, 0.72)" }}>
+                    · {copy.youAreHere}
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setViewMonthIdx(liveMonthIdx)}
                     style={{
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: 700,
-                      padding: "2px 8px",
+                      padding: "2px 10px",
                       borderRadius: 999,
                       border: "1px solid rgba(245, 217, 147, 0.35)",
                       background: "transparent",
@@ -510,7 +502,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                       cursor: "pointer",
                     }}
                   >
-                    {copy.backToNow}
+                    {copy.backToCurrent}
                   </button>
                 )}
               </div>

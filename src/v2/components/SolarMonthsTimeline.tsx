@@ -9,11 +9,11 @@ import { useSolarIdentity } from "../context/SolarIdentityContext";
 import GooeyNav from "./reactbits/GooeyNav";
 
 const LIVE_LOCALE: Record<SupportedLocale, { here: string; backToNow: string; cockpit: string; nowDot: string }> = {
-  pt: { here: "VOCÊ ESTÁ AQUI · Mês {m}/12 · Dia {day}/365", backToNow: "Voltar ao mês atual", cockpit: "Cockpit 365d →", nowDot: "AGORA" },
-  es: { here: "ESTÁS AQUÍ · Mes {m}/12 · Día {day}/365", backToNow: "Volver al mes actual", cockpit: "Cockpit 365d →", nowDot: "HOY" },
-  en: { here: "YOU ARE HERE · Month {m}/12 · Day {day}/365", backToNow: "Jump to current month", cockpit: "365d Cockpit →", nowDot: "NOW" },
-  fr: { here: "VOUS ÊTES ICI · Mois {m}/12 · Jour {day}/365", backToNow: "Revenir au mois actuel", cockpit: "Cockpit 365j →", nowDot: "ICI" },
-  it: { here: "SEI QUI · Mese {m}/12 · Giorno {day}/365", backToNow: "Torna al mese attuale", cockpit: "Cockpit 365g →", nowDot: "ORA" },
+  pt: { here: "Você está neste mês · Mês {m} de 12 (Dia {day} de 365)", backToNow: "Voltar ao mês atual", cockpit: "Ver meu ciclo na conta →", nowDot: "Mês atual" },
+  es: { here: "Estás en este mes · Mes {m} de 12 (Día {day} de 365)", backToNow: "Volver al mes actual", cockpit: "Ver mi ciclo en la cuenta →", nowDot: "Mes actual" },
+  en: { here: "You are in this month · Month {m} of 12 (Day {day} of 365)", backToNow: "Back to current month", cockpit: "Open my cycle →", nowDot: "Current month" },
+  fr: { here: "Vous êtes dans ce mois · Mois {m} sur 12 (Jour {day} sur 365)", backToNow: "Revenir au mois en cours", cockpit: "Voir mon cycle →", nowDot: "Mois en cours" },
+  it: { here: "Sei in questo mese · Mese {m} di 12 (Giorno {day} di 365)", backToNow: "Torna al mese attuale", cockpit: "Vedi il mio ciclo →", nowDot: "Mese attuale" },
 };
 
 interface SolarMonthsTimelineProps {
