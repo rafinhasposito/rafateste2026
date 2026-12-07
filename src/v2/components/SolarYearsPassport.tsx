@@ -410,8 +410,9 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                     scrollSnapAlign: isMob ? "start" : undefined,
                     borderRadius: 20,
                     overflow: "hidden",
-                    background: `linear-gradient(165deg, ${h.bg1}40 0%, #FFFDF9 72%)`,
-                    border: "1px solid rgba(16, 22, 34, 0.1)",
+                    background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`,
+                    border: `1.5px solid ${h.env}38`,
+                    boxShadow: `0 16px 34px -22px ${h.envDark}66`,
                     display: "flex",
                     flexDirection: "column",
                   }}
@@ -430,18 +431,18 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                       setPlayingSlot((cur) => (cur === "past" ? null : "past"));
                     }}
                   />
-                  <div style={{ padding: "14px 15px 15px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10, flex: 1 }}>
+                  <div style={{ padding: "14px 16px 16px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10, flex: 1 }}>
                     <div>
-                      <div className="v2-serif" style={{ fontSize: 17.5, lineHeight: 1.15, color: h.envDark, marginBottom: 3 }}>
+                      <div className="v2-serif" style={{ fontSize: 18, lineHeight: 1.15, color: h.envDark, marginBottom: 3 }}>
                         {copy.housePrefix} {h.code} · {h.cover}
                       </div>
                       {resolvedPast.city && (
-                        <div style={{ fontSize: 12.5, color: "#54637F", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <div style={{ fontSize: 12.5, color: h.envDark, opacity: 0.78, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {resolvedPast.city}
                         </div>
                       )}
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 8, borderTop: `1px solid ${h.envDark}18` }}>
                       <Link to={detailLink} style={{ fontSize: 12, fontWeight: 800, color: h.envDark, textDecoration: "none" }}>
                         {resolvedPast.consultationId ? copy.openDossier : copy.seeHouse}
                       </Link>
@@ -454,7 +455,8 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                           gap: 4,
                           fontSize: 11.5,
                           fontWeight: 700,
-                          color: "#54637F",
+                          color: h.envDark,
+                          opacity: 0.72,
                           background: "transparent",
                           border: 0,
                           cursor: "pointer",
@@ -519,9 +521,9 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                     scrollSnapAlign: isMob ? "start" : undefined,
                     borderRadius: 20,
                     overflow: "hidden",
-                    background: `linear-gradient(165deg, ${h.bg1}55 0%, #FFFDF9 72%)`,
-                    border: `1.5px solid ${h.env}`,
-                    boxShadow: `0 14px 28px -18px ${h.env}`,
+                    background: `linear-gradient(155deg, ${h.env} 0%, ${h.envDark} 100%)`,
+                    border: "1.5px solid rgba(245, 217, 147, 0.42)",
+                    boxShadow: `0 20px 40px -20px ${h.envDark}`,
                     display: "flex",
                     flexDirection: "column",
                   }}
@@ -541,17 +543,17 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                       setPlayingSlot((cur) => (cur === "active" ? null : "active"));
                     }}
                   />
-                  <div style={{ padding: "14px 15px 15px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10, flex: 1 }}>
+                  <div style={{ padding: "14px 16px 16px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10, flex: 1 }}>
                     <div>
-                      <div className="v2-serif" style={{ fontSize: 17.5, lineHeight: 1.15, color: h.envDark, marginBottom: 3 }}>
+                      <div className="v2-serif" style={{ fontSize: 18, lineHeight: 1.15, color: "#FFFDF9", marginBottom: 3 }}>
                         {copy.housePrefix} {h.code} · {h.cover}
                       </div>
-                      <div style={{ fontSize: 12.5, color: "#54637F", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <div style={{ fontSize: 12.5, color: "rgba(255, 248, 230, 0.8)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {officialCurrent.city}
                       </div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                      <Link to={detailLink} style={{ fontSize: 12, fontWeight: 800, color: h.envDark, textDecoration: "none" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 8, borderTop: "1px solid rgba(255, 255, 255, 0.16)" }}>
+                      <Link to={detailLink} style={{ fontSize: 12, fontWeight: 800, color: "#F5D993", textDecoration: "none" }}>
                         {officialCurrent.consultationId ? copy.openDossier : copy.seeHouse}
                       </Link>
                       <button
@@ -563,7 +565,7 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                           gap: 4,
                           fontSize: 11.5,
                           fontWeight: 700,
-                          color: "#54637F",
+                          color: "rgba(255, 248, 230, 0.78)",
                           background: "transparent",
                           border: 0,
                           cursor: "pointer",
@@ -621,8 +623,9 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
               scrollSnapAlign: isMob ? "start" : undefined,
               borderRadius: 20,
               overflow: "hidden",
-              background: `linear-gradient(165deg, ${recHouse.bg1}4A 0%, #FFFDF9 75%)`,
-              border: `1px solid ${recHouse.env}44`,
+              background: `linear-gradient(155deg, ${recHouse.bg1} 0%, ${recHouse.bg2} 100%)`,
+              border: `1.5px solid ${recHouse.env}44`,
+              boxShadow: `0 16px 34px -22px ${recHouse.envDark}66`,
               display: "flex",
               flexDirection: "column",
             }}
@@ -645,7 +648,7 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
             <Link
               to={`/consultar?mode=house&house=${recHouse.id}&year=${futureYear}&focus=${recFocusKey}`}
               style={{
-                padding: "14px 15px 15px",
+                padding: "14px 16px 16px",
                 textDecoration: "none",
                 color: "#101622",
                 display: "flex",
@@ -656,14 +659,14 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
               }}
             >
               <div>
-                <div className="v2-serif" style={{ fontSize: 17.5, lineHeight: 1.15, color: recHouse.envDark, marginBottom: 3 }}>
+                <div className="v2-serif" style={{ fontSize: 18, lineHeight: 1.15, color: recHouse.envDark, marginBottom: 3 }}>
                   {copy.housePrefix} {recHouse.code} · {recHouse.cover}
                 </div>
-                <div style={{ fontSize: 12, color: "#54637F", fontWeight: 600 }}>
+                <div style={{ fontSize: 12, color: recHouse.envDark, opacity: 0.78, fontWeight: 600 }}>
                   {copy.recommendedLabel.replace("{focus}", recFocusName)}
                 </div>
               </div>
-              <div style={{ fontSize: 12, fontWeight: 800, color: recHouse.envDark }}>
+              <div style={{ fontSize: 12, fontWeight: 800, color: recHouse.envDark, paddingTop: 8, borderTop: `1px solid ${recHouse.envDark}18` }}>
                 {copy.planNextCta.replace("{year}", String(futureYear))}
               </div>
             </Link>
