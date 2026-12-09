@@ -29,7 +29,7 @@ export const VOUCHER_CONFIGS: Record<CouponRewardType, {
   "1_casa": {
     path: "/images/vouchers/voucher-consulta-gratis.png",
     hasQr: true,
-    qrPos: { left: "75.5%", top: "73.7%", width: "11.8%", bordered: true },
+    qrPos: { left: "77.4%", top: "44.0%", width: "14.4%", bordered: true, caption: "Leia o QR Code" },
     codePos: { left: "60.8%", top: "67.8%", width: "32.0%", height: "5.0%", fontSize: "17px" },
     pill: "Consulta Grátis (1 Casa)",
   },
