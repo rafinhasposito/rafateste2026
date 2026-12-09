@@ -22,12 +22,12 @@ interface CityFeature {
   geometry: { type: string; coordinates: [number, number] };
 }
 
-interface SuggestionItem {
+export interface CitySuggestionItem {
   display: string;
   coords: CityCoords;
 }
 
-const searchCache = new Map<string, SuggestionItem[]>();
+const searchCache = new Map<string, CitySuggestionItem[]>();
 
 function normalizeKey(str: string): string {
   return str
@@ -37,29 +37,43 @@ function normalizeKey(str: string): string {
     .trim();
 }
 
+function cleanAdmin1(admin1?: string, cityName?: string): string | undefined {
+  if (!admin1) return undefined;
+  const cleaned = admin1
+    .replace(/^Canton of\s+/i, "")
+    .replace(/\s+(Region|Municipality|District|Prefecture|Governorate|Province|Department|Oblast)$/i, "")
+    .trim();
+  if (!cleaned) return undefined;
+  if (cityName && normalizeKey(cleaned) === normalizeKey(cityName)) return undefined;
+  return cleaned;
+}
+
 async function fetchOpenMeteo(
   searchTerm: string,
-  signal: AbortSignal
-): Promise<SuggestionItem[]> {
+  signal?: AbortSignal
+): Promise<CitySuggestionItem[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3500);
   const onParentAbort = () => controller.abort();
-  signal.addEventListener("abort", onParentAbort, { once: true });
+  signal?.addEventListener("abort", onParentAbort, { once: true });
 
   try {
+    // ALWAYS language=en (foundation rule: prevents PT exonyms from breaking Render API/Nominatim/Wikimedia,
+    // while preserving native accented Brazilian city names like São Paulo, Florianópolis, Surubim, Brasília).
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
       searchTerm
-    )}&count=8&language=pt&format=json`;
+    )}&count=8&language=en&format=json`;
     const r = await fetch(url, { signal: controller.signal });
     if (!r.ok) return [];
     const d = await r.json();
     if (!Array.isArray(d?.results)) return [];
 
     const seen = new Set<string>();
-    const items: SuggestionItem[] = [];
+    const items: CitySuggestionItem[] = [];
     for (const row of d.results) {
       if (!row?.name || row.latitude == null || row.longitude == null) continue;
-      const parts = [row.name, row.admin1, row.country].filter(Boolean);
+      const admin = cleanAdmin1(row.admin1, row.name);
+      const parts = [row.name, admin, row.country].filter(Boolean);
       const display = parts.join(", ");
       const key = normalizeKey(display);
       if (!display || seen.has(key)) continue;
@@ -75,18 +89,18 @@ async function fetchOpenMeteo(
     return [];
   } finally {
     clearTimeout(timer);
-    signal.removeEventListener("abort", onParentAbort);
+    signal?.removeEventListener("abort", onParentAbort);
   }
 }
 
 async function fetchPhotonFallback(
   searchTerm: string,
-  signal: AbortSignal
-): Promise<SuggestionItem[]> {
+  signal?: AbortSignal
+): Promise<CitySuggestionItem[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 2800);
   const onParentAbort = () => controller.abort();
-  signal.addEventListener("abort", onParentAbort, { once: true });
+  signal?.addEventListener("abort", onParentAbort, { once: true });
 
   try {
     const r = await fetch(
@@ -98,7 +112,7 @@ async function fetchPhotonFallback(
     if (!Array.isArray(d?.features)) return [];
 
     const seen = new Set<string>();
-    const items: SuggestionItem[] = [];
+    const items: CitySuggestionItem[] = [];
     for (const f of d.features as CityFeature[]) {
       const p = f.properties;
       const parts = [p.name, p.state, p.country].filter(Boolean);
@@ -119,8 +133,37 @@ async function fetchPhotonFallback(
     return [];
   } finally {
     clearTimeout(timer);
-    signal.removeEventListener("abort", onParentAbort);
+    signal?.removeEventListener("abort", onParentAbort);
   }
+}
+
+/**
+ * Resolve uma única cidade (display + coords) via Open-Meteo (language=en) + fallback Photon (lang=en).
+ * Fonte única usada por ConsultV2, FreeAuditV2, pastAuditClient e SolarPassportCityModal.
+ */
+export async function resolveCitySingle(rawQuery: string): Promise<CitySuggestionItem | null> {
+  const trimmed = rawQuery.trim();
+  if (trimmed.length < 2) return null;
+  const searchTerm = resolveSearchTerm(trimmed);
+  const cacheKey = normalizeKey(searchTerm);
+  const cached = searchCache.get(cacheKey);
+  if (cached && cached.length > 0) return cached[0];
+
+  let items = await fetchOpenMeteo(searchTerm);
+  if (items.length === 0 && trimmed.includes(",")) {
+    const cityOnly = resolveSearchTerm(trimmed.split(",")[0].trim());
+    if (cityOnly.length >= 2) {
+      items = await fetchOpenMeteo(cityOnly);
+    }
+  }
+  if (items.length === 0) {
+    items = await fetchPhotonFallback(searchTerm);
+  }
+  if (items.length > 0) {
+    searchCache.set(cacheKey, items);
+    return items[0];
+  }
+  return null;
 }
 
 const CityAutocomplete = ({
@@ -133,7 +176,7 @@ const CityAutocomplete = ({
   variant = "dark",
 }: CityAutocompleteProps) => {
   const { ui } = useV2Ui();
-  const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
+  const [suggestions, setSuggestions] = useState<CitySuggestionItem[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searching, setSearching] = useState(false);
   const [isValid, setIsValid] = useState(false);
@@ -165,11 +208,11 @@ const CityAutocomplete = ({
     setSearching(true);
 
     try {
-      // Primary: Open-Meteo Geocoding API (fast ~150ms, reliable, PT-BR names, sorted by population)
+      // Primary: Open-Meteo Geocoding API (language=en + PT-BR alias translation via cityAliases.ts)
       let items = await fetchOpenMeteo(searchTerm, controller.signal);
-      // If user typed "Cidade, Estado" (comma), retry Open-Meteo with city part only
-      if (items.length === 0 && searchTerm.includes(",")) {
-        const cityOnly = searchTerm.split(",")[0].trim();
+      // If user typed "Cidade, Estado" (comma), retry Open-Meteo with resolved city part only
+      if (items.length === 0 && trimmed.includes(",")) {
+        const cityOnly = resolveSearchTerm(trimmed.split(",")[0].trim());
         if (cityOnly.length >= 2) {
           items = await fetchOpenMeteo(cityOnly, controller.signal);
         }
@@ -207,7 +250,7 @@ const CityAutocomplete = ({
     }, 220);
   };
 
-  const selectCity = (item: SuggestionItem) => {
+  const selectCity = (item: CitySuggestionItem) => {
     clearTimeout(timerRef.current);
     abortRef.current?.abort();
     onChange(item.display, true, item.coords);

@@ -247,23 +247,52 @@ export const ptBrCityAliases: Record<string, string> = {
   "québec": "Quebec",
 };
 
+const normalizedAliasIndex: Record<string, string> = Object.fromEntries(
+  Object.entries(ptBrCityAliases).map(([k, v]) => [
+    k
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim(),
+    v,
+  ])
+);
+
+const normalizedAliasEntries = Object.entries(normalizedAliasIndex);
+
 /**
- * Tenta resolver um nome digitado em PT-BR para o nome internacional.
+ * Tenta resolver um nome digitado em PT-BR para o nome internacional (inglês).
  * Retorna o termo traduzido ou o original se não houver alias.
  */
 export function resolveSearchTerm(input: string): string {
-  const normalized = input
+  const trimmed = input.trim();
+  if (!trimmed) return input;
+
+  // Se o usuário digitou "Cidade, Estado/País", tenta traduzir a parte da cidade
+  const cityPart = trimmed.includes(",") ? trimmed.split(",")[0].trim() : trimmed;
+  const normalized = cityPart
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
 
-  // Try exact match first
-  if (ptBrCityAliases[normalized]) return ptBrCityAliases[normalized];
+  // 1. Exact match (accent-insensitive)
+  if (normalizedAliasIndex[normalized]) return normalizedAliasIndex[normalized];
 
-  // Try with accents preserved
-  const withAccents = input.toLowerCase().trim();
+  // 2. Exact match with accents preserved
+  const withAccents = cityPart.toLowerCase();
   if (ptBrCityAliases[withAccents]) return ptBrCityAliases[withAccents];
 
-  return input;
+  // 3. Prefix match for >= 4 chars when user is mid-typing a PT-BR exonym
+  //    (e.g. "nova yo" -> "New York", "londr" -> "London", "toqui" -> "Tokyo", "muniq" -> "Munich")
+  if (normalized.length >= 4 && !trimmed.includes(",")) {
+    const prefixHit = normalizedAliasEntries.find(
+      ([aliasKey, target]) =>
+        aliasKey.startsWith(normalized) &&
+        target.toLowerCase() !== aliasKey
+    );
+    if (prefixHit) return prefixHit[1];
+  }
+
+  return trimmed;
 }

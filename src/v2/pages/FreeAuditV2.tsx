@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, DollarSign, Heart, RotateCcw, ShieldAlert, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
-import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
+import CityAutocomplete, { resolveCitySingle, type CityCoords } from "@/components/CityAutocomplete";
 import { supabase } from "@/integrations/supabase/client";
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
@@ -354,19 +354,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
   const sign = getSolarSign(birthDate);
 
   async function resolveFallback(raw: string): Promise<{ display: string; coords: CityCoords } | null> {
-    const q = resolveSearchTerm(raw.trim());
-    if (q.length < 2) return null;
-    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&lang=en`);
-    if (!r.ok) return null;
-    const d = await r.json();
-    const f = (d?.features || [])[0];
-    if (!f?.geometry?.coordinates) return null;
-    const [lon, lat] = f.geometry.coordinates;
-    const p = f.properties || {};
-    return {
-      display: [p.name || raw.trim(), p.state, p.country].filter(Boolean).join(", "),
-      coords: { lat: Number(lat), lon: Number(lon) }
-    };
+    return resolveCitySingle(raw);
   }
 
   const executeFreeAudit = useCallback(async (draft: PendingFreeAuditDraft) => {

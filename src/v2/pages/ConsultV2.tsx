@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FOCUS_TO_CONSULT, useSolarIdentity, type SolarFocusId } from "../context/SolarIdentityContext";
 import { AnimatePresence, motion } from "framer-motion";
 import GooeyNav from "../components/reactbits/GooeyNav";
-import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
+import CityAutocomplete, { resolveCitySingle, type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
 import { chargeAndSaveConsultationV1, enrichResultForTier, saveConsultation } from "@/lib/consultations";
@@ -236,19 +236,7 @@ export default function ConsultV2() {
   }, [birthDate]);
 
   async function resolveCityFallback(raw: string): Promise<{ display: string; coords: CityCoords } | null> {
-    const q = resolveSearchTerm(raw.trim());
-    if (q.length < 2) return null;
-    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&lang=en`);
-    if (!r.ok) return null;
-    const d = await r.json();
-    const f = (d?.features || [])[0];
-    if (!f?.geometry?.coordinates) return null;
-    const [lon, lat] = f.geometry.coordinates;
-    const p = f.properties || {};
-    return {
-      display: [p.name || raw.trim(), p.state, p.country].filter(Boolean).join(", "),
-      coords: { lat: Number(lat), lon: Number(lon) }
-    };
+    return resolveCitySingle(raw);
   }
 
   const effectiveScope: ConsultScope = mode === "city" ? "single" : consultScope;

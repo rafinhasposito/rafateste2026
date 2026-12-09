@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, MapPin, Loader2, Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import CityAutocomplete, { type CityCoords } from "@/components/CityAutocomplete";
+import CityAutocomplete, { resolveCitySingle, type CityCoords } from "@/components/CityAutocomplete";
 import { API_URL, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
 import type { SupportedLocale } from "@/lib/i18n";
@@ -120,47 +120,7 @@ const COPY: Record<SupportedLocale, ModalCopy> = {
 };
 
 async function resolveCoordsFallback(rawCity: string): Promise<{ display: string; coords: CityCoords } | null> {
-  const query = resolveSearchTerm(rawCity.trim());
-  if (query.length < 2) return null;
-  try {
-    const cityOnly = query.includes(",") ? query.split(",")[0].trim() : query;
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3500);
-    const res = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityOnly)}&count=5&language=pt&format=json`,
-      { signal: ctrl.signal }
-    );
-    clearTimeout(t);
-    if (res.ok) {
-      const data = await res.json();
-      const first = Array.isArray(data?.results) ? data.results[0] : null;
-      if (first?.latitude != null && first?.longitude != null) {
-        const parts = [first.name || rawCity.trim(), first.admin1, first.country].filter(Boolean);
-        return { display: parts.join(", "), coords: { lat: Number(first.latitude), lon: Number(first.longitude) } };
-      }
-    }
-  } catch {
-    /* fall through */
-  }
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 2800);
-    const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=4`, { signal: ctrl.signal });
-    clearTimeout(t);
-    if (!res.ok) return null;
-    const data = await res.json();
-    const features = Array.isArray(data?.features) ? data.features : [];
-    const match = features.find((f: any) => {
-      const osmVal = f?.properties?.osm_value;
-      return osmVal !== "state" && osmVal !== "country" && osmVal !== "continent";
-    });
-    if (!match?.geometry?.coordinates) return null;
-    const [lon, lat] = match.geometry.coordinates;
-    const parts = [match.properties?.name || rawCity.trim(), match.properties?.state, match.properties?.country].filter(Boolean);
-    return { display: parts.join(", "), coords: { lat: Number(lat), lon: Number(lon) } };
-  } catch {
-    return null;
-  }
+  return resolveCitySingle(rawCity);
 }
 
 function getRowCityAndHouse(row: SolarConsultationSummary): { city: string; houseId: number } | null {
