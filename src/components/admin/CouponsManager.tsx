@@ -16,6 +16,9 @@ import {
   Link as LinkIcon,
   X,
   Power,
+  MessageCircle,
+  Download,
+  Loader2,
 } from "lucide-react";
 import {
   COUPON_REWARD_META,
@@ -27,6 +30,10 @@ import {
   type CouponRewardType,
   type RedeemCouponRow,
 } from "@/lib/coupons";
+import {
+  downloadCouponInvitePng,
+  shareCouponInviteWhatsapp,
+} from "@/lib/couponInviteImage";
 import { buildCanvaVoucherHtml } from "@/lib/mediaKitPrint";
 import { renderQrSvg } from "@/lib/qrSvg";
 import { usePricing } from "@/hooks/usePricing";
@@ -95,6 +102,8 @@ const CouponsManager = () => {
   const [expiresAt, setExpiresAt] = useState<string>("");
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sharingId, setSharingId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [previewCoupon, setPreviewCoupon] = useState<RedeemCouponRow | null>(null);
 
   const fetchAll = async () => {
@@ -185,6 +194,38 @@ const CouponsManager = () => {
     const html = buildCanvaVoucherHtml({ coupon: c, redeemUrl, origin });
     win.document.write(html);
     win.document.close();
+  };
+
+  const handleShareWhatsappInvite = async (c: RedeemCouponRow) => {
+    setSharingId(c.id);
+    try {
+      const res = await shareCouponInviteWhatsapp(c, getRedeemUrl(c));
+      if (res.mode === "native_share") {
+        toast.success("Convite pronto para enviar no WhatsApp!");
+      } else if (res.mode === "desktop_whatsapp") {
+        toast.success(
+          res.copiedImage
+            ? "Imagem do convite baixada e copiada! No WhatsApp, basta colar (Cmd+V / Ctrl+V) junto da mensagem."
+            : "Imagem do convite baixada! Anexe o PNG no WhatsApp aberto junto da mensagem."
+        );
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Erro ao gerar imagem do convite.");
+    } finally {
+      setSharingId(null);
+    }
+  };
+
+  const handleDownloadInviteImage = async (c: RedeemCouponRow) => {
+    setDownloadingId(c.id);
+    try {
+      await downloadCouponInvitePng(c, getRedeemUrl(c));
+      toast.success(`Imagem do convite ${c.code} baixada!`);
+    } catch (err: any) {
+      toast.error(err?.message || "Erro ao baixar imagem do convite.");
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   return (
@@ -442,6 +483,20 @@ const CouponsManager = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
+                        disabled={sharingId === c.id}
+                        onClick={() => void handleShareWhatsappInvite(c)}
+                        className="px-3 py-2 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/45 text-[#86EFAC] text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-55"
+                        title="Gerar imagem do convite com código + QR Code e enviar pelo WhatsApp"
+                      >
+                        {sharingId === c.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        )}
+                        <span>WhatsApp</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => setPreviewCoupon(c)}
                         className="px-3 py-2 rounded-xl bg-[#C9A227]/20 hover:bg-[#C9A227]/30 border border-[#C9A227]/45 text-[#F5DE98] text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
                       >
@@ -566,11 +621,37 @@ const CouponsManager = () => {
                 </button>
                 <button
                   type="button"
+                  disabled={downloadingId === previewCoupon.id}
+                  onClick={() => void handleDownloadInviteImage(previewCoupon)}
+                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 disabled:opacity-55"
+                >
+                  {downloadingId === previewCoupon.id ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-[#F5DE98]" />
+                  ) : (
+                    <Download className="w-4 h-4 text-[#F5DE98]" />
+                  )}
+                  <span>Baixar Imagem</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={sharingId === previewCoupon.id}
+                  onClick={() => void handleShareWhatsappInvite(previewCoupon)}
+                  className="px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#22C35E] text-[#04120A] text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-[0_10px_25px_rgba(37,211,102,0.35)] disabled:opacity-55"
+                >
+                  {sharingId === previewCoupon.id ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <MessageCircle className="w-4 h-4" />
+                  )}
+                  <span>Enviar no WhatsApp</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => handlePrintCanvaVoucher(previewCoupon)}
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5B041] to-[#C9A227] hover:brightness-110 text-[#02050A] text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-[0_10px_25px_rgba(201,162,39,0.35)]"
                 >
                   <Printer className="w-4 h-4" />
-                  <span>Imprimir Voucher Oficial A4</span>
+                  <span>Imprimir A4</span>
                 </button>
               </div>
             </div>
