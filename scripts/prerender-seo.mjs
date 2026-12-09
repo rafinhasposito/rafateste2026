@@ -76,12 +76,14 @@ const ROUTES = [
     desc: "Saiba como protegemos seus dados natais e informações de conta no Protocolo Solar em conformidade com a LGPD.",
     type: "WebPage",
   },
-  ...HOUSE_SEO.map((h) => ({
-    route: `/casa/${h.id}`,
-    title: `${h.title} | Protocolo Solar`,
-    desc: h.desc,
-    type: "Article",
-  })),
+  ...HOUSE_SEO.flatMap((h) => {
+    const code = String(h.id).padStart(2, "0");
+    const image = `${BASE_URL}/v2-assets/casa-${code}.jpg`;
+    return [
+      { route: `/casa/${h.id}`, title: `${h.title} | Protocolo Solar`, desc: h.desc, type: "Article", image },
+      { route: `/casas/${h.id}`, title: `${h.title} | Protocolo Solar`, desc: h.desc, type: "Article", image },
+    ];
+  }),
 ];
 
 function escapeHtml(str) {
@@ -92,7 +94,7 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;");
 }
 
-function injectMeta(html, { route, title, desc, type }) {
+function injectMeta(html, { route, title, desc, type, image }) {
   const canonical = `${BASE_URL}${route}`;
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(desc);
@@ -103,7 +105,17 @@ function injectMeta(html, { route, title, desc, type }) {
     .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`)
     .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDesc}" />`)
     .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${canonical}" />`)
+    .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`)
+    .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`)
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${canonical}" />`);
+
+  if (image) {
+    const safeImg = escapeHtml(image);
+    out = out
+      .replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${safeImg}" />`)
+      .replace(/<meta\s+property="og:image:secure_url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image:secure_url" content="${safeImg}" />`)
+      .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${safeImg}" />`);
+  }
 
   if (!/<link\s+rel="canonical"/i.test(out)) {
     out = out.replace("</head>", `  <link rel="canonical" href="${canonical}" />\n</head>`);
