@@ -456,7 +456,7 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
         activeCity.city,
         locale
       ),
-    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, activeCity.city, locale]
+    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, activeCity.city, locale, ui]
   );
 
   const sunElement = elementOf(sunSign);

@@ -301,19 +301,44 @@ export function buildNarrative(
   };
 }
 
-const MONTHS_PT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-const MONTHS_FULL_PT: Record<string, number> = {
+const SHORT_MONTHS_BY_LOCALE: Record<SupportedLocale, string[]> = {
+  pt: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+  es: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  fr: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"],
+  it: ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"],
+};
+
+const MONTHS_MULTI: Record<string, number> = {
+  // PT
   janeiro: 0, fevereiro: 1, marco: 2, abril: 3, maio: 4, junho: 5,
-  julho: 6, agosto: 7, setembro: 8, outubro: 9, novembro: 10, dezembro: 11
+  julho: 6, agosto: 7, setembro: 8, outubro: 9, novembro: 10, dezembro: 11,
+  // ES
+  enero: 0, febrero: 1, marzo: 2, mayo: 4, junio: 5,
+  julio: 6, septiembre: 8, octubre: 9, noviembre: 10, diciembre: 11,
+  // EN
+  january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+  july: 6, august: 7, september: 8, october: 9, november: 10, december: 11,
+  // FR
+  janvier: 0, fevrier: 1, mars: 2, avril: 3, mai: 4, juin: 5,
+  juillet: 6, aout: 7, septembre: 8, octobre: 9, novembre: 10, decembre: 11,
+  // IT
+  gennaio: 0, febbraio: 1, aprile: 3, maggio: 4, giugno: 5,
+  luglio: 6, settembre: 8, ottobre: 9, dicembre: 11,
 };
 
 export function parseReturnDatePt(returnDate: string, targetYear: string): Date {
   const clean = norm(returnDate).toLowerCase();
   const yMatch = clean.match(/\b(19|20)\d{2}\b/);
   const year = yMatch ? Number(yMatch[0]) : Number(targetYear) || new Date().getFullYear() + 1;
-  for (const [name, idx] of Object.entries(MONTHS_FULL_PT)) {
+  for (const [name, idx] of Object.entries(MONTHS_MULTI)) {
     if (clean.includes(name)) return new Date(year, idx, 1);
   }
+  // Fallback for ISO YYYY-MM-DD or DD/MM/YYYY
+  const iso = clean.match(/\b(19|20)\d{2}-(\d{2})-\d{2}\b/);
+  if (iso) return new Date(year, Math.max(0, Math.min(11, Number(iso[2]) - 1)), 1);
+  const slash = clean.match(/\b\d{1,2}\/(\d{1,2})\/(19|20)\d{2}\b/);
+  if (slash) return new Date(year, Math.max(0, Math.min(11, Number(slash[1]) - 1)), 1);
   return new Date(year, 0, 1);
 }
 
@@ -331,7 +356,7 @@ export function realCycleMonths(
   returnDate: Date,
   locale: SupportedLocale = "pt"
 ): Array<{ n: number; label: string; phase: 1 | 2 | 3 }> {
-  const shortMonths = getLocalizedBundleSync(locale).ui.common.shortMonths || MONTHS_PT;
+  const shortMonths = SHORT_MONTHS_BY_LOCALE[locale] || getLocalizedBundleSync(locale).ui.common.shortMonths || SHORT_MONTHS_BY_LOCALE.pt;
   return Array.from({ length: 12 }, (_, i) => {
     const d = new Date(returnDate.getFullYear(), returnDate.getMonth() + i, 1);
     return {

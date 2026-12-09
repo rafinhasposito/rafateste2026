@@ -175,7 +175,14 @@ const CityAutocomplete = ({
   invalid,
   variant = "dark",
 }: CityAutocompleteProps) => {
-  const { ui } = useV2Ui();
+  const { locale, ui } = useV2Ui();
+  const searchingLabel = {
+    pt: "Buscando cidades...",
+    es: "Buscando ciudades...",
+    en: "Searching cities...",
+    fr: "Recherche de villes...",
+    it: "Ricerca città...",
+  }[locale] || "Searching cities...";
   const [suggestions, setSuggestions] = useState<CitySuggestionItem[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -317,7 +324,7 @@ const CityAutocomplete = ({
                   : "px-4 py-3 text-xs font-semibold text-white/60"
               }
             >
-              Buscando cidades...
+              {searchingLabel}
             </div>
           ) : (
             suggestions.map((item, i) => (

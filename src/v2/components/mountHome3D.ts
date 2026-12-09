@@ -841,10 +841,13 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     // Color reveal state
     let revealActive = false, revealStart = 0, revealDur = 420, revealColor = HOUSES[initOffset].stage;
 
-    // Section 2 step + flip + ticket extraction state
+    // Section 2 step + flip + ticket extraction + interactive click/hover state
     let currentStep = 0;
     let flipFrom = 0, flipTo = 0, flipStart = 0, flipDur = 720;
     let extractVal = 0; // 0 = tucked in envelope, 1 = slid out revealing ticket/video
+    let insideHover = false;
+    let insideHoverLerp = 0;
+    let insideTap = { active: false, x: 0, y: 0, t: 0 };
 
     // Section 4 Plan state ("single" | "combo3" | "full12")
     let pkgMode = "combo3";
@@ -1776,6 +1779,89 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     addWinListener("pointerup", finishDrag);
     addWinListener("pointercancel", () => finishDrag(null));
 
+    // Section 2 (Raio-X) progressive click/tap on the 3D envelope:
+    // Steps 01 -> 02 -> 03 -> 04 advance smoothly; Step 04 opens /casas/:id directly.
+    function isInteractiveEl(el: EventTarget | null): boolean {
+      if (!(el instanceof Element)) return false;
+      return Boolean(
+        el.closest("button, a, input, select, textarea, [role='button'], #nav, #drawerBackdrop, .v2-ios-tabbar")
+      );
+    }
+
+    function isInInsideStage(): boolean {
+      if (!insideSec || rootEl.classList.contains("drawer-open")) return false;
+      const inR = insideSec.getBoundingClientRect();
+      const colR = colecaoSec.getBoundingClientRect();
+      // Active while pinned in Section 2 Raio-X (and before Coleção takes over)
+      return inR.top <= vh * 0.35 && inR.bottom >= vh * 0.45 && colR.top > vh * 0.55;
+    }
+
+    function hitInsideEnvelope(clientX: number, clientY: number): boolean {
+      if (!glActive || !raycaster || !traveller || !isInInsideStage()) return false;
+      const mouse = new THREE.Vector2((clientX / vw) * 2 - 1, -(clientY / vh) * 2 + 1);
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(
+        [traveller.frontMesh, traveller.backMesh, traveller.ticketMesh],
+        false
+      );
+      return hits.length > 0;
+    }
+
+    addWinListener("pointermove", (e: Event) => {
+      if (isTouch || dragging) {
+        if (insideHover) {
+          insideHover = false;
+          rootEl.style.cursor = "";
+        }
+        return;
+      }
+      const pe = e as PointerEvent;
+      const hit = !isInteractiveEl(pe.target) && hitInsideEnvelope(pe.clientX, pe.clientY);
+      if (hit !== insideHover) {
+        insideHover = hit;
+        rootEl.style.cursor = hit ? "pointer" : "";
+      }
+    });
+
+    addWinListener("pointerdown", (e: Event) => {
+      const pe = e as PointerEvent;
+      if (dragging || pe.button > 0) return;
+      if (isInteractiveEl(pe.target)) return;
+      if (hitInsideEnvelope(pe.clientX, pe.clientY)) {
+        insideTap = { active: true, x: pe.clientX, y: pe.clientY, t: performance.now() };
+      } else {
+        insideTap.active = false;
+      }
+    });
+
+    addWinListener("pointerup", (e: Event) => {
+      if (!insideTap.active) return;
+      const pe = e as PointerEvent;
+      const dx = pe.clientX - insideTap.x;
+      const dy = pe.clientY - insideTap.y;
+      const dt = performance.now() - insideTap.t;
+      insideTap.active = false;
+
+      // Only trigger on clean tap/click (never interfere with mobile vertical scrolling)
+      if (Math.hypot(dx, dy) > 10 || dt > 520) return;
+      if (isInteractiveEl(pe.target) || !isInInsideStage()) return;
+
+      if (currentStep < 3) {
+        scrollToInsideStep(currentStep + 1);
+      } else {
+        const activeHouse = HOUSES[modN(target)];
+        if (activeHouse) callbacks.onOpenHouse(activeHouse.id);
+      }
+    });
+
+    addWinListener("pointercancel", () => {
+      insideTap.active = false;
+      if (insideHover) {
+        insideHover = false;
+        rootEl.style.cursor = "";
+      }
+    });
+
     byId("nextBtn").addEventListener("click", () => goTo(target + 1));
     byId("prevBtn").addEventListener("click", () => goTo(target - 1));
     byId("heroTrailerBtn").addEventListener("click", () => scrollToInsideStep(0));
@@ -2069,6 +2155,17 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
         };
       }
 
+      // Subtle magnetic hover lift in Section 2 Raio-X on Desktop (communicates clickability)
+      const wantHoverLift = insideHover && p1 > 0.65 && p3 < 0.15 ? 1 : 0;
+      insideHoverLerp = lerp(insideHoverLerp, wantHoverLift, reducedMotion ? 1 : 0.14);
+      if (insideHoverLerp > 0.002) {
+        finalSt = {
+          ...finalSt,
+          h: finalSt.h * (1 + 0.032 * insideHoverLerp),
+          rx: finalSt.rx - 0.04 * insideHoverLerp,
+        };
+      }
+
       placeUnit(traveller, finalSt);
       renderer.render(scene, camera);
     }
@@ -2124,5 +2221,6 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     try { envRTRef?.dispose(); } catch {}
     try { rendererRef?.dispose(); } catch {}
     rootEl.classList.remove("dragging", "drawer-open", "no-gl");
+    rootEl.style.cursor = "";
   };
 }

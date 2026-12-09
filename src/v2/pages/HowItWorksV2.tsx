@@ -27,6 +27,7 @@ import BorderGlow from "../components/reactbits/BorderGlow";
 import SolarBadgeParallaxCarousel, { type ParallaxBadgeSlide } from "../components/SolarBadgeParallaxCarousel";
 import SolarSignalMap from "../components/SolarSignalMap";
 import { useSolarIdentity } from "../context/SolarIdentityContext";
+import { HOW_IT_WORKS_COPY } from "../i18n/howItWorksCopy";
 import "../v2.css";
 import "./HowItWorksV2.css";
 
@@ -46,231 +47,59 @@ interface CityDemoScenario {
   chips: string[];
 }
 
-// 100% cidades com vídeos REAIS do Theo já existentes em public/videos/v3/
-const CITY_SCENARIOS: CityDemoScenario[] = [
-  {
-    id: "zurique",
-    city: "Zurique",
-    country: "Suíça",
-    badge: "Eixo financeiro",
+const CITY_SCENARIO_MEDIA: Record<
+  string,
+  { coords: string; houseId: number; angleDeg: number; video: string; poster: string }
+> = {
+  zurique: {
     coords: "47.37°N · 8.54°E",
     houseId: 2,
     angleDeg: 148,
     video: "/videos/v3/theo-zurique-v3.mp4",
     poster: "/videos/v3/theo-zurique-v3-poster.jpg",
-    headline: "Sinal cheio para caixa, valorização e prosperidade.",
-    summary:
-      "Para este mapa natal de exemplo, passar a virada solar em Zurique posiciona o Sol na Casa 02: foco direto em finanças, precificação, reserva e autonomia material.",
-    realLife: "Clareza para cobrar melhor, estruturar novas fontes de renda e tomar decisões financeiras mais firmes.",
-    chips: ["Caixa & Reserva", "Autovalor", "Novos Contratos"]
   },
-  {
-    id: "paris",
-    city: "Paris",
-    country: "França",
-    badge: "Horizonte aberto",
+  paris: {
     coords: "48.86°N · 2.35°E",
     houseId: 9,
     angleDeg: 212,
     video: "/videos/v3/theo-paris-v3.mp4",
     poster: "/videos/v3/theo-paris-v3-poster.jpg",
-    headline: "Sinal cheio para expansão, visão ampla e liberdade.",
-    summary:
-      "Na coordenada de Paris, a rotação do horizonte coloca o Sol na Casa 09: um ano de abertura mental, estudos, viagens, repertório cultural e projetos além da bolha atual.",
-    realLife: "Sair da rotina repetitiva, expandir fronteiras profissionais e ganhar perspectiva sobre o futuro.",
-    chips: ["Expansão", "Novos Horizontes", "Liberdade"]
   },
-  {
-    id: "roma",
-    city: "Roma",
-    country: "Itália",
-    badge: "Eixo de relações",
+  roma: {
     coords: "41.90°N · 12.49°E",
     houseId: 7,
     angleDeg: 268,
     video: "/videos/v3/theo-roma-v3.mp4",
     poster: "/videos/v3/theo-roma-v3-poster.jpg",
-    headline: "Sinal cheio para encontros, amor e alianças.",
-    summary:
-      "Em Roma, o mesmo mapa natal gira o Sol para a Casa 07: o ano deixa de ser solo e abre campo favorável para relacionamentos sólidos, vida a dois e sociedades estratégicas.",
-    realLife: "Conexões mais maduras, acordos claros e decisões importantes construídas em parceria.",
-    chips: ["Vida a Dois", "Parcerias", "Acordos de Valor"]
   },
-  {
-    id: "ny",
-    city: "Nova York",
-    country: "EUA",
-    badge: "Topo do mapa",
+  ny: {
     coords: "40.71°N · 74.00°W",
     houseId: 10,
     angleDeg: 324,
     video: "/videos/v3/theo-ny-v3.mp4",
     poster: "/videos/v3/theo-ny-v3-poster.jpg",
-    headline: "Sinal cheio para visibilidade, carreira e liderança.",
-    summary:
-      "Em Nova York, o Sol sobe ao ponto mais alto do mapa (Casa 10 · Meio do Céu): tendência forte de exposição pública, reputação profissional e protagonismo no seu mercado.",
-    realLife: "Sair dos bastidores, assumir comando de projetos e colher reconhecimento concreto.",
-    chips: ["Autoridade", "Carreira no Topo", "Visibilidade"]
-  }
-];
-
-const TWO_PATHS = [
-  {
-    id: "stay",
-    kicker: "SEM PRECISAR VIAJAR",
-    badge: "Buscar por CIDADE",
-    title: "Fique na sua cidade (ou teste uma viagem já marcada)",
-    desc: "Qualquer lugar do mundo ativa 1 das 12 Casas no seu aniversário — inclusive a cidade onde você mora hoje. Digite a cidade onde vai estar, descubra qual Casa cai lá e acolha essa energia com total consciência.",
-    bullets: [
-      "Descubra qual Casa será ativada na sua cidade atual sem gastar com viagem",
-      "Saiba exatamente o tema central do seu próximo ciclo e onde focar",
-      "Ideal também para conferir uma viagem que você já tem marcada"
-    ],
-    ctaLabel: "Descobrir a Casa da minha cidade",
-    ctaTo: "/consultar?mode=city",
-    icon: "home" as const
   },
-  {
-    id: "travel",
-    kicker: "SE QUISER ESCOLHER A CASA",
-    badge: "Buscar por CASA",
-    title: "Viaje para ativar a área da vida que você quer viver",
-    desc: "Quer direcionar os próximos 12 meses para Prosperidade, Amor, Carreira ou Saúde? Você escolhe a Casa desejada e o motor calcula cidades reais — perto de casa ou fora do país — que ativam exatamente essa energia.",
-    bullets: [
-      "Escolha 1 das 12 Casas conforme o foco que deseja para o próximo ano",
-      "Sugestões personalizadas em 3 raios (a partir de até 1.000 km de você)",
-      "Horário exato da virada solar já convertido para o fuso do destino"
-    ],
-    ctaLabel: "Escolher a Casa do meu ano",
-    ctaTo: "/consultar?mode=house",
-    icon: "plane" as const
-  }
-];
+};
 
-const THREE_STEPS: ParallaxBadgeSlide[] = [
+const STEP_VISUAL_THEMES: Array<{ surfaceBg: string; auraBg: string; rimBg: string; shadow: string }> = [
   {
-    num: "01",
-    pillLabel: "01 · Dados Natais",
-    tag: "30 SEGUNDOS",
-    title: "Informe seus dados natais",
-    body: "Data, cidade e horário de nascimento. Não sabe o minuto exato? Você pode usar horário aproximado e testar grátis no seu último aniversário.",
     surfaceBg: "linear-gradient(145deg, #0D2958 0%, #16488F 48%, #0A1B3D 100%)",
     auraBg: "radial-gradient(circle at 22% 18%, rgba(120, 198, 255, 0.34), transparent 54%), radial-gradient(circle at 86% 84%, rgba(245, 217, 147, 0.32), transparent 56%)",
     rimBg: "linear-gradient(135deg, rgba(162, 218, 255, 0.72), rgba(245, 217, 147, 0.55), rgba(255, 255, 255, 0.2))",
-    shadow: "0 22px 44px -20px rgba(13, 41, 88, 0.65)"
+    shadow: "0 22px 44px -20px rgba(13, 41, 88, 0.65)",
   },
   {
-    num: "02",
-    pillLabel: "02 · Cidade ou Casa",
-    tag: "SUA ESCOLHA",
-    title: "Busque por Cidade ou por Casa",
-    body: "Digite a sua cidade atual para ver qual Casa cai sem viajar — ou selecione a Casa desejada para descobrir destinos em 3 raios.",
     surfaceBg: "linear-gradient(145deg, #063829 0%, #0D6B50 48%, #04241B 100%)",
     auraBg: "radial-gradient(circle at 78% 18%, rgba(110, 240, 196, 0.3), transparent 54%), radial-gradient(circle at 18% 82%, rgba(245, 217, 147, 0.34), transparent 56%)",
     rimBg: "linear-gradient(135deg, rgba(145, 245, 210, 0.68), rgba(245, 217, 147, 0.58), rgba(255, 255, 255, 0.2))",
-    shadow: "0 22px 44px -20px rgba(6, 56, 41, 0.65)"
+    shadow: "0 22px 44px -20px rgba(6, 56, 41, 0.65)",
   },
   {
-    num: "03",
-    pillLabel: "03 · Mapa Prático",
-    tag: "SWISS EPHEMERIS",
-    title: "Receba o mapa prático do ano",
-    body: "Com cálculo astronômico real, entregamos a Casa dominante, o horário exato da virada solar e o dossiê prático das 8 áreas da vida.",
     surfaceBg: "linear-gradient(145deg, #161A26 0%, #312714 52%, #090C14 100%)",
     auraBg: "radial-gradient(circle at 76% 22%, rgba(245, 217, 147, 0.42), transparent 56%), radial-gradient(circle at 18% 85%, rgba(214, 155, 43, 0.28), transparent 56%)",
     rimBg: "linear-gradient(135deg, rgba(255, 243, 204, 0.8), rgba(214, 155, 43, 0.52), rgba(255, 255, 255, 0.18))",
-    shadow: "0 22px 44px -20px rgba(16, 22, 34, 0.72)"
-  }
-];
-
-const THREE_PILLARS = [
-  {
-    code: "01",
-    title: "Sua Essência",
-    desc: "Seu Mapa Natal é fixo: carrega quem você é e não muda nunca."
+    shadow: "0 22px 44px -20px rgba(16, 22, 34, 0.72)",
   },
-  {
-    code: "02",
-    title: "Seu Método",
-    desc: "A coordenada do aniversário gira o Ascendente anual e define qual Casa ganha destaque."
-  },
-  {
-    code: "03",
-    title: "Fase Atual",
-    desc: "A leitura considera o momento da sua idade e as 8 áreas práticas da sua vida."
-  }
-];
-
-const DISTANCE_RINGS = [
-  {
-    id: "ring-1",
-    shortLabel: "Até 1.000 km",
-    ring: "ATÉ 1.000 KM",
-    tag: "Perto de casa, sem passaporte",
-    exampleCity: "Florianópolis",
-    exampleRegion: "Rota regional · fim de semana",
-    photo: "https://images.unsplash.com/photo-1565574337618-b08146e94992?auto=format&fit=crop&w=900&q=80",
-    desc: "Muitas vezes um fim de semana de carro ou voo curto dentro do próprio país já reposiciona a Casa dominante.",
-    icon: "pin" as const
-  },
-  {
-    id: "ring-2",
-    shortLabel: "Até 3.000 km",
-    ring: "ATÉ 3.000 KM",
-    tag: "Capitais no Brasil e América do Sul",
-    exampleCity: "Rio de Janeiro",
-    exampleRegion: "Brasil & América do Sul",
-    photo: "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=900&q=80",
-    desc: "Amplia o leque de combinações para destravar eixos como Prosperidade (Casa 02), Rotina (Casa 06) ou Amor (Casa 07).",
-    icon: "sparkles" as const
-  },
-  {
-    id: "ring-3",
-    shortLabel: "+3.000 km",
-    ring: "ACIMA DE 3.000 KM",
-    tag: "Destinos internacionais estratégicos",
-    exampleCity: "Roma",
-    exampleRegion: "Giro completo de meridiano",
-    photo: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=900&q=80",
-    desc: "Permite um giro completo de meridiano quando você busca um salto de eixo ou já planeja uma viagem marcante.",
-    icon: "globe" as const
-  }
-];
-
-const DELIVERABLES = [
-  "Funciona ficando na sua cidade (Busca por Cidade) ou viajando (Busca por Casa em 3 raios)",
-  "Horário exato da sua virada solar no fuso local e protocolo simples de permanência de 24h",
-  "Dossiê prático das 8 áreas da vida (Dinheiro, Carreira, Amor, Saúde, Rotina e mais)",
-  "Passaporte Solar e Carta da Casa salvos no perfil · Pagamento único a partir de R$ 19,90"
-];
-
-const FAQS = [
-  {
-    q: "Preciso viajar para usar o Protocolo Solar? Posso passar na minha cidade?",
-    a: "Você não precisa viajar. Qualquer lugar do mundo — inclusive a sua cidade atual — ativa 1 das 12 Casas no seu aniversário. Usando o modo 'Buscar por Cidade', você descobre qual Casa cai onde você já está, entende essa energia e aproveita o ano com clareza. Viajar é opcional, apenas se você quiser escolher outra Casa."
-  },
-  {
-    q: "Por que a coordenada do aniversário muda a Casa dominante do ano?",
-    a: "Na Revolução Solar, o instante astronômico em que o Sol volta ao grau exato do seu nascimento desenha um novo mapa para os próximos 12 meses. A latitude e a longitude de onde você está nesse instante determinam o horizonte (Ascendente) e definem qual das 12 Casas ganha sinal cheio."
-  },
-  {
-    q: "E se eu não souber o horário exato do meu nascimento?",
-    a: "Você pode começar mesmo sem o minuto exato. No fluxo de consulta existe a opção de horário aproximado — e você pode testar grátis no seu último aniversário para conferir se a Casa calculada bate com o que você realmente viveu."
-  },
-  {
-    q: "A cidade faz milagre sozinha ou depende das minhas escolhas?",
-    a: "Nenhuma cidade faz mágica passiva nem substitui suas decisões. A energia da Casa ativada funciona como vento a favor — abre possibilidades e clareza naquela área da vida, mas o leme e a ação prática continuam 100% com você."
-  },
-  {
-    q: "Se eu decidir viajar, quanto tempo preciso ficar na cidade escolhida?",
-    a: "O ideal é chegar antes do minuto exato do seu Retorno Solar (mostrado no relatório já no fuso do destino) e permanecer pelo menos 24 horas em solo firme na cidade escolhida."
-  },
-  {
-    q: "Como posso tirar a prova antes de pagar qualquer valor?",
-    a: "Use nossa Consulta Grátis informando onde você passou o seu último aniversário. Em menos de 1 minuto você vê qual Casa esteve ativa no seu ciclo recente e compara com a sua vida real.",
-    ctaTo: "/consulta-gratis",
-    ctaLabel: "Testar meu último aniversário grátis →"
-  }
 ];
 
 export default function HowItWorksV2() {
@@ -287,6 +116,31 @@ export default function HowItWorksV2() {
   const rootRef = useRef<HTMLDivElement>(null);
   const filmVideoRef = useRef<HTMLVideoElement>(null);
   const { locale, ui, getHouseV2, housesV2 } = useLocalizedData();
+  const hw = HOW_IT_WORKS_COPY[locale] || HOW_IT_WORKS_COPY.pt;
+  const cityScenarios: CityDemoScenario[] = useMemo(
+    () =>
+      hw.scenarios.map((sc) => ({
+        ...sc,
+        ...(CITY_SCENARIO_MEDIA[sc.id] || CITY_SCENARIO_MEDIA.zurique),
+      })),
+    [hw.scenarios]
+  );
+  const threeSteps: ParallaxBadgeSlide[] = useMemo(
+    () =>
+      hw.steps.map((s, idx) => ({
+        ...s,
+        ...(STEP_VISUAL_THEMES[idx] || STEP_VISUAL_THEMES[0]),
+      })),
+    [hw.steps]
+  );
+  const twoPaths = useMemo(
+    () => [
+      { id: "stay", kicker: hw.stayKicker, badge: hw.stayBadge, ctaLabel: hw.stayCta, ctaTo: "/consultar?mode=city" },
+      { id: "travel", kicker: hw.travelKicker, badge: hw.travelBadge, ctaLabel: hw.travelCta, ctaTo: "/consultar?mode=house" },
+    ],
+    [hw]
+  );
+
   const {
     level: identityLevel,
     preferredFocus,
@@ -296,26 +150,25 @@ export default function HowItWorksV2() {
     natal,
   } = useSolarIdentity();
   const personalizedPassportHouse = getHouseV2(recommendedHouseId || 2);
-  const fullMonthsPt = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   const personalizedTurnLabel = birthdayMonthDay
-    ? `${birthdayMonthDay.day} de ${fullMonthsPt[birthdayMonthDay.month - 1] || "Maio"} · fuso local`
-    : "14 de Maio · 16h42";
+    ? hw.turnLocalFormat
+        .replace("{day}", String(birthdayMonthDay.day))
+        .replace("{month}", hw.monthsFull[birthdayMonthDay.month - 1] || hw.monthsFull[4])
+    : hw.turnExampleDefault;
 
   useSolarScrollReveal(rootRef);
   useDesktopSolarChoreography(rootRef, `how-it-works-${scenarioIdx}`);
 
   useEffect(() => {
-    document.title =
-      ui.howItWorks?.pageTitle ||
-      "Como Funciona o Protocolo Solar — Revolução Solar & Swiss Ephemeris";
+    document.title = ui.howItWorks?.pageTitle || hw.pageTitle;
     const mq = window.matchMedia("(max-width: 820px)");
     const onChange = () => setIsMobileVp(mq.matches);
     onChange();
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, [ui.howItWorks?.pageTitle]);
+  }, [ui.howItWorks?.pageTitle, hw.pageTitle]);
 
-  const activeScenario = CITY_SCENARIOS[scenarioIdx] || CITY_SCENARIOS[0];
+  const activeScenario = cityScenarios[scenarioIdx] || cityScenarios[0];
   const activeHouse = getHouseV2(activeScenario.houseId);
   const activeEnvUrl = useMemo(
     () => getEnvelopeDataUrl(activeHouse, locale),
@@ -355,8 +208,8 @@ export default function HowItWorksV2() {
   );
 
   const cityMysteryUrl = useMemo(
-    () => getCityMysteryEnvelopeDataUrl("Sua Cidade", locale),
-    [locale]
+    () => getCityMysteryEnvelopeDataUrl(hw.cityEnvelopePlaceholder, locale),
+    [hw.cityEnvelopePlaceholder, locale]
   );
 
   return (
@@ -386,7 +239,7 @@ export default function HowItWorksV2() {
                 <div className="hw-bp-head-top">
                   <span className="hw-eyebrow-v2">
                     <span className="hw-eyebrow-dot" aria-hidden="true" />
-                    COMO FUNCIONA · FILME COMPLETO (1m31)
+                    {hw.heroEyebrow}
                   </span>
                   <span className="hw-bp-code">PROTOCOLO SOLAR · 365D</span>
                 </div>
@@ -394,21 +247,21 @@ export default function HowItWorksV2() {
                 <div className="hw-bp-title-row">
                   <div>
                     <h1 className="v2-serif hw-hero-title">
-                      Você confia no que não vê todo dia.{" "}
-                      <span className="hw-amber-ink">Com o Sol no seu aniversário é igual.</span>
+                      {hw.heroTitleStart}{" "}
+                      <span className="hw-amber-ink">{hw.heroTitleAccent}</span>
                     </h1>
                     <p className="hw-hero-sub">
-                      Assista à explicação completa abaixo. <strong>Qualquer lugar do mundo ativa 1 das 12 Casas</strong> — você pode aceitar e aproveitar a energia da sua cidade atual ou escolher viajar para ativar a Casa que deseja viver.
+                      {hw.heroSubLead} <strong>{hw.heroSubStrong}</strong> {hw.heroSubTail}
                     </p>
                   </div>
 
                   <div className="hw-hero-actions">
                     <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold hw-cta-primary">
-                      <span>Testar meu último aniversário grátis</span>
+                      <span>{hw.heroCtaFree}</span>
                       <ArrowRight size={17} aria-hidden="true" />
                     </Link>
                     <Link to="/consultar?mode=city" className="hw-btn-outline-v2">
-                      <span>Ver a Casa da minha cidade</span>
+                      <span>{hw.heroCtaCity}</span>
                     </Link>
                   </div>
                 </div>
@@ -434,12 +287,12 @@ export default function HowItWorksV2() {
                       type="button"
                       className="hw-cinema-play-overlay"
                       onClick={startFullFilm}
-                      aria-label="Assistir ao filme completo explicando o Protocolo Solar com som"
+                      aria-label={hw.playOverlayAria}
                     >
                       <span className="hw-play-orb" aria-hidden="true">
                         <Play size={28} fill="currentColor" style={{ marginLeft: 3 }} />
                       </span>
-                      <span className="hw-play-label">Assistir ao filme completo · 1m31</span>
+                      <span className="hw-play-label">{hw.playOverlayLabel}</span>
                     </button>
                   )}
                 </div>
@@ -452,19 +305,19 @@ export default function HowItWorksV2() {
             ATO 2 · FAIXA BRANCA FULL-BLEED (#FFFDF9) · FICAR OU VIAJAR + 3 PASSOS
             (Padrão editorial limpo da página de Casas HouseV2)
             ============================================================== */}
-        <section className="hw-band hw-band-ivory solar-reveal" aria-label="Ficar na sua cidade ou escolher viajar">
+        <section className="hw-band hw-band-ivory solar-reveal" aria-label={hw.twoPathsSectionAria}>
           <div className="hw-rail hw-stack-lg">
             {/* Bloco 1: Os 2 Caminhos (Ficar sem viajar vs Viajar para escolher) */}
             <div>
               <div className="hw-section-head">
                 <div>
-                  <span className="hw-kicker-amber">✦ VOCÊ DECIDE COMO USAR</span>
+                  <span className="hw-kicker-amber">{hw.twoPathsKicker}</span>
                   <h2 className="v2-serif hw-section-title">
-                    Não quer viajar? Sem problema. Toda cidade ativa uma Casa.
+                    {hw.twoPathsTitle}
                   </h2>
                 </div>
                 <p className="hw-head-note">
-                  O Sol acende 1 das 12 Casas em qualquer ponto do planeta — inclusive na cidade onde você já está.
+                  {hw.twoPathsNote}
                 </p>
               </div>
 
@@ -488,8 +341,8 @@ export default function HowItWorksV2() {
                         <MapPin size={14} />
                       </span>
                       <div>
-                        <small>0 KM · ONDE VOCÊ ESTÁ</small>
-                        <strong>Sua Cidade</strong>
+                        <small>{hw.stayZeroKm}</small>
+                        <strong>{hw.stayYourCity}</strong>
                       </div>
                     </div>
                     <img src={cityMysteryUrl} alt="" className="hw-pv-mystery-env" />
@@ -504,32 +357,23 @@ export default function HowItWorksV2() {
                       <img src={all12EnvUrls[9]} alt="" className="hw-pv-fan-img is-right" />
                     </div>
                     <div className="hw-pv-radii">
-                      <span>✦ 1.000 km</span>
-                      <span>✦ 3.000 km</span>
-                      <span>✦ Mundo</span>
+                      <span>{hw.radiiChips[0]}</span>
+                      <span>{hw.radiiChips[1]}</span>
+                      <span>{hw.radiiChips[2]}</span>
                     </div>
                   </div>
                 );
 
-                const stayHighlights = [
-                  { strong: "Zero gasto com viagem", rest: "— ativa onde você mora" },
-                  { strong: "Tema exato do ano", rest: "— saiba onde focar sua energia" },
-                  { strong: "Viagem já marcada?", rest: "— confira antes de embarcar" }
-                ];
-
-                const travelHighlights = [
-                  { strong: "Escolha a área do ano", rest: "— Dinheiro, Amor ou Carreira" },
-                  { strong: "Cidades em 3 raios", rest: "— perto de casa ou exterior" },
-                  { strong: "Virada no fuso exato", rest: "— protocolo simples de 24h" }
-                ];
+                const stayHighlights = hw.stayHighlights;
+                const travelHighlights = hw.travelHighlights;
 
                 return isMobileVp ? (
                 <div>
                   <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
                     <GooeyNav
                       items={[
-                        { label: "Na sua cidade" },
-                        { label: "Viajando" }
+                        { label: hw.tabStay },
+                        { label: hw.tabTravel }
                       ]}
                       activeIndex={mobilePathIdx}
                       onChange={(idx) => setMobilePathIdx(idx)}
@@ -559,25 +403,25 @@ export default function HowItWorksV2() {
                       {/* FRENTE · NA SUA CIDADE */}
                       <div className="hw-flip-face hw-flip-front">
                         <div className="hw-path-top">
-                          <span className="hw-path-kicker" style={{ margin: 0 }}>✦ SEM PRECISAR VIAJAR</span>
+                          <span className="hw-path-kicker" style={{ margin: 0 }}>✦ {hw.stayKicker}</span>
                           <button
                             type="button"
                             className="hw-flip-trigger"
                             onClick={() => setMobilePathIdx(1)}
                           >
                             <RotateCw size={12} aria-hidden="true" />
-                            <span>Virar: Viajando</span>
+                            <span>{hw.flipToTravel}</span>
                           </button>
                         </div>
 
                         {StayVisual}
 
                         <h3 className="v2-serif hw-path-title">
-                          Fique na sua cidade{" "}
-                          <span className="hw-amber-ink">e ative sua Casa.</span>
+                          {hw.stayTitleStart}{" "}
+                          <span className="hw-amber-ink">{hw.stayTitleAccent}</span>
                         </h3>
                         <p className="hw-path-desc">
-                          <strong>Qualquer lugar do mundo</strong> acende 1 das 12 Casas no seu aniversário — inclusive onde você já mora.
+                          <strong>{hw.stayDescStrong}</strong> {hw.stayDescRest}
                         </p>
 
                         <ul className="hw-path-bullets hw-path-bullets-scannable">
@@ -593,8 +437,8 @@ export default function HowItWorksV2() {
                           ))}
                         </ul>
 
-                        <Link to={TWO_PATHS[0].ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
-                          <span>{TWO_PATHS[0].ctaLabel}</span>
+                        <Link to={twoPaths[0].ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
+                          <span>{twoPaths[0].ctaLabel}</span>
                           <ArrowRight size={15} aria-hidden="true" />
                         </Link>
                       </div>
@@ -602,25 +446,25 @@ export default function HowItWorksV2() {
                       {/* VERSO · VIAJANDO (OBSIDIAN SOLAR + OURO) */}
                       <div className="hw-flip-face hw-flip-back">
                         <div className="hw-path-top">
-                          <span className="hw-kicker-gold" style={{ margin: 0 }}>✦ ESCOLHA A ENERGIA</span>
+                          <span className="hw-kicker-gold" style={{ margin: 0 }}>✦ {hw.travelKickerCard}</span>
                           <button
                             type="button"
                             className="hw-flip-trigger hw-flip-trigger-dark"
                             onClick={() => setMobilePathIdx(0)}
                           >
                             <RotateCw size={12} aria-hidden="true" />
-                            <span>Virar: Na sua cidade</span>
+                            <span>{hw.flipToStay}</span>
                           </button>
                         </div>
 
                         {TravelVisual}
 
                         <h3 className="v2-serif hw-path-title" style={{ color: "#FFFFFF" }}>
-                          Viaje para ativar{" "}
-                          <span className="hw-gold-ink">a área que deseja.</span>
+                          {hw.travelTitleStart}{" "}
+                          <span className="hw-gold-ink">{hw.travelTitleAccent}</span>
                         </h3>
                         <p className="hw-path-desc" style={{ color: "rgba(255,248,230,0.84)" }}>
-                          Escolha <strong>Dinheiro, Amor, Carreira ou Saúde</strong> e veja as cidades reais que abrem esse ciclo.
+                          {hw.travelDescPre} <strong>{hw.travelDescStrong}</strong> {hw.travelDescPost}
                         </p>
 
                         <ul className="hw-path-bullets hw-path-bullets-dark hw-path-bullets-scannable">
@@ -636,8 +480,8 @@ export default function HowItWorksV2() {
                           ))}
                         </ul>
 
-                        <Link to={TWO_PATHS[1].ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
-                          <span>{TWO_PATHS[1].ctaLabel}</span>
+                        <Link to={twoPaths[1].ctaTo} className="v2-specular-btn v2-specular-gold hw-path-cta">
+                          <span>{twoPaths[1].ctaLabel}</span>
                           <ArrowRight size={15} aria-hidden="true" />
                         </Link>
                       </div>
@@ -646,7 +490,7 @@ export default function HowItWorksV2() {
                 </div>
               ) : (
                 <div className="hw-paths-grid">
-                  {TWO_PATHS.map((p, idx) => {
+                  {twoPaths.map((p, idx) => {
                     const isTravel = idx === 1;
                     const list = isTravel ? travelHighlights : stayHighlights;
                     return (
@@ -666,15 +510,13 @@ export default function HowItWorksV2() {
 
                         <h3 className="v2-serif hw-path-title" style={isTravel ? { color: "#FFFFFF" } : undefined}>
                           {isTravel ? (
-                            <>Viaje para ativar <span className="hw-gold-ink">a área que deseja.</span></>
+                            <>{hw.travelTitleStart} <span className="hw-gold-ink">{hw.travelTitleAccent}</span></>
                           ) : (
-                            <>Fique na sua cidade <span className="hw-amber-ink">e ative sua Casa.</span></>
+                            <>{hw.stayTitleStart} <span className="hw-amber-ink">{hw.stayTitleAccent}</span></>
                           )}
                         </h3>
                         <p className="hw-path-desc" style={isTravel ? { color: "rgba(255,248,230,0.84)" } : undefined}>
-                          {isTravel
-                            ? "Escolha Dinheiro, Amor, Carreira ou Saúde e veja as cidades reais que abrem esse ciclo."
-                            : "Qualquer lugar do mundo acende 1 das 12 Casas no seu aniversário — inclusive onde você já mora."}
+                          {isTravel ? hw.travelDescPlain : hw.stayDescPlain}
                         </p>
 
                         <ul className={`hw-path-bullets hw-path-bullets-scannable${isTravel ? " hw-path-bullets-dark" : ""}`}>
@@ -706,19 +548,19 @@ export default function HowItWorksV2() {
             <div>
               <div className="hw-section-head">
                 <div>
-                  <span className="hw-kicker-amber">✦ SIMPLES, PRECISO E TRANSPARENTE</span>
+                  <span className="hw-kicker-amber">{hw.stepsKicker}</span>
                   <h2 className="v2-serif hw-section-title">
-                    Como funciona na prática em 3 passos
+                    {hw.stepsTitle}
                   </h2>
                 </div>
                 <Link to="/consultar" className="hw-inline-link">
-                  <span>Ir direto para o cálculo</span>
+                  <span>{hw.stepsDirectCta}</span>
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
 
               <SolarBadgeParallaxCarousel
-                slides={THREE_STEPS}
+                slides={threeSteps}
                 activeIndex={stepFolderIdx}
                 onChange={setStepFolderIdx}
                 isMobile={isMobileVp}
@@ -728,10 +570,10 @@ export default function HowItWorksV2() {
               <div className="hw-pillars-bar">
                 <div className="hw-pillars-label">
                   <Sparkles size={14} color="#8D6914" aria-hidden="true" />
-                  <span>O QUE CALIBRA A SUA LEITURA INDIVIDUAL</span>
+                  <span>{hw.pillarsLabel}</span>
                 </div>
                 <div className="hw-pillars-grid">
-                  {THREE_PILLARS.map((p) => (
+                  {hw.pillars.map((p) => (
                     <div key={p.code} className="hw-pillar-item">
                       <span className="hw-pillar-code">{p.code}.</span>
                       <div>
@@ -748,12 +590,10 @@ export default function HowItWorksV2() {
 
         {/* ==============================================================
             ATO 3 · FAIXA CROMÁTICA VIVA DA CASA (EXATAMENTE IGUAL A /casas/:id E /resultado)
-            Muda a cor de fundo inteira ao vivo conforme o destino escolhido:
-            Zurique (Casa 02 Esmeralda) · Paris (Casa 07 Rosa/Vinho) · Roma (Casa 09 Índigo) · NY (Casa 10 Ouro)
             ============================================================== */}
         <section
           className="hw-band solar-reveal"
-          aria-label="Simulador interativo de coordenadas com o Theo"
+          aria-label={hw.simSectionAria}
           style={{
             background: `linear-gradient(155deg, ${activeHouse.bg1} 0%, ${activeHouse.bg2} 100%)`,
             transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)"
@@ -785,7 +625,7 @@ export default function HowItWorksV2() {
                         textTransform: "uppercase"
                       }}
                     >
-                      CASA {activeHouse.code} · {activeHouse.cover}
+                      {ui.common.houseUpper} {activeHouse.code} · {activeHouse.cover}
                     </span>
                     <span
                       style={{
@@ -797,21 +637,21 @@ export default function HowItWorksV2() {
                         opacity: 0.78
                       }}
                     >
-                      ✦ A REGRA DE OURO
+                      {hw.simGoldenRule}
                     </span>
                   </div>
                   <h2 className="v2-serif hw-sim-title" style={{ color: activeHouse.envDark }}>
-                    Mesma pessoa. Outra coordenada. Outro ano.
+                    {hw.simTitle}
                   </h2>
                 </div>
                 <p className="hw-sim-intro" style={{ color: "rgba(16, 22, 34, 0.78)" }}>
-                  Toque nos 4 destinos abaixo e veja o Theo no mesmo mapa natal ativando outra Casa ao mudar de coordenada no aniversário.
+                  {hw.simIntro}
                 </p>
               </div>
 
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
                 <GooeyNav
-                  items={CITY_SCENARIOS.map((sc) => ({ label: sc.city }))}
+                  items={cityScenarios.map((sc) => ({ label: sc.city }))}
                   activeIndex={scenarioIdx}
                   onChange={(idx) => setScenarioIdx(idx)}
                   theme="light"
@@ -902,14 +742,14 @@ export default function HowItWorksV2() {
                       </svg>
                       <img
                         src={activeEnvUrl}
-                        alt={`Casa ${activeHouse.code} — ${activeHouse.cover}`}
+                        alt={`${ui.common.houseWord} ${activeHouse.code} — ${activeHouse.cover}`}
                         className="hw-sim-envelope"
                       />
                     </div>
 
                     <div>
                       <span className="hw-kicker-gold">
-                        CASA {activeHouse.code} · {activeHouse.cover}
+                        {ui.common.houseUpper} {activeHouse.code} · {activeHouse.cover}
                       </span>
                       <h3 className="v2-serif hw-sim-card-title">{activeScenario.headline}</h3>
                     </div>
@@ -918,7 +758,7 @@ export default function HowItWorksV2() {
                   <p className="hw-sim-desc">{activeScenario.summary}</p>
 
                   <div className="hw-sim-real-box">
-                    <span>NA PRÁTICA:</span> {activeScenario.realLife}
+                    <span>{hw.simInPractice}</span> {activeScenario.realLife}
                   </div>
 
                   <div className="hw-sim-chips">
@@ -932,7 +772,8 @@ export default function HowItWorksV2() {
                   <div className="hw-sim-disclaimer">
                     <Compass size={15} color="#F5D993" aria-hidden="true" />
                     <span>
-                      <strong>Não existe cidade mágica:</strong> para outra pessoa ou outro ano, {activeScenario.city} — assim como a sua própria cidade — ativa outra Casa. Você pode acolher a Casa da sua cidade ou viajar para escolher outra.
+                      <strong>{hw.simDisclaimerStrong}</strong>{" "}
+                      {hw.simDisclaimerRest.replace("{city}", activeScenario.city)}
                     </span>
                   </div>
                 </div>
@@ -946,30 +787,30 @@ export default function HowItWorksV2() {
         {/* ==============================================================
             ATO 4 · FAIXA BRANCA FULL-BLEED (#FFFDF9) · 3 RAIOS + O QUE VOCÊ RECEBE
             ============================================================== */}
-        <section className="hw-band hw-band-ivory solar-reveal" aria-label="Raios de distância e o que você recebe">
+        <section className="hw-band hw-band-ivory solar-reveal" aria-label={hw.deliverSectionAria}>
           <div className="hw-rail">
             <div className="hw-deliver-grid">
               {/* Esquerda: 3 Raios (Se escolher viajar) */}
               <div className="hw-rings-col">
                 <div>
-                  <span className="hw-kicker-amber">✦ SE VOCÊ DECIDIR VIAJAR</span>
+                  <span className="hw-kicker-amber">{hw.ringsKicker}</span>
                   <h2 className="v2-serif hw-section-title">
-                    Sugestões em 3 raios de distância
+                    {hw.ringsTitle}
                   </h2>
                   <p className="hw-rings-lead">
-                    Não precisa de passaporte para girar o seu mapa — e, se preferir ficar onde está, basta usar a Busca por Cidade.
+                    {hw.ringsLead}
                   </p>
                 </div>
 
-                {/* Signal Map Interativo em 3 Raios de Distância (zero repetição com CardSwap de /resultado) */}
+                {/* Signal Map Interativo em 3 Raios de Distância */}
                 <SolarSignalMap
-                  rings={DISTANCE_RINGS}
+                  rings={hw.rings}
                   activeIndex={ringIdx}
                   onChange={setRingIdx}
                 />
               </div>
 
-              {/* Direita: O que você recebe + Mini Passaporte Solar tátil (com BorderGlow igual /resultado) */}
+              {/* Direita: O que você recebe + Mini Passaporte Solar tátil */}
               <BorderGlow
                 backgroundColor="#FFFDF9"
                 borderRadius={24}
@@ -981,52 +822,56 @@ export default function HowItWorksV2() {
                 animated
               >
               <div className="hw-offer-panel" style={{ background: "transparent", border: 0, boxShadow: "none" }}>
-                <span className="hw-kicker-amber">✦ O QUE VOCÊ RECEBE NA TELA</span>
+                <span className="hw-kicker-amber">{hw.offerKicker}</span>
                 <h2 className="v2-serif hw-offer-title">
-                  Um dossiê tático do seu ano — não um horóscopo genérico.
+                  {hw.offerTitle}
                 </h2>
 
-                <div className="hw-mini-passport" aria-label="Exemplo de Passaporte Solar" data-hw-passport={identityLevel > 0 ? "tuned" : "example"}>
+                <div className="hw-mini-passport" aria-label={hw.passportAria} data-hw-passport={identityLevel > 0 ? "tuned" : "example"}>
                   <div className="hw-passport-head">
                     <span>
-                      {identityLevel > 0 ? "✦ PRÉVIA DO SEU PASSAPORTE" : "✦ PASSAPORTE SOLAR · EXEMPLO"}
+                      {identityLevel > 0 ? hw.passportPreviewHead : hw.passportExampleHead}
                     </span>
                     <span className="hw-passport-pill">
                       {daysUntilBirthday !== null
                         ? daysUntilBirthday === 0
-                          ? "Virada hoje"
+                          ? hw.passportTurnToday
                           : daysUntilBirthday === 1
-                            ? "Falta 1 dia"
-                            : `Faltam ${daysUntilBirthday} dias`
-                        : "JANELA 24H"}
+                            ? hw.passportOneDayLeft
+                            : hw.passportDaysLeft.replace("{days}", String(daysUntilBirthday))
+                        : hw.passportWindow24h}
                     </span>
                   </div>
                   <div className="hw-passport-grid">
                     <div>
-                      <small>CIDADE ESCOLHIDA</small>
-                      <strong>{natal.birthCity ? `${natal.birthCity} ou destino` : "Sua cidade ou destino"}</strong>
-                    </div>
-                    <div>
-                      <small>CASA ATIVADA</small>
-                      <strong className="hw-gold-ink">
-                        {identityLevel > 0
-                          ? `Casa ${personalizedPassportHouse.code} · ${personalizedPassportHouse.cover}`
-                          : "Casa 02 · Prosperidade"}
+                      <small>{hw.passportCityLabel}</small>
+                      <strong>
+                        {natal.birthCity
+                          ? hw.passportCityWithBirth.replace("{city}", natal.birthCity)
+                          : hw.passportCityDefault}
                       </strong>
                     </div>
                     <div>
-                      <small>VIRADA EXATA (LOCAL)</small>
+                      <small>{hw.passportHouseLabel}</small>
+                      <strong className="hw-gold-ink">
+                        {identityLevel > 0
+                          ? `${ui.common.houseWord} ${personalizedPassportHouse.code} · ${personalizedPassportHouse.cover}`
+                          : hw.passportHouseDefault}
+                      </strong>
+                    </div>
+                    <div>
+                      <small>{hw.passportTurnLabel}</small>
                       <strong>{personalizedTurnLabel}</strong>
                     </div>
                     <div>
-                      <small>LEITURA COMPLETA</small>
-                      <strong>8 áreas práticas + guia</strong>
+                      <small>{hw.passportReadingLabel}</small>
+                      <strong>{hw.passportReadingValue}</strong>
                     </div>
                   </div>
                 </div>
 
                 <ul className="hw-deliver-list">
-                  {DELIVERABLES.map((item) => (
+                  {hw.deliverables.map((item) => (
                     <li key={item}>
                       <span className="hw-check-dot" aria-hidden="true">
                         <Check size={13} />
@@ -1038,23 +883,23 @@ export default function HowItWorksV2() {
 
                 <div className="hw-offer-pricing-strip">
                   <div>
-                    <span className="hw-price-label">TESTE DO ÚLTIMO ANIVERSÁRIO</span>
-                    <strong className="hw-price-free">Grátis</strong>
+                    <span className="hw-price-label">{hw.priceFreeLabel}</span>
+                    <strong className="hw-price-free">{hw.priceFreeValue}</strong>
                   </div>
                   <div className="hw-price-divider" aria-hidden="true" />
                   <div>
-                    <span className="hw-price-label">CONSULTA COMPLETA (PAGAMENTO ÚNICO)</span>
-                    <strong className="hw-price-paid">A partir de R$ 19,90</strong>
+                    <span className="hw-price-label">{hw.pricePaidLabel}</span>
+                    <strong className="hw-price-paid">{hw.pricePaidValue}</strong>
                   </div>
                 </div>
 
                 <div className="hw-offer-actions">
                   <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold hw-cta-full">
-                    <span>Provar grátis no meu passado</span>
+                    <span>{hw.offerCtaFree}</span>
                     <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                   <Link to={`/consultar?mode=city${preferredFocus ? `&focus=${preferredFocus}` : ""}`} className="hw-btn-outline-v2 hw-cta-full">
-                    <span>Ver qual Casa cai na minha cidade</span>
+                    <span>{hw.offerCtaCity}</span>
                   </Link>
                 </div>
               </div>
@@ -1069,15 +914,15 @@ export default function HowItWorksV2() {
         <section className="hw-band hw-band-cream hw-closing-band">
           <div className="hw-rail hw-stack-md">
             {/* Vitrine das 12 Casas */}
-            <div className="hw-editorial-card solar-reveal" aria-label="As 12 Casas da Revolução Solar">
+            <div className="hw-editorial-card solar-reveal" aria-label={hw.housesSectionAria}>
               <div className="hw-section-head">
                 <div>
-                  <span className="hw-kicker-amber">✦ O MAPA DAS 12 ENERGIAS</span>
+                  <span className="hw-kicker-amber">{hw.housesKicker}</span>
                   <h2 className="v2-serif hw-section-title">
-                    Explore as 12 Casas da Revolução Solar
+                    {hw.housesTitle}
                   </h2>
                 </div>
-                <p className="hw-houses-hint">Toque em qualquer Casa para abrir o guia completo</p>
+                <p className="hw-houses-hint">{hw.housesHint}</p>
               </div>
 
               <div className="hw-houses-strip">
@@ -1094,7 +939,7 @@ export default function HowItWorksV2() {
                   >
                     <img
                       src={all12EnvUrls[idx]}
-                      alt={`Casa ${h.code} — ${h.cover}`}
+                      alt={`${ui.common.houseWord} ${h.code} — ${h.cover}`}
                       className="hw-house-env-img"
                       loading="lazy"
                     />
@@ -1108,20 +953,20 @@ export default function HowItWorksV2() {
             </div>
 
             {/* FAQ */}
-            <div className="hw-editorial-card solar-reveal" aria-label="Perguntas frequentes">
+            <div className="hw-editorial-card solar-reveal" aria-label={hw.faqSectionAria}>
               <div className="hw-section-head">
                 <div>
-                  <span className="hw-kicker-amber">✦ DÚVIDAS ESSENCIAIS</span>
-                  <h2 className="v2-serif hw-section-title">Perguntas Rápidas</h2>
+                  <span className="hw-kicker-amber">{hw.faqKicker}</span>
+                  <h2 className="v2-serif hw-section-title">{hw.faqTitle}</h2>
                 </div>
                 <span className="hw-faq-trust">
                   <ShieldCheck size={15} color="#8D6914" aria-hidden="true" />
-                  Ferramenta cultural e informativa (18+)
+                  {hw.faqTrust}
                 </span>
               </div>
 
               <div className="hw-faq-list">
-                {FAQS.map((item, idx) => {
+                {hw.faqs.map((item, idx) => {
                   const open = openFaq === idx;
                   return (
                     <div key={item.q} className={`hw-faq-item${open ? " open" : ""}`}>
@@ -1162,7 +1007,7 @@ export default function HowItWorksV2() {
               </div>
             </div>
 
-            {/* CTA Final com PixelCard Solar Obsidian (mesmo Grand Finale de /resultado) */}
+            {/* CTA Final com PixelCard Solar Obsidian */}
             <PixelCard
               theme="dark"
               colors={["#F5D993", "#D69B2B", "#FFF3CC"]}
@@ -1182,24 +1027,24 @@ export default function HowItWorksV2() {
                 boxShadow: "0 28px 64px -26px rgba(11, 16, 27, 0.56)"
               }}
             >
-            <div className="hw-final-cta" style={{ background: "transparent", border: 0, boxShadow: "none" }} aria-label="Começar consulta">
+            <div className="hw-final-cta" style={{ background: "transparent", border: 0, boxShadow: "none" }} aria-label={hw.finalAria}>
               <span className="hw-eyebrow-pill hw-eyebrow-dark">
                 <Clock size={13} aria-hidden="true" />
-                RESULTADO NA TELA EM MENOS DE 1 MINUTO
+                {hw.finalEyebrow}
               </span>
               <h2 className="v2-serif hw-final-title">
-                Não acredite na teoria.{" "}
-                <span className="hw-gold-ink">Tire a prova em um ano que você já viveu.</span>
+                {hw.finalTitleStart}{" "}
+                <span className="hw-gold-ink">{hw.finalTitleAccent}</span>
               </h2>
               <p className="hw-final-sub">
-                Informe onde passou o seu último aniversário na Consulta Grátis — seja na sua própria cidade ou em viagem — e compare se a Casa ativada bate com o ciclo que você realmente viveu.
+                {hw.finalSub}
               </p>
               <div className="hw-final-actions">
                 <Link to="/consulta-gratis" className="v2-specular-btn v2-specular-gold">
-                  <span>Fazer Consulta Grátis →</span>
+                  <span>{hw.finalCtaFree}</span>
                 </Link>
                 <Link to="/consultar" className="hw-btn-ghost-dark">
-                  <span>Consultar por Cidade ou Casa</span>
+                  <span>{hw.finalCtaConsult}</span>
                 </Link>
               </div>
             </div>

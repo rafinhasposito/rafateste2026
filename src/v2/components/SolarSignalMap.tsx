@@ -1,7 +1,19 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Globe2, MapPin, Radio, Sparkles } from "lucide-react";
+import { useI18n, type SupportedLocale } from "@/lib/i18n";
 import GooeyNav from "./reactbits/GooeyNav";
+
+const SIGNAL_MAP_LABELS: Record<
+  SupportedLocale,
+  { aria: string; origin: string; radiusWord: string; activeSignal: string }
+> = {
+  pt: { aria: "Mapa de sinais em 3 raios de distância", origin: "SUA ORIGEM", radiusWord: "RAIO", activeSignal: "Sinal Ativo ✦" },
+  es: { aria: "Mapa de señales en 3 radios de distancia", origin: "TU ORIGEN", radiusWord: "RADIO", activeSignal: "Señal Activa ✦" },
+  en: { aria: "Signal map across 3 distance rings", origin: "YOUR ORIGIN", radiusWord: "RING", activeSignal: "Active Signal ✦" },
+  fr: { aria: "Carte des signaux en 3 rayons de distance", origin: "VOTRE ORIGINE", radiusWord: "RAYON", activeSignal: "Signal Actif ✦" },
+  it: { aria: "Mappa dei segnali in 3 raggi di distanza", origin: "TUA ORIGINE", radiusWord: "RAGGIO", activeSignal: "Segnale Attivo ✦" },
+};
 
 export interface SignalRingNode {
   id: string;
@@ -43,6 +55,8 @@ interface SolarSignalMapProps {
 }
 
 export default function SolarSignalMap({ rings, activeIndex, onChange }: SolarSignalMapProps) {
+  const { locale } = useI18n();
+  const labels = SIGNAL_MAP_LABELS[locale] || SIGNAL_MAP_LABELS.pt;
   const nodes: SignalRingNode[] = rings.map((r, i) => ({
     ...r,
     ...(DEFAULT_RING_POSITIONS[i] || DEFAULT_RING_POSITIONS[0])
@@ -121,7 +135,7 @@ export default function SolarSignalMap({ rings, activeIndex, onChange }: SolarSi
           viewBox="0 0 360 184"
           style={{ width: "100%", height: "auto", display: "block" }}
           role="img"
-          aria-label="Mapa de sinais em 3 raios de distância"
+          aria-label={labels.aria}
         >
           <defs>
             <pattern id="smDots" x="0" y="0" width="14" height="14" patternUnits="userSpaceOnUse">
@@ -191,7 +205,7 @@ export default function SolarSignalMap({ rings, activeIndex, onChange }: SolarSi
               fontWeight="800"
               letterSpacing="0.06em"
             >
-              SUA ORIGEM
+              {labels.origin}
             </text>
           </g>
 
@@ -263,7 +277,7 @@ export default function SolarSignalMap({ rings, activeIndex, onChange }: SolarSi
         >
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", color: activeNode.accent }}>
-              RAIO 0{activeIndex + 1} · {activeNode.ring}
+              {labels.radiusWord} 0{activeIndex + 1} · {activeNode.ring}
             </div>
             <div style={{ fontSize: 13.5, fontWeight: 700, color: "#FFFFFF" }}>
               {activeNode.exampleCity} · <span style={{ color: "rgba(255,248,230,0.7)", fontWeight: 500 }}>{activeNode.exampleRegion}</span>
@@ -280,7 +294,7 @@ export default function SolarSignalMap({ rings, activeIndex, onChange }: SolarSi
               whiteSpace: "nowrap"
             }}
           >
-            Sinal Ativo ✦
+            {labels.activeSignal}
           </span>
         </div>
       </div>

@@ -510,7 +510,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
               <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <button
                   type="button"
-                  aria-label="Mês anterior"
+                  aria-label={locale === "en" ? "Previous month" : locale === "es" ? "Mes anterior" : locale === "fr" ? "Mois précédent" : locale === "it" ? "Mese precedente" : "Mês anterior"}
                   disabled={viewMonthIdx === 0}
                   onClick={() => setViewMonthIdx((m) => Math.max(0, m - 1))}
                   style={{
@@ -530,7 +530,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                 </button>
                 <button
                   type="button"
-                  aria-label="Próximo mês"
+                  aria-label={locale === "en" ? "Next month" : locale === "es" ? "Mes siguiente" : locale === "fr" ? "Mois suivant" : locale === "it" ? "Mese successivo" : "Próximo mês"}
                   disabled={viewMonthIdx === 11}
                   onClick={() => setViewMonthIdx((m) => Math.min(11, m + 1))}
                   style={{

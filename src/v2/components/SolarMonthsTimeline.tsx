@@ -8,12 +8,87 @@ import { useLocalizedData } from "@/i18n/dataLoader";
 import { useSolarIdentity } from "../context/SolarIdentityContext";
 import GooeyNav from "./reactbits/GooeyNav";
 
-const LIVE_LOCALE: Record<SupportedLocale, { here: string; backToNow: string; cockpit: string; nowDot: string }> = {
-  pt: { here: "Você está neste mês · Mês {m} de 12 (Dia {day} de 365)", backToNow: "Voltar ao mês atual", cockpit: "Ver meu ciclo na conta →", nowDot: "Mês atual" },
-  es: { here: "Estás en este mes · Mes {m} de 12 (Día {day} de 365)", backToNow: "Volver al mes actual", cockpit: "Ver mi ciclo en la cuenta →", nowDot: "Mes actual" },
-  en: { here: "You are in this month · Month {m} of 12 (Day {day} of 365)", backToNow: "Back to current month", cockpit: "Open my cycle →", nowDot: "Current month" },
-  fr: { here: "Vous êtes dans ce mois · Mois {m} sur 12 (Jour {day} sur 365)", backToNow: "Revenir au mois en cours", cockpit: "Voir mon cycle →", nowDot: "Mois en cours" },
-  it: { here: "Sei in questo mese · Mese {m} di 12 (Giorno {day} di 365)", backToNow: "Torna al mese attuale", cockpit: "Vedi il mio ciclo →", nowDot: "Mese attuale" },
+const LIVE_LOCALE: Record<
+  SupportedLocale,
+  {
+    here: string;
+    backToNow: string;
+    cockpit: string;
+    nowDot: string;
+    phaseWord: string;
+    monthsOfFocus: string;
+    monthOf12: string;
+    attentionThisMonth: string;
+    monthShort: string;
+    startWord: string;
+    endWord: string;
+  }
+> = {
+  pt: {
+    here: "Você está neste mês · Mês {m} de 12 (Dia {day} de 365)",
+    backToNow: "Voltar ao mês atual",
+    cockpit: "Ver meu ciclo na conta →",
+    nowDot: "Mês atual",
+    phaseWord: "Fase",
+    monthsOfFocus: "meses de foco",
+    monthOf12: "Mês {code} de 12",
+    attentionThisMonth: "Atenção neste mês",
+    monthShort: "Mês",
+    startWord: "Início",
+    endWord: "Fim",
+  },
+  es: {
+    here: "Estás en este mes · Mes {m} de 12 (Día {day} de 365)",
+    backToNow: "Volver al mes actual",
+    cockpit: "Ver mi ciclo en la cuenta →",
+    nowDot: "Mes actual",
+    phaseWord: "Fase",
+    monthsOfFocus: "meses de enfoque",
+    monthOf12: "Mes {code} de 12",
+    attentionThisMonth: "Atención este mes",
+    monthShort: "Mes",
+    startWord: "Inicio",
+    endWord: "Fin",
+  },
+  en: {
+    here: "You are in this month · Month {m} of 12 (Day {day} of 365)",
+    backToNow: "Back to current month",
+    cockpit: "Open my cycle →",
+    nowDot: "Current month",
+    phaseWord: "Phase",
+    monthsOfFocus: "months of focus",
+    monthOf12: "Month {code} of 12",
+    attentionThisMonth: "Watch out this month",
+    monthShort: "Month",
+    startWord: "Start",
+    endWord: "End",
+  },
+  fr: {
+    here: "Vous êtes dans ce mois · Mois {m} sur 12 (Jour {day} sur 365)",
+    backToNow: "Revenir au mois en cours",
+    cockpit: "Voir mon cycle →",
+    nowDot: "Mois en cours",
+    phaseWord: "Phase",
+    monthsOfFocus: "mois de focus",
+    monthOf12: "Mois {code} sur 12",
+    attentionThisMonth: "Attention ce mois-ci",
+    monthShort: "Mois",
+    startWord: "Début",
+    endWord: "Fin",
+  },
+  it: {
+    here: "Sei in questo mese · Mese {m} di 12 (Giorno {day} di 365)",
+    backToNow: "Torna al mese attuale",
+    cockpit: "Vedi il mio ciclo →",
+    nowDot: "Mese attuale",
+    phaseWord: "Fase",
+    monthsOfFocus: "mesi di focus",
+    monthOf12: "Mese {code} di 12",
+    attentionThisMonth: "Attenzione questo mese",
+    monthShort: "Mese",
+    startWord: "Inizio",
+    endWord: "Fine",
+  },
 };
 
 interface SolarMonthsTimelineProps {
@@ -54,9 +129,9 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
   const phaseNavItems = useMemo(
     () =>
       guide.phasesMeta.map((p) => ({
-        label: `Fase ${p.phase}`
+        label: `${liveCopy.phaseWord} ${p.phase}`
       })),
-    [guide.phasesMeta]
+    [guide.phasesMeta, liveCopy.phaseWord]
   );
 
   const monthsInCurrentPhase = useMemo(
@@ -172,7 +247,7 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
             {phaseMeta.title}
           </div>
           <div className="text-[11.5px] mt-0.5" style={{ color: "#3B5272" }}>
-            {phaseMeta.range} · {monthsInCurrentPhase.length} meses de foco
+            {phaseMeta.range} · {monthsInCurrentPhase.length} {liveCopy.monthsOfFocus}
           </div>
         </div>
       )}
@@ -268,7 +343,7 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
               className="relative z-10 flex flex-col gap-3.5"
             >
               <div className="text-[10.5px] font-extrabold uppercase tracking-[0.2em]" style={{ color: accent }}>
-                Mês {monthCode} de 12
+                {liveCopy.monthOf12.replace("{code}", monthCode)}
               </div>
 
               <h3
@@ -291,7 +366,7 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
                   }}
                 >
                   <div className="text-[9.5px] font-extrabold uppercase tracking-[0.18em] mb-1" style={{ color: "#8A5F0A" }}>
-                    ✦ Atenção neste mês
+                    ✦ {liveCopy.attentionThisMonth}
                   </div>
                   <p className="text-[13px] leading-[1.54]" style={{ color: "#3D2E12" }}>
                     {current.attention}
@@ -317,7 +392,7 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
               }}
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              {safeIdx > 0 ? `Mês ${String(months[safeIdx - 1].month).padStart(2, "0")}` : "Início"}
+              {safeIdx > 0 ? `${liveCopy.monthShort} ${String(months[safeIdx - 1].month).padStart(2, "0")}` : liveCopy.startWord}
             </button>
 
             <span className="text-[10.5px] font-extrabold tracking-[0.16em]" style={{ color: "rgba(11,26,51,0.45)" }}>
@@ -334,7 +409,7 @@ export default function SolarMonthsTimeline({ guide, accent, accentDark }: Solar
                 color: "#FFFDF9"
               }}
             >
-              {safeIdx < months.length - 1 ? `Mês ${String(months[safeIdx + 1].month).padStart(2, "0")}` : "Fim"}
+              {safeIdx < months.length - 1 ? `${liveCopy.monthShort} ${String(months[safeIdx + 1].month).padStart(2, "0")}` : liveCopy.endWord}
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
