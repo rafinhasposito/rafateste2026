@@ -17,10 +17,36 @@ async function resolveCityCoordsFallback(rawCity: string): Promise<{
   const query = resolveSearchTerm(rawCity.trim());
   if (query.length < 2) return null;
 
+  // Primary: Open-Meteo Geocoding API (fast & reliable)
   try {
+    const cityOnly = query.includes(",") ? query.split(",")[0].trim() : query;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3500);
     const res = await fetch(
-      `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityOnly)}&count=5&language=pt&format=json`,
+      { signal: ctrl.signal }
     );
+    clearTimeout(t);
+    if (res.ok) {
+      const data = await res.json();
+      const first = Array.isArray(data?.results) ? data.results[0] : null;
+      if (first?.latitude != null && first?.longitude != null) {
+        const display = [first.name || rawCity.trim(), first.admin1, first.country].filter(Boolean).join(", ");
+        return { display, coords: { lat: Number(first.latitude), lon: Number(first.longitude) } };
+      }
+    }
+  } catch {
+    /* fall through to Photon */
+  }
+
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch(
+      `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`,
+      { signal: ctrl.signal }
+    );
+    clearTimeout(t);
     if (!res.ok) return null;
     const data = await res.json();
     const features = Array.isArray(data?.features) ? data.features : [];

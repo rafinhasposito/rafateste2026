@@ -21,12 +21,14 @@ const REJECTED_IMAGE_PATTERNS = [
   /icon/i,
 ];
 
-export function isAcceptableCityPhotoUrl(url?: string | null, width?: number, height?: number): boolean {
+export function isAcceptableCityPhotoUrl(url?: string | null, width?: number, height?: number, isThumb = false): boolean {
   if (!url || typeof url !== "string") return false;
   if (REJECTED_IMAGE_PATTERNS.some((rx) => rx.test(url))) return false;
-  if (typeof width === "number" && width < 500) return false;
-  if (typeof height === "number" && height < 350) return false;
-  // Avoid extreme ultra-wide panoramas/banners that crop poorly into 9:16
+  const minW = isThumb ? 280 : 480;
+  const minH = isThumb ? 180 : 300;
+  if (typeof width === "number" && width < minW) return false;
+  if (typeof height === "number" && height < minH) return false;
+  // Avoid extreme ultra-wide panoramas/banners that crop poorly
   if (typeof width === "number" && typeof height === "number" && height > 0) {
     const ratio = width / height;
     if (ratio > 3.2 || ratio < 0.3) return false;
@@ -51,11 +53,11 @@ async function fetchWikipediaSummaryPhoto(lang: "pt" | "en", queryTitle: string)
     const orig = data?.originalimage;
     const thumb = data?.thumbnail;
 
-    if (orig?.source && isAcceptableCityPhotoUrl(orig.source, orig.width, orig.height)) {
+    if (orig?.source && isAcceptableCityPhotoUrl(orig.source, orig.width, orig.height, false)) {
       return orig.source;
     }
 
-    if (thumb?.source && isAcceptableCityPhotoUrl(thumb.source, thumb.width, thumb.height)) {
+    if (thumb?.source && isAcceptableCityPhotoUrl(thumb.source, thumb.width, thumb.height, true)) {
       return thumb.source;
     }
 
@@ -91,14 +93,15 @@ export async function resolveRealCityPhoto(
   }
 
   const country = fullCity.includes(",") ? fullCity.split(",").slice(1).join(",").trim() : "";
-  const candidates: Array<{ lang: "pt" | "en"; title: string }> = [
-    { lang: "pt", title: shortCity },
-    { lang: "en", title: shortCity },
-  ];
+  const candidates: Array<{ lang: "pt" | "en"; title: string }> = [];
+  // Prioritize country-qualified queries FIRST to avoid homonyms (e.g. "Nadi, Fiji" vs "Nadi" yoga channel)
   if (country) {
-    candidates.push({ lang: "pt", title: `${shortCity} (${country})` });
     candidates.push({ lang: "en", title: `${shortCity}, ${country}` });
+    candidates.push({ lang: "pt", title: `${shortCity} (${country})` });
+    candidates.push({ lang: "pt", title: `${shortCity}, ${country}` });
   }
+  candidates.push({ lang: "en", title: shortCity });
+  candidates.push({ lang: "pt", title: shortCity });
 
   for (const c of candidates) {
     const found = await fetchWikipediaSummaryPhoto(c.lang, c.title);

@@ -358,7 +358,8 @@ export default function AccountV2() {
           birth_date: birthDate || null,
           birth_time: safeTime,
           birth_city: birthCity.trim() || null,
-          ...(birthCoords ? { birth_lat: birthCoords.lat, birth_lon: birthCoords.lon } : {})
+          birth_lat: birthCoords?.lat ?? null,
+          birth_lon: birthCoords?.lon ?? null
         })
         .eq("user_id", user.id);
 
@@ -1044,7 +1045,7 @@ export default function AccountV2() {
                         value={birthCity}
                         onChange={(val, _valid, coords) => {
                           setBirthCity(val);
-                          if (coords) setBirthCoords(coords);
+                          setBirthCoords(coords ?? null);
                         }}
                         placeholder={ac.placeholderBirthCity}
                         variant="light"
@@ -1396,7 +1397,7 @@ export default function AccountV2() {
                         value={birthCity}
                         onChange={(val, _valid, coords) => {
                           setBirthCity(val);
-                          if (coords) setBirthCoords(coords);
+                          setBirthCoords(coords ?? null);
                         }}
                         placeholder={ac.placeholderBirthCity}
                         variant="light"

@@ -1402,6 +1402,10 @@ export const SolarDossierIos: React.FC<SolarDossierIosProps> = ({
                       <img
                         src={tilePhoto}
                         alt={tileCity?.city || h.title}
+                        loading="lazy"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = "none";
+                        }}
                         className={`absolute inset-0 w-full h-full object-cover ${current ? "opacity-55" : "opacity-42"}`}
                       />
                       <div
