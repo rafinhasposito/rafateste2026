@@ -1,4 +1,5 @@
-import { COUPON_REWARD_META, type RedeemCouponRow } from "@/lib/coupons";
+import { COUPON_REWARD_META, type CouponRewardType, type RedeemCouponRow } from "@/lib/coupons";
+import { VOUCHER_CONFIGS } from "@/lib/mediaKitPrint";
 import { renderQrSvg } from "@/lib/qrSvg";
 
 function drawRoundedRect(
@@ -19,39 +20,30 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function wrapTextLines(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-  maxLines = 3
-): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = "";
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (ctx.measureText(candidate).width <= maxWidth) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length >= maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(current);
-  return lines;
+function parsePct(v: string): number {
+  return parseFloat(v) / 100;
 }
 
-function loadSvgAsImage(svgMarkup: string): Promise<HTMLImageElement> {
+function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
-    const encoded = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
     const img = new Image();
+    img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = (err) => reject(err);
-    img.src = encoded;
+    img.src = src;
   });
 }
 
+function loadSvgAsImage(svgMarkup: string): Promise<HTMLImageElement> {
+  const encoded = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
+  return loadImage(encoded);
+}
+
+/**
+ * Gera a imagem oficial do Voucher com o Theo (a mesma arte de "Imprimir A4")
+ * já com o QR Code dinâmico e o Código de Resgate estampados exatamente
+ * nas posições calibradas de cada pacote, pronta para enviar no WhatsApp.
+ */
 export async function renderCouponInvitePng(
   coupon: RedeemCouponRow,
   redeemUrl: string
@@ -64,221 +56,135 @@ export async function renderCouponInvitePng(
     }
   }
 
-  const W = 1080;
-  const H = 1350;
+  const rewardType = (
+    coupon.reward_type in VOUCHER_CONFIGS ? coupon.reward_type : "full_map"
+  ) as CouponRewardType;
+  const cfg = VOUCHER_CONFIGS[rewardType];
+
+  // Exact A4 portrait proportion (210mm x 297mm @ 96dpi = 793.7px x 1122.5px)
+  // Rendered at 1240 x 1754 for crisp WhatsApp & mobile viewing without 11MB bloat
+  const W = 1240;
+  const H = 1754;
+  const cssScale = W / 793.7;
+
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D indisponível.");
 
-  const meta = COUPON_REWARD_META[coupon.reward_type] || COUPON_REWARD_META.full_map;
-
-  // 1. Deep spatial dark background
-  const bgGrad = ctx.createLinearGradient(0, 0, W * 0.25, H);
-  bgGrad.addColorStop(0, "#0A1222");
-  bgGrad.addColorStop(0.5, "#070C17");
-  bgGrad.addColorStop(1, "#04070E");
-  ctx.fillStyle = bgGrad;
+  // 1. Official Canva A4 Voucher background (with Theo)
+  ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle warm solar glow behind header
-  const solarGlow = ctx.createRadialGradient(W / 2, 230, 20, W / 2, 230, 520);
-  solarGlow.addColorStop(0, "rgba(245, 198, 92, 0.20)");
-  solarGlow.addColorStop(0.52, "rgba(201, 162, 39, 0.06)");
-  solarGlow.addColorStop(1, "rgba(7, 12, 23, 0)");
-  ctx.fillStyle = solarGlow;
-  ctx.fillRect(0, 0, W, H);
+  const origin =
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : "";
+  const bgImg = await loadImage(`${origin}${cfg.path}`);
 
-  // 2. Subtle orbital rings watermark
+  // Draw cover-fitted to exact A4 canvas (matches CSS object-fit: cover)
+  const imgRatio = bgImg.naturalWidth / Math.max(1, bgImg.naturalHeight);
+  const canvasRatio = W / H;
+  let drawW = W;
+  let drawH = H;
+  let drawX = 0;
+  let drawY = 0;
+  if (imgRatio > canvasRatio) {
+    drawH = H;
+    drawW = H * imgRatio;
+    drawX = (W - drawW) / 2;
+  } else {
+    drawW = W;
+    drawH = W / imgRatio;
+    drawY = (H - drawH) / 2;
+  }
+  ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
+
+  // 2. Dynamic QR Code in the exact calibrated A4 coordinates
+  if (cfg.hasQr) {
+    const qrX = parsePct(cfg.qrPos.left) * W;
+    const qrY = parsePct(cfg.qrPos.top) * H;
+    const qrOuterW = parsePct(cfg.qrPos.width) * W;
+    const pad = (cfg.qrPos.bordered ? 6 : 4) * cssScale;
+    const radius = (cfg.qrPos.bordered ? 10 : 6) * cssScale;
+    const qrInnerSize = qrOuterW - pad * 2;
+    const captionFontPx = 9 * cssScale;
+    const captionMarginTop = 4 * cssScale;
+    const extraCaptionH = cfg.qrPos.caption ? captionMarginTop + captionFontPx * 1.15 : 0;
+    const qrOuterH = pad * 2 + qrInnerSize + extraCaptionH;
+
+    ctx.save();
+    if (cfg.qrPos.bordered) {
+      ctx.shadowColor = "rgba(11, 25, 44, 0.14)";
+      ctx.shadowBlur = 18 * cssScale;
+      ctx.shadowOffsetY = 6 * cssScale;
+    }
+    drawRoundedRect(ctx, qrX, qrY, qrOuterW, qrOuterH, radius);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.restore();
+
+    if (cfg.qrPos.bordered) {
+      drawRoundedRect(ctx, qrX, qrY, qrOuterW, qrOuterH, radius);
+      ctx.strokeStyle = "#B58E43";
+      ctx.lineWidth = 1.5 * cssScale;
+      ctx.stroke();
+    }
+
+    try {
+      const qrSvg = renderQrSvg(redeemUrl, "#0B192C");
+      const qrImg = await loadSvgAsImage(qrSvg);
+      ctx.drawImage(qrImg, qrX + pad, qrY + pad, qrInnerSize, qrInnerSize);
+    } catch {
+      /* keep white QR container if SVG decode fails */
+    }
+
+    if (cfg.qrPos.caption) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#6B4F1D";
+      ctx.font = `700 ${captionFontPx}px "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+      if ("letterSpacing" in ctx) {
+        (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${0.06 * captionFontPx}px`;
+      }
+      ctx.fillText(
+        cfg.qrPos.caption.toUpperCase(),
+        qrX + qrOuterW / 2,
+        qrY + pad + qrInnerSize + captionMarginTop
+      );
+      ctx.restore();
+    }
+  }
+
+  // 3. Redemption Code centered in the exact calibrated A4 box
+  const codeX = parsePct(cfg.codePos.left) * W;
+  const codeY = parsePct(cfg.codePos.top) * H;
+  const codeW = parsePct(cfg.codePos.width) * W;
+  const codeH = parsePct(cfg.codePos.height) * H;
+
+  const baseFontPx = parseFloat(cfg.codePos.fontSize || "17") * cssScale;
+  const cleanCode = coupon.code.trim().toUpperCase();
+
   ctx.save();
-  ctx.strokeStyle = "rgba(245, 217, 147, 0.09)";
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([8, 12]);
-  ctx.beginPath();
-  ctx.arc(W / 2, 240, 390, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(245, 217, 147, 0.05)";
-  ctx.beginPath();
-  ctx.arc(W / 2, 240, 510, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-
-  // 3. Outer gold luxury border frame
-  const frameGrad = ctx.createLinearGradient(60, 60, W - 60, H - 60);
-  frameGrad.addColorStop(0, "rgba(245, 217, 147, 0.55)");
-  frameGrad.addColorStop(0.5, "rgba(201, 162, 39, 0.28)");
-  frameGrad.addColorStop(1, "rgba(245, 217, 147, 0.52)");
-  drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 44);
-  ctx.strokeStyle = frameGrad;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-
-  // 4. Brand emblem & wordmark at top
-  const emblemY = 148;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(W / 2, emblemY, 38, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(245, 217, 147, 0.12)";
-  ctx.fill();
-  ctx.strokeStyle = "#F5D993";
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-
-  // 4-point solar star inside emblem
-  ctx.fillStyle = "#F5D993";
-  ctx.beginPath();
-  ctx.moveTo(W / 2, emblemY - 22);
-  ctx.quadraticCurveTo(W / 2, emblemY, W / 2 + 22, emblemY);
-  ctx.quadraticCurveTo(W / 2, emblemY, W / 2, emblemY + 22);
-  ctx.quadraticCurveTo(W / 2, emblemY, W / 2 - 22, emblemY);
-  ctx.quadraticCurveTo(W / 2, emblemY, W / 2, emblemY - 22);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
+  ctx.fillStyle = "#0B192C";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#FFF8E6";
-  ctx.font = '400 28px "Marcellus", Georgia, serif';
-  ctx.fillText("P R O T O C O L O   S O L A R", W / 2, 232);
-
-  // VIP Pill
-  const pillText = "CONVITE VIP  ·  PRESENTE DE ANIVERSÁRIO";
-  ctx.font = '700 18px "DM Sans", system-ui, sans-serif';
-  const pillW = Math.max(430, ctx.measureText(pillText).width + 64);
-  drawRoundedRect(ctx, (W - pillW) / 2, 268, pillW, 46, 23);
-  ctx.fillStyle = "rgba(201, 162, 39, 0.16)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(245, 217, 147, 0.45)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = "#F5D993";
-  ctx.fillText(pillText, W / 2, 297);
-
-  // 5. Recipient greeting + Reward title
-  const recipientLine = coupon.recipient_name?.trim()
-    ? `Convite especial para ${coupon.recipient_name.trim()}`
-    : "Um presente para o seu próximo ciclo anual";
-  ctx.fillStyle = "#F5B041";
-  ctx.font = '700 27px "DM Sans", system-ui, sans-serif';
-  ctx.fillText(recipientLine, W / 2, 392);
-
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = '400 58px "Marcellus", Georgia, serif';
-  const titleLines = wrapTextLines(ctx, meta.label, W - 180, 2);
-  let cursorY = 472;
-  for (const line of titleLines) {
-    ctx.fillText(line, W / 2, cursorY);
-    cursorY += 68;
+  ctx.textBaseline = "middle";
+  let fontPx = baseFontPx;
+  const setCodeFont = (px: number) => {
+    ctx.font = `700 ${px}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+    if ("letterSpacing" in ctx) {
+      (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${0.08 * px}px`;
+    }
+  };
+  setCodeFont(fontPx);
+  while (ctx.measureText(cleanCode).width > codeW * 0.92 && fontPx > 14) {
+    fontPx -= 1.5;
+    setCodeFont(fontPx);
   }
-
-  ctx.fillStyle = "rgba(255, 248, 230, 0.78)";
-  ctx.font = '400 25px "DM Sans", system-ui, sans-serif';
-  const descText =
-    meta.description ||
-    "Descubra como a cidade do seu aniversário ativa a Casa Solar ideal do seu novo ano.";
-  const descLines = wrapTextLines(ctx, descText, W - 210, 3);
-  cursorY += 6;
-  for (const line of descLines) {
-    ctx.fillText(line, W / 2, cursorY);
-    cursorY += 36;
-  }
-
-  // 6. Central Gold-Dashed Redemption Code Box
-  const boxY = Math.max(660, cursorY + 32);
-  const boxW = W - 176;
-  const boxH = 216;
-  const boxX = 88;
-
-  drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 30);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-  ctx.fill();
-  ctx.save();
-  ctx.setLineDash([12, 10]);
-  ctx.strokeStyle = "#F5B041";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
+  ctx.fillText(cleanCode, codeX + codeW / 2, codeY + codeH / 2 + fontPx * 0.03);
   ctx.restore();
-
-  ctx.fillStyle = "rgba(245, 217, 147, 0.82)";
-  ctx.font = '800 18px "DM Sans", system-ui, sans-serif';
-  ctx.fillText("SEU CÓDIGO DE RESGATE", W / 2, boxY + 52);
-
-  // Dynamically size code font so long codes always fit cleanly
-  const cleanCode = coupon.code.toUpperCase();
-  let codeFontSize = 68;
-  ctx.font = `800 ${codeFontSize}px "JetBrains Mono", ui-monospace, monospace`;
-  while (ctx.measureText(cleanCode).width > boxW - 72 && codeFontSize > 34) {
-    codeFontSize -= 4;
-    ctx.font = `800 ${codeFontSize}px "JetBrains Mono", ui-monospace, monospace`;
-  }
-  ctx.fillStyle = "#FFF3D1";
-  ctx.fillText(cleanCode, W / 2, boxY + 138);
-
-  const validityText = coupon.expires_at
-    ? `Válido até ${new Date(coupon.expires_at).toLocaleDateString("pt-BR")}  ·  Uso exclusivo`
-    : "Acesso digital imediato  ·  Sem cartão necessário";
-  ctx.fillStyle = "rgba(255, 248, 230, 0.62)";
-  ctx.font = '500 20px "DM Sans", system-ui, sans-serif';
-  ctx.fillText(validityText, W / 2, boxY + 184);
-
-  // 7. Bottom QR Code + Redemption Instructions Panel
-  const footerY = 950;
-  const footerH = 290;
-  drawRoundedRect(ctx, 88, footerY, W - 176, footerH, 28);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // White QR tile on the left
-  const qrBoxSize = 216;
-  const qrBoxX = 124;
-  const qrBoxY = footerY + (footerH - qrBoxSize) / 2;
-  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 22);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill();
-
-  try {
-    const svgStr = renderQrSvg(redeemUrl);
-    const qrImg = await loadSvgAsImage(svgStr);
-    ctx.drawImage(qrImg, qrBoxX + 16, qrBoxY + 16, qrBoxSize - 32, qrBoxSize - 32);
-  } catch {
-    /* keep clean white tile fallback if SVG decode fails */
-  }
-
-  // Instructions on the right
-  const textX = qrBoxX + qrBoxSize + 40;
-  const textMaxW = W - 124 - textX;
-  ctx.textAlign = "left";
-
-  ctx.fillStyle = "#F5D993";
-  ctx.font = '800 18px "DM Sans", system-ui, sans-serif';
-  ctx.fillText("COMO RESGATAR AGORA", textX, footerY + 74);
-
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = '400 30px "Marcellus", Georgia, serif';
-  ctx.fillText("Escaneie o QR Code ou acesse:", textX, footerY + 118);
-
-  ctx.fillStyle = "#F5B041";
-  ctx.font = '700 24px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText("protocolosolar.com.br/resgatar", textX, footerY + 162);
-
-  ctx.fillStyle = "rgba(255, 248, 230, 0.72)";
-  ctx.font = '400 21px "DM Sans", system-ui, sans-serif';
-  const stepLines = wrapTextLines(
-    ctx,
-    "Entre na sua conta, digite o código acima e desbloqueie seu mapa solar na hora.",
-    textMaxW,
-    3
-  );
-  let sy = footerY + 206;
-  for (const line of stepLines) {
-    ctx.fillText(line, textX, sy);
-    sy += 30;
-  }
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -304,7 +210,7 @@ export function buildCouponWhatsappText(
     `🎟️ *Seu código de resgate:* \`${coupon.code}\``,
     `🔗 *Resgate direto aqui:* ${redeemUrl}`,
     "",
-    "É só clicar no link acima (ou apontar a câmera para o QR Code da imagem) e ativar o seu presente.",
+    "É só clicar no link acima (ou apontar a câmera para o QR Code do voucher) e ativar o seu presente.",
   ].join("\n");
 }
 
@@ -325,7 +231,7 @@ export async function downloadCouponInvitePng(
 ): Promise<void> {
   const blob = await renderCouponInvitePng(coupon, redeemUrl);
   const safeCode = coupon.code.replace(/[^A-Z0-9_-]/gi, "").toLowerCase() || "vip";
-  triggerBlobDownload(blob, `convite-protocolo-solar-${safeCode}.png`);
+  triggerBlobDownload(blob, `voucher-protocolo-solar-${safeCode}.png`);
 }
 
 export async function shareCouponInviteWhatsapp(
@@ -334,7 +240,7 @@ export async function shareCouponInviteWhatsapp(
 ): Promise<{ mode: "native_share" | "desktop_whatsapp" | "cancelled"; copiedImage: boolean }> {
   const blob = await renderCouponInvitePng(coupon, redeemUrl);
   const safeCode = coupon.code.replace(/[^A-Z0-9_-]/gi, "").toLowerCase() || "vip";
-  const filename = `convite-protocolo-solar-${safeCode}.png`;
+  const filename = `voucher-protocolo-solar-${safeCode}.png`;
   const text = buildCouponWhatsappText(coupon, redeemUrl);
 
   // 1. Mobile (iOS / Android) — Web Share API Level 2 sends IMAGE + TEXT directly into WhatsApp
@@ -349,7 +255,7 @@ export async function shareCouponInviteWhatsapp(
   if (isCoarsePointer && typeof nav.share === "function" && nav.canShare?.({ files: [file] })) {
     try {
       await nav.share({
-        title: `Convite VIP Protocolo Solar — ${coupon.code}`,
+        title: `Voucher Protocolo Solar — ${coupon.code}`,
         text,
         files: [file],
       });
@@ -358,11 +264,10 @@ export async function shareCouponInviteWhatsapp(
       if (err?.name === "AbortError") {
         return { mode: "cancelled", copiedImage: false };
       }
-      // Fall through to desktop/wa.me flow on error
     }
   }
 
-  // 2. Desktop / Fallback — copy PNG to clipboard (for instant Cmd+V / Ctrl+V) + download PNG + open WhatsApp with message
+  // 2. Desktop / Fallback — copy PNG to clipboard (instant Cmd+V / Ctrl+V) + download PNG + open WhatsApp with message
   let copiedImage = false;
   try {
     if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {

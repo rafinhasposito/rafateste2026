@@ -5,7 +5,7 @@ import { renderQrSvg } from "./qrSvg";
    CANVA VOUCHER SYSTEM — Hybrid: Canva PNG background + dynamic QR/code
    ====================================================================== */
 
-const VOUCHER_CONFIGS: Record<CouponRewardType, {
+export const VOUCHER_CONFIGS: Record<CouponRewardType, {
   path: string;
   hasQr: boolean;
   qrPos: { left: string; top: string; width: string; bordered?: boolean; caption?: string };
