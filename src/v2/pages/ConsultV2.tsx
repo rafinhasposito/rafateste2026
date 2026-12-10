@@ -11,6 +11,8 @@ import { ALL_TWELVE_HOUSES, type ConsultationUnlockTier } from "@/lib/consultati
 import { chargeConsultation } from "@/lib/credits";
 import { usePricing } from "@/hooks/usePricing";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
+import { trackViewContent } from "@/lib/tracking";
+import { clearConsultDraft, loadConsultDraft, saveConsultDraft } from "../lib/consultDraft";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
@@ -158,40 +160,52 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
     navigate(`${MODE_ROUTE_SLUG[nextMode]}${qs ? `?${qs}` : ""}`, { replace: true });
   }
 
+  const savedDraft = useMemo(() => loadConsultDraft(), []);
   const [name, setName] = useState(
-    () => profile?.full_name || profile?.display_name || (!user ? sessionStorage.getItem("ps_natal_name") || "" : "")
+    () => profile?.full_name || profile?.display_name || sessionStorage.getItem("ps_natal_name") || ""
   );
   const [birthDate, setBirthDate] = useState(
-    () => profile?.birth_date || (!user ? sessionStorage.getItem("ps_natal_date") || "" : "")
+    () => profile?.birth_date || sessionStorage.getItem("ps_natal_date") || ""
   );
   const [birthTime, setBirthTime] = useState(
     () =>
       (profile?.birth_time ? String(profile.birth_time).slice(0, 5) : "") ||
-      (!user ? sessionStorage.getItem("ps_natal_time") || "" : "")
+      sessionStorage.getItem("ps_natal_time") ||
+      ""
   );
   const [noTime, setNoTime] = useState(() => !profile?.birth_time && sessionStorage.getItem("ps_natal_unknown_time") === "1");
   const [birthCity, setBirthCity] = useState(
-    () => profile?.birth_city || (!user ? sessionStorage.getItem("ps_natal_place") || "" : "")
+    () => profile?.birth_city || sessionStorage.getItem("ps_natal_place") || ""
   );
   const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>(() =>
     profile?.birth_lat && profile?.birth_lon ? { lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) } : undefined
   );
   const [editingNatal, setEditingNatal] = useState<boolean>(() => {
-    const hasDate = Boolean(profile?.birth_date || (!user && sessionStorage.getItem("ps_natal_date")));
-    const hasCity = Boolean(profile?.birth_city || (!user && sessionStorage.getItem("ps_natal_place")));
+    const hasDate = Boolean(profile?.birth_date || sessionStorage.getItem("ps_natal_date"));
+    const hasCity = Boolean(profile?.birth_city || sessionStorage.getItem("ps_natal_place"));
     return !(hasDate && hasCity);
   });
 
-  const [targetCity, setTargetCity] = useState("");
-  const [targetCoords, setTargetCoords] = useState<CityCoords | undefined>();
+  const [targetCity, setTargetCity] = useState(() => savedDraft?.targetCity || "");
+  const [targetCoords, setTargetCoords] = useState<CityCoords | undefined>(() => savedDraft?.targetCoords);
   const [targetYear, setTargetYear] = useState(() => {
     const parsedUrlYear = Number(urlYearRaw);
     if (Number.isInteger(parsedUrlYear) && parsedUrlYear >= 1950 && parsedUrlYear <= 2050) {
-      return parsedUrlYear;
+      return String(parsedUrlYear);
     }
-    return getNextBirthdayYear(profile?.birth_date || (!user ? sessionStorage.getItem("ps_natal_date") : null) || null);
+    if (savedDraft?.targetYear) return savedDraft.targetYear;
+    return getNextBirthdayYear(profile?.birth_date || sessionStorage.getItem("ps_natal_date") || null);
   });
   const profileHydratedSigRef = useRef<string | null>(null);
+  const resumeRedirectedRef = useRef(false);
+
+  // Restaura comboHouses salvo no draft (ex.: voltou do login/checkout Pix)
+  useEffect(() => {
+    if (savedDraft?.comboHouses && savedDraft.comboHouses.length > 0) {
+      setComboHouses(savedDraft.comboHouses);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -268,6 +282,7 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
 
   useEffect(() => {
     prewarmSolarApi();
+    trackViewContent({ contentName: `consult_${mode}`, contentCategory: "consultation_page" });
     const onResize = () => setIsMob(window.innerWidth < 820);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -294,6 +309,19 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
   const effectiveScope: ConsultScope = mode === "city" ? "single" : consultScope;
   const requiredCredits =
     effectiveScope === "full_map" ? fullMapCost : effectiveScope === "combo3" ? combo3Cost : houseCost;
+
+  // Elimina ping-pong após login: se voltou com ?resume=1 e saldo insuficiente, encaminha direto ao checkout preservando rascunho
+  const isResumingAfterAuth = searchParams.get("resume") === "1";
+  const isReadyAfterCheckout = searchParams.get("ready") === "1";
+  useEffect(() => {
+    if (!isResumingAfterAuth || resumeRedirectedRef.current || !user || !profile) return;
+    if (!isAdmin && availableCredits < requiredCredits) {
+      resumeRedirectedRef.current = true;
+      const pkg = effectiveScope === "full_map" ? "full" : effectiveScope === "combo3" ? "3" : "single";
+      const cleanReturnPath = `${MODE_ROUTE_SLUG[mode]}?house=${desiredHouse}&tier=${effectiveScope}&ready=1`;
+      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(cleanReturnPath)}`, { replace: true });
+    }
+  }, [isResumingAfterAuth, user, profile, isAdmin, availableCredits, requiredCredits, effectiveScope, mode, desiredHouse, navigate]);
 
   const diagnosticTabCopy = {
     pt: {
@@ -561,15 +589,27 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
     const effectiveTier: ConsultationUnlockTier = effectiveScope === "full_map" ? "full_map" : "single";
     const selectedThreeHouses = [...chosenThreeIds].slice(0, 3).sort((a, b) => a - b);
 
+    // Persiste o rascunho completo (cidade alvo, ano, casas escolhidas) para nunca perder ao ir para login ou checkout
+    saveConsultDraft({
+      mode,
+      targetCity: targetCity.trim(),
+      targetCoords,
+      targetYear: String(targetYear),
+      selectedHouse: desiredHouse,
+      comboHouses: selectedThreeHouses,
+      selectedIntent,
+      effectiveScope,
+    });
+
     // Gate real: consulta exige conta + crédito (ou admin)
     const cleanReturnPath = `${MODE_ROUTE_SLUG[mode]}?house=${desiredHouse}&tier=${effectiveScope}`;
     if (!user) {
-      navigate(`/entrar?returnTo=${encodeURIComponent(cleanReturnPath)}`);
+      navigate(`/entrar?returnTo=${encodeURIComponent(`${cleanReturnPath}&resume=1`)}`);
       return;
     }
     if (!isAdmin && availableCredits < requiredCredits) {
       const pkg = effectiveScope === "full_map" ? "full" : effectiveScope === "combo3" ? "3" : "single";
-      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(cleanReturnPath)}`);
+      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(`${cleanReturnPath}&ready=1`)}`);
       return;
     }
 
@@ -689,6 +729,7 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
           await refreshProfile();
         }
 
+        clearConsultDraft();
         navigate(`/resultado/${houseNum}${consultationId ? `?consultationId=${consultationId}` : ""}`, {
           state: {
             consultationId,
@@ -791,6 +832,7 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
         await refreshProfile();
       }
 
+      clearConsultDraft();
       navigate(`/resultado/${desiredHouse}${consultationId ? `?consultationId=${consultationId}` : ""}`, {
         state: {
           consultationId,
@@ -1903,6 +1945,44 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
 
             {/* BARRA FINAL DE AÇÃO TRANSPARENTE */}
             <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 12 }}>
+              {(isReadyAfterCheckout || (isResumingAfterAuth && user && (isAdmin || availableCredits >= requiredCredits))) &&
+                hasSavedNatal &&
+                (mode !== "city" || Boolean(targetCity.trim())) && (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      padding: "11px 14px",
+                      borderRadius: 14,
+                      background: "rgba(21, 128, 61, 0.08)",
+                      border: "1px solid rgba(21, 128, 61, 0.28)",
+                      color: "#14532D",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    <span aria-hidden="true">✓</span>
+                    <span>
+                      {mode === "city" && targetCity.trim()
+                        ? ({
+                            pt: `Tudo pronto! Seus dados e ${targetCity.split(",")[0]} estão salvos — clique abaixo para gerar seu dossiê.`,
+                            es: `¡Todo listo! Tus datos y ${targetCity.split(",")[0]} están guardados — haz clic abajo para generar tu dossier.`,
+                            en: `All set! Your birth data and ${targetCity.split(",")[0]} are saved — click below to generate your dossier.`,
+                            fr: `Tout est prêt ! Vos données et ${targetCity.split(",")[0]} sont enregistrées — cliquez ci-dessous.`,
+                            it: `Tutto pronto! I tuoi dati e ${targetCity.split(",")[0]} sono salvati — clicca qui sotto.`,
+                          }[locale] || `Tudo pronto! Seus dados e ${targetCity.split(",")[0]} estão salvos.`)
+                        : ({
+                            pt: `Tudo pronto! Sua seleção (${ui.common.houseWord} ${activeHouseObj.code}) e seus dados estão salvos — clique abaixo para calcular.`,
+                            es: `¡Todo listo! Tu selección (${ui.common.houseWord} ${activeHouseObj.code}) está guardada — haz clic abajo para calcular.`,
+                            en: `All set! Your selection (${ui.common.houseWord} ${activeHouseObj.code}) and data are saved — click below to calculate.`,
+                            fr: `Tout est prêt ! Votre sélection (${ui.common.houseWord} ${activeHouseObj.code}) est enregistrée — cliquez ci-dessous.`,
+                            it: `Tutto pronto! La tua selezione (${ui.common.houseWord} ${activeHouseObj.code}) è salvata — clicca qui sotto.`,
+                          }[locale] || `Tudo pronto! Sua seleção está salva — clique abaixo para calcular.`)}
+                    </span>
+                  </div>
+                )}
               <button
                 type="submit"
                 disabled={loading}

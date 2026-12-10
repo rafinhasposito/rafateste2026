@@ -13,7 +13,9 @@ import {
 import { getStoredAffiliateRef, syncAffiliateRefForUser } from "@/lib/affiliates";
 import { AffiliateReferralBanner } from "@/components/AffiliateReferralBanner";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
-import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
+import { trackInitiateCheckout, trackPurchase } from "@/lib/tracking";
+import { loadConsultDraft } from "../lib/consultDraft";
+import { getCityMysteryEnvelopeDataUrl, getEnvelopeDataUrl } from "../components/envelopeCanvas";
 import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import GooeyNav from "../components/reactbits/GooeyNav";
 import { SolarLoadingOrb, SolarSuccessCheck, useSolarScrollReveal } from "../components/SolarMotion";
@@ -175,6 +177,71 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
   const [copied, setCopied] = useState(false);
   const [checking, setChecking] = useState(false);
   const [approved, setApproved] = useState(false);
+  const [pixSecondsLeft, setPixSecondsLeft] = useState(900);
+  const [redirectCountdown, setRedirectCountdown] = useState(3);
+  const consultDraft = useMemo(() => loadConsultDraft(), []);
+
+  const checkoutCroCopy = {
+    pt: {
+      contextCity: "Preparando liberação para: {target}",
+      contextHouse: "Preparando liberação para: Casa {code}",
+      trustLine: "Pagamento único · Sem assinatura · Liberação imediata · PDF A4 incluso",
+      pixSteps: "1. Copie o código abaixo  →  2. Pague no app do banco  →  Liberação automática aqui",
+      pixTimer: "Código Pix ativo · expira em {time}",
+      pixExpired: "QR expirado — clique abaixo para gerar um novo código",
+      regenPix: "Gerar novo QR Pix",
+      autoReturn: "Voltando para sua consulta em {sec}s...",
+    },
+    es: {
+      contextCity: "Preparando acceso para: {target}",
+      contextHouse: "Preparando acceso para: Casa {code}",
+      trustLine: "Pago único · Sin suscripción · Acceso inmediato · PDF A4 incluido",
+      pixSteps: "1. Copia el código  →  2. Paga en tu banco  →  Liberación automática aquí",
+      pixTimer: "Código Pix activo · vence en {time}",
+      pixExpired: "QR vencido — genera un nuevo código abajo",
+      regenPix: "Generar nuevo QR Pix",
+      autoReturn: "Volviendo a tu consulta en {sec}s...",
+    },
+    en: {
+      contextCity: "Preparing unlock for: {target}",
+      contextHouse: "Preparing unlock for: House {code}",
+      trustLine: "One-time payment · No subscription · Instant unlock · A4 PDF included",
+      pixSteps: "1. Copy code below  →  2. Pay in your banking app  →  Auto-unlocks on this screen",
+      pixTimer: "Pix code active · expires in {time}",
+      pixExpired: "QR expired — generate a fresh code below",
+      regenPix: "Generate new Pix QR",
+      autoReturn: "Returning to your consultation in {sec}s...",
+    },
+    fr: {
+      contextCity: "Préparation du déblocage pour : {target}",
+      contextHouse: "Préparation du déblocage pour : Maison {code}",
+      trustLine: "Paiement unique · Sans abonnement · Accès immédiat · PDF A4 inclus",
+      pixSteps: "1. Copiez le code  →  2. Payez via votre banque  →  Déblocage automatique ici",
+      pixTimer: "Code Pix actif · expire dans {time}",
+      pixExpired: "QR expiré — générez un nouveau code ci-dessous",
+      regenPix: "Générer un nouveau QR Pix",
+      autoReturn: "Retour à votre consultation dans {sec}s...",
+    },
+    it: {
+      contextCity: "Preparazione sblocco per: {target}",
+      contextHouse: "Preparazione sblocco per: Casa {code}",
+      trustLine: "Pagamento unico · Nessun abbonamento · Sblocco immediato · PDF A4 incluso",
+      pixSteps: "1. Copia il codice  →  2. Paga nella tua banca  →  Sblocco automatico qui",
+      pixTimer: "Codice Pix attivo · scade tra {time}",
+      pixExpired: "QR scaduto — genera un nuovo codice qui sotto",
+      regenPix: "Genera nuovo QR Pix",
+      autoReturn: "Ritorno alla tua consulenza tra {sec}s...",
+    },
+  }[locale] || {
+    contextCity: "Preparando liberação para: {target}",
+    contextHouse: "Preparando liberação para: Casa {code}",
+    trustLine: "Pagamento único · Sem assinatura · Liberação imediata · PDF A4 incluso",
+    pixSteps: "1. Copie o código abaixo  →  2. Pague no app do banco  →  Liberação automática aqui",
+    pixTimer: "Código Pix ativo · expira em {time}",
+    pixExpired: "QR expirado — clique abaixo para gerar um novo código",
+    regenPix: "Gerar novo QR Pix",
+    autoReturn: "Voltando para sua consulta em {sec}s...",
+  };
 
   const isRedeem = location.pathname.includes("resgatar") || Boolean(searchParams.get("code") || searchParams.get("redeem"));
   const [couponCode, setCouponCode] = useState(() =>
@@ -185,6 +252,14 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
 
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
   const envUrls = useMemo(() => housesV2.map((h) => getEnvelopeDataUrl(h, locale)), [housesV2, locale]);
+  const cityEnvUrl = useMemo(
+    () =>
+      consultDraft?.mode === "city" && consultDraft.targetCity
+        ? getCityMysteryEnvelopeDataUrl(consultDraft.targetCity, locale)
+        : null,
+    [consultDraft?.mode, consultDraft?.targetCity, locale]
+  );
+  const singleHouseIdx = Math.min(11, Math.max(0, (consultDraft?.selectedHouse || 2) - 1));
   const rootRef = useRef<HTMLDivElement>(null);
   useSolarScrollReveal(rootRef);
 
@@ -269,6 +344,12 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
         qrCode: data.qrCode,
         qrCodeBase64: data.qrCodeBase64
       });
+      setPixSecondsLeft(900);
+      trackInitiateCheckout({
+        tier: t.pkgParam,
+        value: Number(activePricingItem?.price_brl || t.amountBrl),
+        method: "pix",
+      });
     } catch (err: any) {
       setPixError(err?.message || cp.buy.errPixQr);
     } finally {
@@ -294,6 +375,12 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
         });
         if (data?.status === "approved" || data?.approved) {
           setApproved(true);
+          trackPurchase({
+            orderId: pixData.orderId,
+            tier: TIERS[tier].pkgParam,
+            value: Number(activePricingItem?.price_brl || TIERS[tier].amountBrl),
+            method: "pix",
+          });
           await refreshProfile();
           toast.success(cp.buy.toastPixConfirmed);
         }
@@ -321,6 +408,12 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
       });
       if (data?.status === "approved" || data?.approved) {
         setApproved(true);
+        trackPurchase({
+          orderId: pixData.orderId,
+          tier: TIERS[tier].pkgParam,
+          value: Number(activePricingItem?.price_brl || TIERS[tier].amountBrl),
+          method: "pix",
+        });
         await refreshProfile();
         toast.success(cp.buy.toastPixApproved);
       } else {
@@ -356,6 +449,34 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
       setRedeeming(false);
     }
   };
+
+  // Timer visual do QR Code Pix (15 min)
+  useEffect(() => {
+    if (!pixData || approved) return;
+    const id = window.setInterval(() => {
+      setPixSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [pixData, approved]);
+
+  // Redirecionamento suave em 3s após aprovação do pagamento (sem perder o embalo)
+  useEffect(() => {
+    if (!approved) return;
+    setRedirectCountdown(3);
+    const id = window.setInterval(() => {
+      setRedirectCountdown((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id);
+          navigate(safeReturnTo);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [approved, navigate, safeReturnTo]);
+
+  const formattedPixCountdown = `${String(Math.floor(pixSecondsLeft / 60)).padStart(2, "0")}:${String(pixSecondsLeft % 60).padStart(2, "0")}`;
 
   const current = TIERS[tier];
 
@@ -704,41 +825,80 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
           {/* STAGE WITH 1 -> 3 -> 12 ENVELOPES + REAL PIX CHECKOUT */}
           <div className="v2-pricing-card">
             <div className="v2-morph-deck" aria-hidden="true">
-              {housesV2.map((h, i) => {
-                let opacity = 0;
-                let transform = "translate3d(0, 26px, 0) scale(0.72)";
-                let zIndex = 1;
-                if (tier === "single") {
-                  if (i === 1) { opacity = 1; zIndex = 15; transform = `translate3d(0,0,0) scale(${isMob ? 1.05 : 1.12}) rotate(-3deg)`; }
-                } else if (tier === "combo3") {
-                  const slots = [0, 1, 2];
-                  const slot = slots.indexOf(i);
-                  if (slot !== -1) {
+              {tier === "single" && cityEnvUrl ? (
+                <img
+                  src={cityEnvUrl}
+                  alt={consultDraft?.targetCity || ""}
+                  className="v2-morph-card"
+                  style={{ opacity: 1, zIndex: 16, transform: `translate3d(0,0,0) scale(${isMob ? 1.05 : 1.12}) rotate(-3deg)` }}
+                />
+              ) : (
+                housesV2.map((h, i) => {
+                  let opacity = 0;
+                  let transform = "translate3d(0, 26px, 0) scale(0.72)";
+                  let zIndex = 1;
+                  if (tier === "single") {
+                    if (i === singleHouseIdx) { opacity = 1; zIndex = 15; transform = `translate3d(0,0,0) scale(${isMob ? 1.05 : 1.12}) rotate(-3deg)`; }
+                  } else if (tier === "combo3") {
+                    const slots = [0, 1, 2];
+                    const slot = slots.indexOf(i);
+                    if (slot !== -1) {
+                      opacity = 1;
+                      zIndex = slot === 1 ? 16 : 10 + slot;
+                      transform = `translate3d(${(slot - 1) * (isMob ? 56 : 84)}px, ${slot === 1 ? -12 : 8}px, 0) scale(${slot === 1 ? 1.08 : 0.94}) rotate(${(slot - 1) * 14}deg)`;
+                    }
+                  } else {
+                    const angle = -28 + i * (56 / 11);
+                    const dx = (i - 5.5) * (isMob ? 13 : 19);
+                    const dy = Math.abs(i - 5.5) * (isMob ? 2.2 : 3) - 6;
                     opacity = 1;
-                    zIndex = slot === 1 ? 16 : 10 + slot;
-                    transform = `translate3d(${(slot - 1) * (isMob ? 56 : 84)}px, ${slot === 1 ? -12 : 8}px, 0) scale(${slot === 1 ? 1.08 : 0.94}) rotate(${(slot - 1) * 14}deg)`;
+                    zIndex = 10 + i;
+                    transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${isMob ? 0.8 : 0.88}) rotate(${angle.toFixed(1)}deg)`;
                   }
-                } else {
-                  const angle = -28 + i * (56 / 11);
-                  const dx = (i - 5.5) * (isMob ? 13 : 19);
-                  const dy = Math.abs(i - 5.5) * (isMob ? 2.2 : 3) - 6;
-                  opacity = 1;
-                  zIndex = 10 + i;
-                  transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${isMob ? 0.8 : 0.88}) rotate(${angle.toFixed(1)}deg)`;
-                }
-                return (
-                  <img
-                    key={h.id}
-                    src={envUrls[i]}
-                    alt={ft(cp.buy.envelopeAlt, { code: h.code })}
-                    className="v2-morph-card"
-                    style={{ opacity, transform, zIndex }}
-                  />
-                );
-              })}
+                  return (
+                    <img
+                      key={h.id}
+                      src={envUrls[i]}
+                      alt={ft(cp.buy.envelopeAlt, { code: h.code })}
+                      className="v2-morph-card"
+                      style={{ opacity, transform, zIndex }}
+                    />
+                  );
+                })
+              )}
             </div>
 
             <div style={{ textAlign: "center" }}>
+              {consultDraft && !approved && (
+                <div
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "5px 12px",
+                    borderRadius: 999,
+                    background: "rgba(201, 162, 39, 0.14)",
+                    border: "1px solid rgba(201, 162, 39, 0.34)",
+                    color: "#7A5207",
+                    fontSize: 12,
+                    fontWeight: 800,
+                    marginBottom: 12,
+                    maxWidth: "100%",
+                  }}
+                >
+                  <span aria-hidden="true">✦</span>
+                  <span>
+                    {consultDraft.mode === "city" && consultDraft.targetCity
+                      ? ft(checkoutCroCopy.contextCity, {
+                          target: `${consultDraft.targetCity.split(",")[0]}${consultDraft.targetYear ? ` (${consultDraft.targetYear})` : ""}`,
+                        })
+                      : ft(checkoutCroCopy.contextHouse, {
+                          code: String(consultDraft.selectedHouse || 2).padStart(2, "0"),
+                        })}
+                  </span>
+                </div>
+              )}
+
               <h2 className="v2-serif" style={{ fontSize: isMob ? "clamp(22px, 5.8vw, 25px)" : "clamp(28px, 3.2vw, 38px)", color: "#101622", marginBottom: 8, letterSpacing: "-0.015em" }}>
                 {current.title}
               </h2>
@@ -791,6 +951,11 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                         setPayMethod("card");
                         setPixData(null);
                         setPixError(null);
+                        trackInitiateCheckout({
+                          tier: TIERS[tier].pkgParam,
+                          value: Number(activePricingItem?.price_brl || TIERS[tier].amountBrl),
+                          method: "card",
+                        });
                       }
                     }}
                     theme="light"
@@ -847,6 +1012,11 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                       resolveToken={resolveToken}
                       onApproved={async () => {
                         setApproved(true);
+                        trackPurchase({
+                          tier: TIERS[tier].pkgParam,
+                          value: Number(activePricingItem?.price_brl || TIERS[tier].amountBrl),
+                          method: "card",
+                        });
                         await refreshProfile();
                       }}
                     />
@@ -854,10 +1024,28 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                 </div>
               )}
 
+              {!approved && !pixData && (
+                <div
+                  style={{
+                    marginTop: 12,
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    color: "rgba(16, 22, 34, 0.58)",
+                    letterSpacing: "0.01em",
+                    lineHeight: 1.45,
+                  }}
+                >
+                  {checkoutCroCopy.trustLine}
+                </div>
+              )}
+
               {approved && !pixData && (
                 <div style={{ marginTop: 12, padding: 18, borderRadius: 20, background: "#FAF6F0", border: "1.5px solid rgba(16,22,34,0.1)", textAlign: "center" }}>
                   <SolarSuccessCheck title={cp.buy.pixApprovedTitle} subtitle={cp.buy.pixApprovedSub} />
-                  <button type="button" className="v2-specular-btn" style={{ marginTop: 12 }} onClick={() => navigate(safeReturnTo)}>
+                  <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, color: "#7A5207" }}>
+                    {ft(checkoutCroCopy.autoReturn, { sec: redirectCountdown })}
+                  </div>
+                  <button type="button" className="v2-specular-btn" style={{ marginTop: 10 }} onClick={() => navigate(safeReturnTo)}>
                     {cp.buy.useCreditsCta}
                   </button>
                 </div>
@@ -874,45 +1062,83 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                   {approved ? (
                     <div>
                       <SolarSuccessCheck title={cp.buy.pixApprovedTitle} subtitle={cp.buy.pixApprovedSub} />
-                      <button type="button" className="v2-specular-btn" style={{ marginTop: 12 }} onClick={() => navigate(safeReturnTo)}>
+                      <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, color: "#7A5207" }}>
+                        {ft(checkoutCroCopy.autoReturn, { sec: redirectCountdown })}
+                      </div>
+                      <button type="button" className="v2-specular-btn" style={{ marginTop: 10 }} onClick={() => navigate(safeReturnTo)}>
                         {cp.buy.useCreditsCta}
                       </button>
                     </div>
                   ) : (
                     <>
-                      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#101622", marginBottom: 10 }}>
+                      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#101622", marginBottom: 6 }}>
                         {cp.buy.scanOrCopyPix}
+                      </div>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: "#4A5568", marginBottom: 8, lineHeight: 1.4 }}>
+                        {checkoutCroCopy.pixSteps}
+                      </div>
+                      <div
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "4px 10px",
+                          borderRadius: 999,
+                          background: pixSecondsLeft > 0 ? "rgba(201, 162, 39, 0.14)" : "rgba(220, 38, 38, 0.1)",
+                          color: pixSecondsLeft > 0 ? "#7A5207" : "#991B1B",
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          fontVariantNumeric: "tabular-nums",
+                          marginBottom: 10,
+                        }}
+                      >
+                        {pixSecondsLeft > 0
+                          ? ft(checkoutCroCopy.pixTimer, { time: formattedPixCountdown })
+                          : checkoutCroCopy.pixExpired}
                       </div>
                       {pixData.qrCodeBase64 && (
                         <img
                           src={`data:image/png;base64,${pixData.qrCodeBase64}`}
                           alt={cp.buy.qrAlt}
-                          style={{ width: 180, height: 180, margin: "0 auto 12px", borderRadius: 12, background: "#FFF", padding: 8 }}
+                          style={{ width: 180, height: 180, margin: "0 auto 12px", borderRadius: 12, background: "#FFF", padding: 8, opacity: pixSecondsLeft > 0 ? 1 : 0.35 }}
                         />
                       )}
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
-                        <button
-                          type="button"
-                          className="v2-specular-btn"
-                          style={{ height: 46, flex: "1 1 180px" }}
-                          onClick={() => {
-                            navigator.clipboard?.writeText(pixData.qrCode);
-                            setCopied(true);
-                            toast.success(cp.buy.toastPixCopied);
-                            setTimeout(() => setCopied(false), 2500);
-                          }}
-                        >
-                          {copied ? cp.buy.copiedPixBtn : cp.buy.copyPixBtn}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={checking}
-                          className="v2-pill-btn"
-                          style={{ height: 46, justifyContent: "center" }}
-                          onClick={handleCheckPix}
-                        >
-                          {checking ? cp.buy.checkingPix : cp.buy.alreadyPaidBtn}
-                        </button>
+                        {pixSecondsLeft > 0 ? (
+                          <>
+                            <button
+                              type="button"
+                              className="v2-specular-btn"
+                              style={{ height: 46, flex: "1 1 180px" }}
+                              onClick={() => {
+                                navigator.clipboard?.writeText(pixData.qrCode);
+                                setCopied(true);
+                                toast.success(cp.buy.toastPixCopied);
+                                setTimeout(() => setCopied(false), 2500);
+                              }}
+                            >
+                              {copied ? cp.buy.copiedPixBtn : cp.buy.copyPixBtn}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={checking}
+                              className="v2-pill-btn"
+                              style={{ height: 46, justifyContent: "center" }}
+                              onClick={handleCheckPix}
+                            >
+                              {checking ? cp.buy.checkingPix : cp.buy.alreadyPaidBtn}
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="v2-specular-btn"
+                            style={{ height: 46, flex: "1 1 200px" }}
+                            onClick={handleGeneratePix}
+                          >
+                            {checkoutCroCopy.regenPix}
+                          </button>
+                        )}
                       </div>
                     </>
                   )}

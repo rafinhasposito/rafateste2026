@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { API_URL, getCurrentSolarYear, getNextBirthdayYear, normalizeBirthTime } from "@/lib/astro";
 import { resolveSearchTerm } from "@/lib/cityAliases";
 import { prewarmSolarApi } from "@/lib/pastAuditClient";
+import { trackLead } from "@/lib/tracking";
 import { saveConsultation } from "@/lib/consultations";
 import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnlocks";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
@@ -452,8 +453,8 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
           "ps_free_audit_last_result",
           JSON.stringify({
             house: { id: nextResult.house.id },
-            year: nextResult.year,
-            city: nextResult.pastCity,
+            year: nextResult.pastYear,
+            city: nextResult.cityDisplay,
             userName: nextResult.userName,
             created_at: new Date().toISOString(),
           })
@@ -463,6 +464,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
         }
         window.dispatchEvent(new Event("ps:identity-updated"));
       } catch { /* ignore */ }
+      trackLead({ houseId: nextResult.house.id, city: nextResult.cityShort, source: "free_past_audit" });
       setResult(nextResult);
       window.scrollTo({ top: 0, behavior: "smooth" });
 

@@ -58,7 +58,7 @@ export default function AuthV2() {
   const [searchParams] = useSearchParams();
 
   const returnToParam = searchParams.get("returnTo") || "";
-  const isFromPendingJourney = /consulta|resultado|resgatar/i.test(returnToParam);
+  const isFromPendingJourney = /creditos|checkout-cartao|consultar|consulta|resultado|resgatar/i.test(returnToParam);
 
   const authCroCopy = {
     pt: {
@@ -115,7 +115,9 @@ export default function AuthV2() {
   const rawReturnTo = searchParams.get("returnTo");
   const safeReturnTo = rawReturnTo && rawReturnTo.startsWith("/") && !rawReturnTo.startsWith("//") ? rawReturnTo : "/perfil";
 
-  const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "reset">(() =>
+    isFromPendingJourney ? "signup" : "login"
+  );
   const [name, setName] = useState(() => sessionStorage.getItem("ps_natal_name") || "");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -163,7 +165,7 @@ export default function AuthV2() {
         setMessage(ui.auth.msgResetSent);
         toast.success(ui.auth.toastResetSent);
       } else if (mode === "signup") {
-        const { error: err } = await supabase.auth.signUp({
+        const { data: signUpData, error: err } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
@@ -172,8 +174,20 @@ export default function AuthV2() {
           }
         });
         if (err) throw err;
-        toast.success(ui.auth.toastSignupSuccess);
-        navigate(safeReturnTo, { replace: true });
+        if (signUpData?.session) {
+          toast.success(ui.auth.toastSignupSuccess);
+          navigate(safeReturnTo, { replace: true });
+        } else {
+          const confirmNotice = {
+            pt: "Conta criada! Confira seu e-mail para confirmar o acesso e continuar automaticamente.",
+            es: "¡Cuenta creada! Revisa tu correo para confirmar el acceso y continuar automáticamente.",
+            en: "Account created! Check your email to confirm access and continue automatically.",
+            fr: "Compte créé ! Vérifiez votre e-mail pour confirmer l'accès et continuer automatiquement.",
+            it: "Account creato! Controlla la tua email per confermare l'accesso e continuare automaticamente.",
+          }[locale] || "Conta criada! Confira seu e-mail para confirmar o acesso.";
+          setMessage(confirmNotice);
+          toast.success(ui.auth.toastSignupSuccess);
+        }
       } else {
         const { error: err } = await supabase.auth.signInWithPassword({
           email: email.trim(),
