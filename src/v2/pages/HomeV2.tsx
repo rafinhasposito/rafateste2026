@@ -8,6 +8,7 @@ import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import GradientText from "../components/reactbits/GradientText";
 import { V2_UI } from "../data/housesV2";
 import { V2Footer, V2IosTabBar, V2MenuSheet } from "../components/V2Chrome";
+import { SolarQuickGuideModal } from "../components/SolarQuickGuideModal";
 import { SolarCoin, formatCredits } from "../components/SolarCoin";
 import { mountHome3D } from "../components/mountHome3D";
 import "../styles/home3d.css";
@@ -20,12 +21,57 @@ const LOCALES: { code: SupportedLocale; label: string }[] = [
   { code: "it", label: "IT" }
 ];
 
-const HOME_EXTRA_LOCALE: Record<SupportedLocale, { navXray: string; missingShort: string; topUpCta: string; collectionEyebrow: string }> = {
-  pt: { navXray: "Raio-X", missingShort: "Faltam {need}", topUpCta: "Completar saldo →", collectionEyebrow: "12 energias · 12 caminhos pro seu ano" },
-  es: { navXray: "Rayos X", missingShort: "Faltan {need}", topUpCta: "Completar saldo →", collectionEyebrow: "12 energías · 12 caminos para tu año" },
-  en: { navXray: "X-Ray", missingShort: "Need {need} more", topUpCta: "Top up credits →", collectionEyebrow: "12 energies · 12 paths for your year" },
-  fr: { navXray: "Rayons X", missingShort: "Manque {need}", topUpCta: "Compléter le solde →", collectionEyebrow: "12 énergies · 12 chemins pour votre année" },
-  it: { navXray: "Raggi X", missingShort: "Mancano {need}", topUpCta: "Ricarica saldo →", collectionEyebrow: "12 energie · 12 percorsi per il tuo anno" }
+const HOME_EXTRA_LOCALE: Record<
+  SupportedLocale,
+  {
+    navXray: string;
+    missingShort: string;
+    topUpCta: string;
+    collectionEyebrow: string;
+    howPill: string;
+    howHeroDesktop: string;
+  }
+> = {
+  pt: {
+    navXray: "Raio-X",
+    missingShort: "Faltam {need}",
+    topUpCta: "Completar saldo →",
+    collectionEyebrow: "12 energias · 12 caminhos pro seu ano",
+    howPill: "Como funciona?",
+    howHeroDesktop: "Primeira vez aqui? Entenda em 30s"
+  },
+  es: {
+    navXray: "Rayos X",
+    missingShort: "Faltan {need}",
+    topUpCta: "Completar saldo →",
+    collectionEyebrow: "12 energías · 12 caminos para tu año",
+    howPill: "¿Cómo funciona?",
+    howHeroDesktop: "¿Primera vez aquí? Entiéndelo en 30s"
+  },
+  en: {
+    navXray: "X-Ray",
+    missingShort: "Need {need} more",
+    topUpCta: "Top up credits →",
+    collectionEyebrow: "12 energies · 12 paths for your year",
+    howPill: "How it works?",
+    howHeroDesktop: "First time here? Understand in 30s"
+  },
+  fr: {
+    navXray: "Rayons X",
+    missingShort: "Manque {need}",
+    topUpCta: "Compléter le solde →",
+    collectionEyebrow: "12 énergies · 12 chemins pour votre année",
+    howPill: "Comment ça marche ?",
+    howHeroDesktop: "Première visite ? Comprendre en 30s"
+  },
+  it: {
+    navXray: "Raggi X",
+    missingShort: "Mancano {need}",
+    topUpCta: "Ricarica saldo →",
+    collectionEyebrow: "12 energie · 12 percorsi per il tuo anno",
+    howPill: "Come funziona?",
+    howHeroDesktop: "Prima volta qui? Capisci in 30s"
+  }
 };
 
 export default function HomeV2() {
@@ -72,6 +118,7 @@ export default function HomeV2() {
   };
 
   const [menuSheetOpen, setMenuSheetOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
     document.title = ui.home.pageTitle;
@@ -262,6 +309,14 @@ export default function HomeV2() {
             </svg>
             <span>{ui.chrome.navCredits}</span>
           </a>
+          <button
+            type="button"
+            className="nav-guide-btn"
+            onClick={() => setGuideOpen(true)}
+            aria-haspopup="dialog"
+          >
+            <span>{ui.chrome.footerHowItWorks}</span>
+          </button>
           <Link
             to="/consultar"
             className={user ? "v2-nav-consultar-dup" : undefined}
@@ -396,14 +451,35 @@ export default function HomeV2() {
           </div>
           <h1 id="title" aria-live="polite">{firstHouse?.title || "Autonomia & Novo Começo"}</h1>
           <p id="heroHook">{firstHouse?.hook || "Para tomar decisões por conta própria e resgatar a coragem."}</p>
-          <div className="v2-hero-mobile-cta" style={{ display: "flex", justifyContent: "center", marginTop: 10, pointerEvents: "auto" }}>
+          <div className="v2-hero-desktop-guide-wrap">
+            <button
+              type="button"
+              className="v2-hero-desktop-guide"
+              onClick={() => setGuideOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <span className="v2-guide-q" aria-hidden="true">?</span>
+              <span>{extra.howHeroDesktop}</span>
+            </button>
+          </div>
+          <div className="v2-hero-mobile-cta" style={{ display: "flex", justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 10, padding: "0 16px", maxWidth: "100%", pointerEvents: "auto" }}>
             <Link
               to="/consultar"
               className="chip-btn chip-cta"
-              style={{ textDecoration: "none", padding: "0 22px", height: 40, fontSize: 13 }}
+              style={{ textDecoration: "none", padding: "0 15px", height: 38, fontSize: 12 }}
             >
               {ui.home.heroCtaConsult}
             </Link>
+            <button
+              type="button"
+              className="chip-btn v2-hero-guide-mobile"
+              onClick={() => setGuideOpen(true)}
+              aria-haspopup="dialog"
+              style={{ padding: "0 12px 0 9px", height: 38, fontSize: 12, gap: 6 }}
+            >
+              <span className="v2-guide-q" aria-hidden="true">?</span>
+              <span>{extra.howPill}</span>
+            </button>
           </div>
           <div className="house-dots" id="houseDots" aria-label={ui.home.dotsAria} />
         </div>
@@ -622,6 +698,7 @@ export default function HomeV2() {
       <V2Footer />
       <V2IosTabBar activeTab="home" />
       <V2MenuSheet open={menuSheetOpen} onClose={() => setMenuSheetOpen(false)} />
+      <SolarQuickGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       {/* Hidden video elements for Three.js VideoTexture */}
       <video id="vid1" src="/v2-assets/casa-01.mp4" muted loop playsInline preload="metadata" crossOrigin="anonymous" style={{ display: "none" }} />

@@ -47,6 +47,24 @@ const ROUTES = [
     type: "WebApplication",
   },
   {
+    route: "/consultar/cidade",
+    title: "Testar uma Cidade para o Seu Aniversário — Revolução Solar | Protocolo Solar",
+    desc: "Já tem uma cidade em mente para o seu próximo aniversário? Descubra em segundos qual das 12 Casas Solares ela ativa no seu ano.",
+    type: "WebApplication",
+  },
+  {
+    route: "/consultar/casa",
+    title: "Escolher a Casa Solar do Seu Ano (Casas 01 a 12) | Protocolo Solar",
+    desc: "Escolha qual área da vida deseja ativar no seu próximo aniversário — Dinheiro, Amor, Carreira, Saúde e mais — e veja suas cidades exatas.",
+    type: "WebApplication",
+  },
+  {
+    route: "/consultar/intencao",
+    title: "Descubra Qual Casa Solar Combina Com o Seu Momento | Protocolo Solar",
+    desc: "Responda ao diagnóstico rápido pela sua intenção atual e descubra qual Casa Solar e quais cidades mais potencializam seu próximo ciclo.",
+    type: "WebApplication",
+  },
+  {
     route: "/como-funciona",
     title: "Como Funciona o Protocolo Solar — Revolução Solar & Swiss Ephemeris",
     desc: "Entenda como a coordenada geográfica no instante exato do seu aniversário altera a Casa Solar do seu ano, mesmo sem saber a hora exata de nascimento.",

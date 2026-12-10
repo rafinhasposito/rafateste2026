@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { FOCUS_TO_CONSULT, useSolarIdentity, type SolarFocusId } from "../context/SolarIdentityContext";
 import { AnimatePresence, motion } from "framer-motion";
 import GooeyNav from "../components/reactbits/GooeyNav";
@@ -25,6 +25,12 @@ import "../v2.css";
 type ConsultMode = "city" | "house" | "intent";
 type ConsultScope = "single" | "combo3" | "full_map";
 
+const MODE_ROUTE_SLUG: Record<ConsultMode, string> = {
+  house: "/consultar/casa",
+  city: "/consultar/cidade",
+  intent: "/consultar/intencao",
+};
+
 const INTENT_HOUSE_MAP: Record<string, { houseId: number; icon: string }> = {
   dinheiro: { houseId: 2, icon: "✦" },
   carreira: { houseId: 10, icon: "▲" },
@@ -47,8 +53,10 @@ function formatLocalizedDate(iso: string, localeTag: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(localeTag);
 }
 
-export default function ConsultV2() {
+export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: ConsultMode } = {}) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { houseId: routeHouseId, intentId: routeIntentId } = useParams<{ houseId?: string; intentId?: string }>();
   const [searchParams] = useSearchParams();
   const { user, profile, refreshProfile } = useAuth();
   const { isAdmin } = useIsAdmin();
@@ -71,12 +79,15 @@ export default function ConsultV2() {
   );
 
   const { unlockedHousesMap } = useSolarIdentity();
-  const urlHouseRaw = searchParams.get("house");
+  const urlHouseRaw = routeHouseId || searchParams.get("house");
   const urlFocusRaw = searchParams.get("focus") as SolarFocusId | null;
   const urlYearRaw = searchParams.get("year");
+  const urlIntentRaw = routeIntentId || searchParams.get("intent");
   const focusMappedHouse = urlFocusRaw && FOCUS_TO_CONSULT[urlFocusRaw] ? FOCUS_TO_CONSULT[urlFocusRaw].house : null;
+  const intentMappedHouse = urlIntentRaw && INTENT_HOUSE_MAP[urlIntentRaw] ? INTENT_HOUSE_MAP[urlIntentRaw].houseId : null;
   const savedPreferredHouse = (() => {
     if (focusMappedHouse) return focusMappedHouse;
+    if (intentMappedHouse) return intentMappedHouse;
     const fromMeta = Number(user?.user_metadata?.preferred_house);
     if (Number.isFinite(fromMeta) && fromMeta >= 1 && fromMeta <= 12) return fromMeta;
     try {
@@ -86,7 +97,10 @@ export default function ConsultV2() {
     return 2;
   })();
 
-  const initialMode = (searchParams.get("mode") as ConsultMode) || "house";
+  const queryModeRaw = searchParams.get("mode") as ConsultMode | null;
+  const initialMode: ConsultMode =
+    initialRouteMode ||
+    (queryModeRaw && ["city", "house", "intent"].includes(queryModeRaw) ? queryModeRaw : "house");
   const initialHouse = Number(urlHouseRaw) || savedPreferredHouse;
   const rawTierParam = searchParams.get("tier") || "";
 
@@ -104,13 +118,45 @@ export default function ConsultV2() {
     const next = base === 12 ? 1 : base + 1;
     return [base, prev, next];
   });
-  const urlIntentRaw = searchParams.get("intent");
   const [selectedIntent, setSelectedIntent] = useState<string>(() => {
     if (urlIntentRaw && INTENT_HOUSE_MAP[urlIntentRaw]) return urlIntentRaw;
     const clamped = Math.min(12, Math.max(1, initialHouse));
     const foundId = Object.entries(INTENT_HOUSE_MAP).find(([, v]) => v.houseId === clamped)?.[0];
     return foundId || "dinheiro";
   });
+
+  // Sincroniza modo/casa/intenção quando o usuário navega diretamente entre /consultar/cidade, /consultar/casa e /consultar/intencao
+  useEffect(() => {
+    if (initialRouteMode) {
+      setMode(initialRouteMode);
+    } else if (queryModeRaw && ["city", "house", "intent"].includes(queryModeRaw)) {
+      setMode(queryModeRaw);
+    }
+  }, [initialRouteMode, queryModeRaw]);
+
+  useEffect(() => {
+    if (routeHouseId) {
+      const parsed = Number(routeHouseId);
+      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 12) {
+        setSelectedHouse(parsed);
+      }
+    }
+  }, [routeHouseId]);
+
+  useEffect(() => {
+    if (routeIntentId && INTENT_HOUSE_MAP[routeIntentId]) {
+      setSelectedIntent(routeIntentId);
+      setSelectedHouse(INTENT_HOUSE_MAP[routeIntentId].houseId);
+    }
+  }, [routeIntentId]);
+
+  function handleSwitchMode(nextMode: ConsultMode) {
+    setMode(nextMode);
+    const nextParams = new URLSearchParams(location.search);
+    nextParams.delete("mode");
+    const qs = nextParams.toString();
+    navigate(`${MODE_ROUTE_SLUG[nextMode]}${qs ? `?${qs}` : ""}`, { replace: true });
+  }
 
   const [name, setName] = useState(
     () => profile?.full_name || profile?.display_name || (!user ? sessionStorage.getItem("ps_natal_name") || "" : "")
@@ -228,8 +274,14 @@ export default function ConsultV2() {
   }, []);
 
   useEffect(() => {
-    document.title = cn.pageTitle;
-  }, [cn.pageTitle]);
+    if (mode === "city") {
+      document.title = `${cn.titleCity} | Protocolo Solar`;
+    } else if (mode === "intent") {
+      document.title = `${cn.tabIntent || "Por Intenção"} — ${cn.pageTitle}`;
+    } else {
+      document.title = cn.pageTitle;
+    }
+  }, [cn.pageTitle, cn.titleCity, cn.tabIntent, mode]);
 
   useEffect(() => {
     if (birthDate) setTargetYear(getNextBirthdayYear(birthDate));
@@ -510,13 +562,14 @@ export default function ConsultV2() {
     const selectedThreeHouses = [...chosenThreeIds].slice(0, 3).sort((a, b) => a - b);
 
     // Gate real: consulta exige conta + crédito (ou admin)
+    const cleanReturnPath = `${MODE_ROUTE_SLUG[mode]}?house=${desiredHouse}&tier=${effectiveScope}`;
     if (!user) {
-      navigate(`/entrar?returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}&tier=${effectiveScope}`)}`);
+      navigate(`/entrar?returnTo=${encodeURIComponent(cleanReturnPath)}`);
       return;
     }
     if (!isAdmin && availableCredits < requiredCredits) {
       const pkg = effectiveScope === "full_map" ? "full" : effectiveScope === "combo3" ? "3" : "single";
-      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(`/consultar?mode=${mode}&house=${desiredHouse}&tier=${effectiveScope}`)}`);
+      navigate(`/creditos?pkg=${pkg}&returnTo=${encodeURIComponent(cleanReturnPath)}`);
       return;
     }
 
@@ -868,7 +921,7 @@ export default function ConsultV2() {
                 { label: diagnosticTabCopy.tabLabel }
               ]}
               activeIndex={mode === "house" ? 0 : mode === "city" ? 1 : 2}
-              onChange={(idx) => setMode(idx === 0 ? "house" : idx === 1 ? "city" : "intent")}
+              onChange={(idx) => handleSwitchMode(idx === 0 ? "house" : idx === 1 ? "city" : "intent")}
               theme="light"
               color="#101622"
               activeTextColor="#FFFDF9"

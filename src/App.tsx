@@ -122,8 +122,20 @@ const v2Fallback = <div style={{ minHeight: "100vh", background: "#F4EAE0" }} />
 
 const HomeEntry = () => {
   const [searchParams] = useSearchParams();
-  if (searchParams.get("mode")) {
-    return <Navigate to={{ pathname: "/consultar", search: `?${searchParams.toString()}` }} replace />;
+  const modeParam = searchParams.get("mode");
+  if (modeParam) {
+    const targetPath =
+      modeParam === "city"
+        ? "/consultar/cidade"
+        : modeParam === "intent"
+          ? "/consultar/intencao"
+          : modeParam === "house"
+            ? "/consultar/casa"
+            : "/consultar";
+    const cleaned = new URLSearchParams(searchParams);
+    if (targetPath !== "/consultar") cleaned.delete("mode");
+    const qs = cleaned.toString();
+    return <Navigate to={{ pathname: targetPath, search: qs ? `?${qs}` : "" }} replace />;
   }
   return <Suspense fallback={v2Fallback}><HomeV2 /></Suspense>;
 };
@@ -188,6 +200,16 @@ const App = () => (
             <Route path="/teste-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />
             <Route path="/meu-passado" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
             <Route path="/consultar" element={<Suspense fallback={v2Fallback}><ConsultV2 /></Suspense>} />
+            <Route path="/consultar/casa" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />
+            <Route path="/consultar/casa/:houseId" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />
+            <Route path="/consultar/cidade" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="city" /></Suspense>} />
+            <Route path="/consultar/intencao" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="intent" /></Suspense>} />
+            <Route path="/consultar/intencao/:intentId" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="intent" /></Suspense>} />
+            <Route path="/consultar/casas" element={<PreserveQueryRedirect to="/consultar/casa" />} />
+            <Route path="/consultar/cidades" element={<PreserveQueryRedirect to="/consultar/cidade" />} />
+            <Route path="/consultar/house" element={<PreserveQueryRedirect to="/consultar/casa" />} />
+            <Route path="/consultar/city" element={<PreserveQueryRedirect to="/consultar/cidade" />} />
+            <Route path="/consultar/intent" element={<PreserveQueryRedirect to="/consultar/intencao" />} />
             <Route path="/resultado" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />
             <Route path="/resultado/:houseId" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />
             <Route path="/creditos" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
