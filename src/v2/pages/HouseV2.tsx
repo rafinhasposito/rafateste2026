@@ -3,6 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Activity,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Coins,
   Crown,
@@ -21,6 +25,8 @@ import {
   Zap,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { translateCity } from "@/lib/astroI18n";
+import type { SupportedLocale } from "@/lib/i18n";
 import { AFFINITY_MATRIX_V2 } from "../data/housesV2";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import { getEnvelopeDataUrl } from "../components/envelopeCanvas";
@@ -28,12 +34,93 @@ import { V2TopNav, V2IosTabBar, V2Footer } from "../components/V2Chrome";
 import { CreditsStageV2 } from "../components/CreditsStageV2";
 import { SolarFocusShowcase } from "../components/SolarFocusShowcase";
 import { SolarSignalsMeter } from "../components/SolarSignalsMeter";
-import { SolarHouseIdentityBanner } from "../components/SolarHouseIdentityBanner";
-import { useSolarIdentity } from "../context/SolarIdentityContext";
+import { useSolarIdentity, type SolarFocusId } from "../context/SolarIdentityContext";
 import { useDesktopSolarChoreography } from "../components/useDesktopSolarChoreography";
 import DepthCard from "../components/reactbits/DepthCard";
 import AnimatedList from "../components/reactbits/AnimatedList";
 import "../v2.css";
+
+interface HouseHeroCopy {
+  inYourMap: string;
+  openSavedDossier: string;
+  simulateAnotherYear: string;
+  affinityMicro: string;
+  daysLeft: string;
+  birthdayToday: string;
+  seePrimaryHouse: string;
+  switchHouseAria: string;
+  all12Overview: string;
+  prevHouseAria: string;
+  nextHouseAria: string;
+}
+
+const HOUSE_HERO_COPY: Record<SupportedLocale, HouseHeroCopy> = {
+  pt: {
+    inYourMap: "No seu mapa · {year}",
+    openSavedDossier: "Abrir meu dossiê salvo →",
+    simulateAnotherYear: "Simular outro ano",
+    affinityMicro: "{score}% de afinidade com seu Foco em {focus}",
+    daysLeft: "{days}d pra virada",
+    birthdayToday: "Virada hoje",
+    seePrimaryHouse: "Ver Casa {code}",
+    switchHouseAria: "Escolher outra das 12 Casas",
+    all12Overview: "Ver vitrine das 12 Casas →",
+    prevHouseAria: "Ir para Casa {code}",
+    nextHouseAria: "Ir para Casa {code}",
+  },
+  es: {
+    inYourMap: "En tu mapa · {year}",
+    openSavedDossier: "Abrir mi dosier guardado →",
+    simulateAnotherYear: "Simular otro año",
+    affinityMicro: "{score}% de afinidad con tu Foco en {focus}",
+    daysLeft: "{days}d para tu vuelta",
+    birthdayToday: "Vuelta hoy",
+    seePrimaryHouse: "Ver Casa {code}",
+    switchHouseAria: "Elegir otra de las 12 Casas",
+    all12Overview: "Ver las 12 Casas →",
+    prevHouseAria: "Ir a Casa {code}",
+    nextHouseAria: "Ir a Casa {code}",
+  },
+  en: {
+    inYourMap: "In your map · {year}",
+    openSavedDossier: "Open saved dossier →",
+    simulateAnotherYear: "Calculate another year",
+    affinityMicro: "{score}% match with your {focus} Focus",
+    daysLeft: "{days}d to birthday",
+    birthdayToday: "Solar Return today",
+    seePrimaryHouse: "See House {code}",
+    switchHouseAria: "Switch among all 12 Houses",
+    all12Overview: "Explore all 12 Houses →",
+    prevHouseAria: "Go to House {code}",
+    nextHouseAria: "Go to House {code}",
+  },
+  fr: {
+    inYourMap: "Dans votre carte · {year}",
+    openSavedDossier: "Ouvrir mon dossier →",
+    simulateAnotherYear: "Simuler une autre année",
+    affinityMicro: "{score}% d'affinité avec votre Focus {focus}",
+    daysLeft: "J-{days}",
+    birthdayToday: "Retour solaire aujourd'hui",
+    seePrimaryHouse: "Voir Maison {code}",
+    switchHouseAria: "Choisir parmi les 12 Maisons",
+    all12Overview: "Voir les 12 Maisons →",
+    prevHouseAria: "Aller à Maison {code}",
+    nextHouseAria: "Aller à Maison {code}",
+  },
+  it: {
+    inYourMap: "Nella tua mappa · {year}",
+    openSavedDossier: "Apri il mio dossier →",
+    simulateAnotherYear: "Simula un altro anno",
+    affinityMicro: "{score}% di affinità con il tuo Focus {focus}",
+    daysLeft: "-{days}g al ritorno",
+    birthdayToday: "Ritorno solare oggi",
+    seePrimaryHouse: "Vedi Casa {code}",
+    switchHouseAria: "Scegli tra le 12 Case",
+    all12Overview: "Esplora tutte le 12 Case →",
+    prevHouseAria: "Vai a Casa {code}",
+    nextHouseAria: "Vai a Casa {code}",
+  },
+};
 
 const HOUSE_ENERGY_ICON: Record<number, React.ComponentType<{ className?: string }>> = {
   1: Flame,
@@ -56,8 +143,9 @@ export default function HouseV2() {
   const rootRef = useRef<HTMLDivElement>(null);
   const { houseId } = useParams<{ houseId: string }>();
   const { user, profile } = useAuth();
-  const { locale, ui, getHouseV2, housesShowcase, houseThemes, lifeAreasV2 } = useLocalizedData();
+  const { locale, ui, getHouseV2, housesV2, housesShowcase, houseThemes, lifeAreasV2 } = useLocalizedData();
   const hp = ui.housePage;
+  const heroCopy = HOUSE_HERO_COPY[locale] || HOUSE_HERO_COPY.pt;
   const fmt = formatUiTemplate;
   const availableCredits = profile?.credits ?? 0;
   const h = getHouseV2(Number(houseId || 1));
@@ -66,8 +154,30 @@ export default function HouseV2() {
   const envUrl = useMemo(() => getEnvelopeDataUrl(h, locale), [h, locale]);
 
   const [selectedFocus, setSelectedFocus] = useState(0);
+  const [housePickerOpen, setHousePickerOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
   const [isMob, setIsMob] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
-  const { preferredFocus } = useSolarIdentity();
+  const {
+    level: identityLevel,
+    preferredFocus,
+    recommendedHouseId,
+    daysUntilBirthday,
+    unlockedHousesMap,
+  } = useSolarIdentity();
+  const unlockedHouse = unlockedHousesMap[h.id];
+  const unlockedCityLabel = unlockedHouse?.city ? translateCity(unlockedHouse.city, locale) : "";
+  const unlockedDossierUrl = unlockedHouse
+    ? unlockedHouse.isLocalAudit
+      ? "/consulta-gratis"
+      : `/resultado/${h.id}?consultationId=${encodeURIComponent(unlockedHouse.consultationId)}`
+    : null;
+  const focusMetas = ui.dossierCards.focusArc.metas as Record<
+    SolarFocusId,
+    { tag: string; name: string; subtitle: string }
+  >;
+  const activeFocusKey: SolarFocusId = preferredFocus || "dinheiro";
+  const focusAffinityScore = AFFINITY_MATRIX_V2[h.id]?.[activeFocusKey] ?? 75;
+  const focusAffinityLabel = focusMetas[activeFocusKey]?.name || activeFocusKey;
 
   useDesktopSolarChoreography(rootRef, h.code);
 
@@ -77,6 +187,7 @@ export default function HouseV2() {
   }, [h.id, lifeAreasV2]);
 
   useEffect(() => {
+    setHousePickerOpen(false);
     if (preferredFocus) {
       const idx = sortedFocos.findIndex((f) => f.id === preferredFocus);
       setSelectedFocus(idx >= 0 ? idx : 0);
@@ -86,6 +197,24 @@ export default function HouseV2() {
     window.scrollTo({ top: 0 });
     document.title = fmt(hp.pageTitle, { code: h.code, title: h.title });
   }, [h.id, h.code, h.title, hp.pageTitle, fmt, preferredFocus, sortedFocos]);
+
+  useEffect(() => {
+    if (!housePickerOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setHousePickerOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setHousePickerOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [housePickerOpen]);
 
   useEffect(() => {
     const onResize = () => setIsMob(window.innerWidth < 820);
@@ -119,86 +248,262 @@ export default function HouseV2() {
         }}
       />
 
-      <V2TopNav activeTab="houses" backTo={{ label: hp.backLabel, to: "/#colecao" }} />
+      <V2TopNav activeTab="houses" />
 
       {/* ATO 1: BOARDING PASS HERO COM VÍDEO REAL DA CASA */}
       <header
         style={{
-          padding: isMob ? "68px 20px 36px" : "88px min(4vw, 56px) 64px",
+          padding: isMob ? "72px 16px 36px" : "100px min(4vw, 56px) 68px",
           background: `linear-gradient(155deg, ${h.bg1} 0%, ${h.bg2} 100%)`
         }}
       >
-        {/* Navegação rápida entre as 12 Casas no TOPO (sem precisar rolar até o rodapé) */}
-        <nav
-          aria-label="Navegação entre as 12 Casas"
-          data-house-top-nav
-          style={{
-            maxWidth: 1120,
-            margin: isMob ? "0 auto 14px" : "0 auto 18px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-          }}
-        >
-          <Link
-            className="v2-pill-btn"
-            to={`/casas/${prevId}`}
-            style={{
-              height: isMob ? 34 : 38,
-              padding: isMob ? "0 11px" : "0 15px",
-              fontSize: isMob ? 11.5 : 12.5,
-              background: "rgba(255,253,249,0.78)",
-              backdropFilter: "blur(10px)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            ← {ui.common.houseWord} {String(prevId).padStart(2, "0")}
-          </Link>
-          <Link
-            className="v2-pill-btn"
-            to="/#colecao"
-            style={{
-              height: isMob ? 34 : 38,
-              padding: isMob ? "0 12px" : "0 16px",
-              fontSize: isMob ? 11.5 : 12.5,
-              background: "rgba(255,253,249,0.78)",
-              backdropFilter: "blur(10px)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {hp.all12Link}
-          </Link>
-          <Link
-            className="v2-pill-btn"
-            to={`/casas/${nextId}`}
-            style={{
-              height: isMob ? 34 : 38,
-              padding: isMob ? "0 11px" : "0 15px",
-              fontSize: isMob ? 11.5 : 12.5,
-              background: "rgba(255,253,249,0.78)",
-              backdropFilter: "blur(10px)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {ui.common.houseWord} {String(nextId).padStart(2, "0")} →
-          </Link>
-        </nav>
-
         <div className="v2-bp-card">
           <div className="v2-bp-left">
             <div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 18 }}>
-                <span style={{ padding: "6px 13px", borderRadius: 999, background: h.env, color: "#FFF8E6", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.14em" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: isMob ? 16 : 20, flexWrap: "nowrap" }}>
+                <span
+                  style={{
+                    padding: isMob ? "5px 10px" : "6px 13px",
+                    borderRadius: 999,
+                    background: h.env,
+                    color: "#FFF8E6",
+                    fontSize: isMob ? 9.5 : 10.5,
+                    fontWeight: 800,
+                    letterSpacing: isMob ? "0.1em" : "0.14em",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    minWidth: 0,
+                  }}
+                >
                   {ui.common.houseUpper} {h.code} · {h.cover}
                 </span>
-                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", opacity: 0.56 }}>
-                  PS-{h.code} · 365D
-                </span>
+
+                {/* Seletor compacto das 12 Casas integrado ao cartão (substitui as 3 pílulas soltas do topo) */}
+                <div
+                  ref={pickerRef}
+                  data-house-switcher
+                  style={{ position: "relative", display: "inline-flex", alignItems: "center", flexShrink: 0 }}
+                >
+                  <div
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      height: 34,
+                      padding: 2,
+                      borderRadius: 999,
+                      background: "rgba(16, 22, 34, 0.045)",
+                      border: "1px solid rgba(16, 22, 34, 0.09)",
+                    }}
+                  >
+                    <Link
+                      to={`/casas/${prevId}`}
+                      aria-label={fmt(heroCopy.prevHouseAria, { code: String(prevId).padStart(2, "0") })}
+                      style={{
+                        height: 28,
+                        padding: "0 8px",
+                        borderRadius: 999,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 2,
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        color: "rgba(16,22,34,0.68)",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <ChevronLeft size={13} />
+                      <span>{String(prevId).padStart(2, "0")}</span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => setHousePickerOpen((v) => !v)}
+                      aria-expanded={housePickerOpen}
+                      aria-haspopup="menu"
+                      aria-label={heroCopy.switchHouseAria}
+                      style={{
+                        height: 28,
+                        padding: "0 9px",
+                        borderRadius: 999,
+                        border: 0,
+                        background: "#FFFFFF",
+                        boxShadow: "0 2px 6px rgba(16,22,34,0.08)",
+                        color: "#101622",
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        letterSpacing: "0.02em",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 3,
+                        cursor: "pointer",
+                      }}
+                    >
+                      <span>{h.code}/12</span>
+                      <ChevronDown
+                        size={12}
+                        style={{
+                          transform: housePickerOpen ? "rotate(180deg)" : "rotate(0deg)",
+                          transition: "transform 160ms ease",
+                        }}
+                      />
+                    </button>
+
+                    <Link
+                      to={`/casas/${nextId}`}
+                      aria-label={fmt(heroCopy.nextHouseAria, { code: String(nextId).padStart(2, "0") })}
+                      style={{
+                        height: 28,
+                        padding: "0 8px",
+                        borderRadius: 999,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 2,
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        color: "rgba(16,22,34,0.68)",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <span>{String(nextId).padStart(2, "0")}</span>
+                      <ChevronRight size={13} />
+                    </Link>
+                  </div>
+
+                  {housePickerOpen && (
+                    <div
+                      role="menu"
+                      data-house-switcher-menu
+                      style={{
+                        position: "absolute",
+                        top: "calc(100% + 8px)",
+                        right: 0,
+                        width: isMob ? "min(256px, calc(100vw - 52px))" : 404,
+                        padding: isMob ? 10 : 12,
+                        borderRadius: 20,
+                        background: "rgba(255, 253, 249, 0.98)",
+                        backdropFilter: "blur(20px)",
+                        WebkitBackdropFilter: "blur(20px)",
+                        border: "1px solid rgba(16, 22, 34, 0.1)",
+                        boxShadow: "0 24px 52px -16px rgba(16, 22, 34, 0.28)",
+                        zIndex: 60,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: isMob ? "1fr" : "minmax(0, 1fr) minmax(0, 1fr)",
+                          gap: isMob ? 2 : 5,
+                          maxHeight: isMob ? 284 : undefined,
+                          overflowY: isMob ? "auto" : undefined,
+                        }}
+                      >
+                        {housesV2.map((item) => {
+                          const isCurrent = item.id === h.id;
+                          const isItemUnlocked = Boolean(unlockedHousesMap[item.id]);
+                          return (
+                            <Link
+                              key={item.id}
+                              role="menuitem"
+                              to={`/casas/${item.id}`}
+                              onClick={() => setHousePickerOpen(false)}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 7,
+                                padding: "7px 9px",
+                                borderRadius: 11,
+                                textDecoration: "none",
+                                background: isCurrent ? `${item.env}16` : "transparent",
+                                border: isCurrent ? `1px solid ${item.env}44` : "1px solid transparent",
+                                color: "#101622",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: "50%",
+                                  background: item.env,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.56, fontVariantNumeric: "tabular-nums" }}>
+                                {item.code}
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: 11.5,
+                                  fontWeight: isCurrent ? 800 : 600,
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  whiteSpace: "nowrap",
+                                  flex: 1,
+                                }}
+                              >
+                                {item.cover}
+                              </span>
+                              {isItemUnlocked && (
+                                <CheckCircle2 size={11} style={{ color: "#C98C1A", flexShrink: 0 }} />
+                              )}
+                            </Link>
+                          );
+                        })}
+                      </div>
+
+                      <Link
+                        to="/#colecao"
+                        onClick={() => setHousePickerOpen(false)}
+                        style={{
+                          display: "block",
+                          marginTop: 8,
+                          paddingTop: 8,
+                          borderTop: "1px solid rgba(16, 22, 34, 0.08)",
+                          textAlign: "center",
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          color: h.envDark,
+                          textDecoration: "none",
+                        }}
+                      >
+                        {heroCopy.all12Overview}
+                      </Link>
+                    </div>
+                  )}
+                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, opacity: 0.72, marginBottom: 8 }}>
-                {fmt(hp.energyEyebrow, { code: h.code })}
-              </div>
+
+              {unlockedHouse ? (
+                <div
+                  data-house-unlocked-chip
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    background: "rgba(214, 155, 43, 0.14)",
+                    border: "1px solid rgba(214, 155, 43, 0.34)",
+                    color: "#8A5806",
+                    fontSize: 11,
+                    fontWeight: 800,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    marginBottom: 10,
+                  }}
+                >
+                  <CheckCircle2 size={12} />
+                  <span>
+                    {fmt(heroCopy.inYourMap, { year: unlockedHouse.year })}
+                    {unlockedCityLabel ? ` · ${unlockedCityLabel}` : ""}
+                  </span>
+                </div>
+              ) : (
+                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: h.envDark, opacity: 0.72, marginBottom: 8 }}>
+                  {fmt(hp.energyEyebrow, { code: h.code })}
+                </div>
+              )}
+
               <h1 className="v2-serif" style={{ fontSize: "clamp(28px, 3.6vw, 44px)", lineHeight: 1.03, color: h.envDark, marginBottom: 14 }}>
                 {h.title}
               </h1>
@@ -206,23 +511,110 @@ export default function HouseV2() {
                 {h.oneLiner}
               </p>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              {user && availableCredits > 0 ? (
-                <Link
-                  className="v2-specular-btn"
-                  style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }}
-                  to={`/consultar?mode=house&house=${h.id}${preferredFocus ? `&focus=${preferredFocus}` : ""}`}
+
+            {/* 1 único CTA protagonista adaptado ao estado real do usuário (sem botões duplicados nem faixa preta concorrente) */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {unlockedHouse && unlockedDossierUrl ? (
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: isMob ? 10 : 16,
+                  }}
                 >
-                  {fmt(hp.consultNow, { code: h.code })}
-                </Link>
+                  <Link
+                    className="v2-specular-btn v2-specular-gold"
+                    style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }}
+                    to={unlockedDossierUrl}
+                  >
+                    {heroCopy.openSavedDossier}
+                  </Link>
+                  <Link
+                    to={`/consultar?mode=house&house=${h.id}${preferredFocus ? `&focus=${preferredFocus}` : ""}`}
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 700,
+                      color: h.envDark,
+                      opacity: 0.72,
+                      textDecoration: "underline",
+                      textUnderlineOffset: 4,
+                      width: isMob ? "100%" : undefined,
+                      textAlign: isMob ? "center" : undefined,
+                      padding: isMob ? "4px 0" : undefined,
+                    }}
+                  >
+                    {heroCopy.simulateAnotherYear}
+                  </Link>
+                </div>
               ) : (
-                <a className="v2-specular-btn" style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }} href="#planos">
-                  {fmt(hp.activateHouse, { code: h.code })}
-                </a>
+                <>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                    {user && availableCredits > 0 ? (
+                      <Link
+                        className="v2-specular-btn"
+                        style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }}
+                        to={`/consultar?mode=house&house=${h.id}${preferredFocus ? `&focus=${preferredFocus}` : ""}`}
+                      >
+                        {fmt(hp.consultNow, { code: h.code })}
+                      </Link>
+                    ) : (
+                      <a className="v2-specular-btn" style={{ height: 50, padding: "0 24px", flex: isMob ? "1 1 100%" : undefined }} href="#planos">
+                        {fmt(hp.activateHouse, { code: h.code })}
+                      </a>
+                    )}
+                  </div>
+
+                  {identityLevel >= 1 && (
+                    <div
+                      data-house-affinity-micro
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        columnGap: 8,
+                        rowGap: 3,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: "rgba(16, 22, 34, 0.64)",
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                        <span style={{ color: h.env, fontWeight: 800 }}>✦</span>
+                        <span>
+                          {fmt(heroCopy.affinityMicro, {
+                            score: focusAffinityScore,
+                            focus: focusAffinityLabel,
+                          })}
+                        </span>
+                      </span>
+                      {daysUntilBirthday !== null && (
+                        <span style={{ whiteSpace: "nowrap" }}>
+                          ·{" "}
+                          {daysUntilBirthday === 0
+                            ? heroCopy.birthdayToday
+                            : fmt(heroCopy.daysLeft, { days: daysUntilBirthday })}
+                        </span>
+                      )}
+                      {recommendedHouseId && recommendedHouseId !== h.id && (
+                        <Link
+                          to={`/casas/${recommendedHouseId}`}
+                          style={{
+                            color: h.envDark,
+                            fontWeight: 800,
+                            textDecoration: "underline",
+                            textUnderlineOffset: 3,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {fmt(heroCopy.seePrimaryHouse, { code: String(recommendedHouseId).padStart(2, "0") })} →
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                </>
               )}
-              <Link className="v2-pill-btn" style={{ height: 50, padding: "0 20px", display: isMob ? "none" : "inline-flex" }} to="/consulta-gratis">
-                {ui.chrome.navFree}
-              </Link>
             </div>
           </div>
 
@@ -241,14 +633,6 @@ export default function HouseV2() {
             </div>
           </div>
         </div>
-
-        <SolarHouseIdentityBanner
-          houseId={h.id}
-          houseCode={h.code}
-          accent={h.env}
-          accentDark={h.envDark}
-          isMob={isMob}
-        />
       </header>
 
       {/* ATO 2: TERMÔMETRO INTERATIVO */}
@@ -745,24 +1129,30 @@ export default function HouseV2() {
       <style>{`
         .v2-bp-card {
           max-width: 1120px;
+          width: 100%;
           margin: 0 auto;
           border-radius: 30px;
           background: rgba(255,255,255,0.92);
           border: 1.5px solid rgba(255,255,255,0.98);
           box-shadow: 0 32px 72px -24px rgba(16,22,34,0.2);
           display: grid;
-          grid-template-columns: 0.92fr 1.08fr;
-          overflow: hidden;
+          grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+          overflow: visible;
+          position: relative;
         }
         .v2-bp-left {
+          min-width: 0;
           padding: 34px 32px;
           border-right: 2px dashed rgba(16,22,34,0.12);
+          border-radius: 30px 0 0 30px;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
         }
         .v2-bp-right {
+          min-width: 0;
           padding: 24px;
+          border-radius: 0 30px 30px 0;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -770,10 +1160,10 @@ export default function HouseV2() {
         }
         @media (max-width: 960px) {
           .v2-bp-card {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
           }
-          .v2-bp-right { order: -1; padding: 14px; border-bottom: 2px dashed rgba(16,22,34,0.14); }
-          .v2-bp-left { border-right: 0; padding: 20px; }
+          .v2-bp-right { order: -1; padding: 14px; border-radius: 30px 30px 0 0; border-bottom: 2px dashed rgba(16,22,34,0.14); }
+          .v2-bp-left { border-right: 0; border-radius: 0 0 30px 30px; padding: 20px; }
         }
       `}</style>
     </div>
