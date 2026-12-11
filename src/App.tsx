@@ -89,6 +89,7 @@ const ConsultV2 = lazyWithRetry(() => import("./v2/pages/ConsultV2"));
 const ResultV2 = lazyWithRetry(() => import("./v2/pages/ResultV2"));
 const FocusLabV2 = lazyWithRetry(() => import("./v2/pages/FocusLabV2"));
 const LabDossieV2 = lazyWithRetry(() => import("./v2/pages/LabDossieV2"));
+const LabHouseHeroV2 = lazyWithRetry(() => import("./v2/pages/LabHouseHeroV2"));
 const LabV2 = lazyWithRetry(() => import("./v2/pages/LabV2"));
 const CreditsV2 = lazyWithRetry(() => import("./v2/pages/CreditsV2"));
 const AuthV2 = lazyWithRetry(() => import("./v2/pages/AuthV2"));
@@ -239,6 +240,7 @@ const App = () => (
             <Route path="/previa-focos" element={<Suspense fallback={v2Fallback}><FocusLabV2 /></Suspense>} />
             <Route path="/previa-como-funciona" element={<Navigate to="/como-funciona" replace />} />
             <Route path="/lab-dossie" element={<Suspense fallback={v2Fallback}><LabDossieV2 /></Suspense>} />
+            <Route path="/lab-casa-hero" element={<Suspense fallback={v2Fallback}><LabHouseHeroV2 /></Suspense>} />
             <Route path="/lab-v2" element={<Suspense fallback={v2Fallback}><LabV2 /></Suspense>} />
 
             {/* 2. Redirecionamentos limpos de /v2/* preservando query params (?pkg=, ?code=, ?utm_*) */}
