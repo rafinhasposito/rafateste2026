@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Compass, Calendar, Sparkles, ChevronLeft, ChevronRight, MapPin, Edit3 } from "lucide-react";
 import type { SupportedLocale } from "@/lib/i18n";
+import { translateCity } from "@/lib/astroI18n";
 import { useLocalizedData } from "@/i18n/dataLoader";
 import { useSolarIdentity } from "../context/SolarIdentityContext";
 import { SolarPassportCityModal } from "./SolarPassportCityModal";
@@ -330,7 +331,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                     ? copy.activeHouseCity
                         .replace("{code}", activeHouse.code)
                         .replace("{cover}", activeHouse.cover)
-                        .replace("{city}", cycleStatus.activeCity)
+                        .replace("{city}", translateCity(cycleStatus.activeCity, locale))
                     : copy.activeHouseOnly
                         .replace("{code}", activeHouse.code)
                         .replace("{cover}", activeHouse.cover)}

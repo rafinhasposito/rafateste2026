@@ -5,7 +5,15 @@ import type { DefinitiveHouseGuide } from "@/data/definitiveGuides";
 import { interpolateCityCopy } from "@/lib/cityCopy";
 import { FOCUS_AREA_METADATA } from "@/lib/consultationUnlocks";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
-import { getDateLocaleTag, translateCountry, translateElement, translateSign } from "@/lib/astroI18n";
+import {
+  getDateLocaleTag,
+  translateCity,
+  translateCountry,
+  translateElement,
+  translatePlaceDisplay,
+  translateSign,
+  translateSolarDate
+} from "@/lib/astroI18n";
 import type { SupportedLocale } from "@/lib/i18n";
 import { AFFINITY_MATRIX_V2, type HouseV2 } from "../data/housesV2";
 import {
@@ -221,9 +229,10 @@ function formatTodayLocalized(locale: SupportedLocale): string {
   }
 }
 
-export function triggerSolarA4Print(pdfFileTitle: string) {
+export function triggerSolarA4Print(pdfFileTitle: string, locale?: SupportedLocale) {
   if (typeof window === "undefined") return;
   const prevTitle = document.title;
+  const prevLang = document.documentElement.lang;
   const safeTitle = pdfFileTitle
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -232,16 +241,23 @@ export function triggerSolarA4Print(pdfFileTitle: string) {
     .replace(/\s+/g, "-");
 
   if (safeTitle) document.title = safeTitle;
+  if (locale) {
+    document.documentElement.lang = getDateLocaleTag(locale);
+  }
 
+  let restored = false;
   const restore = () => {
+    if (restored) return;
+    restored = true;
     document.title = prevTitle;
+    if (locale && prevLang) document.documentElement.lang = prevLang;
     window.removeEventListener("afterprint", restore);
   };
   window.addEventListener("afterprint", restore);
 
   window.setTimeout(() => {
     window.print();
-    window.setTimeout(restore, 1500);
+    window.setTimeout(restore, 15000);
   }, 60);
 }
 
@@ -347,9 +363,14 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
   const ds = ui.dossier;
   const ax = A4_EXTRA[locale] || A4_EXTRA.pt;
 
+  const displayActiveCity = translateCity(activeCity.city, locale) || activeCity.city;
+  const displayActiveCountry = activeCity.country ? translateCountry(activeCity.country, locale) : "";
+  const displayBirthPlace = birthPlace ? translatePlaceDisplay(birthPlace, locale) : ax.notInformedDate;
+  const displayReturnDate = translateSolarDate(returnDate, locale) || returnDate;
+
   const firstName = userName.split(" ")[0] || ui.freeAudit.travelerDefault;
   const realAge = useMemo(() => computeAgeAtYear(birthDate, targetYear), [birthDate, targetYear]);
-  const cycleMonths = useMemo(() => realCycleMonths(parseReturnDatePt(returnDate, targetYear), locale), [returnDate, targetYear, locale]);
+  const cycleMonths = useMemo(() => realCycleMonths(parseReturnDatePt(displayReturnDate, targetYear), locale), [displayReturnDate, targetYear, locale]);
   const sunElement = elementOf(sunSign);
   const ascElement = elementOf(ascendant);
   const sunSignDisplay = translateSign(sunSign, locale) || sunSign;
@@ -365,7 +386,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
   const realHouseContent = realHousesData.find((r) => r.num === numericHouse) || realHousesData[0];
   const focusByHouse = focusMatrix[String(numericHouse)] || focusMatrix["1"] || {};
 
-  const interp = (txt?: string) => interpolateCityCopy(txt || "", activeCity.city, locale);
+  const interp = (txt?: string) => interpolateCityCopy(txt || "", displayActiveCity, locale);
 
   const narrative = useMemo(
     () =>
@@ -381,10 +402,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
         },
         numericHouse,
         selectedAreaId,
-        activeCity.city,
+        displayActiveCity,
         locale
       ),
-    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, activeCity.city, locale, ui]
+    [firstName, realAge, sunSign, ascendant, genderId, momentId, numericHouse, selectedAreaId, displayActiveCity, locale, ui]
   );
 
   const activeGender =
@@ -608,7 +629,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             <img
               className="ps-a4-cover-photo"
               src={heroPhotoUrl}
-              alt={activeCity.city}
+              alt={displayActiveCity}
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }}
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = "none";
@@ -656,7 +677,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                 className="ps-a4-serif"
                 style={{ fontSize: "56pt", lineHeight: 0.94, letterSpacing: "-0.025em", margin: 0, color: "#FFFFFF" }}
               >
-                {activeCity.city}
+                {displayActiveCity}
               </h1>
               <p style={{ fontSize: "12pt", lineHeight: 1.48, margin: "3.5mm 0 0", color: "rgba(255,255,255,0.94)", maxWidth: "148mm" }}>
                 {ax.exactDestPrefix} <strong style={{ color: "#FFFFFF" }}>{destiny}</strong>
@@ -692,10 +713,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3.2mm 8mm" }}>
               {[
                 { label: a4.fieldBirthDateTime, value: `${formatBirthDatePt(birthDate, locale)} ${a4.atConnector} ${formatBirthTimePt(birthTime, usedApproximateTime, locale)}${birthDate ? ` · ${formatUiTemplate(a4.p4SubLinePhase, { age: realAge, year: targetYear })}` : ""}` },
-                { label: a4.fieldBirthCity, value: birthPlace || ax.notInformedDate },
+                { label: a4.fieldBirthCity, value: displayBirthPlace },
                 { label: a4.fieldNatalMap, value: `${cleanSunTitle} (${sunElDisplay}) · ${cleanAscTitle} (${ascElDisplay})` },
-                { label: a4.fieldReturnDate, value: `${returnDate} · ${returnTimeUtc}` },
-                { label: ax.destCoordsField, value: `${activeCity.city}${activeCity.country ? `, ${translateCountry(activeCity.country, locale)}` : ""}${activeCity.coords ? ` (${activeCity.coords})` : ""}` },
+                { label: a4.fieldReturnDate, value: `${displayReturnDate} · ${returnTimeUtc}` },
+                { label: ax.destCoordsField, value: `${displayActiveCity}${displayActiveCountry ? `, ${displayActiveCountry}` : ""}${activeCity.coords ? ` (${activeCity.coords})` : ""}` },
                 { label: a4.fieldFocusChosen, value: `${selectedAreaLabel} · ${formatUiTemplate(ax.tuneSuffix, { score: selectedScore })}` }
               ].map((item) => (
                 <div key={item.label}>
@@ -729,7 +750,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {a4.p2Title2}
             </h2>
             <p style={{ fontSize: "11pt", lineHeight: 1.56, margin: 0, color: "#435570", maxWidth: "160mm" }}>
-              {a4.p2SubPrefix} <strong style={{ color: "#0F1B2E" }}>{activeCity.city}</strong>{" "}
+              {a4.p2SubPrefix} <strong style={{ color: "#0F1B2E" }}>{displayActiveCity}</strong>{" "}
               {formatUiTemplate(a4.p2SubSuffix, { area: house.cover.toLowerCase() })}
             </p>
           </div>
@@ -758,13 +779,13 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               }}
             >
               <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#F5D993" }}>
-                {formatUiTemplate(ax.whenCelebratingIn, { city: activeCity.city })}
+                {formatUiTemplate(ax.whenCelebratingIn, { city: displayActiveCity })}
               </div>
               <div style={{ fontSize: "13pt", fontWeight: 800, color: "#FFFFFF", margin: "1.4mm 0 2.2mm" }}>
                 {formatUiTemplate(a4.p2ActiveTitle, { code: house.code })}
               </div>
               <p style={{ fontSize: "9.6pt", lineHeight: 1.56, margin: 0, color: "rgba(255,255,255,0.93)" }}>
-                {a4.p2ActiveBodyPrefix} <strong>{activeCity.city}</strong> {a4.p2ActiveBodyMid} <strong>{ui.common.houseWord} {house.code}</strong> {a4.p2ActiveBodySuffix} {house.cover.toLowerCase()} {a4.p2ActiveBodyEnd}
+                {a4.p2ActiveBodyPrefix} <strong>{displayActiveCity}</strong> {a4.p2ActiveBodyMid} <strong>{ui.common.houseWord} {house.code}</strong> {a4.p2ActiveBodySuffix} {house.cover.toLowerCase()} {a4.p2ActiveBodyEnd}
               </p>
             </div>
           </div>
@@ -850,7 +871,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {a4.p3Title}
             </h2>
             <p style={{ fontSize: "10.5pt", lineHeight: 1.5, margin: 0, color: "#475569" }}>
-              {formatUiTemplate(a4.p3Sub, { code: house.code, city: activeCity.city })}
+              {formatUiTemplate(a4.p3Sub, { code: house.code, city: displayActiveCity })}
             </p>
           </div>
 
@@ -893,7 +914,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                   {formatUiTemplate(a4.p3AreasTitle, { code: house.code })}
                 </div>
                 <div style={{ fontSize: "13pt", fontWeight: 800, color: "#0F1B2E", marginTop: "0.6mm" }}>
-                  {formatUiTemplate(a4.p3AreasSub, { city: activeCity.city })}
+                  {formatUiTemplate(a4.p3AreasSub, { city: displayActiveCity })}
                 </div>
               </div>
               <span
@@ -953,7 +974,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {a4.p4Title}
             </h2>
             <p style={{ fontSize: "10.6pt", lineHeight: 1.52, margin: 0, color: "#273752" }}>
-              {a4.p4SubPrefix} <strong>{activeCity.city}</strong>.
+              {a4.p4SubPrefix} <strong>{displayActiveCity}</strong>.
             </p>
           </div>
 
@@ -1151,10 +1172,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
           >
             <div>
               <div style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: house.env }}>
-                {formatUiTemplate(a4.p5RitualStep, { date: returnDate })}
+                {formatUiTemplate(a4.p5RitualStep, { date: displayReturnDate })}
               </div>
               <h2 className="ps-a4-serif" style={{ fontSize: "28pt", lineHeight: 1.06, margin: "1.6mm 0 2mm", color: "#0F1B2E" }}>
-                {formatUiTemplate(a4.p5RitualTitle, { city: activeCity.city })}
+                {formatUiTemplate(a4.p5RitualTitle, { city: displayActiveCity })}
               </h2>
               <p style={{ fontSize: "10.2pt", lineHeight: 1.54, margin: 0, color: "#475569" }}>
                 {a4.p5RitualSub}
@@ -1219,7 +1240,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
               {a4.p6Title}
             </h2>
             <p style={{ fontSize: "10pt", margin: 0, color: "#475569" }}>
-              {formatUiTemplate(a4.p6Sub, { area: selectedAreaLabel, city: activeCity.city })} · {ax.sem1Range}.
+              {formatUiTemplate(a4.p6Sub, { area: selectedAreaLabel, city: displayActiveCity })} · {ax.sem1Range}.
             </p>
           </div>
 
@@ -1438,7 +1459,9 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(3, cityOptions.length)}, minmax(0, 1fr))`, gap: "4mm" }}>
                   {cityOptions.map((opt) => {
-                    const cur = opt.city === activeCity.city && opt.tier === activeCity.tier;
+                    const optCity = translateCity(opt.city, locale) || opt.city;
+                    const optCountry = opt.country ? translateCountry(opt.country, locale) : "";
+                    const cur = optCity === displayActiveCity && opt.tier === activeCity.tier;
                     return (
                       <div
                         key={`${opt.tier}-${opt.city}`}
@@ -1453,7 +1476,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                           <div style={{ height: "24mm", width: "100%", overflow: "hidden", background: "#0A1426", position: "relative" }}>
                             <img
                               src={opt.photoUrl}
-                              alt={opt.city}
+                              alt={optCity}
                               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                               onError={(e) => {
                                 (e.currentTarget as HTMLImageElement).style.display = "none";
@@ -1470,10 +1493,10 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                         )}
                         <div style={{ padding: "2.8mm 3.4mm" }}>
                           <div style={{ fontSize: "11.5pt", fontWeight: 800, color: "#0F1B2E" }}>
-                            {opt.city}{cur ? " ★" : ""}
+                            {optCity}{cur ? " ★" : ""}
                           </div>
                           <div style={{ fontSize: "7.6pt", color: "#5B6A82", marginTop: "0.4mm" }}>
-                            {(opt.country ? translateCountry(opt.country, locale) : "") || opt.desc}
+                            {optCountry || opt.desc}
                           </div>
                         </div>
                       </div>
@@ -1517,7 +1540,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                         {h.cover}
                       </div>
                       <div style={{ fontSize: "8.8pt", fontWeight: 800, marginTop: "0.4mm", color: active ? "#F5D993" : locked ? "#94A3B8" : h.envDark }}>
-                        {locked ? a4.p9ActionLocked : ci?.city || a4.p9ActionSeeMap}
+                        {locked ? a4.p9ActionLocked : ci?.city ? translateCity(ci.city, locale) : a4.p9ActionSeeMap}
                       </div>
                     </div>
                   );
@@ -1542,7 +1565,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
 
             <div style={{ position: "relative", zIndex: 2 }}>
               <div style={{ fontSize: "7.4pt", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: "2.4mm" }}>
-                {formatUiTemplate(a4.p9IntentionsPrompt, { year: targetYear, city: activeCity.city })}
+                {formatUiTemplate(a4.p9IntentionsPrompt, { year: targetYear, city: displayActiveCity })}
               </div>
               {[0, 1, 2].map((i) => (
                 <div
@@ -1560,7 +1583,7 @@ export const SolarA4Document: React.FC<SolarA4DocumentProps> = ({
                     {formatUiTemplate(a4.p9BonVoyage, { firstName })}
                   </div>
                   <div style={{ fontSize: "9.4pt", color: "rgba(255,255,255,0.82)", marginTop: "1.2mm" }}>
-                    {a4.p9CycleBegins} <strong style={{ color: "#F5D993" }}>{activeCity.city}</strong> {formatUiTemplate(a4.p9OnDate, { date: returnDate })}
+                    {a4.p9CycleBegins} <strong style={{ color: "#F5D993" }}>{displayActiveCity}</strong> {formatUiTemplate(a4.p9OnDate, { date: displayReturnDate })}
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
@@ -1596,8 +1619,9 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
   onClose,
   ...docProps
 }) => {
-  const { ui } = useLocalizedData();
+  const { locale, ui } = useLocalizedData();
   const a4 = ui.a4;
+  const localizedModalCity = translateCity(docProps.activeCity.city, locale) || docProps.activeCity.city;
   const [mode, setMode] = useState<A4PaperMode>("editorial");
   const deskRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -1641,8 +1665,16 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
   }, [isOpen, mode]);
 
   const handlePrint = () => {
-    const fileTitle = `Protocolo-Solar-${docProps.targetYear}-${docProps.userName}-Casa-${docProps.house.code}-${docProps.activeCity.city}`;
-    triggerSolarA4Print(fileTitle);
+    const dossierWordByLocale: Record<SupportedLocale, string> = {
+      pt: "Dossie",
+      es: "Dossier",
+      en: "Dossier",
+      fr: "Dossier",
+      it: "Dossier",
+    };
+    const houseSlug = ui.common.houseWord || "Casa";
+    const fileTitle = `Protocolo-Solar-${dossierWordByLocale[locale] || "Dossie"}-${docProps.targetYear}-${docProps.userName}-${houseSlug}-${docProps.house.code}-${localizedModalCity}`;
+    triggerSolarA4Print(fileTitle, locale);
   };
 
   return (
@@ -1672,7 +1704,7 @@ export const SolarA4PreviewModal: React.FC<SolarA4PreviewModalProps> = ({
               </span>
               <div className="min-w-0">
                 <div className="text-[13px] font-bold text-white truncate">
-                  {formatUiTemplate(a4.modalHeaderTitle, { code: docProps.house.code, city: docProps.activeCity.city })}
+                  {formatUiTemplate(a4.modalHeaderTitle, { code: docProps.house.code, city: localizedModalCity })}
                 </div>
                 <div className="text-[11px] text-white/65 truncate">
                   {formatUiTemplate(a4.modalHeaderSub, { name: docProps.userName })}
@@ -1798,9 +1830,14 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
 
   const matrixHouse = (focusMatrix as Record<string, any>)[String(house.id)] || {};
   const aff = AFFINITY_MATRIX_V2[house.id] || AFFINITY_MATRIX_V2[1];
-  const solarHash = `#AUDITORIA-${pastYear}-C${house.code}`;
+  const auditHashTag = locale === "en" || locale === "fr" || locale === "it" ? "AUDIT" : "AUDITORIA";
+  const houseHashInitial = locale === "en" ? "H" : locale === "fr" ? "M" : "C";
+  const solarHash = `#${auditHashTag}-${pastYear}-${houseHashInitial}${house.code}`;
   const houseEnvelopeUrl = useMemo(() => getEnvelopeDataUrl(house, locale), [house, locale]);
   const signDisplay = translateSign(sign, locale) || sign;
+  const displayCityShort = translateCity(cityShort || cityDisplay, locale) || cityShort;
+  const displayCityFull = translatePlaceDisplay(cityDisplay || cityShort, locale) || displayCityShort;
+  const displayBirthCity = birthCity ? translatePlaceDisplay(birthCity, locale) : ax.notInformedDate;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1860,7 +1897,7 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
             <OrbitWatermark color="#F5D993" opacity={0.2} />
             <div style={{ position: "relative", zIndex: 2, flex: 1 }}>
               <div style={{ fontSize: "7.8pt", fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: "#F5D993" }}>
-                {formatUiTemplate(a4.freeA4Title, { year: pastYear, city: cityShort })}
+                {formatUiTemplate(a4.freeA4Title, { year: pastYear, city: displayCityShort })}
               </div>
               <h1 className="ps-a4-serif" style={{ fontSize: "30pt", lineHeight: 1.02, margin: "2.2mm 0 2mm", color: "#FFFFFF" }}>
                 {formatUiTemplate(a4.freeA4HouseLine, { code: house.code, title: house.title })}
@@ -1878,9 +1915,9 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
               {[
                 { k: ax.holderField, v: userName },
                 { k: ax.birthField, v: `${formatBirthDatePt(birthDate, locale)} · ${formatBirthTimePt(birthTime, usedApproximateTime, locale)}` },
-                { k: a4.freeA4FieldBirthCity, v: birthCity || ax.notInformedDate },
+                { k: a4.freeA4FieldBirthCity, v: displayBirthCity },
                 { k: a4.freeA4FieldSunSign, v: sign ? formatUiTemplate(a4.sunTitle, { sign: signDisplay }) : ui.common.solarWord },
-                { k: formatUiTemplate(a4.freeA4FieldCityInYear, { year: pastYear }), v: cityDisplay || cityShort },
+                { k: formatUiTemplate(a4.freeA4FieldCityInYear, { year: pastYear }), v: displayCityFull },
                 { k: a4.freeA4FieldCode, v: solarHash }
               ].map((r) => (
                 <div key={r.k}>
@@ -1907,7 +1944,7 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
                         <span className="ps-a4-mono" style={{ fontSize: "8.4pt", fontWeight: 800, color: house.env }}>{sc}%</span>
                       </div>
                       <p style={{ fontSize: "7.8pt", lineHeight: 1.4, margin: "0.8mm 0 0", color: "#475569" }}>
-                        {interpolateCityCopy(entry?.headline || "", cityShort, locale)}
+                        {interpolateCityCopy(entry?.headline || "", displayCityShort, locale)}
                       </p>
                     </div>
                   );
@@ -1979,7 +2016,14 @@ export const SolarFreeAuditA4Modal: React.FC<FreeAuditA4Props> = ({
 
               <button
                 type="button"
-                onClick={() => triggerSolarA4Print(`Protocolo-Solar-Auditoria-${pastYear}-${userName}-Casa-${house.code}`)}
+                onClick={() => {
+                  const auditSlug = locale === "en" || locale === "fr" || locale === "it" ? "Audit" : "Auditoria";
+                  const houseSlug = ui.common.houseWord || "Casa";
+                  triggerSolarA4Print(
+                    `Protocolo-Solar-${auditSlug}-${pastYear}-${userName}-${houseSlug}-${house.code}-${displayCityShort}`,
+                    locale
+                  );
+                }}
                 className="h-10 px-4 sm:px-5 rounded-full font-extrabold text-[12.5px] flex items-center gap-2 cursor-pointer"
                 style={{ background: "linear-gradient(135deg, #F5D993 0%, #D69B2B 100%)", color: "#0F1B2E" }}
               >

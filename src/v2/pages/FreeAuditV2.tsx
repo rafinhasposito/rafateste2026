@@ -13,7 +13,7 @@ import { trackLead } from "@/lib/tracking";
 import { saveConsultation } from "@/lib/consultations";
 import { FOCUS_AREA_METADATA, buildHouseAllFocuses } from "@/lib/consultationUnlocks";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
-import { getDateLocaleTag, translateSign } from "@/lib/astroI18n";
+import { getDateLocaleTag, translateCity, translatePlaceDisplay, translateSign } from "@/lib/astroI18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { AFFINITY_MATRIX_V2, getHouseV2 as getHouseV2Default, type HouseV2 } from "../data/housesV2";
@@ -759,7 +759,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                         {fa.labelPastCity.split("?")[0]}
                       </div>
                       <div style={{ fontSize: 13.5, fontWeight: 700, color: "#F5D993", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                        {birthCity.split(",")[0].trim() || "—"} → {(sameCity ? birthCity : pastCity).split(",")[0].trim() || "?"}
+                        {translateCity(birthCity.split(",")[0].trim(), locale) || "—"} → {translateCity((sameCity ? birthCity : pastCity).split(",")[0].trim(), locale) || "?"}
                       </div>
                     </div>
                     <span
@@ -845,7 +845,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                     <div style={{ fontSize: 13.5, color: "rgba(16,22,34,0.74)", lineHeight: 1.45 }}>
                       <strong>{formatLocalizedDate(birthDate, dateTag)}</strong> · {fa.bornAtSuffix}{" "}
                       <strong>{noTime ? "12:00 (~)" : birthTime || "12:00"}</strong> ·{" "}
-                      <strong>{birthCity}</strong>
+                      <strong>{translatePlaceDisplay(birthCity, locale)}</strong>
                     </div>
                   </div>
                 ) : (
@@ -1183,7 +1183,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                       textAlign: "center"
                     }}
                   >
-                    {formatUiTemplate(pastUi.alreadyUsedBanner, { year: result.pastYear, city: result.cityShort })}
+                    {formatUiTemplate(pastUi.alreadyUsedBanner, { year: result.pastYear, city: translateCity(result.cityShort, locale) })}
                   </div>
                 )}
 
@@ -1218,7 +1218,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                         marginBottom: 10
                       }}
                     >
-                      {formatUiTemplate(fa.diagBadge, { year: result.pastYear, city: result.cityShort.toUpperCase(), code: activeHouse.code })}
+                      {formatUiTemplate(fa.diagBadge, { year: result.pastYear, city: translateCity(result.cityShort, locale).toUpperCase(), code: activeHouse.code })}
                     </div>
                     <h2 className="v2-serif" style={{ fontSize: "clamp(28px, 3.8vw, 44px)", lineHeight: 1.05, color: activeHouse.envDark, marginBottom: 10 }}>
                       {activeHouse.title}
@@ -1226,7 +1226,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                     <p style={{ fontSize: 15.5, lineHeight: 1.58, color: "#1E293B", margin: 0 }}>
                       {formatUiTemplate(pastUi.diagSummaryTemplate, {
                         year: result.pastYear,
-                        city: result.cityShort,
+                        city: translateCity(result.cityShort, locale),
                         code: activeHouse.code,
                         cover: activeHouse.cover,
                         summary: pastDiag.summary
@@ -1772,7 +1772,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                     <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "rgba(255,248,230,0.9)", margin: "0 0 16px" }}>
                       {formatUiTemplate(pastUi.bridgeBody, {
                         code: activeHouse.code,
-                        city: result.cityShort,
+                        city: translateCity(result.cityShort, locale),
                         year: result.nextYear
                       })}
                     </p>

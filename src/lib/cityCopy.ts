@@ -1,4 +1,5 @@
 import type { SupportedLocale } from "./i18n";
+import { translateCity } from "./astroI18n";
 
 /**
  * Utilitário para personalizar textos do dossiê com o nome real da cidade calculada,
@@ -64,7 +65,8 @@ export function formatEmCidade(
   fullCity?: string | null,
   locale: SupportedLocale = "pt"
 ): string {
-  const city = extractShortCityName(fullCity);
+  const rawCity = extractShortCityName(fullCity);
+  const city = rawCity ? translateCity(rawCity, locale) : "";
   if (!city) {
     if (locale === "es") return "en esa ciudad";
     if (locale === "en") return "in that city";
@@ -83,12 +85,16 @@ export function formatEmCidade(
     if (key === "cairo" || key === "caire" || key === "le caire") {
       return "au Caire";
     }
+    if (key === "le cap") {
+      return "au Cap";
+    }
     return `à ${city}`;
   }
   if (locale === "it") {
     const key = normalizeKey(city);
     if (PLURAL_FEMININE_CITIES.has(key)) return `alle ${city}`;
-    if (key === "cairo") return "al Cairo";
+    if (key === "cairo" || key === "il cairo") return "al Cairo";
+    if (key === "l'avana") return "all'Avana";
     return `a ${city}`;
   }
 
@@ -119,7 +125,8 @@ export function interpolateCityCopy(
   locale: SupportedLocale = "pt"
 ): string {
   if (!text) return "";
-  const city = extractShortCityName(fullCity) || DEFAULT_SOLAR_CITY_BY_LOCALE[locale] || "sua cidade solar";
+  const shortRaw = extractShortCityName(fullCity);
+  const city = (shortRaw ? translateCity(shortRaw, locale) : "") || DEFAULT_SOLAR_CITY_BY_LOCALE[locale] || "sua cidade solar";
   const emCidade = formatEmCidade(fullCity, locale);
   const emCidadeCap = emCidade.charAt(0).toUpperCase() + emCidade.slice(1);
   return text

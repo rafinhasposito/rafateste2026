@@ -53,13 +53,22 @@ export const getPersonaPresets = (
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const ELEMENT_BY_SIGN: Record<string, ElementId> = {
-  Aries: "Fogo", Leao: "Fogo", Sagitario: "Fogo",
-  Touro: "Terra", Virgem: "Terra", Capricornio: "Terra",
-  Gemeos: "Ar", Libra: "Ar", Aquario: "Ar",
-  Cancer: "Água", Escorpiao: "Água", Peixes: "Água"
+  aries: "Fogo", belier: "Fogo", ariete: "Fogo",
+  leao: "Fogo", leo: "Fogo", lion: "Fogo", leone: "Fogo",
+  sagitario: "Fogo", sagittarius: "Fogo", sagittaire: "Fogo", sagittario: "Fogo",
+  touro: "Terra", tauro: "Terra", taurus: "Terra", taureau: "Terra", toro: "Terra",
+  virgem: "Terra", virgo: "Terra", vierge: "Terra", vergine: "Terra",
+  capricornio: "Terra", capricorn: "Terra", capricorne: "Terra", capricorno: "Terra",
+  gemeos: "Ar", geminis: "Ar", gemini: "Ar", gemeaux: "Ar", gemelli: "Ar",
+  libra: "Ar", balance: "Ar", bilancia: "Ar",
+  aquario: "Ar", acuario: "Ar", aquarius: "Ar", verseau: "Ar", acquario: "Ar",
+  cancer: "Água", cancro: "Água",
+  escorpiao: "Água", escorpio: "Água", scorpio: "Água", scorpion: "Água", scorpione: "Água",
+  peixes: "Água", piscis: "Água", pisces: "Água", poissons: "Água", pesci: "Água",
 };
 
-export const elementOf = (sign: string): ElementId => ELEMENT_BY_SIGN[norm(sign)] || "Ar";
+export const elementOf = (sign: string): ElementId =>
+  ELEMENT_BY_SIGN[norm(sign).trim().toLowerCase()] || "Ar";
 
 export const phaseOfAge = (age: number, locale: SupportedLocale = "pt"): string => {
   const phases = getLocalizedBundleSync(locale).ui.personalize.phases;

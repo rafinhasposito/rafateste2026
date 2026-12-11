@@ -10,7 +10,7 @@ import { useIsAffiliate } from "@/hooks/useIsAffiliate";
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeBirthTime } from "@/lib/astro";
 import { getUnlockedHousesList } from "@/lib/consultationUnlocks";
-import { getDateLocaleTag } from "@/lib/astroI18n";
+import { getDateLocaleTag, translatePlaceDisplay, translateSolarDate } from "@/lib/astroI18n";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
 import type { SupportedLocale } from "@/lib/i18n";
 import type { V2UiMessages } from "../i18n/v2UiPt";
@@ -175,21 +175,23 @@ function parseResultJson(raw: unknown): Record<string, any> | null {
   return typeof raw === "object" ? (raw as Record<string, any>) : null;
 }
 
-function getConsultCardMeta(row: ConsultRow, getHouseV2: (id: number) => HouseV2, ui: V2UiMessages) {
+function getConsultCardMeta(row: ConsultRow, getHouseV2: (id: number) => HouseV2, ui: V2UiMessages, locale: SupportedLocale) {
   const fmt = formatUiTemplate;
   const targetHouse = Math.min(12, Math.max(1, Number(row.goal) || 1));
   const house = getHouseV2(targetHouse);
   const resObj = parseResultJson(row.result);
   const bucket = resObj?.results?.[String(targetHouse)] || resObj?.results?.[targetHouse];
 
-  const revealedCity = normalizeCityLabel(
+  const revealedCityRaw = normalizeCityLabel(
     asCleanCityText(resObj?.chosen_city) ||
       asCleanCityText(bucket?.city) ||
       asCleanCityText(bucket?.options?.highticket) ||
       asCleanCityText(bucket?.options?.acessivel) ||
       asCleanCityText(bucket?.options?.nacional)
   );
-  const originCity = normalizeCityLabel(asCleanCityText(row.origin));
+  const originCityRaw = normalizeCityLabel(asCleanCityText(row.origin));
+  const revealedCity = revealedCityRaw ? translatePlaceDisplay(revealedCityRaw, locale) : "";
+  const originCity = originCityRaw ? translatePlaceDisplay(originCityRaw, locale) : "";
   const cityTitle = revealedCity || originCity || fmt(ui.account.routeOfHouse, { code: house.code });
   const distinctOrigin = originCity && originCity !== cityTitle ? originCity : "";
 
@@ -218,7 +220,8 @@ function getConsultCardMeta(row: ConsultRow, getHouseV2: (id: number) => HouseV2
       : unlockedCount > 1
         ? comboLabel
         : ui.account.cardSingleSub;
-  const returnDate = typeof resObj?.return_date === "string" ? resObj.return_date.trim() : "";
+  const rawReturnDate = typeof resObj?.return_date === "string" ? resObj.return_date.trim() : "";
+  const returnDate = rawReturnDate ? translateSolarDate(rawReturnDate, locale) : "";
 
   return { targetHouse, house, cityTitle, distinctOrigin, scopeLabel, unlockedCount, returnDate, isFreePastAudit };
 }
@@ -834,7 +837,7 @@ export default function AccountV2() {
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {filteredConsults.map((row) => {
-                      const meta = getConsultCardMeta(row, getHouseV2, ui);
+                      const meta = getConsultCardMeta(row, getHouseV2, ui, locale);
                       const travelerFirst = (row.name || fullName || ui.envelope.travelerTitle).trim().split(" ")[0];
                       return (
                         <Link
@@ -966,7 +969,7 @@ export default function AccountV2() {
                         ? [
                             birthDate ? new Date(`${birthDate}T12:00:00`).toLocaleDateString(getDateLocaleTag(locale)) : null,
                             birthTime || null,
-                            birthCity || null
+                            birthCity ? translatePlaceDisplay(birthCity, locale) : null
                           ]
                             .filter(Boolean)
                             .join(" · ")
@@ -1327,7 +1330,7 @@ export default function AccountV2() {
                         ? [
                             birthDate ? new Date(`${birthDate}T12:00:00`).toLocaleDateString(getDateLocaleTag(locale)) : null,
                             birthTime || null,
-                            birthCity || null
+                            birthCity ? translatePlaceDisplay(birthCity, locale) : null
                           ]
                             .filter(Boolean)
                             .join(" · ")
@@ -1602,7 +1605,7 @@ export default function AccountV2() {
                 {consultations
                   .filter((row) => yearFilter === "all" || String(row.year) === yearFilter)
                   .map((row) => {
-                    const meta = getConsultCardMeta(row, getHouseV2, ui);
+                    const meta = getConsultCardMeta(row, getHouseV2, ui, locale);
                     const travelerFirst = (row.name || fullName || ui.envelope.travelerTitle).trim().split(" ")[0];
                     return (
                       <Link

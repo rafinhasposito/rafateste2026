@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Edit3, MapPin, Play, Sparkles } from "lucide-react";
 import type { SupportedLocale } from "@/lib/i18n";
+import { translatePlaceDisplay } from "@/lib/astroI18n";
 import { useLocalizedData } from "@/i18n/dataLoader";
 import {
   useSolarIdentity,
@@ -438,7 +439,7 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                       </div>
                       {resolvedPast.city && (
                         <div style={{ fontSize: 12.5, color: h.envDark, opacity: 0.78, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          {resolvedPast.city}
+                          {translatePlaceDisplay(resolvedPast.city, locale)}
                         </div>
                       )}
                     </div>
@@ -549,7 +550,7 @@ export const SolarYearsPassport: React.FC<SolarYearsPassportProps> = ({
                         {copy.housePrefix} {h.code} · {h.cover}
                       </div>
                       <div style={{ fontSize: 12.5, color: "rgba(255, 248, 230, 0.8)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {officialCurrent.city}
+                        {translatePlaceDisplay(officialCurrent.city, locale)}
                       </div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 8, borderTop: "1px solid rgba(255, 255, 255, 0.16)" }}>

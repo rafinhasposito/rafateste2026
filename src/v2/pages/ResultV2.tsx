@@ -50,7 +50,14 @@ import {
 } from "@/lib/consultationUnlocks";
 import { interpolateCityCopy } from "@/lib/cityCopy";
 import { useLocalizedData, formatUiTemplate } from "@/i18n/dataLoader";
-import { translateSign, translateCountry } from "@/lib/astroI18n";
+import {
+  translateSign,
+  translateCountry,
+  translateCity,
+  translateContinent,
+  translatePlaceDisplay,
+  translateSolarDate
+} from "@/lib/astroI18n";
 import type { SupportedLocale } from "@/lib/i18n";
 import { type DefinitiveGenderProfile } from "@/data/definitiveGuides";
 import UnlockPremiumModal, { type UnlockTargetArea } from "@/components/UnlockPremiumModal";
@@ -173,7 +180,9 @@ const CITY_PHOTOS_NORMALIZED: Record<string, string> = {
 
 function lookupCuratedCityPhoto(cityName?: string): string | undefined {
   const key = normalizeCityPhotoKey(cityName);
-  return key ? CITY_PHOTOS_NORMALIZED[key] : undefined;
+  if (key && CITY_PHOTOS_NORMALIZED[key]) return CITY_PHOTOS_NORMALIZED[key];
+  const enKey = normalizeCityPhotoKey(translateCity(cityName, "en"));
+  return enKey ? CITY_PHOTOS_NORMALIZED[enKey] : undefined;
 }
 
 /* Mapeamento real para os 50+ vídeos de cidades em /public/assets/cities/ */
@@ -207,14 +216,20 @@ const CITY_VIDEO_ALIASES: Record<string, string> = {
 
 function getCityVideoUrl(cityName?: string): string | null {
   if (!cityName) return null;
-  const slug = cityName
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "_");
-  if (CITY_VIDEO_ALIASES[slug]) return CITY_VIDEO_ALIASES[slug];
-  if (CITY_VIDEO_SLUGS.has(slug)) return `/assets/cities/${slug}.mp4`;
+  const toSlug = (raw: string) =>
+    raw
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "_");
+  const candidates = [cityName, translateCity(cityName, "en")];
+  for (const cand of candidates) {
+    if (!cand) continue;
+    const slug = toSlug(cand);
+    if (CITY_VIDEO_ALIASES[slug]) return CITY_VIDEO_ALIASES[slug];
+    if (CITY_VIDEO_SLUGS.has(slug)) return `/assets/cities/${slug}.mp4`;
+  }
   return null;
 }
 
@@ -525,11 +540,10 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const dnaSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = ft(ru.pageTitle, { city: houseResultRich.city || house.title, code: house.code });
     const onResize = () => setIsMob(window.innerWidth < 1024);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [house, houseResultRich.city, ru.pageTitle, ft]);
+  }, []);
 
   useEffect(() => {
     const map = AFFINITY_MATRIX_V2[numericHouse] || AFFINITY_MATRIX_V2[1];
@@ -812,13 +826,14 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       ? PREVIEW_CONSULTATION_FIXTURE.birthtime
       : asText(profile?.birth_time) || cachedNatal.time || undefined);
   const usedApproximateTime = Boolean(routeState.usedApproximateTime ?? (!dbRow?.birthtime && !profile?.birth_time && cachedNatal.unknownTime));
-  const birthPlace =
+  const rawBirthPlace =
     asText(dbRow?.birth_place) ||
     asText(routeState.birthPlace) ||
     asText(payload?.birth_place || payload?.place_of_birth) ||
     (isUsingPreviewFixture
       ? PREVIEW_CONSULTATION_FIXTURE.birth_place
-      : asText(profile?.birth_city) || cachedNatal.place || rx.birthOriginFallback);
+      : asText(profile?.birth_city) || cachedNatal.place);
+  const birthPlace = rawBirthPlace ? translatePlaceDisplay(rawBirthPlace, locale) : rx.birthOriginFallback;
   const targetYear =
     asText(routeState.targetYear) ||
     asText(dbRow?.year) ||
@@ -827,52 +842,75 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   const sunSign = rawSunSign ? translateSign(rawSunSign, locale) : cm.solarWord;
   const rawAscendant = asText(payload?.ascendant) || (isUsingPreviewFixture ? "Virgem" : "");
   const ascendant = rawAscendant ? translateSign(rawAscendant, locale) : cm.individualMap;
+  const rawReturnDate = asText(payload?.return_date);
   const returnDate = isUsingPreviewFixture
     ? ru.previewBirthdayReturnDate
-    : asText(payload?.return_date) || ft(ru.returnBirthdayYear, { year: targetYear });
+    : (rawReturnDate ? translateSolarDate(rawReturnDate, locale) : "") || ft(ru.returnBirthdayYear, { year: targetYear });
   const returnTimeUtc = asText(payload?.return_time_utc) || (isUsingPreviewFixture ? "05:30 UTC" : "Swiss Ephemeris");
   const solarHash = `#SOLAR-${targetYear}-C${house.code}`;
 
   // Opções reais de cidades calculadas (suporta API por continente {"Ásia": [...], "Europa": [...]} e formato legado {nacional, acessivel, highticket})
   const houseEntry = payload?.results?.[String(numericHouse)] || null;
   const cityOptions = useMemo(() => {
-    const opts: Array<{ tier: string; desc: string; city: string; country: string; coords?: string; score: number; photoUrl?: string }> = [];
+    const opts: Array<{
+      tier: string;
+      desc: string;
+      city: string;
+      country: string;
+      rawCity: string;
+      rawCountry: string;
+      coords?: string;
+      score: number;
+      photoUrl?: string;
+    }> = [];
     const seenCities = new Set<string>();
     const pushOpt = (tier: string, desc: string, raw: CityLike | CityLike[] | string | null | undefined, defaultScore: number) => {
       if (!raw) return;
       const list = Array.isArray(raw) ? raw : [raw];
       for (const item of list) {
         if (!item) continue;
-        const rawCity =
+        const rawCityStr =
           typeof item === "string"
             ? item
             : asText(item?.city || item?.display_name || (item as any)?.name);
-        const city = rawCity.split(",")[0].trim();
-        if (!city) continue;
-        const normKey = city.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-        if (seenCities.has(normKey)) continue;
-        seenCities.add(normKey);
+        const parts = rawCityStr
+          .split(",")
+          .map((p) => p.trim())
+          .filter(Boolean);
+        const rawCityName = parts[0] || "";
+        if (!rawCityName) continue;
+        const canonicalEnCity = translateCity(rawCityName, "en") || rawCityName;
+        const photoKey = normalizeCityPhotoKey(canonicalEnCity);
+        if (seenCities.has(photoKey)) continue;
+        seenCities.add(photoKey);
         const rawCountry =
           typeof item === "string"
-            ? rawCity.split(",").slice(1).join(",").trim()
+            ? parts.length >= 2
+              ? parts[parts.length - 1]
+              : ""
             : asText(item?.country || item?.continent);
+        const displayCity = translateCity(rawCityName, locale);
+        const displayCountry = rawCountry ? translateCountry(rawCountry, locale) : "";
         const coords =
           typeof item !== "string" && item?.lat != null && item?.lon != null && Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon))
             ? `${Number(item.lat).toFixed(2)}°, ${Number(item.lon).toFixed(2)}°`
             : undefined;
         const itemScore = typeof item !== "string" && typeof (item as any)?.score === "number" ? (item as any).score : defaultScore;
-        const refCityKey = normalizeCityPhotoKey(houseResultRich?.city || "");
-        const isRefCity = Boolean(refCityKey) && normKey === refCityKey;
+        const refCityKey = normalizeCityPhotoKey(translateCity(houseResultRich?.city || "", "en") || houseResultRich?.city || "");
+        const isRefCity = Boolean(refCityKey) && photoKey === refCityKey;
         opts.push({
           tier,
           desc,
-          city,
-          country: rawCountry ? translateCountry(rawCountry, locale) : "",
+          city: displayCity,
+          country: displayCountry,
+          rawCity: rawCityName,
+          rawCountry,
           coords,
           score: itemScore,
           photoUrl:
-            lookupCuratedCityPhoto(city) ||
-            resolvedCityPhotos[normKey] ||
+            lookupCuratedCityPhoto(rawCityName) ||
+            lookupCuratedCityPhoto(displayCity) ||
+            resolvedCityPhotos[photoKey] ||
             (isRefCity ? houseResultRich.img : house.poster)
         });
       }
@@ -911,8 +949,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           const isNational =
             String(item?.country || "").toLowerCase().includes("brasil") ||
             String(item?.country || "").toLowerCase().includes("brazil");
-          const tierLabel = isNational ? ru.tierNationalTitle : translateCountry(label, locale) || ru.tierAccessibleTitle;
-          pushOpt(tierLabel, asText(item?.country) || ru.tierFallbackSub, item, sc || 95);
+          const tierLabel = isNational
+            ? ru.tierNationalTitle
+            : translateContinent(label, locale) || translateCountry(label, locale) || ru.tierAccessibleTitle;
+          const itemCountryLabel = asText(item?.country) ? translateCountry(asText(item?.country), locale) : ru.tierFallbackSub;
+          pushOpt(tierLabel, itemCountryLabel, item, sc || 95);
           if (opts.length >= 6) break;
         }
       }
@@ -948,7 +989,16 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
 
   // Lista crua das cidades das 12 Casas (usada para pré-carregar fotos reais de TODAS as 12 miniaturas em "Expanda seu Mapa")
   const all12RawCities = useMemo(() => {
-    const list: Array<{ houseId: number; city: string; country: string; rawCountry: string; isRef: boolean; fallbackImg?: string }> = [];
+    const list: Array<{
+      houseId: number;
+      city: string;
+      rawCity: string;
+      country: string;
+      rawCountry: string;
+      photoKey: string;
+      isRef: boolean;
+      fallbackImg?: string;
+    }> = [];
     for (let hId = 1; hId <= 12; hId++) {
       const entry = payload?.results?.[String(hId)];
       let bestContinentCity: any = undefined;
@@ -967,18 +1017,22 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
       const picked = Array.isArray(rawCity) ? rawCity[0] : rawCity;
       const fallbackRich = (houseResults as Record<string, any>)[String(hId)];
       const realCityName = (picked?.city || picked?.display_name || "").split(",")[0].trim();
-      const cityName = realCityName || fallbackRich?.city || "";
+      const rawCityName = realCityName || fallbackRich?.city || "";
+      const displayCityName = rawCityName ? translateCity(rawCityName, locale) : "";
       const rawCountryName = picked?.country || picked?.continent || fallbackRich?.country || "";
       const countryName = rawCountryName ? translateCountry(rawCountryName, locale) : "";
-      const isRef =
-        !realCityName ||
-        (Boolean(fallbackRich?.city) && normalizeCityPhotoKey(realCityName) === normalizeCityPhotoKey(fallbackRich.city));
-      if (cityName) {
+      const canonicalEnCity = translateCity(rawCityName, "en") || rawCityName;
+      const photoKey = normalizeCityPhotoKey(canonicalEnCity);
+      const refKey = normalizeCityPhotoKey(translateCity(fallbackRich?.city || "", "en") || fallbackRich?.city || "");
+      const isRef = !realCityName || (Boolean(refKey) && photoKey === refKey);
+      if (displayCityName) {
         list.push({
           houseId: hId,
-          city: cityName,
+          city: displayCityName,
+          rawCity: rawCityName,
           country: countryName,
           rawCountry: rawCountryName,
+          photoKey,
           isRef,
           fallbackImg: fallbackRich?.img,
         });
@@ -988,25 +1042,36 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   }, [payload, houseResults, locale]);
 
   // Resolve automaticamente fotos reais verificadas (Wikimedia/Wikipedia) para TODAS as cidades (Casa ativa + todas as 12 Casas de "Expanda seu Mapa")
+  // Usa sempre nome canônico em inglês na consulta Wikimedia para evitar 404 com exônimos traduzidos (ex.: "Parigi, Francia").
   useEffect(() => {
-    const pool: Array<{ city: string; country?: string }> = [
-      ...cityOptions.map((opt) => ({ city: opt.city, country: opt.country })),
-      ...all12RawCities.map((c) => ({ city: c.city, country: c.rawCountry || c.country })),
+    const pool: Array<{ rawCity: string; rawCountry?: string; photoKey: string }> = [
+      ...cityOptions.map((opt) => ({
+        rawCity: opt.rawCity || opt.city,
+        rawCountry: opt.rawCountry || opt.country,
+        photoKey: normalizeCityPhotoKey(translateCity(opt.rawCity || opt.city, "en") || opt.rawCity || opt.city),
+      })),
+      ...all12RawCities.map((c) => ({
+        rawCity: c.rawCity,
+        rawCountry: c.rawCountry,
+        photoKey: c.photoKey,
+      })),
     ];
     const seenBatch = new Set<string>();
     const missing = pool.filter((item) => {
-      const k = normalizeCityPhotoKey(item.city);
+      const k = item.photoKey;
       if (!k || seenBatch.has(k)) return false;
       seenBatch.add(k);
-      return !lookupCuratedCityPhoto(item.city) && !attemptedCityPhotosRef.current.has(k);
+      return !lookupCuratedCityPhoto(item.rawCity) && !attemptedCityPhotosRef.current.has(k);
     });
     if (missing.length === 0) return;
-    missing.forEach((item) => attemptedCityPhotosRef.current.add(normalizeCityPhotoKey(item.city)));
+    missing.forEach((item) => attemptedCityPhotosRef.current.add(item.photoKey));
     void Promise.all(
       missing.map(async (item) => {
-        const full = item.country ? `${item.city}, ${item.country}` : item.city;
+        const enCity = translateCity(item.rawCity, "en") || item.rawCity;
+        const enCountry = item.rawCountry ? translateCountry(item.rawCountry, "en") || item.rawCountry : "";
+        const full = enCountry ? `${enCity}, ${enCountry}` : enCity;
         const url = await resolveRealCityPhoto(full);
-        return { key: normalizeCityPhotoKey(item.city), url };
+        return { key: item.photoKey, url };
       })
     ).then((results) => {
       if (!isMountedRef.current) return;
@@ -1021,14 +1086,20 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
   }, [cityOptions, all12RawCities]);
 
   const activeCityObj = cityOptions[Math.min(selectedCityIdx, Math.max(0, cityOptions.length - 1))] || cityOptions[0];
+  const activePhotoKey = normalizeCityPhotoKey(translateCity(activeCityObj.rawCity || activeCityObj.city, "en") || activeCityObj.rawCity || activeCityObj.city);
   const activeIsRefCity =
     Boolean(houseResultRich?.city) &&
-    normalizeCityPhotoKey(activeCityObj.city) === normalizeCityPhotoKey(houseResultRich.city);
+    activePhotoKey === normalizeCityPhotoKey(translateCity(houseResultRich.city, "en") || houseResultRich.city);
   const heroPhotoUrl =
+    lookupCuratedCityPhoto(activeCityObj.rawCity || activeCityObj.city) ||
     lookupCuratedCityPhoto(activeCityObj.city) ||
-    resolvedCityPhotos[normalizeCityPhotoKey(activeCityObj.city)] ||
+    resolvedCityPhotos[activePhotoKey] ||
     (activeIsRefCity ? houseResultRich.img : house.poster);
-  const heroCityVideoUrl = getCityVideoUrl(activeCityObj.city);
+  const heroCityVideoUrl = getCityVideoUrl(activeCityObj.rawCity || activeCityObj.city);
+
+  useEffect(() => {
+    document.title = ft(ru.pageTitle, { city: activeCityObj.city || house.title, code: house.code });
+  }, [activeCityObj.city, house.title, house.code, ru.pageTitle, ft]);
 
   // Cidade + foto REAL de cada uma das 12 Casas (nunca cai na foto de outra cidade como Paris em Nadi!)
   const houseCitiesMap = useMemo(() => {
@@ -1043,8 +1114,9 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
         continue;
       }
       const photo =
+        lookupCuratedCityPhoto(item.rawCity) ||
         lookupCuratedCityPhoto(item.city) ||
-        resolvedCityPhotos[normalizeCityPhotoKey(item.city)] ||
+        resolvedCityPhotos[item.photoKey] ||
         (item.isRef ? item.fallbackImg : undefined);
       map[item.houseId] = { city: item.city, country: item.country, photoUrl: photo };
     }
