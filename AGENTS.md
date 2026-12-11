@@ -56,6 +56,14 @@ Rafael delega ao especialista as escolhas de personagem, composição, recursos 
 ## 5. PROTOCOLO DE REFERÊNCIAS
 Ao receber uma imagem/link de referência, extraia apenas: (1) Grid/Espaço negativo, (2) Iluminação/Bordas 1px, (3) Proporção tipográfica, (4) Física de scroll, (5) Mecânica de conversão, traduzindo para os tokens do Protocolo Solar.
 
+## 6. TRAVA DE SEGURANÇA INVIOLÁVEL — BUSCA DE CIDADES & GEOCODING (PROIBIDO QUEBRAR)
+- **LEITURA OBRIGATÓRIA ANTES DE TOCAR EM BUSCA DE CIDADES:** [docs/01_architecture/MANUAL-BLINDADO-GEOCODING-E-CIDADES.md](docs/01_architecture/MANUAL-BLINDADO-GEOCODING-E-CIDADES.md).
+- **PROIBIDO** alterar `CityAutocomplete.tsx`, `cityAliases.ts`, `pastAuditClient.ts`, `protocolo-solar-api/app.py` ou `protocolo-solar-api/house_scanner.py` sem necessidade comprovada e sem autorização explícita.
+- **PROIBIDO** usar `language=pt` ou `lang=pt` no autocomplete/geocoder (sempre `language=en` + `cityAliases.ts` + `cleanAdmin1` + `pickBestCityMatch`).
+- **PROIBIDO** depender apenas de Photon ou Nominatim no servidor do Render (IPs de nuvem do Render sofrem 403/timeout); manter sempre a cascata `Cache → PREMIUM_CITIES → Open-Meteo → Photon → Nominatim` no backend.
+- **OBRIGATÓRIO** enviar `natal_lat` e `natal_lon` resolvidos no frontend em toda chamada para `/audit_past`, `/find_all_cities` e `/find_city_for_house`.
+- **TRAVA AUTOMÁTICA NO BUILD:** `scripts/verify-geocoding-guard.mjs` roda em TODO `npm run build` e bloqueia o deploy se qualquer regra acima for violada. Após qualquer mudança relacionada, rodar também `npm run check:geocoding:live` (testa Surubim EN/PT, São Paulo, New York e Paris ao vivo no Render).
+
 ## Aplicação no projeto
 
 - Consulte estas diretrizes antes de cada commit. Avalie a mudança pelas cinco perspectivas do projeto — direção de arte, conversão, UX mobile, engenharia front-end e integridade de back-end e integrações.
