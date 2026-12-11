@@ -437,10 +437,22 @@ export default function HouseV2() {
             houseCover={h.cover}
             accent={h.env}
             accentDark={h.envDark}
+            bg1={h.bg1}
+            bg2={h.bg2}
             signals={h.signals}
             envelopeUrl={envUrl}
-            initialChecked={[true, false, false]}
+            initialChecked={[false, false, false]}
             fullMatchMessage={fmt(hp.fullMatchMessage, { code: h.code })}
+            cta={
+              unlockedHouse && unlockedDossierUrl
+                ? { label: heroCopy.openSavedDossier, to: unlockedDossierUrl }
+                : user && availableCredits > 0
+                  ? {
+                      label: fmt(hp.consultNow, { code: h.code }),
+                      to: `/consultar?mode=house&house=${h.id}${preferredFocus ? `&focus=${preferredFocus}` : ""}`
+                    }
+                  : { label: fmt(hp.activateHouse, { code: h.code }), href: "#planos" }
+            }
           />
         </div>
       </section>
