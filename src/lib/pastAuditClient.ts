@@ -71,9 +71,16 @@ export async function runFreePastAudit(
     // ignore storage quota errors
   }
 
+  let resolvedBirthCoords = input.birthCoords;
+  if (!resolvedBirthCoords && cleanBirthCity) {
+    const bfb = await resolveCityCoordsFallback(cleanBirthCity);
+    if (bfb) resolvedBirthCoords = bfb.coords;
+  }
+
   const basePayload = {
     name: cleanName,
     place_of_birth: cleanBirthCity,
+    ...(resolvedBirthCoords ? { natal_lat: resolvedBirthCoords.lat, natal_lon: resolvedBirthCoords.lon } : {}),
     dob: formattedDob,
     time: safeTime,
     past_city: cleanPastCity,

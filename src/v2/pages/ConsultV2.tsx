@@ -618,6 +618,15 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
       const [yyyy, mm, dd] = birthDate.split("-");
       const dob = `${dd}/${mm}/${yyyy}`;
 
+      let resolvedBirthCoords = birthCoords;
+      if (!resolvedBirthCoords && birthCity.trim()) {
+        const bfb = await resolveCityFallback(birthCity.trim());
+        if (bfb) resolvedBirthCoords = bfb.coords;
+      }
+      const natalCoordPayload = resolvedBirthCoords
+        ? { natal_lat: resolvedBirthCoords.lat, natal_lon: resolvedBirthCoords.lon }
+        : {};
+
       if (mode === "city") {
         let coords = targetCoords;
         let cityDisplay = targetCity.trim();
@@ -633,6 +642,7 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
           body: JSON.stringify({
             name: cleanName,
             place_of_birth: birthCity.trim(),
+            ...natalCoordPayload,
             dob,
             time: safeTime,
             past_city: cityDisplay,
@@ -655,6 +665,7 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
             body: JSON.stringify({
               name: cleanName,
               place_of_birth: birthCity.trim(),
+              ...natalCoordPayload,
               dob,
               time: safeTime,
               target_year: targetYear,
@@ -754,6 +765,7 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
         body: JSON.stringify({
           name: cleanName,
           place_of_birth: birthCity.trim(),
+          ...natalCoordPayload,
           dob,
           time: safeTime,
           target_year: targetYear,

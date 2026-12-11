@@ -215,6 +215,7 @@ export const SolarPassportCityModal: React.FC<SolarPassportCityModalProps> = ({
         return;
       }
 
+      const birthResolved = natal.birthCity ? await resolveCoordsFallback(natal.birthCity) : null;
       const safeTime = normalizeBirthTime(natal.birthTime || "12:00") || "12:00";
       const [yyyy, mm, dd] = natal.birthDate.split("-");
       const formattedDob = yyyy && mm && dd ? `${dd}/${mm}/${yyyy}` : natal.birthDate;
@@ -225,6 +226,7 @@ export const SolarPassportCityModal: React.FC<SolarPassportCityModalProps> = ({
         body: JSON.stringify({
           name: natal.fullName || "Viajante",
           place_of_birth: natal.birthCity,
+          ...(birthResolved ? { natal_lat: birthResolved.coords.lat, natal_lon: birthResolved.coords.lon } : {}),
           dob: formattedDob,
           time: safeTime,
           past_city: finalCity,

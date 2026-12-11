@@ -362,8 +362,14 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
     setError("");
     setLoading(true);
     try {
+      let resolvedBirthCoords = draft.birthCoords;
+      if (!resolvedBirthCoords && draft.birthCity.trim()) {
+        const bfb = await resolveFallback(draft.birthCity.trim());
+        if (bfb) resolvedBirthCoords = bfb.coords;
+      }
+
       const targetCityRaw = draft.sameCity ? draft.birthCity : draft.pastCity;
-      let resolvedPastCoords = draft.sameCity ? draft.birthCoords : draft.pastCoords;
+      let resolvedPastCoords = draft.sameCity ? resolvedBirthCoords : draft.pastCoords;
       let resolvedPastDisplay = targetCityRaw.trim();
 
       if (!resolvedPastCoords) {
@@ -403,6 +409,7 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
         body: JSON.stringify({
           name: cleanName,
           place_of_birth: draft.birthCity.trim(),
+          ...(resolvedBirthCoords ? { natal_lat: resolvedBirthCoords.lat, natal_lon: resolvedBirthCoords.lon } : {}),
           dob,
           time: safeTime,
           past_city: resolvedPastDisplay,

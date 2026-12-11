@@ -137,6 +137,80 @@ async function fetchPhotonFallback(
   }
 }
 
+const BR_STATE_ABBR: Record<string, string> = {
+  ac: "acre", al: "alagoas", ap: "amapa", am: "amazonas", ba: "bahia",
+  ce: "ceara", df: "distrito federal", es: "espirito santo", go: "goias",
+  ma: "maranhao", mt: "mato grosso", ms: "mato grosso do sul", mg: "minas gerais",
+  pa: "para", pb: "paraiba", pr: "parana", pe: "pernambuco", pi: "piaui",
+  rj: "rio de janeiro", rn: "rio grande do norte", rs: "rio grande do sul",
+  ro: "rondonia", rr: "roraima", sc: "santa catarina", sp: "sao paulo",
+  se: "sergipe", to: "tocantins",
+};
+
+const COUNTRY_SYNONYMS: Record<string, string> = {
+  brasil: "brazil",
+  brazil: "brazil",
+  eua: "united states",
+  usa: "united states",
+  us: "united states",
+  "estados unidos": "united states",
+  "united states": "united states",
+  "reino unido": "united kingdom",
+  uk: "united kingdom",
+  inglaterra: "united kingdom",
+  "united kingdom": "united kingdom",
+  franca: "france",
+  france: "france",
+  espanha: "spain",
+  spain: "spain",
+  italia: "italy",
+  italy: "italy",
+  alemanha: "germany",
+  germany: "germany",
+  japao: "japan",
+  japan: "japan",
+  suica: "switzerland",
+  switzerland: "switzerland",
+};
+
+function canonicalCountryToken(raw: string): string {
+  const k = normalizeKey(raw);
+  return COUNTRY_SYNONYMS[k] || k;
+}
+
+function pickBestCityMatch(items: CitySuggestionItem[], rawQuery: string): CitySuggestionItem {
+  if (items.length <= 1 || !rawQuery.includes(",")) return items[0];
+  const parts = rawQuery.split(",").map((p) => p.trim()).filter(Boolean);
+  const extraParts = parts.slice(1);
+  if (extraParts.length === 0) return items[0];
+  const extraStates = extraParts.map((p) => {
+    const k = normalizeKey(p);
+    return BR_STATE_ABBR[k] || k;
+  });
+  const extraCountries = extraParts.map(canonicalCountryToken);
+
+  let best = items[0];
+  let bestScore = -1;
+  items.forEach((item, idx) => {
+    const dispParts = item.display.split(",").map((p) => p.trim()).filter(Boolean);
+    const dispNorms = dispParts.map(normalizeKey);
+    const dispCountries = dispParts.map(canonicalCountryToken);
+    let score = 0;
+    for (const c of extraCountries) {
+      if (c && dispCountries.includes(c)) score += 50;
+    }
+    for (const st of extraStates) {
+      if (st && dispNorms.some((d) => d === st || d.includes(st))) score += 45;
+    }
+    score -= idx * 0.5;
+    if (score > bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  });
+  return best;
+}
+
 /**
  * Resolve uma única cidade (display + coords) via Open-Meteo (language=en) + fallback Photon (lang=en).
  * Fonte única usada por ConsultV2, FreeAuditV2, pastAuditClient e SolarPassportCityModal.
@@ -145,9 +219,9 @@ export async function resolveCitySingle(rawQuery: string): Promise<CitySuggestio
   const trimmed = rawQuery.trim();
   if (trimmed.length < 2) return null;
   const searchTerm = resolveSearchTerm(trimmed);
-  const cacheKey = normalizeKey(searchTerm);
+  const cacheKey = normalizeKey(trimmed);
   const cached = searchCache.get(cacheKey);
-  if (cached && cached.length > 0) return cached[0];
+  if (cached && cached.length > 0) return pickBestCityMatch(cached, trimmed);
 
   let items = await fetchOpenMeteo(searchTerm);
   if (items.length === 0 && trimmed.includes(",")) {
@@ -161,7 +235,7 @@ export async function resolveCitySingle(rawQuery: string): Promise<CitySuggestio
   }
   if (items.length > 0) {
     searchCache.set(cacheKey, items);
-    return items[0];
+    return pickBestCityMatch(items, trimmed);
   }
   return null;
 }
