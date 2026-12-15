@@ -628,11 +628,19 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       return c;
     }
 
-    function buildBackCanvas(h) {
+    function buildBackCanvas(h, stepIdx: 1 | 3 = 1) {
       const W = 680, H = 1040;
       const c = document.createElement("canvas");
       c.width = W; c.height = H;
       const ctx = c.getContext("2d");
+
+      const steps = HOUSE_STEPS[h.id] || [];
+      const fallbackTag = h.tagline || h.title;
+      const fallbackHook = h.hook || "";
+      const stepData = steps[stepIdx] || null;
+      const stepLabel = (stepData?.label || fmt(envUi.xraySpacedBottom, { id: h.id })).toUpperCase();
+      const stepHead = stepData?.head || fallbackTag;
+      const stepText = stepData?.text || fallbackHook;
 
       const grad = ctx.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, h.env);
@@ -653,33 +661,32 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       ctx.fillStyle = "rgba(0,0,0,0.08)";
       ctx.fillRect(0, 0, W, 118);
 
-      drawFourPointStar(ctx, W / 2, 206, 26, "#F2E2B6");
+      drawFourPointStar(ctx, W / 2, 198, stepIdx === 3 ? 28 : 24, "#F2E2B6");
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#F5E7C3";
-      ctx.font = "400 38px 'Marcellus', serif";
-      ctx.fillText(envUi.xraySpacedTop, W / 2, 296);
-      ctx.fillText(fmt(envUi.xraySpacedBottom, { id: h.id }), W / 2, 348);
+      ctx.fillStyle = "#E8D59B";
+      ctx.font = "700 22px 'DM Sans', sans-serif";
+      const labelBottom = wrapText(ctx, stepLabel, W / 2, 276, 560, 30);
 
       // Divider 1
+      const div1Y = Math.max(326, labelBottom + 34);
       ctx.strokeStyle = "rgba(242,226,182,0.45)";
       ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(210, 392); ctx.lineTo(470, 392); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(210, div1Y); ctx.lineTo(470, div1Y); ctx.stroke();
 
+      // Step Headline (A Virada vs O Grande Prêmio)
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "italic 400 40px Georgia, serif";
-      ctx.fillText(h.tagline, W / 2, 466);
+      ctx.font = "italic 400 38px Georgia, serif";
+      const headBottom = wrapText(ctx, stepHead, W / 2, div1Y + 62, 540, 48);
 
       // Divider 2
-      ctx.beginPath(); ctx.moveTo(210, 514); ctx.lineTo(470, 514); ctx.stroke();
+      const div2Y = headBottom + 34;
+      ctx.beginPath(); ctx.moveTo(210, div2Y); ctx.lineTo(470, div2Y); ctx.stroke();
 
-      ctx.fillStyle = "#E8D59B";
-      ctx.font = "italic 400 38px Georgia, serif";
-      ctx.fillText(envUi.whenToChoose, W / 2, 594);
-
+      // Step Body Copy (localized across all 5 languages)
       ctx.fillStyle = "#F2F4F7";
-      ctx.font = "400 34px 'DM Sans', sans-serif";
-      wrapText(ctx, h.hook, W / 2, 662, 510, 46);
+      ctx.font = "400 29px 'DM Sans', sans-serif";
+      wrapText(ctx, stepText, W / 2, div2Y + 58, 530, 41);
 
       // Bottom orbit emblem
       ctx.save();
@@ -950,15 +957,18 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     if (disposed) return;
     const frontCanvases = [];
     const backCanvases = [];
+    const backPrizeCanvases = [];
     const ticketCanvases = [];
     const previewUrls = [];
 
     for (const h of HOUSES) {
       const fc = buildFrontCanvas(h);
-      const bc = buildBackCanvas(h);
+      const bcShift = buildBackCanvas(h, 1);
+      const bcPrize = buildBackCanvas(h, 3);
       const tc = buildTicketCanvas(h);
       frontCanvases.push(fc);
-      backCanvases.push(bc);
+      backCanvases.push(bcShift);
+      backPrizeCanvases.push(bcPrize);
       ticketCanvases.push(tc);
       previewUrls.push(buildCompositePreviewUrl(h, fc, tc));
     }
@@ -1028,7 +1038,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     // =========================================================================
     let glActive = false;
     let renderer, scene, camera, raycaster;
-    let frontTexs = [], backTexs = [], ticketTexs = [], videoTexs = {};
+    let frontTexs = [], backTexs = [], backPrizeTexs = [], ticketTexs = [], videoTexs = {};
     let shadowTex;
     let pool = [];
     let traveller = null;
@@ -1146,15 +1156,19 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       return vid;
     }
 
-    function applyHouseToUnit(unit, idx, useVideo = false) {
+    function applyHouseToUnit(unit, idx, useVideo = false, usePrizeBack = false) {
       const h = HOUSES[idx];
+      const targetBackMap = usePrizeBack ? backPrizeTexs[idx] : backTexs[idx];
       if (unit.houseIdx !== idx) {
         unit.frontMat.map = frontTexs[idx];
         unit.frontMat.needsUpdate = true;
-        unit.backMat.map = backTexs[idx];
+        unit.backMat.map = targetBackMap;
         unit.backMat.needsUpdate = true;
         unit.edgeMat.color.set(h.envDark);
         unit.houseIdx = idx;
+      } else if (unit.backMat.map !== targetBackMap) {
+        unit.backMat.map = targetBackMap;
+        unit.backMat.needsUpdate = true;
       }
       if (useVideo && h.videoSrc && !videoTexs[h.id]) ensureHouseVideo(h.id);
       const wantVideo = useVideo && !!videoTexs[h.id];
@@ -1204,6 +1218,10 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
           const bt = new THREE.CanvasTexture(backCanvases[i]);
           bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 8;
           backTexs.push(bt);
+
+          const bpt = new THREE.CanvasTexture(backPrizeCanvases[i]);
+          bpt.colorSpace = THREE.SRGBColorSpace; bpt.anisotropy = 8;
+          backPrizeTexs.push(bpt);
 
           const tt = new THREE.CanvasTexture(ticketCanvases[i]);
           tt.colorSpace = THREE.SRGBColorSpace; tt.anisotropy = 8;
@@ -2101,7 +2119,8 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       }
 
       // Place THE TRAVELLER (Hero A -> Section 2 B -> Section 3 Card C)
-      applyHouseToUnit(traveller, activeIdx, extractVal > 0.15);
+      const usePrizeBack = currentStep >= 2 || getFlipAngle(now) > 360;
+      applyHouseToUnit(traveller, activeIdx, extractVal > 0.15, usePrizeBack);
 
       const stateA = arcState(jT - pos, jT, now);
 

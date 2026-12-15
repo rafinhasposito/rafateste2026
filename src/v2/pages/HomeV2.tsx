@@ -646,7 +646,7 @@ export default function HomeV2() {
             type="button"
             className="v2-nav-plus-mobile"
             onClick={() => setMenuSheetOpen(true)}
-            aria-label="Abrir menu completo"
+            aria-label={locale === "en" ? "Open full menu" : locale === "es" ? "Abrir menú completo" : locale === "fr" ? "Ouvrir le menu complet" : locale === "it" ? "Apri il menu completo" : "Abrir menu completo"}
             aria-expanded={menuSheetOpen}
             aria-haspopup="dialog"
           >
