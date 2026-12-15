@@ -677,7 +677,7 @@ export default function HomeV2() {
                 </Link>
                 <button
                   type="button"
-                  data-scroll-target="casas"
+                  data-scroll-target="colecao"
                   className="v2-intro-btn-ghost"
                 >
                   {intro.ctaSecondary}

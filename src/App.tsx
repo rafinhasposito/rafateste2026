@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType, useParams, useSearchParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -107,6 +107,24 @@ const AffiliateRefTracker = () => {
     captureAffiliateRefFromUrl();
     trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
+  return null;
+};
+
+/**
+ * Global scroll reset: every new page (PUSH/REPLACE) opens at the top.
+ * Browser back/forward (POP) keeps native restoration; #hash links are handled by each page.
+ * Query-only changes on the same page (e.g. /consultar?mode=…) do not jump.
+ */
+const ScrollManager = () => {
+  const { pathname, hash } = useLocation();
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType === "POP" || hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    // Second pass after lazy chunk/Suspense paints, so late layout never leaves us mid-page.
+    const t = window.setTimeout(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }), 120);
+    return () => window.clearTimeout(t);
+  }, [pathname, hash, navType]);
   return null;
 };
 
@@ -262,6 +280,7 @@ const App = () => (
           }}
         >
           <AffiliateRefTracker />
+          <ScrollManager />
           <Routes>
             <Route path="/concepts" element={<ConceptsShowcase />} />
             <Route path="/i/:code" element={<AffiliateShortLink />} />

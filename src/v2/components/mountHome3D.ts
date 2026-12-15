@@ -1941,16 +1941,18 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       });
     }
     // Smooth cinematic scroll helper so clicking "12 Casas" lets you SEE the envelope glide & spin gracefully!
-    function smoothScrollToY(targetY, duration = 1150) {
-      if (reducedMotion) { window.scrollTo(0, targetY); return; }
+    function smoothScrollToY(targetY, duration = 1150, getLiveTarget?: () => number) {
+      if (reducedMotion) { window.scrollTo(0, getLiveTarget ? getLiveTarget() : targetY); return; }
       const startY = window.scrollY;
-      const delta = targetY - startY;
       const t0 = performance.now();
       function step(now) {
         const t = clamp((now - t0) / duration);
         const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-        window.scrollTo(0, startY + delta * eased);
+        // Re-read the destination every frame so pinned/late layout never leaves us short.
+        const dest = getLiveTarget ? getLiveTarget() : targetY;
+        window.scrollTo({ top: startY + (dest - startY) * eased, behavior: "instant" as ScrollBehavior });
         if (t < 1) requestAnimationFrame(step);
+        else if (getLiveTarget) window.setTimeout(() => window.scrollTo({ top: getLiveTarget(), behavior: "instant" as ScrollBehavior }), 80);
       }
       requestAnimationFrame(step);
     }
@@ -1975,8 +1977,10 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
         const targetId = btn.dataset.scrollTarget;
         const el = targetId ? byId(targetId) : null;
         if (!el) return;
-        const y = el.getBoundingClientRect().top + window.scrollY;
-        smoothScrollToY(y, 900);
+        // Full-screen stages (#casas) align to top; content sections clear the fixed nav.
+        const navOffset = targetId === "casas" ? 0 : (byId("nav")?.getBoundingClientRect().height || 72);
+        const liveY = () => Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOffset);
+        smoothScrollToY(liveY(), targetId === "colecao" ? 1350 : 900, liveY);
       });
     });
 
