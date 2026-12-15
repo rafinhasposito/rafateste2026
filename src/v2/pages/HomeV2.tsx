@@ -663,36 +663,40 @@ export default function HomeV2() {
       <section id="explicacao" className="v2-intro-fold" aria-label={intro.aria}>
         <div className="v2-intro-rail">
           <div className="v2-intro-grid">
-            <div>
-              <span className="v2-intro-eyebrow">{intro.eyebrow}</span>
-              <h1 className="v2-intro-h1">
-                {intro.h1Start} <span>{intro.h1Accent}</span>
-              </h1>
-              <p className="v2-intro-sub">
-                {intro.subLead} <strong>{intro.subStrong}</strong> {intro.subTail}
-              </p>
-
-              <div className="v2-intro-ctas">
-                <Link to="/consulta-gratis" className="specular-btn v2-intro-btn-gold">
-                  {intro.ctaPrimary}
-                </Link>
-                <button
-                  type="button"
-                  data-scroll-target="colecao"
-                  className="v2-intro-btn-ghost"
-                >
-                  {intro.ctaSecondary}
-                </button>
+            <div className="v2-intro-copy">
+              <div className="v2-intro-head-block">
+                <span className="v2-intro-eyebrow">{intro.eyebrow}</span>
+                <h1 className="v2-intro-h1">
+                  {intro.h1Start} <span>{intro.h1Accent}</span>
+                </h1>
+                <p className="v2-intro-sub">
+                  {intro.subLead} <strong>{intro.subStrong}</strong> {intro.subTail}
+                </p>
               </div>
 
-              <div className="v2-intro-trust">
-                <span>{intro.trust1}</span>
-                <span>{intro.trust2}</span>
-                <span>{intro.trust3}</span>
+              <div className="v2-intro-cta-block">
+                <div className="v2-intro-ctas">
+                  <Link to="/consulta-gratis" className="specular-btn v2-intro-btn-gold">
+                    {intro.ctaPrimary}
+                  </Link>
+                  <button
+                    type="button"
+                    data-scroll-target="colecao"
+                    className="v2-intro-btn-ghost"
+                  >
+                    {intro.ctaSecondary}
+                  </button>
+                </div>
+
+                <div className="v2-intro-trust">
+                  <span>{intro.trust1}</span>
+                  <span>{intro.trust2}</span>
+                  <span>{intro.trust3}</span>
+                </div>
               </div>
             </div>
 
-            <div>
+            <div className="v2-intro-media">
               <div className="v2-intro-player-frame">
                 <div className="v2-intro-player">
                   <video

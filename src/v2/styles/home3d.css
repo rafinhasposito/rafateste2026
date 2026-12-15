@@ -1684,7 +1684,14 @@
        MOBILE (< 820px) — THUMB-ZONE FIRST
        ============================================================ */
     @media (max-width: 819px) {
-      #nav { height: 58px; padding: 0 16px; }
+      #nav {
+        height: 58px;
+        padding: 0 16px;
+        background: rgba(248, 243, 236, 0.92);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(16, 22, 34, 0.06);
+      }
       .brand-name { font-size: 13px; }
       .nav-pill { display: none !important; }
       .nav-hi { display: none; }
@@ -1780,15 +1787,15 @@
         pointer-events: auto;
       }
 
-      /* Section 3 mobile: Compact 3x4 Grid with clean 16px side margins */
-      #colecao { padding: 40px 16px; }
-      #colecao .sec-head { margin-bottom: 16px; }
-      #colecao .sec-title { font-size: 25px; }
+      /* Section 3 mobile: Clean 2-column Apple-grade grid (ZERO truncated "..." titles!) */
+      #colecao { padding: 40px 16px 32px; }
+      #colecao .sec-head { margin-bottom: 18px; text-align: center; }
+      #colecao .sec-title { font-size: 28px; line-height: 1.04; }
       #colecao .sec-caption { display: none; }
       .cards-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
@@ -1799,28 +1806,27 @@
         max-width: 100%;
         box-sizing: border-box;
         min-height: 0;
-        aspect-ratio: 1 / 1.16;
-        padding: 10px 6px 8px;
-        border-radius: 16px;
-        gap: 6px;
+        aspect-ratio: 1 / 1.06;
+        padding: 16px 12px 13px;
+        border-radius: 22px;
+        gap: 10px;
         justify-content: space-between;
         overflow: hidden;
+        box-shadow: 0 14px 30px -18px rgba(16, 22, 34, 0.22);
       }
-      .h-card-art-slot { min-height: 0; flex: 1; }
-      .h-card-art { height: 78px; }
+      .h-card-art-slot { min-height: 0; flex: 1; display: grid; place-items: center; }
+      .h-card-art { height: 112px; }
       .h-card-hook, .h-card-actions { display: none; }
       .h-card-mob-lbl {
         display: block;
         text-align: center;
-        font-size: 10.5px;
+        font-size: 11.5px;
         font-weight: 800;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.03em;
         text-transform: uppercase;
         color: var(--ink);
-        line-height: 1.15;
+        line-height: 1.2;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
         width: 100%;
       }
 
@@ -1844,7 +1850,7 @@
       .specular-btn { width: 100%; height: 48px; font-size: 14px; }
 
       /* Section 4 mobile: Clean 16px margins + safe clearance above fixed iOS Tab Bar */
-      #ciclo { padding: 40px 16px calc(88px + env(safe-area-inset-bottom, 0px)); }
+      #ciclo { padding: 40px 16px calc(114px + env(safe-area-inset-bottom, 0px)); }
       .plans-head { margin-bottom: 18px; }
       .builder-title { font-size: 25px; margin-bottom: 6px; }
       .builder-sub { display: none; }
@@ -2348,42 +2354,75 @@
     }
     @media (max-width: 900px) {
       .v2-home3d #explicacao.v2-intro-fold {
-        padding: calc(76px + env(safe-area-inset-top, 0px)) 16px 26px;
+        padding: calc(74px + env(safe-area-inset-top, 0px)) 16px 28px;
       }
       .v2-intro-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .v2-intro-copy {
+        display: contents;
+      }
+      .v2-intro-head-block {
+        order: 1;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .v2-intro-media {
+        order: 2;
+        width: 100%;
+      }
+      .v2-intro-cta-block {
+        order: 3;
+        width: 100%;
+      }
+      .v2-intro-eyebrow {
+        font-size: 9.5px;
+        padding: 5px 11px;
       }
       .v2-intro-h1 {
-        font-size: 30px;
-        line-height: 1.08;
+        font-size: 31px;
+        line-height: 1.06;
         margin-top: 10px;
+        max-width: 16ch;
       }
       .v2-intro-sub {
-        font-size: 14px;
-        margin-top: 10px;
+        font-size: 13.5px;
+        line-height: 1.48;
+        margin-top: 8px;
+        max-width: 34ch;
       }
       .v2-intro-ctas {
         flex-direction: column;
-        margin-top: 16px;
+        gap: 8px;
+        margin-top: 2px;
       }
-      .v2-intro-btn-gold,
+      .v2-intro-btn-gold {
+        width: 100%;
+        height: 50px;
+        font-size: 14px;
+      }
       .v2-intro-btn-ghost {
         width: 100%;
-        height: 48px;
-        font-size: 13.5px;
+        height: 44px;
+        font-size: 13px;
+        background: rgba(255, 255, 255, 0.56);
       }
       .v2-intro-trust {
+        justify-content: center;
         font-size: 11px;
-        gap: 6px 12px;
-        margin-top: 12px;
+        gap: 4px 12px;
+        margin-top: 10px;
       }
       .v2-intro-player-frame {
         padding: 6px;
-        border-radius: 24px;
+        border-radius: 22px;
       }
       .v2-intro-player {
-        border-radius: 18px;
+        border-radius: 16px;
       }
       .v2-intro-play-badge {
         padding: 4px 9px;

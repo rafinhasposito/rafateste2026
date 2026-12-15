@@ -653,227 +653,252 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
       <main
         style={{
           minHeight: "100svh",
-          padding: isMob ? "60px 14px calc(86px + env(safe-area-inset-bottom, 0px))" : "94px min(4vw, 56px) 84px",
-          background: `linear-gradient(155deg, ${bg1} 0%, ${bg2} 100%)`,
+          padding: isMob ? "66px 16px calc(94px + env(safe-area-inset-bottom, 0px))" : "96px min(4vw, 56px) 84px",
+          background: activeHouse
+            ? `linear-gradient(155deg, ${bg1} 0%, ${bg2} 100%)`
+            : "radial-gradient(ellipse at 20% 10%, rgba(232,165,40,0.16) 0%, transparent 52%), radial-gradient(ellipse at 85% 90%, rgba(158,194,235,0.22) 0%, transparent 50%), linear-gradient(180deg, #F8F3EC 0%, #F4EAE0 100%)",
           transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)"
         }}
       >
-        <div style={{ maxWidth: 1140, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", maxWidth: 680, margin: isMob ? "0 auto 10px" : "0 auto 26px" }}>
-            <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#9A6E14", marginBottom: isMob ? 4 : 8 }}>
-              {fa.heroEyebrow}
+        <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+          {(loading || checkingAccountLock || result) && (
+            <div style={{ textAlign: "center", maxWidth: 680, margin: isMob ? "0 auto 14px" : "0 auto 26px" }}>
+              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#9A6E14", marginBottom: isMob ? 4 : 8 }}>
+                {fa.heroEyebrow}
+              </div>
+              <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(24px, 6.4vw, 30px)" : "clamp(32px, 4.8vw, 54px)", lineHeight: 1.06, letterSpacing: "-0.02em", color: deep, marginBottom: isMob ? 4 : 10 }}>
+                {fa.heroTitle}
+              </h1>
+              <p style={{ fontSize: isMob ? 13.5 : "clamp(14.5px, 1.4vw, 16.5px)", lineHeight: 1.46, color: "rgba(16,22,34,0.74)", margin: 0 }}>
+                {fa.heroSub}
+              </p>
             </div>
-            <h1 className="v2-serif" style={{ fontSize: isMob ? "clamp(23px, 6.2vw, 28px)" : "clamp(32px, 4.8vw, 56px)", lineHeight: 1.06, letterSpacing: "-0.02em", color: deep, marginBottom: isMob ? 4 : 10 }}>
-              {fa.heroTitle}
-            </h1>
-            <p style={{ fontSize: isMob ? 13 : "clamp(14.5px, 1.4vw, 16.5px)", lineHeight: 1.42, color: "rgba(16,22,34,0.74)", margin: 0 }}>
-              {fa.heroSub}
-            </p>
-          </div>
+          )}
 
-          {!loading && !checkingAccountLock && !result && (
+          {!loading && !checkingAccountLock && !result && (() => {
+            const dotIdx = fa.heroTitle.indexOf(". ");
+            const titleLead = dotIdx > 0 ? fa.heroTitle.slice(0, dotIdx + 1) : fa.heroTitle;
+            const titleAccent = dotIdx > 0 ? fa.heroTitle.slice(dotIdx + 2) : "";
+            return (
             <div
               style={{
-                borderRadius: isMob ? 22 : 34,
-                overflow: "hidden",
-                background: "#FFFDF9",
-                border: "1px solid rgba(16,22,34,0.08)",
-                boxShadow: "0 36px 84px -30px rgba(16,22,34,0.28)",
                 display: "grid",
-                gridTemplateColumns: isMob ? "1fr" : "0.94fr 1.06fr",
-                alignItems: "stretch"
+                gridTemplateColumns: isMob ? "1fr" : "1.06fr 0.94fr",
+                gap: isMob ? 20 : 40,
+                alignItems: "center"
               }}
             >
-              {/* PALCO CINEMA EDITORIAL COM VÍDEO EXCLUSIVO DO THEO (16:9) */}
-              <div
-                style={{
-                  position: "relative",
-                  order: isMob ? 2 : 0,
-                  background: "radial-gradient(ellipse at 24% 0%, rgba(232,165,40,0.16) 0%, #0D1424 44%, #080C15 100%)",
-                  color: "#FFFDF9",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  gap: isMob ? 16 : 22,
-                  padding: isMob ? "16px 16px 18px" : "24px 26px 26px",
-                  overflow: "hidden"
-                }}
-              >
-                {/* Player Cinema 16:9 sem cortes */}
-                <div
+              {/* COLUNA EDITORIAL + VÍDEO DO THEO (Direção A · Mesma família da Home) */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: isMob ? "center" : "flex-start", textAlign: isMob ? "center" : "left" }}>
+                <span
                   style={{
-                    position: "relative",
-                    width: "100%",
-                    aspectRatio: "16 / 9",
-                    borderRadius: isMob ? 16 : 20,
-                    overflow: "hidden",
-                    background: "#060A14",
-                    border: "1px solid rgba(245,217,147,0.28)",
-                    boxShadow: "0 22px 48px -18px rgba(0,0,0,0.65)"
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "6px 13px",
+                    borderRadius: 999,
+                    background: "rgba(255,255,255,0.76)",
+                    backdropFilter: "blur(12px)",
+                    border: "1px solid rgba(201,162,39,0.34)",
+                    color: "#8A5D0A",
+                    fontSize: 10.5,
+                    fontWeight: 800,
+                    letterSpacing: "0.15em",
+                    textTransform: "uppercase",
+                    boxShadow: "0 4px 14px rgba(16,22,34,0.05)"
                   }}
                 >
-                  <video
-                    ref={auditVideoRef}
-                    src="/videos/v3/consulta-gratis-theo.mp4"
-                    poster="/videos/v3/consulta-gratis-theo-poster.jpg"
-                    controls={auditVideoStarted}
-                    playsInline
-                    preload="metadata"
-                    onPlay={() => setAuditVideoStarted(true)}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block"
-                    }}
-                  />
-                  {!auditVideoStarted && (
-                    <button
-                      type="button"
-                      onClick={startAuditFilm}
-                      aria-label={fa.studioImgAlt}
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        width: "100%",
-                        height: "100%",
-                        border: 0,
-                        padding: isMob ? 10 : 14,
-                        background: "linear-gradient(180deg, rgba(6,10,20,0.22) 0%, rgba(6,10,20,0.08) 52%, rgba(6,10,20,0.38) 100%)",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        alignItems: "stretch",
-                        cursor: "pointer"
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                        <span
-                          style={{
-                            padding: "4px 10px",
-                            borderRadius: 999,
-                            background: "rgba(6,13,26,0.74)",
-                            backdropFilter: "blur(10px)",
-                            border: "1px solid rgba(245,217,147,0.38)",
-                            color: "#F5D993",
-                            fontSize: 9.5,
-                            fontWeight: 800,
-                            letterSpacing: "0.13em",
-                            textTransform: "uppercase",
-                            whiteSpace: "nowrap"
-                          }}
-                        >
-                          ▶ {locale === "en" ? "24s with Theo" : locale === "es" ? "24s con Theo" : locale === "fr" ? "24s avec Theo" : locale === "it" ? "24s con Theo" : "24s com o Theo"}
-                        </span>
-                        <span
-                          style={{
-                            padding: "4px 10px",
-                            borderRadius: 999,
-                            background: "rgba(255,255,255,0.14)",
-                            backdropFilter: "blur(10px)",
-                            border: "1px solid rgba(255,255,255,0.24)",
-                            color: "#FFFFFF",
-                            fontSize: 9.5,
-                            fontWeight: 800,
-                            letterSpacing: "0.12em",
-                            textTransform: "uppercase",
-                            whiteSpace: "nowrap"
-                          }}
-                        >
-                          {locale === "en" ? "With audio" : locale === "es" ? "Con audio" : locale === "fr" ? "Avec audio" : locale === "it" ? "Con audio" : "Com áudio"}
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            width: isMob ? 52 : 62,
-                            height: isMob ? 52 : 62,
-                            borderRadius: 999,
-                            background: "linear-gradient(135deg, #F7C766 0%, #E8A528 100%)",
-                            color: "#0B1526",
-                            display: "grid",
-                            placeItems: "center",
-                            fontSize: isMob ? 18 : 22,
-                            paddingLeft: 3,
-                            boxShadow: "0 14px 34px rgba(232,165,40,0.55), 0 0 0 7px rgba(245,217,147,0.22)"
-                          }}
-                        >
-                          ▶
-                        </span>
-                      </div>
-                      <div aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
+                  {fa.heroEyebrow}
+                </span>
 
-                <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: 14 }}>
-                  <div>
-                    <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
-                      {fa.studioEyebrow}
-                    </div>
-                    <h2 className="v2-serif" style={{ fontSize: isMob ? 21 : 26, lineHeight: 1.12, color: "#FFFFFF", margin: 0 }}>
-                      {fa.studioTitle}
-                    </h2>
-                  </div>
+                <h1
+                  className="v2-serif"
+                  style={{
+                    fontSize: isMob ? "clamp(28px, 7.6vw, 34px)" : "clamp(34px, 3.6vw, 48px)",
+                    lineHeight: 1.05,
+                    letterSpacing: "-0.025em",
+                    color: "#101622",
+                    margin: isMob ? "12px 0 8px" : "14px 0 10px"
+                  }}
+                >
+                  {titleLead}{titleAccent ? <> <span style={{ color: "#9E6B0C" }}>{titleAccent}</span></> : null}
+                </h1>
 
-                  {/* Faixa compacta de Rota Orbital reagindo em tempo real sem duplicar formulário */}
+                <p
+                  style={{
+                    fontSize: isMob ? 14 : 15.5,
+                    lineHeight: 1.54,
+                    color: "rgba(16,22,34,0.74)",
+                    margin: isMob ? "0 0 16px" : "0 0 22px",
+                    maxWidth: "48ch"
+                  }}
+                >
+                  {fa.heroSub}
+                </p>
+
+                {/* Moldura de vidro branco fosco idêntica à Dobra 1 da Home */}
+                <div
+                  style={{
+                    width: "100%",
+                    padding: isMob ? 6 : 8,
+                    borderRadius: isMob ? 22 : 28,
+                    background: "rgba(255,255,255,0.82)",
+                    backdropFilter: "blur(22px)",
+                    WebkitBackdropFilter: "blur(22px)",
+                    border: "1.5px solid rgba(255,255,255,0.96)",
+                    boxShadow: "0 30px 68px -26px rgba(16,22,34,0.24)"
+                  }}
+                >
                   <div
                     style={{
-                      borderRadius: 16,
-                      padding: "12px 14px",
-                      background: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(245,217,147,0.24)",
-                      backdropFilter: "blur(12px)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 10
+                      position: "relative",
+                      width: "100%",
+                      aspectRatio: "16 / 9",
+                      borderRadius: isMob ? 16 : 20,
+                      overflow: "hidden",
+                      background: "#060A14"
                     }}
                   >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(255,248,230,0.62)", marginBottom: 2 }}>
-                        {fa.labelPastCity.split("?")[0]}
-                      </div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: "#F5D993", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                        {translateCity(birthCity.split(",")[0].trim(), locale) || "—"} → {translateCity((sameCity ? birthCity : pastCity).split(",")[0].trim(), locale) || "?"}
-                      </div>
-                    </div>
-                    <span
+                    <video
+                      ref={auditVideoRef}
+                      src="/videos/v3/consulta-gratis-theo.mp4"
+                      poster="/videos/v3/consulta-gratis-theo-poster.jpg"
+                      controls={auditVideoStarted}
+                      playsInline
+                      preload="metadata"
+                      onPlay={() => setAuditVideoStarted(true)}
                       style={{
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        background: sign ? "rgba(245,217,147,0.18)" : "rgba(255,255,255,0.08)",
-                        border: "1px solid rgba(245,217,147,0.34)",
-                        color: "#FFF4CC",
-                        fontSize: 10,
-                        fontWeight: 800,
-                        letterSpacing: "0.08em",
-                        textTransform: "uppercase",
-                        flexShrink: 0
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        display: "block"
                       }}
-                    >
-                      {sign ? formatUiTemplate(ui.storyShare.sunIn, { sun: translateSign(sign, locale) }) : "SWISS EPHEMERIS"}
-                    </span>
+                    />
+                    {!auditVideoStarted && (
+                      <button
+                        type="button"
+                        onClick={startAuditFilm}
+                        aria-label={fa.studioImgAlt}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          border: 0,
+                          padding: isMob ? 10 : 14,
+                          background: "linear-gradient(180deg, rgba(6,10,20,0.22) 0%, rgba(6,10,20,0.06) 52%, rgba(6,10,20,0.34) 100%)",
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
+                          alignItems: "stretch",
+                          cursor: "pointer"
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                          <span
+                            style={{
+                              padding: isMob ? "4px 9px" : "5px 12px",
+                              borderRadius: 999,
+                              background: "rgba(6,13,26,0.74)",
+                              backdropFilter: "blur(10px)",
+                              border: "1px solid rgba(245,217,147,0.38)",
+                              color: "#F5D993",
+                              fontSize: isMob ? 9 : 10,
+                              fontWeight: 800,
+                              letterSpacing: "0.13em",
+                              textTransform: "uppercase",
+                              whiteSpace: "nowrap"
+                            }}
+                          >
+                            ▶ {locale === "en" ? "24s with Theo" : locale === "es" ? "24s con Theo" : locale === "fr" ? "24s avec Theo" : locale === "it" ? "24s con Theo" : "24s com o Theo"}
+                          </span>
+                          <span
+                            style={{
+                              padding: isMob ? "4px 9px" : "5px 12px",
+                              borderRadius: 999,
+                              background: "rgba(255,255,255,0.16)",
+                              backdropFilter: "blur(10px)",
+                              border: "1px solid rgba(255,255,255,0.26)",
+                              color: "#FFFFFF",
+                              fontSize: isMob ? 9 : 10,
+                              fontWeight: 800,
+                              letterSpacing: "0.12em",
+                              textTransform: "uppercase",
+                              whiteSpace: "nowrap"
+                            }}
+                          >
+                            {locale === "en" ? "With audio" : locale === "es" ? "Con audio" : locale === "fr" ? "Avec audio" : locale === "it" ? "Con audio" : "Com áudio"}
+                          </span>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: isMob ? 54 : 66,
+                              height: isMob ? 54 : 66,
+                              borderRadius: 999,
+                              background: "linear-gradient(135deg, #F8DDA0 0%, #E7A93B 100%)",
+                              color: "#0B1526",
+                              display: "grid",
+                              placeItems: "center",
+                              fontSize: isMob ? 19 : 22,
+                              paddingLeft: 3,
+                              boxShadow: "0 16px 38px rgba(232,165,40,0.55), 0 0 0 8px rgba(245,217,147,0.22)"
+                            }}
+                          >
+                            ▶
+                          </span>
+                        </div>
+                        <div aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
+                </div>
 
-                  <p style={{ fontSize: 13, lineHeight: 1.5, color: "rgba(255,253,249,0.72)", margin: 0 }}>
-                    {pastUi.heroProofNote}
-                  </p>
+                {/* Selos de confiança em dourado alinhados com a Home */}
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: isMob ? "center" : "flex-start",
+                    gap: isMob ? "6px 14px" : "8px 18px",
+                    marginTop: isMob ? 12 : 16,
+                    fontSize: isMob ? 11.5 : 12,
+                    fontWeight: 600,
+                    color: "rgba(16,22,34,0.72)"
+                  }}
+                >
+                  <span><strong style={{ color: "#9E6B0C" }}>✦</strong> {locale === "en" ? "100% free" : locale === "es" ? "100% gratis" : locale === "fr" ? "100% gratuit" : locale === "it" ? "100% gratis" : "100% gratuito"}</span>
+                  <span><strong style={{ color: "#9E6B0C" }}>✦</strong> {locale === "en" ? "Works without exact birth time" : locale === "es" ? "Funciona sin hora exacta" : locale === "fr" ? "Fonctionne sans heure exacte" : locale === "it" ? "Funziona senza ora esatta" : "Funciona sem hora exata"}</span>
+                  <span><strong style={{ color: "#9E6B0C" }}>✦</strong> Swiss Ephemeris</span>
                 </div>
               </div>
 
+              {/* COLUNA DIREITA · CARD TRANSLÚCIDO FLUTUANTE DO FORMULÁRIO */}
               <form
                 onSubmit={handleSubmit}
                 style={{
                   width: "100%",
-                  background: "#FFFDF9",
-                  padding: isMob ? "16px 14px" : "36px 36px",
+                  background: "rgba(255,255,255,0.88)",
+                  backdropFilter: "blur(22px)",
+                  WebkitBackdropFilter: "blur(22px)",
+                  border: "1.5px solid rgba(255,255,255,0.98)",
+                  borderRadius: isMob ? 24 : 30,
+                  padding: isMob ? "20px 16px" : "28px 30px",
+                  boxShadow: "0 32px 72px -26px rgba(16,22,34,0.18)",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center"
                 }}
               >
+              <div style={{ marginBottom: isMob ? 12 : 16 }}>
+                <h2 className="v2-serif" style={{ fontSize: isMob ? 20 : 22, lineHeight: 1.15, color: "#101622", margin: "0 0 4px" }}>
+                  {fa.studioTitle}
+                </h2>
+                <p style={{ fontSize: 12.5, lineHeight: 1.45, color: "rgba(16,22,34,0.62)", margin: 0 }}>
+                  {fa.studioSub}
+                </p>
+              </div>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: isMob ? 10 : 16 }}>
                 <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: deep, opacity: 0.7 }}>
                   {birthDate && birthCity.trim() && !editingNatal ? fa.savedDataHeader : ui.chrome.navMyData}
@@ -1046,15 +1071,16 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                 </div>
               )}
 
-              <button className="v2-specular-btn" style={{ width: "100%", marginTop: 20 }} type="submit">
+              <button className="v2-specular-btn v2-specular-gold" style={{ width: "100%", marginTop: 18, height: 52 }} type="submit">
                 {user || guestMode ? fa.submitBtn : pastUi.submitGuestBtn}
               </button>
-              <p style={{ marginTop: 14, textAlign: "center", fontSize: 12, color: "rgba(16,22,34,0.58)" }}>
+              <p style={{ marginTop: 12, textAlign: "center", fontSize: 11.5, color: "rgba(16,22,34,0.58)", marginBottom: 0 }}>
                 {user || guestMode ? fa.complianceLine : pastUi.freeGateNote}
               </p>
             </form>
             </div>
-          )}
+            );
+          })()}
 
           {checkingAccountLock && !loading && !result && (
             <div style={{ maxWidth: 740, margin: "0 auto", background: "#0B101B", color: "#FFF8E6", borderRadius: 28, padding: "48px 28px", textAlign: "center", boxShadow: "0 32px 72px -20px rgba(11,16,27,0.45)" }}>
