@@ -441,8 +441,10 @@ export default function HomeV2() {
     const scrollToTarget = () => {
       const targetEl = document.getElementById(hashId);
       if (targetEl) {
-        const y = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 68);
-        if (y > 0) window.scrollTo({ top: y, behavior: "auto" });
+        const navH = document.getElementById("nav")?.getBoundingClientRect().height || 80;
+        const offset = hashId === "casas" || hashId === "inside" ? 0 : navH;
+        const y = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - offset);
+        if (y > 0) window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
       }
     };
     window.addEventListener("ps:home3d-ready", scrollToTarget);
@@ -560,14 +562,13 @@ export default function HomeV2() {
             </svg>
             <span>{ui.chrome.navCredits}</span>
           </a>
-          <button
-            type="button"
+          <Link
+            to="/como-funciona"
             className="nav-guide-btn"
-            onClick={() => setGuideOpen(true)}
-            aria-haspopup="dialog"
+            style={{ textDecoration: "none" }}
           >
             <span>{ui.chrome.footerHowItWorks}</span>
-          </button>
+          </Link>
           <Link
             to="/consultar"
             className={user ? "v2-nav-consultar-dup" : undefined}
@@ -817,16 +818,14 @@ export default function HomeV2() {
             >
               {ui.home.heroCtaConsult}
             </Link>
-            <button
-              type="button"
+            <Link
+              to="/como-funciona"
               className="chip-btn v2-hero-guide-mobile"
-              onClick={() => setGuideOpen(true)}
-              aria-haspopup="dialog"
-              style={{ padding: "0 12px 0 9px", height: 38, fontSize: 12, gap: 6 }}
+              style={{ textDecoration: "none", padding: "0 12px 0 9px", height: 38, fontSize: 12, gap: 6 }}
             >
               <span className="v2-guide-q" aria-hidden="true">?</span>
               <span>{extra.howPill}</span>
-            </button>
+            </Link>
           </div>
           <div className="house-dots" id="houseDots" aria-label={ui.home.dotsAria} />
         </div>

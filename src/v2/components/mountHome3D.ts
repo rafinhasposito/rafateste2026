@@ -1006,6 +1006,12 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
           </div>
         </div>
       `;
+      const exploreA = card.querySelector<HTMLAnchorElement>(".trailer-link");
+      exploreA?.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        callbacks.onOpenHouse(h.id);
+      });
       card.addEventListener("mousemove", (e) => {
         if (isTouch) return;
         const r = card.getBoundingClientRect();
@@ -1967,8 +1973,9 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
         }
         const el = secId ? byId(secId) : null;
         if (!el) return;
-        const y = el.getBoundingClientRect().top + window.scrollY;
-        smoothScrollToY(y, secId === "colecao" ? 1350 : 950);
+        const navOffset = secId === "casas" || secId === "inside" ? 0 : (byId("nav")?.getBoundingClientRect().height || 72);
+        const liveY = () => Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOffset);
+        smoothScrollToY(liveY(), secId === "colecao" ? 1350 : 950, liveY);
       });
     });
 
