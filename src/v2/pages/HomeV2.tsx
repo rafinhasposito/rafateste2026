@@ -124,7 +124,7 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
       {
         num: "02",
         title: "Consulte sua cidade, mesmo sem viajar",
-        desc: "Já sabe onde vai passar (inclusive em casa)? Descubra qual Casa ativa o seu ano — ou compare destinos perto de você.",
+        desc: "Já sabe onde vai passar (em casa ou viajando)? Veja a Casa que ativa seu ano ou compare opções.",
         to: "/consultar/cidade"
       },
       {
@@ -672,7 +672,7 @@ export default function HomeV2() {
               </p>
 
               <div className="v2-intro-ctas">
-                <Link to="/consulta-gratis" className="v2-intro-btn-gold">
+                <Link to="/consulta-gratis" className="specular-btn v2-intro-btn-gold">
                   {intro.ctaPrimary}
                 </Link>
                 <button
@@ -692,33 +692,35 @@ export default function HomeV2() {
             </div>
 
             <div>
-              <div className="v2-intro-player">
-                <video
-                  ref={introVideoRef}
-                  src="/videos/v3/filme-protocolo-16x9.mp4"
-                  poster="/videos/v3/filme-protocolo-16x9-v3-poster.jpg"
-                  controls={introFilmStarted}
-                  playsInline
-                  preload="metadata"
-                  onPlay={() => setIntroFilmStarted(true)}
-                />
-                {!introFilmStarted && (
-                  <button
-                    type="button"
-                    className="v2-intro-play-overlay"
-                    onClick={startIntroFilm}
-                    aria-label={intro.playAria}
-                  >
-                    <div className="v2-intro-play-top">
-                      <span className="v2-intro-play-badge">{intro.videoBadge}</span>
-                      <span className="v2-intro-play-badge sound">{intro.soundBadge}</span>
-                    </div>
-                    <div className="v2-intro-play-center">
-                      <span className="v2-intro-play-orb" aria-hidden="true">▶</span>
-                    </div>
-                    <div aria-hidden="true" />
-                  </button>
-                )}
+              <div className="v2-intro-player-frame">
+                <div className="v2-intro-player">
+                  <video
+                    ref={introVideoRef}
+                    src="/videos/v3/filme-protocolo-16x9.mp4"
+                    poster="/videos/v3/filme-protocolo-16x9-v3-poster.jpg"
+                    controls={introFilmStarted}
+                    playsInline
+                    preload="metadata"
+                    onPlay={() => setIntroFilmStarted(true)}
+                  />
+                  {!introFilmStarted && (
+                    <button
+                      type="button"
+                      className="v2-intro-play-overlay"
+                      onClick={startIntroFilm}
+                      aria-label={intro.playAria}
+                    >
+                      <div className="v2-intro-play-top">
+                        <span className="v2-intro-play-badge">{intro.videoBadge}</span>
+                        <span className="v2-intro-play-badge sound">{intro.soundBadge}</span>
+                      </div>
+                      <div className="v2-intro-play-center">
+                        <span className="v2-intro-play-orb" aria-hidden="true">▶</span>
+                      </div>
+                      <div aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -727,11 +729,11 @@ export default function HomeV2() {
             {intro.steps.map((st) =>
               st.to ? (
                 <Link key={st.num} to={st.to} className="v2-intro-step">
-                  <span className="v2-intro-step-num">{st.num}</span>
-                  <div>
+                  <div className="v2-intro-step-head">
+                    <span className="v2-intro-step-num">{st.num}</span>
                     <h3>{st.title} <span aria-hidden="true" className="v2-intro-step-arr">→</span></h3>
-                    <p>{st.desc}</p>
                   </div>
+                  <p>{st.desc}</p>
                 </Link>
               ) : (
                 <button
@@ -740,11 +742,11 @@ export default function HomeV2() {
                   data-scroll-target={st.scrollTarget}
                   className="v2-intro-step"
                 >
-                  <span className="v2-intro-step-num">{st.num}</span>
-                  <div>
+                  <div className="v2-intro-step-head">
+                    <span className="v2-intro-step-num">{st.num}</span>
                     <h3>{st.title} <span aria-hidden="true" className="v2-intro-step-arr">↓</span></h3>
-                    <p>{st.desc}</p>
                   </div>
+                  <p>{st.desc}</p>
                 </button>
               )
             )}
