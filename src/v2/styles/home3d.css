@@ -1699,69 +1699,61 @@
       #inside { height: 260vh; }
 
       #count {
-        top: 66px;
+        top: 72px;
         right: 16px;
-        font-size: 62px;
+        font-size: 58px;
       }
       #autoBtn {
-        top: 132px;
+        top: 134px;
         right: 16px;
-        min-width: 36px;
-        min-height: 36px;
-        padding: 0 9px;
+        min-width: 34px;
+        min-height: 34px;
+        padding: 0 8px;
       }
       .auto-lbl { display: none; }
 
-      /* Mobile Hero: Unified Frosted Glass Dock [ ← | Ver Raio-X | → ] matching Desktop */
+      /* Mobile Hero: Unified Frosted Glass Dock (← | ↓ Raio-X | →) + Locked Title + Single CTA */
       .hero-bottom {
         bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         gap: 0;
         padding: 0 16px;
       }
-      #heroHook, .house-dots { display: none; }
-      #title {
-        order: 1;
-        font-size: clamp(22px, 6.4vw, 29px);
-        line-height: 1.04;
-        max-width: 92vw;
-        min-height: 58px;
-      }
       .hero-controls-row {
-        order: 2;
-        margin: 10px 0 0;
-        gap: 3px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
         padding: 4px;
+        margin-bottom: 12px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.74);
+        background: rgba(255, 255, 255, 0.76);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
         border: 1.5px solid rgba(255, 255, 255, 0.94);
-        box-shadow: 0 14px 32px -12px rgba(16, 22, 34, 0.22);
+        box-shadow: 0 14px 32px -14px rgba(16, 22, 34, 0.22);
       }
       .hero-controls-row .circle-arrow {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border: 0;
         background: transparent;
         box-shadow: none;
       }
-      .hero-controls-row .circle-arrow svg {
-        width: 15px;
-        height: 15px;
-      }
       .hero-controls-row .hero-trailer-pill {
-        height: 34px;
+        height: 36px;
         padding: 0 14px;
         border: 0;
-        background: rgba(255, 255, 255, 0.92);
+        background: rgba(255, 255, 255, 0.94);
         box-shadow: 0 4px 12px -4px rgba(16, 22, 34, 0.12);
         font-size: 12px;
         font-weight: 700;
         white-space: nowrap;
       }
-      .v2-hero-mobile-cta {
-        order: 3;
-        margin-top: 10px !important;
+      #heroHook, .house-dots { display: none; }
+      #title {
+        font-size: clamp(22px, 6.4vw, 30px);
+        line-height: 1.04;
+        max-width: 92vw;
+        min-height: 64px;
       }
 
       /* Section 2 mobile 390x780 frame — tighter vertical balance for 1-line & 3-line steps */
@@ -1887,39 +1879,28 @@
       .free-band-sub { font-size: 13.5px; max-width: 30ch; margin: 0 auto; }
       .specular-btn { width: 100%; height: 48px; font-size: 14px; }
 
-      /* Section 4 mobile: Centered card symmetry + flush transition to footer */
-      #ciclo { padding: 38px 16px 40px; }
-      .plans-head { margin-bottom: 16px; }
-      .builder-title { font-size: 27px; margin-bottom: 6px; }
+      /* Section 4 mobile: Clean 16px margins + safe clearance above fixed iOS Tab Bar */
+      #ciclo { padding: 40px 16px calc(114px + env(safe-area-inset-bottom, 0px)); }
+      .plans-head { margin-bottom: 18px; }
+      .builder-title { font-size: 25px; margin-bottom: 6px; }
       .builder-sub { display: none; }
       .tier-seg-wrap { margin-bottom: 16px; }
       .tier-seg { width: 100%; }
-      .tier-seg-btn { font-size: 12px; padding: 0 6px; height: 42px; }
-      .pricing-stage {
-        grid-template-columns: 1fr;
-        padding: 22px 18px 20px;
-        gap: 14px;
-        border-radius: 26px;
-      }
-      .morph-deck { height: 144px; }
-      .morph-card { height: 112px; }
-      .tier-info { align-items: center; text-align: center; }
-      .tier-meta-row { justify-content: center; margin-bottom: 8px; gap: 6px; }
-      .tier-credit-pill, .tier-save-pill { font-size: 10.5px; padding: 5px 11px; }
-      .tier-title { font-size: 22px; margin-bottom: 8px; text-align: center; }
-      .odo-row { justify-content: center; margin-bottom: 14px; }
+      .tier-seg-btn { font-size: 12px; padding: 0 6px; height: 40px; }
+      .pricing-stage { grid-template-columns: 1fr; padding: 20px 16px; gap: 18px; border-radius: 22px; }
+      .morph-deck { height: 152px; }
+      .morph-card { height: 116px; }
+      .tier-meta-row { margin-bottom: 8px; gap: 6px; }
+      .tier-credit-pill, .tier-save-pill { font-size: 11px; padding: 5px 11px; }
+      .tier-title { font-size: 22px; margin-bottom: 8px; }
+      .odo-row { margin-bottom: 14px; }
       .odo-price { font-size: 40px; }
-      .tier-bullets { gap: 9px; margin-bottom: 18px; text-align: left; max-width: 31ch; }
-      .tier-bullets li { font-size: 13px; line-height: 1.44; }
+      .tier-bullets { gap: 10px; margin-bottom: 18px; }
+      .tier-bullets li { font-size: 13.5px; line-height: 1.44; }
       .slide-commit { height: 50px; }
       .sc-knob { width: 42px; height: 42px; font-size: 16px; }
       .sc-label { font-size: 13px; padding-left: 30px; }
-      .compliance-note { margin-top: 16px; font-size: 11.5px; padding: 0 4px; }
-      .v2-footer > div,
-      .v2-footer > div > div:first-child {
-        justify-content: center !important;
-        text-align: center;
-      }
+      .compliance-note { margin-top: 18px; font-size: 11.5px; padding: 0 4px; }
       .drawer { padding: 18px 16px 20px; border-radius: 20px; }
       .drawer-pillars { grid-template-columns: 1fr; }
     }
@@ -2403,12 +2384,12 @@
     }
     @media (max-width: 900px) {
       .v2-home3d #explicacao.v2-intro-fold {
-        padding: calc(74px + env(safe-area-inset-top, 0px)) 16px 28px;
+        padding: calc(70px + env(safe-area-inset-top, 0px)) 16px 22px;
       }
       .v2-intro-grid {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
       }
       .v2-intro-copy {
         display: contents;
@@ -2428,26 +2409,35 @@
         order: 3;
         width: 100%;
       }
+      /* Clean typographic eyebrow on mobile — zero "pill inside pill" clutter */
       .v2-intro-eyebrow {
         font-size: 9.5px;
-        padding: 5px 11px;
+        padding: 0;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border: 0;
+        box-shadow: none;
+        letter-spacing: 0.18em;
       }
       .v2-intro-h1 {
-        font-size: 31px;
-        line-height: 1.06;
-        margin-top: 10px;
-        max-width: 16ch;
+        font-size: clamp(27px, 7.4vw, 32px);
+        line-height: 1.07;
+        margin-top: 6px;
+        max-width: 18ch;
       }
       .v2-intro-sub {
         font-size: 13.5px;
-        line-height: 1.48;
-        margin-top: 8px;
+        line-height: 1.44;
+        margin-top: 6px;
         max-width: 34ch;
       }
+      /* Single dominant Gold CTA + quiet editorial secondary link */
       .v2-intro-ctas {
         flex-direction: column;
-        gap: 8px;
-        margin-top: 2px;
+        align-items: center;
+        gap: 6px;
+        margin-top: 0;
       }
       .v2-intro-btn-gold {
         width: 100%;
@@ -2455,54 +2445,74 @@
         font-size: 14px;
       }
       .v2-intro-btn-ghost {
-        width: 100%;
-        height: 44px;
-        font-size: 13px;
-        background: rgba(255, 255, 255, 0.56);
+        width: auto;
+        height: 34px;
+        padding: 0 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border: 0;
+        box-shadow: none;
+        color: var(--ink);
+        opacity: 0.78;
       }
+      .v2-intro-btn-ghost:hover {
+        background: transparent;
+        box-shadow: none;
+        opacity: 1;
+      }
+      /* Avoid messy 2-row micro-bullet wrap on mobile (steps rail covers proof & free) */
       .v2-intro-trust {
-        justify-content: center;
-        font-size: 11px;
-        gap: 4px 12px;
-        margin-top: 10px;
+        display: none;
       }
+      /* Sleek edge-balanced cinema bezel with single clean badge */
       .v2-intro-player-frame {
-        padding: 6px;
-        border-radius: 22px;
+        padding: 4px;
+        border-radius: 20px;
+        box-shadow: 0 22px 48px -22px rgba(16, 22, 34, 0.28);
       }
       .v2-intro-player {
         border-radius: 16px;
       }
+      .v2-intro-play-overlay {
+        padding: 10px 12px;
+      }
       .v2-intro-play-badge {
-        padding: 4px 9px;
+        padding: 4px 10px;
         font-size: 9px;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.11em;
+      }
+      .v2-intro-play-badge.sound {
+        display: none;
       }
       .v2-intro-play-orb {
-        width: 56px;
-        height: 56px;
-        font-size: 20px;
+        width: 54px;
+        height: 54px;
+        font-size: 19px;
+        box-shadow: 0 14px 32px rgba(232, 165, 40, 0.55), 0 0 0 6px rgba(245, 217, 147, 0.24);
       }
       .v2-intro-play-title {
         font-size: 12.5px;
       }
+      /* Horizontal swipeable snap carousel for 01 · 02 · 03 (AGENTS.md §4 Mobile-First) */
       .v2-intro-steps {
         display: flex;
         flex-direction: row;
         gap: 10px;
-        margin: 16px -16px 0;
-        padding: 4px 16px 8px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 2px 16px 8px;
+        margin: 12px -16px 0;
         background: transparent;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         border: 0;
         border-radius: 0;
         box-shadow: none;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scroll-padding-left: 16px;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
       }
       .v2-intro-steps::-webkit-scrollbar {
         display: none;
@@ -2510,18 +2520,22 @@
       .v2-intro-step {
         flex: 0 0 80%;
         scroll-snap-align: start;
-        padding: 14px 15px;
-        border-radius: 20px;
+        padding: 13px 15px;
+        border-radius: 18px;
         background: rgba(255, 255, 255, 0.84);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1.5px solid rgba(255, 255, 255, 0.96);
-        box-shadow: 0 14px 30px -18px rgba(16, 22, 34, 0.16);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.96);
+        box-shadow: 0 12px 28px -18px rgba(16, 22, 34, 0.18);
+      }
+      .v2-intro-step + .v2-intro-step::before {
+        display: none;
       }
       .v2-intro-step h3 {
         font-size: 13px;
       }
-      .v2-intro-step + .v2-intro-step::before {
-        display: none;
+      .v2-intro-step p {
+        font-size: 12px;
+        line-height: 1.42;
       }
     }
