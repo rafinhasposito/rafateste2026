@@ -1712,18 +1712,56 @@
       }
       .auto-lbl { display: none; }
 
-      /* Mobile Hero: Stride-clean breathing room (zero useless buttons/dots) */
+      /* Mobile Hero: Unified Frosted Glass Dock [ ← | Ver Raio-X | → ] matching Desktop */
       .hero-bottom {
-        bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         gap: 0;
+        padding: 0 16px;
       }
-      .hero-controls-row { margin-bottom: 14px; }
-      #prevBtn, #heroTrailerBtn, #heroHook, .house-dots { display: none; }
+      #heroHook, .house-dots { display: none; }
       #title {
-        font-size: clamp(23px, 6.8vw, 32px);
-        line-height: 1.02;
+        order: 1;
+        font-size: clamp(22px, 6.4vw, 29px);
+        line-height: 1.04;
         max-width: 92vw;
-        min-height: 68px;
+        min-height: 58px;
+      }
+      .hero-controls-row {
+        order: 2;
+        margin: 10px 0 0;
+        gap: 3px;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.74);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1.5px solid rgba(255, 255, 255, 0.94);
+        box-shadow: 0 14px 32px -12px rgba(16, 22, 34, 0.22);
+      }
+      .hero-controls-row .circle-arrow {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      .hero-controls-row .circle-arrow svg {
+        width: 15px;
+        height: 15px;
+      }
+      .hero-controls-row .hero-trailer-pill {
+        height: 34px;
+        padding: 0 14px;
+        border: 0;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 4px 12px -4px rgba(16, 22, 34, 0.12);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .v2-hero-mobile-cta {
+        order: 3;
+        margin-top: 10px !important;
       }
 
       /* Section 2 mobile 390x780 frame — tighter vertical balance for 1-line & 3-line steps */
@@ -1849,28 +1887,39 @@
       .free-band-sub { font-size: 13.5px; max-width: 30ch; margin: 0 auto; }
       .specular-btn { width: 100%; height: 48px; font-size: 14px; }
 
-      /* Section 4 mobile: Clean 16px margins + safe clearance above fixed iOS Tab Bar */
-      #ciclo { padding: 40px 16px calc(114px + env(safe-area-inset-bottom, 0px)); }
-      .plans-head { margin-bottom: 18px; }
-      .builder-title { font-size: 25px; margin-bottom: 6px; }
+      /* Section 4 mobile: Centered card symmetry + flush transition to footer */
+      #ciclo { padding: 38px 16px 40px; }
+      .plans-head { margin-bottom: 16px; }
+      .builder-title { font-size: 27px; margin-bottom: 6px; }
       .builder-sub { display: none; }
       .tier-seg-wrap { margin-bottom: 16px; }
       .tier-seg { width: 100%; }
-      .tier-seg-btn { font-size: 12px; padding: 0 6px; height: 40px; }
-      .pricing-stage { grid-template-columns: 1fr; padding: 20px 16px; gap: 18px; border-radius: 22px; }
-      .morph-deck { height: 152px; }
-      .morph-card { height: 116px; }
-      .tier-meta-row { margin-bottom: 8px; gap: 6px; }
-      .tier-credit-pill, .tier-save-pill { font-size: 11px; padding: 5px 11px; }
-      .tier-title { font-size: 22px; margin-bottom: 8px; }
-      .odo-row { margin-bottom: 14px; }
+      .tier-seg-btn { font-size: 12px; padding: 0 6px; height: 42px; }
+      .pricing-stage {
+        grid-template-columns: 1fr;
+        padding: 22px 18px 20px;
+        gap: 14px;
+        border-radius: 26px;
+      }
+      .morph-deck { height: 144px; }
+      .morph-card { height: 112px; }
+      .tier-info { align-items: center; text-align: center; }
+      .tier-meta-row { justify-content: center; margin-bottom: 8px; gap: 6px; }
+      .tier-credit-pill, .tier-save-pill { font-size: 10.5px; padding: 5px 11px; }
+      .tier-title { font-size: 22px; margin-bottom: 8px; text-align: center; }
+      .odo-row { justify-content: center; margin-bottom: 14px; }
       .odo-price { font-size: 40px; }
-      .tier-bullets { gap: 10px; margin-bottom: 18px; }
-      .tier-bullets li { font-size: 13.5px; line-height: 1.44; }
+      .tier-bullets { gap: 9px; margin-bottom: 18px; text-align: left; max-width: 31ch; }
+      .tier-bullets li { font-size: 13px; line-height: 1.44; }
       .slide-commit { height: 50px; }
       .sc-knob { width: 42px; height: 42px; font-size: 16px; }
       .sc-label { font-size: 13px; padding-left: 30px; }
-      .compliance-note { margin-top: 18px; font-size: 11.5px; padding: 0 4px; }
+      .compliance-note { margin-top: 16px; font-size: 11.5px; padding: 0 4px; }
+      .v2-footer > div,
+      .v2-footer > div > div:first-child {
+        justify-content: center !important;
+        text-align: center;
+      }
       .drawer { padding: 18px 16px 20px; border-radius: 20px; }
       .drawer-pillars { grid-template-columns: 1fr; }
     }
@@ -2438,23 +2487,41 @@
         font-size: 12.5px;
       }
       .v2-intro-steps {
-        grid-template-columns: 1fr;
-        border-radius: 22px;
-        margin-top: 18px;
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        margin: 16px -16px 0;
+        padding: 4px 16px 8px;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-left: 16px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .v2-intro-steps::-webkit-scrollbar {
+        display: none;
       }
       .v2-intro-step {
-        padding: 12px 14px;
-        border-radius: 16px;
+        flex: 0 0 80%;
+        scroll-snap-align: start;
+        padding: 14px 15px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.84);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1.5px solid rgba(255, 255, 255, 0.96);
+        box-shadow: 0 14px 30px -18px rgba(16, 22, 34, 0.16);
       }
       .v2-intro-step h3 {
         font-size: 13px;
       }
       .v2-intro-step + .v2-intro-step::before {
-        left: 14px;
-        right: 14px;
-        top: 0;
-        bottom: auto;
-        width: auto;
-        height: 1px;
+        display: none;
       }
     }
