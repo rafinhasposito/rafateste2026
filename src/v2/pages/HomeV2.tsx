@@ -92,7 +92,7 @@ interface HomeIntroLocaleCopy {
   playAria: string;
   videoTitle: string;
   videoSub: string;
-  steps: { num: string; title: string; desc: string }[];
+  steps: { num: string; title: string; desc: string; to?: string; scrollTarget?: string }[];
 }
 
 const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
@@ -103,7 +103,7 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
     h1Accent: "muda o foco do seu ano.",
     subLead: "No minuto exato do seu aniversário, o lugar onde você está ativa uma das",
     subStrong: "12 Casas",
-    subTail: "pelos próximos 365 dias — muitas vezes sem precisar sair do país.",
+    subTail: "pelos próximos 365 dias — você entende sua cidade atual sem viajar ou compara destinos.",
     ctaPrimary: "Testar grátis no meu último aniversário →",
     ctaSecondary: "Explorar as 12 Casas ↓",
     trust1: "Sem cadastro antes do resultado",
@@ -118,17 +118,20 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
       {
         num: "01",
         title: "Valide no seu passado de graça",
-        desc: "Coloque onde passou seu último aniversário e comprove se a Casa bate com o que você viveu."
+        desc: "Coloque onde passou seu último aniversário e comprove se a Casa bate com o que você viveu.",
+        to: "/consulta-gratis"
       },
       {
         num: "02",
-        title: "Não precisa ir pra Europa",
-        desc: "Calculamos opções perto de você (carro/voo curto) e no mundo inteiro para cada uma das 12 Casas."
+        title: "Consulte sua cidade, mesmo sem viajar",
+        desc: "Já sabe onde vai passar (inclusive em casa)? Descubra qual Casa ativa o seu ano — ou compare destinos perto de você.",
+        to: "/consultar/cidade"
       },
       {
         num: "03",
         title: "Escolha a energia do próximo ciclo",
-        desc: "Veja abaixo os 12 Envelopes — Dinheiro, Amor, Carreira, Rotina ou Conexões — e planeje com clareza."
+        desc: "Veja abaixo os 12 Envelopes — Dinheiro, Amor, Carreira, Rotina ou Conexões — e planeje com clareza.",
+        scrollTarget: "casas"
       }
     ]
   },
@@ -139,7 +142,7 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
     h1Accent: "cambia el enfoque de tu año.",
     subLead: "En el minuto exacto de tu cumpleaños, el lugar donde estás activa una de las",
     subStrong: "12 Casas",
-    subTail: "durante los próximos 365 días — muchas veces sin salir de tu país.",
+    subTail: "durante los próximos 365 días — para aprovechar tu ciudad actual sin viajar o comparar destinos.",
     ctaPrimary: "Probar gratis con mi último cumpleaños →",
     ctaSecondary: "Explorar las 12 Casas ↓",
     trust1: "Sin registro previo para ver el resultado",
@@ -154,17 +157,20 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
       {
         num: "01",
         title: "Valida tu pasado gratis",
-        desc: "Ingresa dónde pasaste tu último cumpleaños y comprueba si la Casa coincide con lo que viviste."
+        desc: "Ingresa dónde pasaste tu último cumpleaños y comprueba si la Casa coincide con lo que viviste.",
+        to: "/consulta-gratis"
       },
       {
         num: "02",
-        title: "No hace falta cruzar el océano",
-        desc: "Calculamos destinos cercanos en tu país y en todo el mundo para cada una de las 12 Casas."
+        title: "Consulta tu ciudad, incluso sin viajar",
+        desc: "¿Ya sabes dónde pasarás el día (aunque sea en casa)? Descubre qué Casa activa tu año o compara opciones cercanas.",
+        to: "/consultar/cidade"
       },
       {
         num: "03",
         title: "Elige la energía de tu próximo ciclo",
-        desc: "Explora abajo los 12 Sobres — Dinero, Amor, Carrera, Rutina o Conexiones — y decide con claridad."
+        desc: "Explora abajo los 12 Sobres — Dinero, Amor, Carrera, Rutina o Conexiones — y decide con claridad.",
+        scrollTarget: "casas"
       }
     ]
   },
@@ -175,7 +181,7 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
     h1Accent: "shifts the focus of your year.",
     subLead: "At the exact minute of your birthday, your coordinates activate one of the",
     subStrong: "12 Houses",
-    subTail: "for the next 365 days — often without even leaving your country.",
+    subTail: "for the next 365 days — helping you navigate your home city or compare new destinations.",
     ctaPrimary: "Test my last birthday for free →",
     ctaSecondary: "Explore the 12 Houses ↓",
     trust1: "No signup before seeing your result",
@@ -190,17 +196,20 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
       {
         num: "01",
         title: "Validate your past year free",
-        desc: "Enter where you spent your last birthday and check if the active House matches what you actually lived."
+        desc: "Enter where you spent your last birthday and check if the active House matches what you actually lived.",
+        to: "/consulta-gratis"
       },
       {
         num: "02",
-        title: "No need to fly to Europe",
-        desc: "We calculate nearby drivable/short-flight cities as well as global options for all 12 Houses."
+        title: "Check your city, no travel required",
+        desc: "Already know where you'll be (even at home)? Discover which House leads your year — or compare nearby cities.",
+        to: "/consultar/cidade"
       },
       {
         num: "03",
         title: "Pick the focus of your next cycle",
-        desc: "Explore the 12 Envelopes below — Money, Love, Career, Routine, or Network — and plan with clarity."
+        desc: "Explore the 12 Envelopes below — Money, Love, Career, Routine, or Network — and plan with clarity.",
+        scrollTarget: "casas"
       }
     ]
   },
@@ -211,7 +220,7 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
     h1Accent: "change le cap de votre année.",
     subLead: "À la minute exacte de votre anniversaire, votre position active l'une des",
     subStrong: "12 Maisons",
-    subTail: "pour les 365 prochains jours — souvent sans quitter votre pays.",
+    subTail: "pour les 365 prochains jours — utile même sans voyager, pour comprendre votre ville actuelle.",
     ctaPrimary: "Tester gratuitement mon dernier anniversaire →",
     ctaSecondary: "Explorer les 12 Maisons ↓",
     trust1: "Sans inscription avant le résultat",
@@ -226,17 +235,20 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
       {
         num: "01",
         title: "Validez votre passé gratuitement",
-        desc: "Indiquez où vous avez fêté votre dernier anniversaire et vérifiez si la Maison correspond à votre vécu."
+        desc: "Indiquez où vous avez fêté votre dernier anniversaire et vérifiez si la Maison correspond à votre vécu.",
+        to: "/consulta-gratis"
       },
       {
         num: "02",
-        title: "Inutile de traverser le monde",
-        desc: "Nous calculons des destinations proches de chez vous ainsi que dans le monde entier."
+        title: "Consultez votre ville, même sans partir",
+        desc: "Vous restez chez vous ? Découvrez quelle Maison gouverne votre année ou comparez des villes proches.",
+        to: "/consultar/cidade"
       },
       {
         num: "03",
         title: "Choisissez l'énergie du prochain cycle",
-        desc: "Découvrez ci-dessous les 12 Enveloppes — Argent, Amour, Carrière, Routine ou Réseau."
+        desc: "Découvrez ci-dessous les 12 Enveloppes — Argent, Amour, Carrière, Routine ou Réseau.",
+        scrollTarget: "casas"
       }
     ]
   },
@@ -247,7 +259,7 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
     h1Accent: "cambia il focus del tuo anno.",
     subLead: "Nel minuto esatto del tuo compleanno, il luogo in cui ti trovi attiva una delle",
     subStrong: "12 Case",
-    subTail: "per i prossimi 365 giorni — spesso senza nemmeno uscire dal tuo Paese.",
+    subTail: "per i prossimi 365 giorni — utile anche senza viaggiare, già nella tua città attuale.",
     ctaPrimary: "Prova gratis col mio ultimo compleanno →",
     ctaSecondary: "Esplora le 12 Case ↓",
     trust1: "Senza registrazione prima del risultato",
@@ -262,17 +274,20 @@ const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
       {
         num: "01",
         title: "Verifica il tuo passato gratis",
-        desc: "Inserisci dove hai passato l'ultimo compleanno e controlla se la Casa coincide con ciò che hai vissuto."
+        desc: "Inserisci dove hai passato l'ultimo compleanno e controlla se la Casa coincide con ciò che hai vissuto.",
+        to: "/consulta-gratis"
       },
       {
         num: "02",
-        title: "Non serve volare dall'altra parte del mondo",
-        desc: "Calcoliamo destinazioni vicine a te e nel resto del mondo per ciascuna delle 12 Case."
+        title: "Consulta la tua città, senza viaggiare",
+        desc: "Sai già dove sarai (anche a casa)? Scopri quale Casa attiva il tuo anno o confronta città vicine.",
+        to: "/consultar/cidade"
       },
       {
         num: "03",
         title: "Scegli l'energia del prossimo ciclo",
-        desc: "Esplora qui sotto le 12 Buste — Denaro, Amore, Carriera, Routine o Rete — con chiarezza."
+        desc: "Esplora qui sotto le 12 Buste — Denaro, Amore, Carriera, Routine o Rete — con chiarezza.",
+        scrollTarget: "casas"
       }
     ]
   }
@@ -709,15 +724,30 @@ export default function HomeV2() {
           </div>
 
           <div className="v2-intro-steps">
-            {intro.steps.map((st) => (
-              <div key={st.num} className="v2-intro-step">
-                <span className="v2-intro-step-num">{st.num}</span>
-                <div>
-                  <h3>{st.title}</h3>
-                  <p>{st.desc}</p>
-                </div>
-              </div>
-            ))}
+            {intro.steps.map((st) =>
+              st.to ? (
+                <Link key={st.num} to={st.to} className="v2-intro-step">
+                  <span className="v2-intro-step-num">{st.num}</span>
+                  <div>
+                    <h3>{st.title} <span aria-hidden="true" className="v2-intro-step-arr">→</span></h3>
+                    <p>{st.desc}</p>
+                  </div>
+                </Link>
+              ) : (
+                <button
+                  key={st.num}
+                  type="button"
+                  data-scroll-target={st.scrollTarget}
+                  className="v2-intro-step"
+                >
+                  <span className="v2-intro-step-num">{st.num}</span>
+                  <div>
+                    <h3>{st.title} <span aria-hidden="true" className="v2-intro-step-arr">↓</span></h3>
+                    <p>{st.desc}</p>
+                  </div>
+                </button>
+              )
+            )}
           </div>
         </div>
       </section>
