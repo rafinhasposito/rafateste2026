@@ -454,23 +454,34 @@
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: -0.03em;
-      font-size: clamp(28px, calc(58 * var(--u)), 68px);
-      line-height: 0.96;
+      font-size: clamp(28px, calc(56 * var(--u)), 64px);
+      line-height: 1.0;
       color: var(--stage-ink);
       text-align: center;
-      max-width: min(92vw, 960px);
+      max-width: min(92vw, 980px);
+      min-height: clamp(64px, calc(120 * var(--u)), 136px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
       overflow: hidden;
       padding: 4px 0;
+      margin: 0;
     }
     .title-word { display: inline-block; white-space: nowrap; margin: 0 0.14em; }
     .title-char { display: inline-block; will-change: transform, opacity; }
     #heroHook {
-      margin-top: 8px;
+      margin: 8px 0 0;
       font-size: clamp(13.5px, calc(16 * var(--u)), 17px);
       color: var(--ink-soft);
       text-align: center;
       max-width: 560px;
+      min-height: 2.9em;
       line-height: 1.42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: opacity 0.28s, transform 0.28s;
     }
     /* Desktop (>= 820px): Menos é mais — remove bolinhas 01–12 e CTAs duplicados na Hero */
@@ -891,6 +902,10 @@
       font-weight: 500;
       margin-bottom: 14px;
       max-width: 26ch;
+      min-height: 4.35em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .h-card-actions {
       display: flex;
@@ -1675,9 +1690,10 @@
       .hero-controls-row { margin-bottom: 14px; }
       #prevBtn, #heroTrailerBtn, #heroHook, .house-dots { display: none; }
       #title {
-        font-size: clamp(24px, 7.2vw, 34px);
-        line-height: 0.96;
+        font-size: clamp(23px, 6.8vw, 32px);
+        line-height: 1.02;
         max-width: 92vw;
+        min-height: 68px;
       }
 
       /* Section 2 mobile 390x780 frame — tighter vertical balance for 1-line & 3-line steps */
@@ -1834,7 +1850,7 @@
       #casas { min-height: 540px; }
       .house-dots { display: none; }
       .hero-bottom { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
-      #title { font-size: 26px; }
+      #title { font-size: 24px; min-height: 54px; }
       #heroHook { font-size: 12px; margin-top: 4px; }
     }
 
