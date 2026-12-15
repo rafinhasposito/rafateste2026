@@ -161,6 +161,20 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
     return !(hasDate && hasCity);
   });
   const profileHydratedSigRef = useRef<string | null>(null);
+  const auditVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [auditVideoStarted, setAuditVideoStarted] = useState(false);
+
+  const startAuditFilm = () => {
+    const vid = auditVideoRef.current;
+    if (!vid) return;
+    vid.muted = false;
+    vid.currentTime = 0;
+    setAuditVideoStarted(true);
+    vid.play().catch(() => {
+      vid.muted = true;
+      vid.play().catch(() => {});
+    });
+  };
   const [pastCity, setPastCity] = useState("");
   const [pastCoords, setPastCoords] = useState<CityCoords | undefined>();
   const [sameCity, setSameCity] = useState(false);
@@ -670,72 +684,135 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                 alignItems: "stretch"
               }}
             >
-              {/* PALCO CINEMA EDITORIAL: no mobile vai abaixo do formulário para os inputs + CTA ficarem na 1ª dobra! */}
+              {/* PALCO CINEMA EDITORIAL COM VÍDEO EXCLUSIVO DO THEO (16:9) */}
               <div
                 style={{
                   position: "relative",
                   order: isMob ? 2 : 0,
-                  background: "#0B101B",
+                  background: "radial-gradient(ellipse at 24% 0%, rgba(232,165,40,0.16) 0%, #0D1424 44%, #080C15 100%)",
                   color: "#FFFDF9",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "flex-end",
-                  padding: isMob ? "128px 16px 18px" : "240px 30px 28px",
-                  minHeight: isMob ? 230 : 540,
+                  justifyContent: "space-between",
+                  gap: isMob ? 16 : 22,
+                  padding: isMob ? "16px 16px 18px" : "24px 26px 26px",
                   overflow: "hidden"
                 }}
               >
-                {/* Retrato editorial do Theo em cena inteira (derretendo suavemente para o palco escuro) */}
-                <img
-                  src="/images/abertura/theo-studio.jpg"
-                  alt={fa.studioImgAlt}
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "78%",
-                    objectFit: "cover",
-                    objectPosition: "50% 16%",
-                    display: "block",
-                    pointerEvents: "none"
-                  }}
-                />
-                {/* Vídeo orbital sutil sobreposto em baixa opacidade */}
-                <video
-                  src="/bg-earth-web.mp4"
-                  poster="/assets/earth-blue.jpg"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    opacity: 0.2,
-                    mixBlendMode: "screen",
-                    pointerEvents: "none"
-                  }}
-                />
+                {/* Player Cinema 16:9 sem cortes */}
                 <div
-                  aria-hidden="true"
                   style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: "linear-gradient(180deg, rgba(11,16,27,0.12) 0%, rgba(11,16,27,0.28) 38%, rgba(11,16,27,0.92) 64%, #0B101B 74%, #0B101B 100%)",
-                    pointerEvents: "none"
+                    position: "relative",
+                    width: "100%",
+                    aspectRatio: "16 / 9",
+                    borderRadius: isMob ? 16 : 20,
+                    overflow: "hidden",
+                    background: "#060A14",
+                    border: "1px solid rgba(245,217,147,0.28)",
+                    boxShadow: "0 22px 48px -18px rgba(0,0,0,0.65)"
                   }}
-                />
+                >
+                  <video
+                    ref={auditVideoRef}
+                    src="/videos/v3/consulta-gratis-theo.mp4"
+                    poster="/videos/v3/consulta-gratis-theo-poster.jpg"
+                    controls={auditVideoStarted}
+                    playsInline
+                    preload="metadata"
+                    onPlay={() => setAuditVideoStarted(true)}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      display: "block"
+                    }}
+                  />
+                  {!auditVideoStarted && (
+                    <button
+                      type="button"
+                      onClick={startAuditFilm}
+                      aria-label={fa.studioImgAlt}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        border: 0,
+                        padding: isMob ? 10 : 14,
+                        background: "linear-gradient(180deg, rgba(6,10,20,0.22) 0%, rgba(6,10,20,0.08) 52%, rgba(6,10,20,0.38) 100%)",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "stretch",
+                        cursor: "pointer"
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                        <span
+                          style={{
+                            padding: "4px 10px",
+                            borderRadius: 999,
+                            background: "rgba(6,13,26,0.74)",
+                            backdropFilter: "blur(10px)",
+                            border: "1px solid rgba(245,217,147,0.38)",
+                            color: "#F5D993",
+                            fontSize: 9.5,
+                            fontWeight: 800,
+                            letterSpacing: "0.13em",
+                            textTransform: "uppercase",
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          ▶ {locale === "en" ? "24s with Theo" : locale === "es" ? "24s con Theo" : locale === "fr" ? "24s avec Theo" : locale === "it" ? "24s con Theo" : "24s com o Theo"}
+                        </span>
+                        <span
+                          style={{
+                            padding: "4px 10px",
+                            borderRadius: 999,
+                            background: "rgba(255,255,255,0.14)",
+                            backdropFilter: "blur(10px)",
+                            border: "1px solid rgba(255,255,255,0.24)",
+                            color: "#FFFFFF",
+                            fontSize: 9.5,
+                            fontWeight: 800,
+                            letterSpacing: "0.12em",
+                            textTransform: "uppercase",
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          {locale === "en" ? "With audio" : locale === "es" ? "Con audio" : locale === "fr" ? "Avec audio" : locale === "it" ? "Con audio" : "Com áudio"}
+                        </span>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: isMob ? 52 : 62,
+                            height: isMob ? 52 : 62,
+                            borderRadius: 999,
+                            background: "linear-gradient(135deg, #F7C766 0%, #E8A528 100%)",
+                            color: "#0B1526",
+                            display: "grid",
+                            placeItems: "center",
+                            fontSize: isMob ? 18 : 22,
+                            paddingLeft: 3,
+                            boxShadow: "0 14px 34px rgba(232,165,40,0.55), 0 0 0 7px rgba(245,217,147,0.22)"
+                          }}
+                        >
+                          ▶
+                        </span>
+                      </div>
+                      <div aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
 
                 <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: 14 }}>
                   <div>
                     <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#F5D993", marginBottom: 6 }}>
                       {fa.studioEyebrow}
                     </div>
-                    <h2 className="v2-serif" style={{ fontSize: isMob ? 22 : 27, lineHeight: 1.12, color: "#FFFFFF", margin: 0 }}>
+                    <h2 className="v2-serif" style={{ fontSize: isMob ? 21 : 26, lineHeight: 1.12, color: "#FFFFFF", margin: 0 }}>
                       {fa.studioTitle}
                     </h2>
                   </div>

@@ -627,15 +627,15 @@ export const V2_UI_PT = {
 
   freeAudit: {
     pageTitle: "Consulta Grátis — Protocolo Solar",
-    heroEyebrow: "✦ Consulta Grátis · Cálculo Astronômico Real",
-    heroTitle: "Por Que Seu Ano Está Assim?",
+    heroEyebrow: "✦ Prova Real Gratuita · Efemérides Suíças",
+    heroTitle: "Não acredite. Comprove no seu último aniversário.",
     heroSub:
-      "Descubra grátis qual das 12 Casas você ativou no seu último aniversário — e veja na prática se bate com o que você viveu.",
-    studioImgAlt: "Theo no estúdio analisando a órbita solar",
-    studioEyebrow: "✦ Guia Theo · Prova Real",
-    studioTitle: "O seu último aniversário explica o ano que você está vivendo.",
+      "Informe onde você passou sua última virada de idade. Em 30 segundos, revelamos qual das 12 Casas foi ativada — e você confere se bate com o que realmente viveu.",
+    studioImgAlt: "Assistir vídeo do Theo explicando a Prova Real gratuita",
+    studioEyebrow: "✦ Teste no Passado · 100% Grátis",
+    studioTitle: "Antes de planejar o próximo ano, teste o último.",
     studioSub:
-      "Calculamos a coordenada exata onde você celebrou para mostrar qual Casa foi ativada — antes de você planejar o próximo ciclo.",
+      "Cálculo astronômico exato na coordenada onde você comemorou — sem achismo.",
     savedDataHeader: "✦ SEUS DADOS NATAIS SALVOS",
     changeBtn: "Alterar",
     bornAtSuffix: "às",
@@ -649,7 +649,7 @@ export const V2_UI_PT = {
     labelPastCity: "Onde você passou seu último aniversário?",
     placeholderPastCity: "Digite a cidade e escolha na lista...",
     sameCityLabel: "Passei na mesma cidade em que nasci",
-    submitBtn: "Descobrir o que ativei no último aniversário →",
+    submitBtn: "Revelar meu último ano grátis →",
     complianceLine: "Cálculo astronômico real (Swiss Ephemeris) · 100% gratuito · Sem cadastro obrigatório.",
     loadingLabel: "Calculando sua Revolução Solar",
     loadingSub: "Posicionando o Sol exato do seu último aniversário...",
