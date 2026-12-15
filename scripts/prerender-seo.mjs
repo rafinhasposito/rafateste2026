@@ -77,6 +77,18 @@ const ROUTES = [
     type: "WebApplication",
   },
   {
+    route: "/resgatar",
+    title: "Resgatar Vale-Presente ou Cupom — Protocolo Solar",
+    desc: "Digite seu código de convite ou voucher do Protocolo Solar para liberar seus créditos gratuitamente, sem cartão.",
+    type: "WebPage",
+  },
+  {
+    route: "/entrar",
+    title: "Entrar na Sua Conta — Protocolo Solar",
+    desc: "Acesse seu Passaporte Solar, histórico de mapas, PDFs A4 e créditos sem prazo de validade.",
+    type: "WebPage",
+  },
+  {
     route: "/parceiros",
     title: "Programa de Parceiros e Afiliados — 20% por Venda no Pix | Protocolo Solar",
     desc: "Indique o Protocolo Solar com seu link curto exclusivo e ganhe 20% de comissão em cada consulta ou Mapa Completo vendido.",

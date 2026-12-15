@@ -1234,9 +1234,22 @@ export default function ConsultV2({ initialRouteMode }: { initialRouteMode?: Con
                             ✓
                           </span>
                         ) : null}
-                        <img src={envUrls[i]} alt={`${ui.common.houseWord} ${h.code}`} style={{ height: isMob ? 40 : 52, width: "auto" }} />
-                        <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.04em", color: h.envDark, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          {h.code} · {h.cover.split(" & ")[0]}
+                        <img src={envUrls[i]} alt={`${ui.common.houseWord} ${h.code}`} style={{ height: isMob ? 38 : 52, width: "auto" }} />
+                        <span
+                          style={{
+                            fontSize: isMob ? 9.5 : 10,
+                            fontWeight: 800,
+                            letterSpacing: isMob ? "0.015em" : "0.04em",
+                            color: h.envDark,
+                            maxWidth: "100%",
+                            textAlign: "center",
+                            lineHeight: 1.15,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          {isMob ? h.cover.split(" & ")[0] : `${h.code} · ${h.cover.split(" & ")[0]}`}
                         </span>
                         {unlockedEntry && (
                           <span

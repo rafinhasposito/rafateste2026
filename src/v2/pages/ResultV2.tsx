@@ -1497,7 +1497,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
           {/* CRACHÁ 3D INTERATIVO LIVRE EM TODA A ÁREA DO HERO (100% LARGURA × ALTURA COMPLETA, SEM CORTES AO ARRASTAR!) */}
           <div
             className="absolute left-0 right-0 z-30 pointer-events-none"
-            style={{ top: 0, height: isDesktop ? 760 : 540 }}
+            style={{ top: isDesktop ? 0 : 62, height: isDesktop ? 760 : 450 }}
           >
             <Lanyard3D
               key={`hero-lanyard-${isDesktop ? "desk" : "mob"}-${house.id}-${activeCityObj.city}`}
@@ -1508,11 +1508,11 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
               metal="gold"
               finish="holographic"
               anchor="right"
-              anchorX={isDesktop ? 0.785 : 0.73}
+              anchorX={isDesktop ? 0.785 : 0.78}
               cornerRadius={0.28}
-              size={isDesktop ? 0.43 : 0.30}
-              strapLength={isDesktop ? 0.67 : 0.62}
-              strapWidth={isDesktop ? 0.56 : 0.5}
+              size={isDesktop ? 0.43 : 0.27}
+              strapLength={isDesktop ? 0.67 : 0.44}
+              strapWidth={isDesktop ? 0.56 : 0.46}
               damping={0.74}
               breeze={0.42}
               interactive
@@ -1612,7 +1612,7 @@ export default function ResultV2({ previewMode = false }: { previewMode?: boolea
 
               {/* PICOTE DO BOARDING PASS + CIDADE MONUMENTAL (EXATAMENTE OS MESMOS ELEMENTOS DO MOBILE!) */}
               <div className="relative border-t border-dashed border-[#0B1A33]/18 px-5 lg:px-12 pt-3.5 lg:pt-6 pb-5 lg:pb-8">
-                <div className="pr-[138px] lg:pr-[340px] min-h-[70px] lg:min-h-[46px] flex items-center relative z-0 pointer-events-none select-none mb-2 lg:mb-2">
+                <div className="pr-[118px] lg:pr-[340px] min-h-[54px] lg:min-h-[46px] flex items-center relative z-0 pointer-events-none select-none mb-2 lg:mb-2">
                   <div
                     className="text-[14.5px] lg:text-[15.5px] font-normal leading-[1.35]"
                     style={{ color: house.envDark }}

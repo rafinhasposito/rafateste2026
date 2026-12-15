@@ -211,7 +211,7 @@ export default function AuthV2() {
       <main
         style={{
           background: "linear-gradient(155deg, #F4EAE0 0%, #E9DAC9 100%)",
-          padding: isDesktop ? "96px min(4vw, 56px) 84px" : "68px 16px calc(88px + env(safe-area-inset-bottom, 0px))",
+          padding: isDesktop ? "96px min(4vw, 56px) 84px" : "62px 14px calc(92px + env(safe-area-inset-bottom, 0px))",
           display: "grid",
           placeItems: "center"
         }}
@@ -235,7 +235,7 @@ export default function AuthV2() {
               position: "relative",
               background: "radial-gradient(circle at 50% 24%, #FFF7E6 0%, #F4E6D3 54%, #E8D2B5 100%)",
               color: "#101622",
-              padding: isDesktop ? "38px 34px" : "14px 16px",
+              padding: isDesktop ? "38px 34px" : "10px 14px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
@@ -329,8 +329,8 @@ export default function AuthV2() {
               </div>
             )}
 
-            <div style={{ position: "relative", zIndex: 2, marginTop: isDesktop ? 0 : 10 }}>
-              <h2 className="v2-serif" style={{ fontSize: isDesktop ? 30 : 20, lineHeight: 1.12, color: "#101622", marginBottom: isDesktop ? 10 : 0 }}>
+            <div style={{ position: "relative", zIndex: 2, marginTop: isDesktop ? 0 : 6 }}>
+              <h2 className="v2-serif" style={{ fontSize: isDesktop ? 30 : 17.5, lineHeight: 1.14, color: "#101622", marginBottom: isDesktop ? 10 : 0 }}>
                 {isFromPendingJourney ? authCroCopy.zeigarnikTitle : stageCopy.headline}
               </h2>
               {isDesktop && (
@@ -351,7 +351,7 @@ export default function AuthV2() {
             </div>
           </div>
 
-          <div style={{ padding: isDesktop ? "38px 36px" : "20px 16px" }}>
+          <div style={{ padding: isDesktop ? "38px 36px" : "14px 16px 18px" }}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={mode}
@@ -360,21 +360,21 @@ export default function AuthV2() {
               exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div style={{ textAlign: isDesktop ? "left" : "center", marginBottom: isDesktop ? 22 : 16 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 6 }}>
+              <div style={{ textAlign: isDesktop ? "left" : "center", marginBottom: isDesktop ? 22 : 12 }}>
+                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "#B88A1E", marginBottom: 4 }}>
                   {ui.auth.eyebrow}
                 </div>
-                <h1 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 26, lineHeight: 1.08, color: "#101622", marginBottom: 5 }}>
+                <h1 className="v2-serif" style={{ fontSize: isDesktop ? 34 : 24, lineHeight: 1.08, color: "#101622", marginBottom: 4 }}>
                   {mode === "login" ? ui.auth.titleLogin : mode === "signup" ? ui.auth.titleSignup : ui.auth.titleReset}
                 </h1>
-                <p style={{ fontSize: 13.5, color: "#384357", margin: 0 }}>
+                <p style={{ fontSize: isDesktop ? 13.5 : 12.5, color: "#384357", margin: 0 }}>
                   {ui.auth.sub}
                 </p>
               </div>
             </motion.div>
           </AnimatePresence>
 
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: isDesktop ? 18 : 12 }}>
             <GooeyNav
               items={[
                 { label: ui.auth.tabHaveAccount },
@@ -519,7 +519,7 @@ export default function AuthV2() {
               </div>
             )}
 
-            <button type="submit" disabled={loading} className="v2-specular-btn" style={{ width: "100%", marginTop: 6 }}>
+            <button type="submit" disabled={loading} className="v2-specular-btn v2-specular-gold" style={{ width: "100%", marginTop: 4 }}>
               {loading
                 ? ui.auth.submitWaiting
                 : mode === "login"
@@ -530,7 +530,7 @@ export default function AuthV2() {
             </button>
           </form>
 
-          <div style={{ marginTop: 18, textAlign: "center", display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ marginTop: isDesktop ? 18 : 12, textAlign: "center", display: "flex", flexDirection: "column", gap: isDesktop ? 8 : 6 }}>
             {mode !== "reset" ? (
               <button
                 type="button"

@@ -495,9 +495,9 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
             background: isMob ? "#EDE3D2" : "#E8E1D3",
             display: "flex",
             flexDirection: "column",
-            justifyContent: "center",
+            justifyContent: isMob ? "flex-start" : "center",
             padding: isMob
-              ? "64px 16px calc(74px + env(safe-area-inset-bottom, 0px))"
+              ? "76px 16px calc(92px + env(safe-area-inset-bottom, 0px))"
               : "96px min(5vw, 72px) 48px"
           }}
         >
@@ -616,7 +616,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                 <div
                   style={{
                     width: "100%",
-                    height: 176,
+                    height: 238,
                     position: "relative",
                     overflow: "hidden",
                     background: "#E8DDD0"
@@ -634,7 +634,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
-                      objectPosition: "50% 24%",
+                      objectPosition: "50% 34%",
                       transform: redeemSuccess ? "scale(1.03)" : "scale(1)",
                       transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
                       display: "block"
@@ -645,7 +645,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                     style={{
                       position: "absolute",
                       inset: 0,
-                      background: "linear-gradient(180deg, rgba(11,16,27,0) 42%, rgba(11,16,27,0.72) 82%, #0B101B 100%)",
+                      background: "linear-gradient(180deg, rgba(11,16,27,0) 68%, rgba(11,16,27,0.48) 88%, #0B101B 100%)",
                       pointerEvents: "none"
                     }}
                   />
@@ -976,7 +976,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
 
               {payMethod === "pix" && !pixData && !approved && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  <button type="button" disabled={loadingPix} className="v2-specular-btn" style={{ width: "100%" }} onClick={handleGeneratePix}>
+                  <button type="button" disabled={loadingPix} className="v2-specular-btn v2-specular-gold" style={{ width: "100%" }} onClick={handleGeneratePix}>
                     {loadingPix ? <SolarLoadingOrb label={cp.buy.generatingPix} /> : user ? current.cta : cp.buy.loginAndPayPix}
                   </button>
                 </div>
@@ -987,7 +987,7 @@ export default function CreditsV2({ defaultMethod }: { defaultMethod?: PayMethod
                   {!user ? (
                     <button
                       type="button"
-                      className="v2-specular-btn"
+                      className="v2-specular-btn v2-specular-gold"
                       style={{ width: "100%" }}
                       onClick={() =>
                         navigate(
