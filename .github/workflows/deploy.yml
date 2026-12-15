@@ -35,6 +35,10 @@ jobs:
         run: find public -type l -delete || true
 
       - name: Build
+        env:
+          VITE_META_PIXEL_ID: ${{ vars.VITE_META_PIXEL_ID }}
+          VITE_TIKTOK_PIXEL_ID: ${{ vars.VITE_TIKTOK_PIXEL_ID }}
+          VITE_GA4_ID: ${{ vars.VITE_GA4_ID }}
         run: npm run build
 
       - name: Setup Pages

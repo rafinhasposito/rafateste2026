@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useI18n, type SupportedLocale } from "@/lib/i18n";
+import { extractLocaleFromPath, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePricing } from "@/hooks/usePricing";
@@ -74,6 +74,210 @@ const HOME_EXTRA_LOCALE: Record<
   }
 };
 
+interface HomeIntroLocaleCopy {
+  aria: string;
+  eyebrow: string;
+  h1Start: string;
+  h1Accent: string;
+  subLead: string;
+  subStrong: string;
+  subTail: string;
+  ctaPrimary: string;
+  ctaSecondary: string;
+  trust1: string;
+  trust2: string;
+  trust3: string;
+  videoBadge: string;
+  soundBadge: string;
+  playAria: string;
+  videoTitle: string;
+  videoSub: string;
+  steps: { num: string; title: string; desc: string }[];
+}
+
+const HOME_INTRO_COPY: Record<SupportedLocale, HomeIntroLocaleCopy> = {
+  pt: {
+    aria: "Como o Protocolo Solar funciona em 45 segundos",
+    eyebrow: "✦ Revolução Solar · Efemérides Suíças",
+    h1Start: "A cidade do seu aniversário",
+    h1Accent: "muda o foco do seu ano.",
+    subLead: "No minuto exato do seu aniversário, o lugar onde você está ativa uma das",
+    subStrong: "12 Casas",
+    subTail: "pelos próximos 365 dias — muitas vezes sem precisar sair do país.",
+    ctaPrimary: "Testar grátis no meu último aniversário →",
+    ctaSecondary: "Explorar as 12 Casas ↓",
+    trust1: "Sem cadastro antes do resultado",
+    trust2: "Funciona sem hora exata",
+    trust3: "A partir de R$ 19,90",
+    videoBadge: "▶ Entenda em 45s com o Theo",
+    soundBadge: "Com áudio",
+    playAria: "Reproduzir filme explicativo com áudio",
+    videoTitle: "Por que o lugar do seu aniversário muda os próximos 12 meses",
+    videoSub: "Mapa Natal é fixo · A Revolução Solar muda com a cidade",
+    steps: [
+      {
+        num: "01",
+        title: "Valide no seu passado de graça",
+        desc: "Coloque onde passou seu último aniversário e comprove se a Casa bate com o que você viveu."
+      },
+      {
+        num: "02",
+        title: "Não precisa ir pra Europa",
+        desc: "Calculamos opções perto de você (carro/voo curto) e no mundo inteiro para cada uma das 12 Casas."
+      },
+      {
+        num: "03",
+        title: "Escolha a energia do próximo ciclo",
+        desc: "Veja abaixo os 12 Envelopes — Dinheiro, Amor, Carreira, Rotina ou Conexões — e planeje com clareza."
+      }
+    ]
+  },
+  es: {
+    aria: "Cómo funciona Protocolo Solar en 45 segundos",
+    eyebrow: "✦ Revolución Solar · Efemérides Suizas",
+    h1Start: "La ciudad de tu cumpleaños",
+    h1Accent: "cambia el enfoque de tu año.",
+    subLead: "En el minuto exacto de tu cumpleaños, el lugar donde estás activa una de las",
+    subStrong: "12 Casas",
+    subTail: "durante los próximos 365 días — muchas veces sin salir de tu país.",
+    ctaPrimary: "Probar gratis con mi último cumpleaños →",
+    ctaSecondary: "Explorar las 12 Casas ↓",
+    trust1: "Sin registro previo para ver el resultado",
+    trust2: "Funciona sin hora exacta",
+    trust3: "Acceso inmediato",
+    videoBadge: "▶ Entiéndelo en 45s con Theo",
+    soundBadge: "Con audio",
+    playAria: "Reproducir video explicativo con audio",
+    videoTitle: "Por qué el lugar de tu cumpleaños cambia tus próximos 12 meses",
+    videoSub: "La Carta Natal es fija · La Revolución Solar cambia con la ciudad",
+    steps: [
+      {
+        num: "01",
+        title: "Valida tu pasado gratis",
+        desc: "Ingresa dónde pasaste tu último cumpleaños y comprueba si la Casa coincide con lo que viviste."
+      },
+      {
+        num: "02",
+        title: "No hace falta cruzar el océano",
+        desc: "Calculamos destinos cercanos en tu país y en todo el mundo para cada una de las 12 Casas."
+      },
+      {
+        num: "03",
+        title: "Elige la energía de tu próximo ciclo",
+        desc: "Explora abajo los 12 Sobres — Dinero, Amor, Carrera, Rutina o Conexiones — y decide con claridad."
+      }
+    ]
+  },
+  en: {
+    aria: "How Protocolo Solar works in 45 seconds",
+    eyebrow: "✦ Solar Return · Swiss Ephemeris",
+    h1Start: "Your birthday city",
+    h1Accent: "shifts the focus of your year.",
+    subLead: "At the exact minute of your birthday, your coordinates activate one of the",
+    subStrong: "12 Houses",
+    subTail: "for the next 365 days — often without even leaving your country.",
+    ctaPrimary: "Test my last birthday for free →",
+    ctaSecondary: "Explore the 12 Houses ↓",
+    trust1: "No signup before seeing your result",
+    trust2: "Works without exact birth time",
+    trust3: "Instant personalized map",
+    videoBadge: "▶ Understand in 45s with Theo",
+    soundBadge: "With sound",
+    playAria: "Play explainer film with sound",
+    videoTitle: "Why your birthday location transforms the next 12 months",
+    videoSub: "Your Natal Chart stays fixed · Your Solar Return shifts by city",
+    steps: [
+      {
+        num: "01",
+        title: "Validate your past year free",
+        desc: "Enter where you spent your last birthday and check if the active House matches what you actually lived."
+      },
+      {
+        num: "02",
+        title: "No need to fly to Europe",
+        desc: "We calculate nearby drivable/short-flight cities as well as global options for all 12 Houses."
+      },
+      {
+        num: "03",
+        title: "Pick the focus of your next cycle",
+        desc: "Explore the 12 Envelopes below — Money, Love, Career, Routine, or Network — and plan with clarity."
+      }
+    ]
+  },
+  fr: {
+    aria: "Comment fonctionne Protocolo Solar en 45 secondes",
+    eyebrow: "✦ Révolution Solaire · Éphémérides Suisses",
+    h1Start: "La ville de votre anniversaire",
+    h1Accent: "change le cap de votre année.",
+    subLead: "À la minute exacte de votre anniversaire, votre position active l'une des",
+    subStrong: "12 Maisons",
+    subTail: "pour les 365 prochains jours — souvent sans quitter votre pays.",
+    ctaPrimary: "Tester gratuitement mon dernier anniversaire →",
+    ctaSecondary: "Explorer les 12 Maisons ↓",
+    trust1: "Sans inscription avant le résultat",
+    trust2: "Fonctionne sans heure exacte",
+    trust3: "Calcul astronomique instantané",
+    videoBadge: "▶ Comprendre en 45s avec Theo",
+    soundBadge: "Avec audio",
+    playAria: "Lire la vidéo explicative avec le son",
+    videoTitle: "Pourquoi le lieu de votre anniversaire transforme vos 12 prochains mois",
+    videoSub: "Le Thème Natal est fixe · La Révolution Solaire change selon la ville",
+    steps: [
+      {
+        num: "01",
+        title: "Validez votre passé gratuitement",
+        desc: "Indiquez où vous avez fêté votre dernier anniversaire et vérifiez si la Maison correspond à votre vécu."
+      },
+      {
+        num: "02",
+        title: "Inutile de traverser le monde",
+        desc: "Nous calculons des destinations proches de chez vous ainsi que dans le monde entier."
+      },
+      {
+        num: "03",
+        title: "Choisissez l'énergie du prochain cycle",
+        desc: "Découvrez ci-dessous les 12 Enveloppes — Argent, Amour, Carrière, Routine ou Réseau."
+      }
+    ]
+  },
+  it: {
+    aria: "Come funziona Protocolo Solar in 45 secondi",
+    eyebrow: "✦ Rivoluzione Solare · Effemeridi Svizzere",
+    h1Start: "La città del tuo compleanno",
+    h1Accent: "cambia il focus del tuo anno.",
+    subLead: "Nel minuto esatto del tuo compleanno, il luogo in cui ti trovi attiva una delle",
+    subStrong: "12 Case",
+    subTail: "per i prossimi 365 giorni — spesso senza nemmeno uscire dal tuo Paese.",
+    ctaPrimary: "Prova gratis col mio ultimo compleanno →",
+    ctaSecondary: "Esplora le 12 Case ↓",
+    trust1: "Senza registrazione prima del risultato",
+    trust2: "Funziona senza ora esatta",
+    trust3: "Calcolo astronomico immediato",
+    videoBadge: "▶ Capisci in 45s con Theo",
+    soundBadge: "Con audio",
+    playAria: "Riproduci il video esplicativo con audio",
+    videoTitle: "Perché il luogo del tuo compleanno cambia i prossimi 12 mesi",
+    videoSub: "Il Tema Natale è fisso · La Rivoluzione Solare cambia con la città",
+    steps: [
+      {
+        num: "01",
+        title: "Verifica il tuo passato gratis",
+        desc: "Inserisci dove hai passato l'ultimo compleanno e controlla se la Casa coincide con ciò che hai vissuto."
+      },
+      {
+        num: "02",
+        title: "Non serve volare dall'altra parte del mondo",
+        desc: "Calcoliamo destinazioni vicine a te e nel resto del mondo per ciascuna delle 12 Case."
+      },
+      {
+        num: "03",
+        title: "Scegli l'energia del prossimo ciclo",
+        desc: "Esplora qui sotto le 12 Buste — Denaro, Amore, Carriera, Routine o Rete — con chiarezza."
+      }
+    ]
+  }
+};
+
 export default function HomeV2() {
   const rootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -82,6 +286,31 @@ export default function HomeV2() {
   const { locale, ready, ui, home3d } = useLocalizedData();
   const fmt = formatUiTemplate;
   const extra = HOME_EXTRA_LOCALE[locale] || HOME_EXTRA_LOCALE.pt;
+  const intro = HOME_INTRO_COPY[locale] || HOME_INTRO_COPY.pt;
+  const introVideoRef = useRef<HTMLVideoElement>(null);
+  const [introFilmStarted, setIntroFilmStarted] = useState(false);
+
+  const handleLocaleSelect = (next: SupportedLocale) => {
+    setLocale(next);
+    const { locale: activePrefix, strippedPath } = extractLocaleFromPath(location.pathname);
+    if (activePrefix) {
+      const targetPath = `/${next}${strippedPath === "/" ? "" : strippedPath}`;
+      navigate(`${targetPath}${location.search}${location.hash}`, { replace: true });
+    }
+  };
+
+  const startIntroFilm = () => {
+    setIntroFilmStarted(true);
+    requestAnimationFrame(() => {
+      const v = introVideoRef.current;
+      if (!v) return;
+      v.muted = false;
+      v.play().catch(() => {
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+    });
+  };
   const { user, profile } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { getCost } = usePricing();
@@ -267,7 +496,14 @@ export default function HomeV2() {
 
       {/* Persistent Navigation (Desktop top pill + Mobile WhatsApp-style fixed iOS Bottom Tab Bar) */}
       <nav id="nav" aria-label={ui.home.navAria}>
-        <a className="brand" href="#casas">
+        <a
+          className="brand"
+          href="#explicacao"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="8.5" stroke="#C9A227" strokeWidth="1.3" />
@@ -334,7 +570,7 @@ export default function HomeV2() {
             aria-label={ui.chrome.langAria}
             className="v2-lang-select"
             value={locale}
-            onChange={(e) => setLocale(e.target.value as SupportedLocale)}
+            onChange={(e) => handleLocaleSelect(e.target.value as SupportedLocale)}
           >
             {LOCALES.map((l) => (
               <option key={l.code} value={l.code}>
@@ -407,6 +643,85 @@ export default function HomeV2() {
         </div>
       </nav>
 
+      {/* DOBRA 1 · EXPLICAÇÃO EDITORIAL CLARA + VÍDEO ÚNICO DO THEO (MIROFISH + PESQUISA GLOBAL) */}
+      <section id="explicacao" className="v2-intro-fold" aria-label={intro.aria}>
+        <div className="v2-intro-rail">
+          <div className="v2-intro-grid">
+            <div>
+              <span className="v2-intro-eyebrow">{intro.eyebrow}</span>
+              <h1 className="v2-intro-h1">
+                {intro.h1Start} <span>{intro.h1Accent}</span>
+              </h1>
+              <p className="v2-intro-sub">
+                {intro.subLead} <strong>{intro.subStrong}</strong> {intro.subTail}
+              </p>
+
+              <div className="v2-intro-ctas">
+                <Link to="/consulta-gratis" className="v2-intro-btn-gold">
+                  {intro.ctaPrimary}
+                </Link>
+                <button
+                  type="button"
+                  data-scroll-target="casas"
+                  className="v2-intro-btn-ghost"
+                >
+                  {intro.ctaSecondary}
+                </button>
+              </div>
+
+              <div className="v2-intro-trust">
+                <span>{intro.trust1}</span>
+                <span>{intro.trust2}</span>
+                <span>{intro.trust3}</span>
+              </div>
+            </div>
+
+            <div>
+              <div className="v2-intro-player">
+                <video
+                  ref={introVideoRef}
+                  src="/videos/v3/filme-protocolo-16x9.mp4"
+                  poster="/videos/v3/filme-protocolo-16x9-v3-poster.jpg"
+                  controls={introFilmStarted}
+                  playsInline
+                  preload="metadata"
+                  onPlay={() => setIntroFilmStarted(true)}
+                />
+                {!introFilmStarted && (
+                  <button
+                    type="button"
+                    className="v2-intro-play-overlay"
+                    onClick={startIntroFilm}
+                    aria-label={intro.playAria}
+                  >
+                    <div className="v2-intro-play-top">
+                      <span className="v2-intro-play-badge">{intro.videoBadge}</span>
+                      <span className="v2-intro-play-badge sound">{intro.soundBadge}</span>
+                    </div>
+                    <div className="v2-intro-play-center">
+                      <span className="v2-intro-play-orb" aria-hidden="true">▶</span>
+                    </div>
+                    <div aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="v2-intro-steps">
+            {intro.steps.map((st) => (
+              <div key={st.num} className="v2-intro-step">
+                <span className="v2-intro-step-num">{st.num}</span>
+                <div>
+                  <h3>{st.title}</h3>
+                  <p>{st.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* SECTION 1: HERO 3D ENVELOPES ARC */}
       <section id="casas" aria-label={ui.home.heroShowcaseAria}>
         <div className="reveal" id="revealLayer" />
@@ -449,7 +764,7 @@ export default function HomeV2() {
               </svg>
             </button>
           </div>
-          <h1 id="title" aria-live="polite">{firstHouse?.title || "Autonomia & Novo Começo"}</h1>
+          <h2 id="title" aria-live="polite">{firstHouse?.title || "Autonomia & Novo Começo"}</h2>
           <p id="heroHook">{firstHouse?.hook || "Para tomar decisões por conta própria e resgatar a coragem."}</p>
           <div className="v2-hero-desktop-guide-wrap">
             <button

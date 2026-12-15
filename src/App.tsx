@@ -6,8 +6,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { SolarIdentityProvider } from "@/v2/context/SolarIdentityContext";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider, extractLocaleFromPath, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { captureAffiliateRefCode, captureAffiliateRefFromUrl } from "@/lib/affiliates";
+import { trackPageView } from "@/lib/tracking";
 
 // Shells
 import { ConsumerShell } from "./layouts/ConsumerShell";
@@ -104,8 +105,34 @@ const AffiliateRefTracker = () => {
   const location = useLocation();
   useEffect(() => {
     captureAffiliateRefFromUrl();
+    trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
   return null;
+};
+
+const LocalePrefixRouter = ({ prefixLocale }: { prefixLocale: SupportedLocale }) => {
+  const { locale, setLocale } = useI18n();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (locale !== prefixLocale) {
+      setLocale(prefixLocale);
+    }
+  }, [prefixLocale, location.pathname, setLocale, locale]);
+
+  return (
+    <Routes>
+      {renderConsumerRoutes()}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+};
+
+const LocaleEngAliasRedirect = () => {
+  const location = useLocation();
+  const { strippedPath } = extractLocaleFromPath(location.pathname);
+  const nextPath = `/en${strippedPath === "/" ? "" : strippedPath}`;
+  return <Navigate to={{ pathname: nextPath, search: location.search, hash: location.hash }} replace />;
 };
 
 const AffiliateShortLink = () => {
@@ -170,6 +197,55 @@ function HouseSingularRedirect() {
   return <Navigate to={houseId ? `/casas/${houseId}` : "/#colecao"} replace />;
 }
 
+function renderConsumerRoutes() {
+  return (
+    <>
+      {/* 1. SITE OFICIAL PROTOCOLO SOLAR (Rotas limpas direto em www.protocolosolar.com.br) */}
+      <Route path="/" element={<HomeEntry />} />
+      <Route path="/casas" element={<Navigate to="/#colecao" replace />} />
+      <Route path="/casa" element={<Navigate to="/#colecao" replace />} />
+      <Route path="/casa/:houseId" element={<HouseSingularRedirect />} />
+      <Route path="/casas/:houseId" element={<Suspense fallback={v2Fallback}><HouseV2 /></Suspense>} />
+      <Route path="/consulta-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
+      <Route path="/teste-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />
+      <Route path="/meu-passado" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
+      <Route path="/consultar" element={<Suspense fallback={v2Fallback}><ConsultV2 /></Suspense>} />
+      <Route path="/consultar/casa" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />
+      <Route path="/consultar/casa/:houseId" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />
+      <Route path="/consultar/cidade" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="city" /></Suspense>} />
+      <Route path="/consultar/intencao" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="intent" /></Suspense>} />
+      <Route path="/consultar/intencao/:intentId" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="intent" /></Suspense>} />
+      <Route path="/consultar/casas" element={<PreserveQueryRedirect to="/consultar/casa" />} />
+      <Route path="/consultar/cidades" element={<PreserveQueryRedirect to="/consultar/cidade" />} />
+      <Route path="/consultar/house" element={<PreserveQueryRedirect to="/consultar/casa" />} />
+      <Route path="/consultar/city" element={<PreserveQueryRedirect to="/consultar/cidade" />} />
+      <Route path="/consultar/intent" element={<PreserveQueryRedirect to="/consultar/intencao" />} />
+      <Route path="/resultado" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />
+      <Route path="/resultado/:houseId" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />
+      <Route path="/creditos" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
+      <Route path="/credits" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
+      <Route path="/checkout-cartao" element={<Suspense fallback={v2Fallback}><CreditsV2 defaultMethod="card" /></Suspense>} />
+      <Route path="/resgatar" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
+      <Route path="/entrar" element={<Suspense fallback={v2Fallback}><AuthV2 /></Suspense>} />
+      <Route path="/auth" element={<Suspense fallback={v2Fallback}><AuthV2 /></Suspense>} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/afiliado" element={<AffiliateDashboard />} />
+      <Route path="/perfil" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
+      <Route path="/minha-conta" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
+      <Route path="/dashboard" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
+      <Route path="/history" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
+      <Route path="/historico" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
+      <Route path="/como-funciona" element={<Suspense fallback={v2Fallback}><HowItWorksV2 /></Suspense>} />
+      <Route path="/guia-rapido" element={<Suspense fallback={v2Fallback}><HowItWorksV2 /></Suspense>} />
+      <Route path="/tecnologia" element={<Suspense fallback={v2Fallback}><HowItWorksV2 /></Suspense>} />
+      <Route path="/parceiros" element={<Suspense fallback={v2Fallback}><PartnersV2 /></Suspense>} />
+      <Route path="/seja-afiliado" element={<Suspense fallback={v2Fallback}><PartnersV2 /></Suspense>} />
+      <Route path="/termos" element={<Suspense fallback={v2Fallback}><LegalV2 doc="terms" /></Suspense>} />
+      <Route path="/privacidade" element={<Suspense fallback={v2Fallback}><LegalV2 doc="privacy" /></Suspense>} />
+    </>
+  );
+}
+
 const App = () => (
   <ErrorBoundary>
     <I18nProvider>
@@ -190,49 +266,16 @@ const App = () => (
             <Route path="/concepts" element={<ConceptsShowcase />} />
             <Route path="/i/:code" element={<AffiliateShortLink />} />
             <Route path="/r/:code" element={<AffiliateShortLink />} />
-            
-            {/* 1. SITE OFICIAL PROTOCOLO SOLAR (Rotas limpas direto em www.protocolosolar.com.br) */}
-            <Route path="/" element={<HomeEntry />} />
-            <Route path="/casas" element={<Navigate to="/#colecao" replace />} />
-            <Route path="/casa" element={<Navigate to="/#colecao" replace />} />
-            <Route path="/casa/:houseId" element={<HouseSingularRedirect />} />
-            <Route path="/casas/:houseId" element={<Suspense fallback={v2Fallback}><HouseV2 /></Suspense>} />
-            <Route path="/consulta-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
-            <Route path="/teste-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />
-            <Route path="/meu-passado" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
-            <Route path="/consultar" element={<Suspense fallback={v2Fallback}><ConsultV2 /></Suspense>} />
-            <Route path="/consultar/casa" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />
-            <Route path="/consultar/casa/:houseId" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />
-            <Route path="/consultar/cidade" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="city" /></Suspense>} />
-            <Route path="/consultar/intencao" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="intent" /></Suspense>} />
-            <Route path="/consultar/intencao/:intentId" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="intent" /></Suspense>} />
-            <Route path="/consultar/casas" element={<PreserveQueryRedirect to="/consultar/casa" />} />
-            <Route path="/consultar/cidades" element={<PreserveQueryRedirect to="/consultar/cidade" />} />
-            <Route path="/consultar/house" element={<PreserveQueryRedirect to="/consultar/casa" />} />
-            <Route path="/consultar/city" element={<PreserveQueryRedirect to="/consultar/cidade" />} />
-            <Route path="/consultar/intent" element={<PreserveQueryRedirect to="/consultar/intencao" />} />
-            <Route path="/resultado" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />
-            <Route path="/resultado/:houseId" element={<Suspense fallback={v2Fallback}><ResultV2 /></Suspense>} />
-            <Route path="/creditos" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
-            <Route path="/credits" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
-            <Route path="/checkout-cartao" element={<Suspense fallback={v2Fallback}><CreditsV2 defaultMethod="card" /></Suspense>} />
-            <Route path="/resgatar" element={<Suspense fallback={v2Fallback}><CreditsV2 /></Suspense>} />
-            <Route path="/entrar" element={<Suspense fallback={v2Fallback}><AuthV2 /></Suspense>} />
-            <Route path="/auth" element={<Suspense fallback={v2Fallback}><AuthV2 /></Suspense>} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/afiliado" element={<AffiliateDashboard />} />
-            <Route path="/perfil" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
-            <Route path="/minha-conta" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
-            <Route path="/dashboard" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
-            <Route path="/history" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
-            <Route path="/historico" element={<Suspense fallback={v2Fallback}><AccountV2 /></Suspense>} />
-            <Route path="/como-funciona" element={<Suspense fallback={v2Fallback}><HowItWorksV2 /></Suspense>} />
-            <Route path="/guia-rapido" element={<Suspense fallback={v2Fallback}><HowItWorksV2 /></Suspense>} />
-            <Route path="/tecnologia" element={<Suspense fallback={v2Fallback}><HowItWorksV2 /></Suspense>} />
-            <Route path="/parceiros" element={<Suspense fallback={v2Fallback}><PartnersV2 /></Suspense>} />
-            <Route path="/seja-afiliado" element={<Suspense fallback={v2Fallback}><PartnersV2 /></Suspense>} />
-            <Route path="/termos" element={<Suspense fallback={v2Fallback}><LegalV2 doc="terms" /></Suspense>} />
-            <Route path="/privacidade" element={<Suspense fallback={v2Fallback}><LegalV2 doc="privacy" /></Suspense>} />
+
+            {/* Prefixos de idioma para Tráfego Pago & SEO (/en, /eng, /es, /pt, /fr, /it) */}
+            <Route path="/eng/*" element={<LocaleEngAliasRedirect />} />
+            <Route path="/pt/*" element={<LocalePrefixRouter prefixLocale="pt" />} />
+            <Route path="/es/*" element={<LocalePrefixRouter prefixLocale="es" />} />
+            <Route path="/en/*" element={<LocalePrefixRouter prefixLocale="en" />} />
+            <Route path="/fr/*" element={<LocalePrefixRouter prefixLocale="fr" />} />
+            <Route path="/it/*" element={<LocalePrefixRouter prefixLocale="it" />} />
+
+            {renderConsumerRoutes()}
 
             {/* Prévia isolada do Resultado (comparação lado a lado antes de promover) */}
             <Route path="/previa-resultado" element={<Navigate to="/previa-resultado/2" replace />} />

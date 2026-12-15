@@ -94,6 +94,104 @@ const ROUTES = [
     desc: "Saiba como protegemos seus dados natais e informações de conta no Protocolo Solar em conformidade com a LGPD.",
     type: "WebPage",
   },
+  // Rotas localizadas para Tráfego Pago, SEO & Previews WhatsApp/Social (HTTP 200)
+  {
+    route: "/pt",
+    lang: "pt-BR",
+    ogLocale: "pt_BR",
+    title: "Protocolo Solar | Onde passar seu próximo aniversário",
+    desc: "Descubra como a cidade do seu aniversário ativa 1 das 12 Casas Solares do seu ano. Teste grátis seu último ciclo com cálculo astronômico.",
+    type: "WebApplication",
+  },
+  {
+    route: "/en",
+    lang: "en",
+    ogLocale: "en_US",
+    title: "Protocolo Solar | Your Birthday City Shifts the Focus of Your Year",
+    desc: "Discover how your birthday coordinates activate 1 of the 12 Solar Houses for the next 365 days via Swiss Ephemeris. Test your last birthday free.",
+    type: "WebApplication",
+  },
+  {
+    route: "/eng",
+    lang: "en",
+    ogLocale: "en_US",
+    canonicalRoute: "/en",
+    title: "Protocolo Solar | Your Birthday City Shifts the Focus of Your Year",
+    desc: "Discover how your birthday coordinates activate 1 of the 12 Solar Houses for the next 365 days via Swiss Ephemeris. Test your last birthday free.",
+    type: "WebApplication",
+  },
+  {
+    route: "/en/consulta-gratis",
+    lang: "en",
+    ogLocale: "en_US",
+    title: "Free Past Birthday Test — Verify Your Solar Return | Protocolo Solar",
+    desc: "Enter where you celebrated your last birthday and check for free — no signup required — whether the active House matches what you actually lived.",
+    type: "WebApplication",
+  },
+  {
+    route: "/en/consultar",
+    lang: "en",
+    ogLocale: "en_US",
+    title: "Calculate Your Next Birthday Cities — By House, City, or Intention | Protocolo Solar",
+    desc: "Pick the Solar House you want to activate or test any city you can travel to on your next birthday. Real Swiss Ephemeris astronomical calculation.",
+    type: "WebApplication",
+  },
+  {
+    route: "/en/como-funciona",
+    lang: "en",
+    ogLocale: "en_US",
+    title: "How Protocolo Solar Works — Relocated Solar Return & Swiss Ephemeris",
+    desc: "See how your coordinates at the exact minute of your Solar Return shift the active House of your next 365 days — even without exact birth time.",
+    type: "Article",
+  },
+  {
+    route: "/en/creditos",
+    lang: "en",
+    ogLocale: "en_US",
+    title: "Plans & Credits — Instant Solar Map Access | Protocolo Solar",
+    desc: "One-time purchase with zero subscription. Unlock 1 House, Compare 3 Cities, or Full 12-House Map with all 8 life areas.",
+    type: "WebApplication",
+  },
+  {
+    route: "/es",
+    lang: "es",
+    ogLocale: "es_ES",
+    title: "Protocolo Solar | La ciudad de tu cumpleaños cambia el enfoque de tu año",
+    desc: "Descubre cómo el lugar de tu cumpleaños activa 1 de las 12 Casas Solares durante los próximos 365 días con Efemérides Suizas. Prueba gratis tu último ciclo.",
+    type: "WebApplication",
+  },
+  {
+    route: "/es/consulta-gratis",
+    lang: "es",
+    ogLocale: "es_ES",
+    title: "Prueba Gratis Tu Último Cumpleaños — Revolución Solar | Protocolo Solar",
+    desc: "Ingresa dónde celebraste tu último cumpleaños y comprueba gratis si la Casa Solar coincide con lo que viviste.",
+    type: "WebApplication",
+  },
+  {
+    route: "/es/consultar",
+    lang: "es",
+    ogLocale: "es_ES",
+    title: "Calcular Ciudades para Tu Próximo Cumpleaños | Protocolo Solar",
+    desc: "Elige la Casa Solar que quieres activar o prueba cualquier ciudad del mundo para tu próximo cumpleaños con Efemérides Suizas.",
+    type: "WebApplication",
+  },
+  {
+    route: "/fr",
+    lang: "fr",
+    ogLocale: "fr_FR",
+    title: "Protocolo Solar | La ville de votre anniversaire transforme votre année",
+    desc: "Découvrez comment le lieu de votre anniversaire active 1 des 12 Maisons Solaires pour les 365 prochains jours via Éphémérides Suisses.",
+    type: "WebApplication",
+  },
+  {
+    route: "/it",
+    lang: "it",
+    ogLocale: "it_IT",
+    title: "Protocolo Solar | La città del tuo compleanno cambia il focus del tuo anno",
+    desc: "Scopri come il luogo del tuo compleanno attiva 1 delle 12 Case Solari per i prossimi 365 giorni con Effemeridi Svizzere.",
+    type: "WebApplication",
+  },
   ...HOUSE_SEO.flatMap((h) => {
     const code = String(h.id).padStart(2, "0");
     const image = `${BASE_URL}/v2-assets/casa-${code}.jpg`;
@@ -112,12 +210,16 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;");
 }
 
-function injectMeta(html, { route, title, desc, type, image }) {
-  const canonical = `${BASE_URL}${route}`;
+function injectMeta(html, { route, canonicalRoute, lang, ogLocale, title, desc, type, image }) {
+  const canonical = `${BASE_URL}${canonicalRoute || route}`;
+  const htmlLang = lang || "pt-BR";
+  const resolvedOgLocale = ogLocale || "pt_BR";
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(desc);
 
   let out = html
+    .replace(/<html\s+lang="[^"]*"/i, `<html lang="${escapeHtml(htmlLang)}"`)
+    .replace(/<meta\s+property="og:locale"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:locale" content="${escapeHtml(resolvedOgLocale)}" />`)
     .replace(/<title>[^<]*<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${safeDesc}" />`)
     .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`)
@@ -139,13 +241,22 @@ function injectMeta(html, { route, title, desc, type, image }) {
     out = out.replace("</head>", `  <link rel="canonical" href="${canonical}" />\n</head>`);
   }
 
+  const hreflangs = [
+    `<link rel="alternate" hreflang="pt-BR" href="${BASE_URL}/pt" />`,
+    `<link rel="alternate" hreflang="en" href="${BASE_URL}/en" />`,
+    `<link rel="alternate" hreflang="es" href="${BASE_URL}/es" />`,
+    `<link rel="alternate" hreflang="fr" href="${BASE_URL}/fr" />`,
+    `<link rel="alternate" hreflang="it" href="${BASE_URL}/it" />`,
+    `<link rel="alternate" hreflang="x-default" href="${BASE_URL}/" />`,
+  ].join("\n  ");
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": type,
     name: title,
     description: desc,
     url: canonical,
-    inLanguage: "pt-BR",
+    inLanguage: htmlLang,
     publisher: {
       "@type": "Organization",
       name: "Protocolo Solar",
@@ -153,7 +264,7 @@ function injectMeta(html, { route, title, desc, type, image }) {
     },
   };
 
-  const ldScript = `  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n`;
+  const ldScript = `  ${hreflangs}\n  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n`;
   out = out.replace("</head>", `${ldScript}</head>`);
   return out;
 }

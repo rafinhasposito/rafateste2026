@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LOCALE_OPTIONS, useI18n, type SupportedLocale } from "@/lib/i18n";
+import { LOCALE_OPTIONS, extractLocaleFromPath, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useV2Ui } from "../i18n/useV2Ui";
 import { SolarCoin, formatCredits } from "./SolarCoin";
@@ -18,6 +18,17 @@ interface V2ChromeProps {
 
 export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromeProps) {
   const { locale, setLocale } = useI18n();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleLocaleSwitch = (next: SupportedLocale) => {
+    setLocale(next);
+    const { locale: activePrefix, strippedPath } = extractLocaleFromPath(location.pathname);
+    if (activePrefix) {
+      const targetPath = `/${next}${strippedPath === "/" ? "" : strippedPath}`;
+      navigate(`${targetPath}${location.search}${location.hash}`, { replace: true });
+    }
+  };
   const { user, profile } = useAuth();
   const { ui, fmt } = useV2Ui();
   const [scrolled, setScrolled] = useState(false);
@@ -71,7 +82,7 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
           aria-label={ui.chrome.langAria}
           className="v2-lang-select"
           value={locale}
-          onChange={(e) => setLocale(e.target.value as SupportedLocale)}
+          onChange={(e) => handleLocaleSwitch(e.target.value as SupportedLocale)}
         >
           {LOCALE_OPTIONS.map((opt) => (
             <option key={opt.code} value={opt.code}>{opt.short}</option>
@@ -191,6 +202,17 @@ export function V2IosTabBar({ activeTab, forceMobile = false }: { activeTab: V2T
 export function V2MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { ui, locale } = useV2Ui();
   const { setLocale } = useI18n();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleSheetLocale = (next: SupportedLocale) => {
+    setLocale(next);
+    const { locale: activePrefix, strippedPath } = extractLocaleFromPath(location.pathname);
+    if (activePrefix) {
+      const targetPath = `/${next}${strippedPath === "/" ? "" : strippedPath}`;
+      navigate(`${targetPath}${location.search}${location.hash}`, { replace: true });
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -319,7 +341,7 @@ export function V2MenuSheet({ open, onClose }: { open: boolean; onClose: () => v
                         key={opt.code}
                         type="button"
                         onClick={() => {
-                          setLocale(opt.code as SupportedLocale);
+                          handleSheetLocale(opt.code as SupportedLocale);
                         }}
                         style={{
                           height: 36,

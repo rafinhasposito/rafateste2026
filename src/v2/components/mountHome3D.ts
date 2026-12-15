@@ -858,6 +858,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     const navHi = byId("navHi");
     const navLinks = [...rootEl.querySelectorAll(".nav-pill a[data-sec]")];
     const casasSec = byId("casas");
+    const explicacaoSec = byId("explicacao");
     const insideSec = byId("inside");
     const colecaoSec = byId("colecao");
     const cicloSec = byId("ciclo");
@@ -1939,10 +1940,25 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
     navLinks.forEach((a) => {
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        const el = a.dataset.sec ? byId(a.dataset.sec) : null;
+        const secId = a.dataset.sec;
+        if (secId === "casas" && explicacaoSec) {
+          smoothScrollToY(0, 850);
+          return;
+        }
+        const el = secId ? byId(secId) : null;
         if (!el) return;
         const y = el.getBoundingClientRect().top + window.scrollY;
-        smoothScrollToY(y, a.dataset.sec === "colecao" ? 1350 : 950);
+        smoothScrollToY(y, secId === "colecao" ? 1350 : 950);
+      });
+    });
+
+    rootEl.querySelectorAll<HTMLElement>("[data-scroll-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.scrollTarget;
+        const el = targetId ? byId(targetId) : null;
+        if (!el) return;
+        const y = el.getBoundingClientRect().top + window.scrollY;
+        smoothScrollToY(y, 900);
       });
     });
 
@@ -1965,7 +1981,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
 
       // 2. Autoplay when hero visible
       const heroR = casasSec.getBoundingClientRect();
-      const heroVisible = heroR.bottom > vh * 0.55 && heroR.top > -vh * 0.4;
+      const heroVisible = heroR.top < vh * 0.55 && heroR.bottom > vh * 0.45;
       if (autoplayOn && !dragging && !document.hidden && heroVisible && now - lastInteraction > 3600) {
         goTo(target + 1);
       }
@@ -1975,7 +1991,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
         const t = clamp((now - revealStart) / revealDur);
         const eased = glideEase(t);
         const cx = vw / 2;
-        const cy = vw < 820 ? vh * 0.39 : vh * 0.43;
+        const cy = heroR.top + (vw < 820 ? heroR.height * 0.39 : heroR.height * 0.43);
         const maxR = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) * 1.38;
         const r = maxR * eased;
         const feather = Math.max(60, 0.35 * r);

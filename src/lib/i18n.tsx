@@ -24,17 +24,46 @@ const ES_COUNTRIES = new Set([
 const FR_COUNTRIES = new Set(["FR", "MC", "SN", "CI", "CM", "MA", "TN", "LU"]);
 const IT_COUNTRIES = new Set(["IT", "SM", "VA"]);
 
+export function extractLocaleFromPath(pathname: string): {
+  locale: SupportedLocale | null;
+  strippedPath: string;
+  wasEngAlias: boolean;
+} {
+  const clean = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  const match = clean.match(/^\/(pt|es|en|eng|fr|it)(?:\/(.*))?$/i);
+  if (!match) {
+    return { locale: null, strippedPath: clean, wasEngAlias: false };
+  }
+  const rawToken = match[1].toLowerCase();
+  const wasEngAlias = rawToken === "eng";
+  const locale = (wasEngAlias ? "en" : rawToken) as SupportedLocale;
+  const rest = match[2] ? `/${match[2]}` : "/";
+  return { locale, strippedPath: rest, wasEngAlias };
+}
+
 function parseLocaleToken(raw: string | null | undefined): SupportedLocale | null {
   if (!raw) return null;
-  const clean = raw.trim().toLowerCase().slice(0, 2);
-  if (clean === "pt" || clean === "es" || clean === "en" || clean === "fr" || clean === "it") {
-    return clean;
+  const clean = raw.trim().toLowerCase();
+  if (clean === "eng" || clean.startsWith("en")) return "en";
+  const two = clean.slice(0, 2);
+  if (two === "pt" || two === "es" || two === "en" || two === "fr" || two === "it") {
+    return two;
   }
   return null;
 }
 
 function detectBrowserLocaleSync(): SupportedLocale {
   if (typeof window === "undefined") return "pt";
+
+  try {
+    const pathMatch = extractLocaleFromPath(window.location.pathname);
+    if (pathMatch.locale) {
+      localStorage.setItem("ps_lang_manual", pathMatch.locale);
+      return pathMatch.locale;
+    }
+  } catch {
+    // ignore path errors
+  }
 
   try {
     const params = new URLSearchParams(window.location.search);
