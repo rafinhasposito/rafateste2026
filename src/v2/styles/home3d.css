@@ -310,7 +310,7 @@
     .rings {
       position: absolute;
       left: 50%;
-      top: 41%;
+      top: 38%;
       width: calc(1850 * var(--u));
       height: calc(1850 * var(--u));
       transform: translate(-50%, -50%) scale(0.86);
@@ -505,40 +505,63 @@
     }
     @media (min-width: 820px) {
       .v2-hero-mobile-cta,
-      .nav-pill a.v2-nav-consultar-dup {
+      .nav-pill a.v2-nav-consultar-dup,
+      .v2-hero-desktop-guide-wrap {
         display: none !important;
       }
-      .v2-hero-desktop-guide-wrap {
-        display: flex;
-        justify-content: center;
-        margin-top: 12px;
-        pointer-events: auto;
+      /* Opção A (Desktop): Envelope breathing room -> Title -> Hook -> Unified Frosted Glass Dock */
+      .hero-bottom {
+        bottom: calc(30 * var(--u) + env(safe-area-inset-bottom, 0px));
       }
-      .v2-hero-desktop-guide {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 34px;
-        padding: 0 14px 0 9px;
+      #title {
+        order: 1;
+        min-height: clamp(64px, calc(114 * var(--u)), 128px);
+      }
+      #heroHook {
+        order: 2;
+        margin: 4px 0 0;
+        min-height: 2.5em;
+      }
+      .hero-controls-row {
+        order: 3;
+        margin: calc(16 * var(--u)) 0 0;
+        gap: 4px;
+        padding: 5px;
         border-radius: 999px;
-        border: 1px solid rgba(16, 22, 34, 0.12);
-        background: rgba(255, 253, 249, 0.56);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        color: rgba(16, 22, 34, 0.84);
-        font-family: inherit;
-        font-size: 12.5px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1.5px solid rgba(255, 255, 255, 0.94);
+        box-shadow: 0 18px 40px -16px rgba(16, 22, 34, 0.22);
       }
-      .v2-hero-desktop-guide:hover {
+      .hero-controls-row .circle-arrow {
+        width: 40px;
+        height: 40px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      .hero-controls-row .circle-arrow:hover {
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 4px 12px rgba(16, 22, 34, 0.1);
+        transform: scale(1.05);
+      }
+      .hero-controls-row .hero-trailer-pill {
+        height: 40px;
+        padding: 0 20px;
+        border: 0;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 4px 14px -4px rgba(16, 22, 34, 0.12);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .hero-controls-row .hero-trailer-pill:hover {
+        background: #FFFFFF;
         transform: translateY(-1px);
-        background: rgba(255, 253, 249, 0.88);
-        border-color: rgba(16, 22, 34, 0.22);
       }
-      .v2-hero-desktop-guide:active {
-        transform: scale(0.97);
+      .arc-hit {
+        inset: 76px 0 250px 0;
       }
     }
     @media (max-width: 719px) {

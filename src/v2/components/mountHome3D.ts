@@ -1338,7 +1338,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
       const ry = lerp(a.ry, b.ry, f) * sgn;
 
       const cx = vw / 2;
-      const cy = heroRect.top + (isPhone ? heroH * 0.365 : heroH * 0.43);
+      const cy = heroRect.top + (isPhone ? heroH * 0.365 : heroH * 0.375);
 
       const floatWave = reducedMotion ? 0 : Math.sin((now / 4600) * Math.PI * 2 + 1.37 * slotIdx);
       const op = absK <= 3.1 ? 1 : clamp(1 - (absK - 3.1) / 0.7);
@@ -2009,7 +2009,7 @@ export function mountHome3D(rootEl: HTMLElement, callbacks: Home3DCallbacks): ()
         const t = clamp((now - revealStart) / revealDur);
         const eased = glideEase(t);
         const cx = vw / 2;
-        const cy = heroR.top + (vw < 820 ? heroR.height * 0.39 : heroR.height * 0.43);
+        const cy = heroR.top + (vw < 820 ? heroR.height * 0.39 : heroR.height * 0.375);
         const maxR = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) * 1.38;
         const r = maxR * eased;
         const feather = Math.max(60, 0.35 * r);
