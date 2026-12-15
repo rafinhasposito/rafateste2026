@@ -33,22 +33,22 @@ interface CockpitCopy {
 
 const COPY: Record<SupportedLocale, CockpitCopy> = {
   pt: {
-    eyebrow: "Seu ciclo de 365 dias · Roteiro do ano",
+    eyebrow: "Seu ano atual",
     dayCounter: "Dia {day} de {total}",
-    daysLeftPlural: "Faltam {days} dias para sua virada de {year}",
-    daysLeftSingular: "Falta 1 dia para sua virada de {year}",
+    daysLeftPlural: "Faltam {days} dias para {year}",
+    daysLeftSingular: "Falta 1 dia para {year}",
     birthdayToday: "Sua virada solar é hoje",
-    activeHouseCity: "Casa {code} · {cover} em {city}",
-    activeHouseOnly: "Casa {code} · {cover} ativa neste ciclo",
-    changeCity: "Alterar cidade",
+    activeHouseCity: "Ativada em {city}",
+    activeHouseOnly: "Energia ativa neste ciclo",
+    changeCity: "Alterar",
     addWhereSpentCta: "Informar onde passei meu aniversário de {year}",
-    addWhereSpentSub: "Informe a cidade real onde você passou a virada de {year} para ver sua Casa ativa e o roteiro exato de cada mês aqui no perfil.",
-    monthHeading: "{ord} mês do ciclo · {month} de {year}",
-    youAreHere: "Você está neste mês",
-    backToCurrent: "Voltar ao mês atual",
-    attentionLabel: "Atenção",
+    addWhereSpentSub: "Informe a cidade onde você passou a virada de {year} para ver sua Casa ativa e o guia mensal do seu ciclo.",
+    monthHeading: "{month} · {ord} mês do seu ciclo",
+    youAreHere: "Mês atual",
+    backToCurrent: "Voltar para hoje",
+    attentionLabel: "O que evitar",
     openActiveDossier: "Abrir dossiê completo →",
-    planNextYear: "Planejar virada de {year} →",
+    planNextYear: "Planejar {year} →",
     missingBirthTitle: "Ative o roteiro do seu ano",
     missingBirthSub: "Informe sua data de nascimento nos Dados para acompanhar seu roteiro mês a mês e a contagem regressiva até a próxima virada.",
     fillBirthCta: "Informar data de nascimento →",
@@ -266,174 +266,102 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
       <section
         data-cockpit-365="active"
         style={{
-          borderRadius: isMob ? 20 : 28,
-          background: "linear-gradient(145deg, #0D1422 0%, #090E18 100%)",
+          borderRadius: isMob ? 22 : 28,
+          background: "linear-gradient(155deg, #0E1626 0%, #090E18 100%)",
           color: "#FFF8E6",
-          border: "1px solid rgba(245, 217, 147, 0.28)",
-          padding: isMob ? "16px" : "24px 28px",
-          boxShadow: "0 22px 50px -24px rgba(11, 16, 27, 0.58)",
+          border: "1px solid rgba(245, 217, 147, 0.26)",
+          padding: isMob ? "18px 16px" : "26px 28px",
+          boxShadow: "0 24px 54px -24px rgba(11, 16, 27, 0.56)",
           display: "flex",
           flexDirection: "column",
-          gap: isMob ? 12 : 16,
+          gap: isMob ? 16 : 20,
         }}
       >
-        {/* Top row: Eyebrow + Countdown por extenso */}
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#F5D993" }}>
-            <Compass size={13} />
-            <span>{copy.eyebrow}</span>
-          </div>
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "4px 12px",
-              borderRadius: 999,
-              background: "rgba(245, 217, 147, 0.14)",
-              border: "1px solid rgba(245, 217, 147, 0.28)",
-              color: "#F5D993",
-              fontSize: 11.5,
-              fontWeight: 700,
-            }}
-          >
-            <Calendar size={12} />
-            <span>{countdownBadge}</span>
-          </span>
-        </div>
+        {/* NÍVEL 1 · PROTAGONISTA: QUAL CASA VOCÊ ESTÁ VIVENDO + CONTADOR DISCRETO */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#F5D993" }}>
+              <Compass size={13} />
+              <span>{copy.eyebrow}</span>
+              {activeHouse && cycleStatus.activeCity && (
+                <>
+                  <span style={{ opacity: 0.45 }}>·</span>
+                  <span style={{ color: "#FFFDF9", letterSpacing: "0.02em", textTransform: "none", fontWeight: 700 }}>
+                    {translateCity(cycleStatus.activeCity, locale)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCityModalOpen(true)}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 3,
+                      padding: "2px 8px",
+                      borderRadius: 999,
+                      border: "1px solid rgba(255,255,255,0.2)",
+                      background: "rgba(255,255,255,0.08)",
+                      color: "#F5D993",
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      textTransform: "none",
+                      letterSpacing: 0,
+                    }}
+                  >
+                    <Edit3 size={10} />
+                    <span>{copy.changeCity}</span>
+                  </button>
+                </>
+              )}
+            </div>
 
-        {/* Main status row: Dia X de 365 + Real House/City + Alterar cidade */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: isMob ? "column" : "row",
-            alignItems: isMob ? "flex-start" : "flex-end",
-            justifyContent: "space-between",
-            gap: 12,
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
-              <span className="v2-serif" style={{ fontSize: isMob ? 23 : 28, lineHeight: 1.05, color: "#FFFDF9" }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "4px 11px",
+                borderRadius: 999,
+                background: "rgba(245, 217, 147, 0.12)",
+                border: "1px solid rgba(245, 217, 147, 0.24)",
+                color: "#F5D993",
+                fontSize: 11,
+                fontWeight: 700,
+              }}
+            >
+              <Calendar size={11} />
+              <span>{countdownBadge}</span>
+              <span style={{ opacity: 0.5 }}>·</span>
+              <span style={{ color: "rgba(255,248,230,0.8)" }}>{cycleStatus.progressPct}%</span>
+            </span>
+          </div>
+
+          {activeHouse ? (
+            <div style={{ display: "flex", flexDirection: isMob ? "column" : "row", alignItems: isMob ? "flex-start" : "baseline", justifyContent: "space-between", gap: 6 }}>
+              <h2 className="v2-serif" style={{ margin: 0, fontSize: isMob ? 24 : 30, lineHeight: 1.08, color: "#FFFDF9", fontWeight: 400 }}>
+                {locale === "en" ? "House" : locale === "fr" ? "Maison" : "Casa"} {activeHouse.code} · <span style={{ color: "#F5D993" }}>{activeHouse.cover}</span>
+              </h2>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "rgba(255, 248, 230, 0.62)", whiteSpace: "nowrap" }}>
                 {copy.dayCounter
                   .replace("{day}", String(cycleStatus.dayOfYear))
                   .replace("{total}", String(cycleStatus.totalDays))}
               </span>
-              <span style={{ fontSize: 12.5, fontWeight: 700, color: "#F5D993" }}>
-                {cycleStatus.progressPct}%
-              </span>
             </div>
-
-            {activeHouse ? (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, fontSize: isMob ? 12.5 : 13.5, color: "rgba(255, 248, 230, 0.86)" }}>
-                <strong style={{ color: "#FFFDF9", fontWeight: 700 }}>
-                  {cycleStatus.activeCity
-                    ? copy.activeHouseCity
-                        .replace("{code}", activeHouse.code)
-                        .replace("{cover}", activeHouse.cover)
-                        .replace("{city}", translateCity(cycleStatus.activeCity, locale))
-                    : copy.activeHouseOnly
-                        .replace("{code}", activeHouse.code)
-                        .replace("{cover}", activeHouse.cover)}
-                </strong>
-                <button
-                  type="button"
-                  onClick={() => setCityModalOpen(true)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    padding: "3px 10px",
-                    borderRadius: 999,
-                    border: "1px solid rgba(255,255,255,0.2)",
-                    background: "rgba(255,255,255,0.08)",
-                    color: "#F5D993",
-                    fontSize: 11,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Edit3 size={10} />
-                  <span>{copy.changeCity}</span>
-                </button>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="v2-serif" style={{ fontSize: isMob ? 22 : 26, lineHeight: 1.1, color: "#FFFDF9" }}>
+                {copy.dayCounter
+                  .replace("{day}", String(cycleStatus.dayOfYear))
+                  .replace("{total}", String(cycleStatus.totalDays))}
               </div>
-            ) : (
-              <div style={{ fontSize: isMob ? 12.5 : 13.5, color: "rgba(255, 248, 230, 0.78)", lineHeight: 1.48, maxWidth: "58ch" }}>
+              <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255, 248, 230, 0.78)", lineHeight: 1.5, maxWidth: "56ch" }}>
                 {copy.addWhereSpentSub.replace("{year}", String(cycleStatus.cycleStartYear))}
-              </div>
-            )}
-          </div>
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, width: isMob ? "100%" : "auto", flexShrink: 0 }}>
-            {activeHouse && activeDossierUrl ? (
-              <Link
-                to={activeDossierUrl}
-                style={{
-                  height: 36,
-                  padding: "0 14px",
-                  borderRadius: 999,
-                  background: "linear-gradient(135deg, #F5D993 0%, #D69B2B 100%)",
-                  color: "#101622",
-                  fontSize: 12,
-                  fontWeight: 800,
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flex: isMob ? "1 1 auto" : undefined,
-                }}
-              >
-                {copy.openActiveDossier}
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setCityModalOpen(true)}
-                style={{
-                  height: 40,
-                  padding: "0 16px",
-                  borderRadius: 999,
-                  border: 0,
-                  background: "linear-gradient(135deg, #F5D993 0%, #D69B2B 100%)",
-                  color: "#101622",
-                  fontSize: 12.5,
-                  fontWeight: 800,
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                  flex: isMob ? "1 1 100%" : undefined,
-                }}
-              >
-                <MapPin size={13} />
-                <span>{copy.addWhereSpentCta.replace("{year}", String(cycleStatus.cycleStartYear))}</span>
-              </button>
-            )}
-            <Link
-              to={`/consultar?year=${cycleStatus.nextBirthdayYear}${preferredFocus ? `&focus=${preferredFocus}` : ""}`}
-              style={{
-                height: activeHouse ? 36 : 40,
-                padding: "0 14px",
-                borderRadius: 999,
-                background: "rgba(255,255,255,0.09)",
-                border: "1px solid rgba(255,255,255,0.18)",
-                color: "#FFF8E6",
-                fontSize: 12,
-                fontWeight: 700,
-                textDecoration: "none",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flex: isMob ? "1 1 auto" : undefined,
-              }}
-            >
-              {copy.planNextYear.replace("{year}", String(cycleStatus.nextBirthdayYear))}
-            </Link>
-          </div>
+              </p>
+            </div>
+          )}
         </div>
 
-        {/* Clean 12-month thin progress bar */}
+        {/* Trilha interativa dos 12 meses (clicável e legível) */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gap: 4 }}>
           {Array.from({ length: 12 }, (_, idx) => {
             const isPast = idx < liveMonthIdx;
@@ -446,47 +374,61 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                 aria-label={`${copy.ordinals[idx] || idx + 1} mês`}
                 onClick={() => activeHouse && setViewMonthIdx(idx)}
                 style={{
-                  height: 6,
+                  height: isMob ? 24 : 26,
                   padding: 0,
-                  border: 0,
-                  borderRadius: 999,
+                  borderRadius: 8,
+                  border: isViewing ? "1px solid #F5D993" : "1px solid transparent",
                   cursor: activeHouse ? "pointer" : "default",
                   background: isViewing
-                    ? "#FFF3D1"
+                    ? "rgba(245, 217, 147, 0.22)"
                     : isNow
-                      ? "#F5D993"
+                      ? "rgba(245, 217, 147, 0.14)"
                       : isPast
-                        ? "#D69B2B"
-                        : "rgba(255,255,255,0.14)",
-                  boxShadow: isViewing || isNow ? "0 0 10px rgba(245, 217, 147, 0.55)" : "none",
+                        ? "rgba(214, 155, 43, 0.16)"
+                        : "rgba(255,255,255,0.05)",
+                  color: isViewing ? "#FFFDF9" : isNow ? "#F5D993" : isPast ? "rgba(245,217,147,0.78)" : "rgba(255,255,255,0.38)",
+                  fontSize: 10.5,
+                  fontWeight: isViewing || isNow ? 800 : 600,
+                  fontVariantNumeric: "tabular-nums",
+                  transition: "all 160ms ease",
                 }}
-              />
+              >
+                {idx + 1}
+              </button>
             );
           })}
         </div>
 
-        {/* REAL MONTHLY GUIDE ("O Roteiro do Seu Ano") — ZERO ABREVIAÇÕES */}
+        {/* NÍVEL 2 · O FOCO DESTE MÊS (LIMPO, DIRETO, ZERO CAIXA DENTRO DE CAIXA) */}
         {monthEntry && (
           <div
             data-cockpit-monthly-guide
             style={{
-              padding: isMob ? "14px" : "18px 20px",
-              borderRadius: 18,
-              background: "rgba(255, 255, 255, 0.05)",
-              border: "1px solid rgba(245, 217, 147, 0.18)",
+              paddingTop: 14,
+              borderTop: "1px solid rgba(255, 255, 255, 0.1)",
               display: "flex",
               flexDirection: "column",
               gap: 10,
             }}
           >
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#F5D993" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "#F5D993" }}>
                   {monthHeaderLabel}
                 </span>
                 {viewMonthIdx === liveMonthIdx ? (
-                  <span style={{ fontSize: 12, fontWeight: 600, color: "rgba(255, 248, 230, 0.72)" }}>
-                    · {copy.youAreHere}
+                  <span
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      padding: "2px 8px",
+                      borderRadius: 999,
+                      background: "rgba(245, 217, 147, 0.18)",
+                      color: "#FFF3D1",
+                      letterSpacing: "0.04em",
+                    }}
+                  >
+                    {copy.youAreHere}
                   </span>
                 ) : (
                   <button
@@ -495,7 +437,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                     style={{
                       fontSize: 11,
                       fontWeight: 700,
-                      padding: "2px 10px",
+                      padding: "2px 9px",
                       borderRadius: 999,
                       border: "1px solid rgba(245, 217, 147, 0.35)",
                       background: "transparent",
@@ -508,7 +450,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                 )}
               </div>
 
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
                 <button
                   type="button"
                   aria-label={locale === "en" ? "Previous month" : locale === "es" ? "Mes anterior" : locale === "fr" ? "Mois précédent" : locale === "it" ? "Mese precedente" : "Mês anterior"}
@@ -524,7 +466,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                     display: "grid",
                     placeItems: "center",
                     cursor: viewMonthIdx === 0 ? "default" : "pointer",
-                    opacity: viewMonthIdx === 0 ? 0.32 : 1,
+                    opacity: viewMonthIdx === 0 ? 0.3 : 1,
                   }}
                 >
                   <ChevronLeft size={14} />
@@ -544,7 +486,7 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
                     display: "grid",
                     placeItems: "center",
                     cursor: viewMonthIdx === 11 ? "default" : "pointer",
-                    opacity: viewMonthIdx === 11 ? 0.32 : 1,
+                    opacity: viewMonthIdx === 11 ? 0.3 : 1,
                   }}
                 >
                   <ChevronRight size={14} />
@@ -552,24 +494,23 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
               </div>
             </div>
 
-            <div className="v2-serif" style={{ fontSize: isMob ? 17.5 : 20, lineHeight: 1.2, color: "#FFFDF9" }}>
+            <div className="v2-serif" style={{ fontSize: isMob ? 19 : 22, lineHeight: 1.18, color: "#FFFDF9" }}>
               {monthEntry.title}
             </div>
 
-            <p style={{ fontSize: isMob ? 13 : 13.8, lineHeight: 1.55, color: "rgba(255, 248, 230, 0.84)", margin: 0 }}>
+            <p style={{ fontSize: isMob ? 13.5 : 14.5, lineHeight: 1.56, color: "rgba(255, 248, 230, 0.86)", margin: 0, maxWidth: "66ch" }}>
               {monthEntry.action}
             </p>
 
             {monthEntry.attention && (
               <div
                 style={{
-                  padding: "10px 12px",
-                  borderRadius: 12,
-                  background: "rgba(245, 217, 147, 0.1)",
-                  border: "1px solid rgba(245, 217, 147, 0.24)",
-                  fontSize: 12.5,
-                  lineHeight: 1.48,
-                  color: "#F8E7B8",
+                  paddingLeft: 12,
+                  borderLeft: "2px solid rgba(245, 217, 147, 0.55)",
+                  fontSize: 12.8,
+                  lineHeight: 1.5,
+                  color: "rgba(248, 231, 184, 0.88)",
+                  maxWidth: "66ch",
                 }}
               >
                 <strong style={{ color: "#F5D993" }}>{copy.attentionLabel}:</strong> {monthEntry.attention}
@@ -577,6 +518,75 @@ export const SolarCockpit365Card: React.FC<SolarCockpit365CardProps> = ({
             )}
           </div>
         )}
+
+        {/* NÍVEL 3 · AÇÕES LIMPAS NA BASE */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 4 }}>
+          {activeHouse && activeDossierUrl ? (
+            <Link
+              to={activeDossierUrl}
+              style={{
+                height: 40,
+                padding: "0 18px",
+                borderRadius: 999,
+                background: "linear-gradient(135deg, #F8DDA0 0%, #E7A93B 100%)",
+                color: "#101622",
+                fontSize: 12.5,
+                fontWeight: 800,
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: isMob ? "1 1 100%" : undefined,
+              }}
+            >
+              {copy.openActiveDossier}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCityModalOpen(true)}
+              style={{
+                height: 42,
+                padding: "0 18px",
+                borderRadius: 999,
+                border: 0,
+                background: "linear-gradient(135deg, #F8DDA0 0%, #E7A93B 100%)",
+                color: "#101622",
+                fontSize: 13,
+                fontWeight: 800,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+                flex: isMob ? "1 1 100%" : undefined,
+              }}
+            >
+              <MapPin size={14} />
+              <span>{copy.addWhereSpentCta.replace("{year}", String(cycleStatus.cycleStartYear))}</span>
+            </button>
+          )}
+          <Link
+            to={`/consultar?year=${cycleStatus.nextBirthdayYear}${preferredFocus ? `&focus=${preferredFocus}` : ""}`}
+            style={{
+              height: 40,
+              padding: "0 16px",
+              borderRadius: 999,
+              background: "rgba(255,255,255,0.08)",
+              border: "1px solid rgba(255,255,255,0.18)",
+              color: "#FFF8E6",
+              fontSize: 12.5,
+              fontWeight: 700,
+              textDecoration: "none",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flex: isMob ? "1 1 100%" : undefined,
+            }}
+          >
+            {copy.planNextYear.replace("{year}", String(cycleStatus.nextBirthdayYear))}
+          </Link>
+        </div>
       </section>
 
       <SolarPassportCityModal

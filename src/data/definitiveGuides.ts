@@ -124,86 +124,86 @@ export const DEFINITIVE_GUIDES: Partial<Record<number, DefinitiveHouseGuide>> = 
       {
         month: 1,
         phase: 1,
-        title: "Marco Inicial e Alinhamento de Metas",
-        action: "Redigir as 3 metas centrais dos próximos 12 meses e listar 3 pessoas, mentores ou organizações que já conquistaram cada objetivo.",
-        attention: "Evitar executar o plano de forma isolada e secreta. A Casa 11 demanda socialização precoce das aspirações."
+        title: "Defina com quem você quer caminhar",
+        action: "Escolha 2 ou 3 grandes objetivos para este ano e aproxime-se de pessoas que já vivem no nível onde você quer chegar.",
+        attention: "Não tente fazer tudo sozinho e em segredo — neste ciclo, dividir sua visão com as pessoas certas acelera o caminho."
       },
       {
         month: 2,
         phase: 1,
-        title: "Faxina Saudável e Filtro Social",
-        action: "Revisar redes sociais, grupos e círculos de convivência para priorizar ambientes de troca construtiva e silenciar ruídos que consomem atenção.",
-        attention: "Não confrontar agressivamente quem se afasta; o descarte é silencioso e elegante para abrir espaço à reciprocidade."
+        title: "Limpe o que drena sua atenção",
+        action: "Revise grupos, conversas e ambientes que não fazem mais sentido para quem você é hoje e abra espaço para trocas mais leves e verdadeiras.",
+        attention: "Não precisa brigar nem dar satisfação a quem se afastou — basta redirecionar seu tempo com elegância."
       },
       {
         month: 3,
         phase: 1,
-        title: "Validação Experimental",
-        action: "Apresentar rascunhos de novos projetos para um grupo restrito de aliados leais e incorporar feedbacks técnicos antes de lançar ao grande público.",
-        attention: "Não desanimar se os resultados financeiros ainda forem discretos — o 1º trimestre é de enraizamento social."
+        title: "Teste suas ideias em círculo próximo",
+        action: "Antes de anunciar algo grande para todo mundo, mostre para 3 ou 4 pessoas de confiança e ouça com calma o que elas enxergam.",
+        attention: "Não desanime se o retorno ainda parecer discreto — os primeiros meses servem para plantar boas relações."
       },
       {
         month: 4,
         phase: 2,
-        title: "Quebra do Isolamento e Circulação",
-        action: "Aceitar convites para eventos, fóruns, jantares profissionais e inaugurações; retomar conversas com antigos colegas influentes.",
-        attention: "Equilibre o trabalho remoto com encontros presenciais periódicos — neste ciclo, boas parcerias nascem no olho no olho."
+        title: "Saia da bolha e circule mais",
+        action: "Diga sim a encontros, eventos, cafés e conversas fora da sua rotina habitual; retome contato com gente boa que ficou pelo caminho.",
+        attention: "Ficar só atrás da tela reduz a força deste ano — boas oportunidades costumam nascer em encontros cara a cara."
       },
       {
         month: 5,
         phase: 2,
-        title: "Formalização de Parcerias",
-        action: "Estruturar propostas formais de ganha-ganha: coproduções, comissões mútuas, lives colaborativas e pacotes conjuntos.",
-        attention: "Registrar combinados por escrito — o entusiasmo com amizades não pode turvar detalhes contratuais."
+        title: "Tire as ideias da conversa e coloque no papel",
+        action: "As trocas dos últimos meses já estão maduras para virar algo concreto: convide quem você admira para construir junto e dê um próximo passo claro.",
+        attention: "Combinado bom é combinado claro — não deixe tudo só no entusiasmo da amizade sem alinhar o que cada lado espera."
       },
       {
         month: 6,
         phase: 2,
-        title: "Escala em Comunidades",
-        action: "Falar para grupos maiores: entrevistas, podcasts, artigos em portais de terceiros, encontros virtuais ou moderação ativa no seu nicho.",
-        attention: "Não tentar agradar audiências genéricas; foque exclusivamente na sua tribo."
+        title: "Fale para mais gente",
+        action: "Leve sua voz para grupos maiores — seja numa conversa em comunidade, num evento, num projeto coletivo ou compartilhando melhor o que você faz na internet.",
+        attention: "Não tente agradar todo mundo; fale direto com quem realmente se identifica com o seu jeito de pensar."
       },
       {
         month: 7,
         phase: 2,
-        title: "Ponto de Virada Comercial",
-        action: "Colocar as propostas comerciais estruturadas na mesa dos contatos aquecidos no 1º semestre — as conexões estão prontas para converter.",
-        attention: "Descartar promessas vazias de quem fala muito mas hesita na hora de assinar ou pagar."
+        title: "Coloque suas propostas na mesa",
+        action: "As relações que você cultivou nos últimos meses já criaram confiança — agora é a hora natural de propor projetos, convites e negócios sem rodeios.",
+        attention: "Não perca tempo com quem promete demais na conversa mas trava na hora de agir."
       },
       {
         month: 8,
         phase: 2,
-        title: "Acesso aos Padrinhos",
-        action: "Buscar chancela de autoridades seniores: cartas de recomendação, prefácios, depoimentos públicos ou introduções a clientes maiores.",
-        attention: "Manter postura de igualdade profissional; figuras poderosas valorizam competência objetiva, não bajulação."
+        title: "Peça ajuda a quem já está lá na frente",
+        action: "Busque indicações, conselhos ou apresentações de pessoas experientes que respeitam seu trabalho — um bom empurrão agora encurta anos.",
+        attention: "Converse de igual para igual; gente experiente valoriza clareza e segurança, nunca bajulação."
       },
       {
         month: 9,
         phase: 3,
-        title: "A Colheita de Ganhos da Carreira",
-        action: "Consolidar recebimentos de contratos em parceria e indicações da rede — pico de rentabilidade relacional do ano.",
-        attention: "Praticar generosidade imediata: pagar comissões pontualmente e recompensar quem abriu portas."
+        title: "Colha o que a rede trouxe",
+        action: "É o momento em que indicações, projetos em conjunto e novas conexões começam a se transformar em resultado real.",
+        attention: "Lembre-se de retribuir, reconhecer e agradecer quem abriu portas para você neste ano."
       },
       {
         month: 10,
         phase: 3,
-        title: "Delegação e Desafogamento",
-        action: "Contratar assistentes, parceiros operacionais ou automações para absorver a rotina gerada pelo aumento de demanda.",
-        attention: "Não reter tarefas mecânicas por perfeccionismo — seu papel é articular, conectar e pensar estrategicamente."
+        title: "Pare de carregar tudo nas costas",
+        action: "Com o movimento crescendo, traga pessoas de confiança ou ferramentas simples para dividir o peso da rotina.",
+        attention: "Tentar controlar cada detalhe trava seu avanço — sua força agora está em articular, não em fazer tudo sozinho."
       },
       {
         month: 11,
         phase: 3,
-        title: "Celebração e Reconhecimento",
-        action: "Promover jantares de agradecimento e homenagear clientes leais e parceiros estratégicos, fortalecendo a memória afetiva da rede.",
-        attention: "Manter a comunicação ativa para que os laços não se dissolvam no fim do ciclo."
+        title: "Fortaleça os laços que valem a pena",
+        action: "Reúna amigos, clientes e parceiros importantes sem pedir nada em troca — celebrar junto consolida relações para os próximos anos.",
+        attention: "Não suma de quem esteve ao seu lado agora que as coisas engrenaram."
       },
       {
         month: 12,
         phase: 3,
-        title: "Balanço Crítico e Descompressão",
-        action: "Avaliar com rigor quais projetos conjuntos deram fruto real e começar o planejamento geográfico da próxima Revolução Solar.",
-        attention: "Aceitar com maturidade o encerramento natural de grupos que cumpriram seu papel neste ano."
+        title: "Feche o ciclo e escolha seu próximo foco",
+        action: "Olhe com calma quais relações, projetos e ambientes realmente somaram — e decida qual energia quer ativar no seu próximo aniversário.",
+        attention: "Aceite com leveza quando um grupo ou fase cumpre o papel dele; abrir espaço faz parte da virada."
       }
     ],
     genderProfiles: [
