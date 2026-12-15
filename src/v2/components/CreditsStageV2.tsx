@@ -163,7 +163,7 @@ export function CreditsStageV2({ id = "creditos", focusHouseId = 1, initialPkg =
   };
 
   return (
-    <section id={id} className="v2-credits-sec" data-pkg={pkg}>
+    <section id={id} className="v2-credits-sec" data-pkg={pkg} style={{ scrollMarginTop: 84 }}>
       <div style={{ maxWidth: 1080, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", opacity: 0.72, marginBottom: 8 }}>

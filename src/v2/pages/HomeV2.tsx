@@ -810,21 +810,13 @@ export default function HomeV2() {
               <span>{extra.howHeroDesktop}</span>
             </button>
           </div>
-          <div className="v2-hero-mobile-cta" style={{ display: "flex", justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 10, padding: "0 16px", maxWidth: "100%", pointerEvents: "auto" }}>
+          <div className="v2-hero-mobile-cta" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, marginTop: 12, padding: "0 16px", maxWidth: "100%", pointerEvents: "auto" }}>
             <Link
               to="/consultar"
               className="chip-btn chip-cta"
-              style={{ textDecoration: "none", padding: "0 15px", height: 38, fontSize: 12 }}
+              style={{ textDecoration: "none", padding: "0 18px", height: 40, fontSize: 12.5 }}
             >
               {ui.home.heroCtaConsult}
-            </Link>
-            <Link
-              to="/como-funciona"
-              className="chip-btn v2-hero-guide-mobile"
-              style={{ textDecoration: "none", padding: "0 12px 0 9px", height: 38, fontSize: 12, gap: 6 }}
-            >
-              <span className="v2-guide-q" aria-hidden="true">?</span>
-              <span>{extra.howPill}</span>
             </Link>
           </div>
           <div className="house-dots" id="houseDots" aria-label={ui.home.dotsAria} />
