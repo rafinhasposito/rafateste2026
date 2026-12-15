@@ -249,7 +249,7 @@ export const DEFINITIVE_GUIDES: Partial<Record<number, DefinitiveHouseGuide>> = 
       },
       {
         name: "O Mecenas",
-        subtitle: "Protetor Institucional & Chancela",
+        subtitle: "Protetor Institucional & apoio",
         description: "Fornece ou atrai recursos, abrigo e legitimidade para projetos emergentes, consolidando autoridade no mercado."
       },
       {
@@ -295,7 +295,7 @@ export const DEFINITIVE_GUIDES: Partial<Record<number, DefinitiveHouseGuide>> = 
     ],
     activationSigns: [
       { title: "Convites Inesperados", text: "Antigos contatos influentes reaparecem com convites espontâneos para almoços, eventos restritos ou conselhos." },
-      { title: "Chancela Espontânea", text: "Pessoas respeitadas citam, repostam ou elogiam sua entrega profissional sem pedido explícito." },
+      { title: "apoio Espontânea", text: "Pessoas respeitadas citam, repostam ou elogiam sua entrega profissional sem pedido explícito." },
       { title: "Conversas que Viram Projetos", text: "Encontros informais evoluem naturalmente para minutas de parceria ou colaborações remuneradas." },
       { title: "Alívio do Esforço Solitário", text: "Sensação real de que o peso operacional foi distribuído entre aliados interessados no seu avanço." }
     ],

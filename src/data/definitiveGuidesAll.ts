@@ -541,7 +541,7 @@ const HOUSE_BLUEPRINTS: Record<number, HouseBlueprint> = {
     latinTitle: "Occasus · Casa das Alianças & Espelhos",
     vedicTitle: "Kalatra Bhava · Casa das Parcerias & Contratos",
     intro:
-      "Quando a Revolução Solar destaca a Sétima Casa, o ano gira em torno de parcerias decisivas: amor com compromisso, sociedades empresariais, clientes estratégicos e acordos de ganha-ganha.",
+      "Quando a Revolução Solar destaca a Sétima Casa, o ano gira em torno de parcerias decisivas: amor com compromisso, sociedades empresariais, clientes estratégicos e acordos de justas para os dois lados.",
     codeSummary: [
       "Na tradição clássica, a Casa 7 é o eixo do Outro: casamento, namoro sério, contratos assinados, clientes de alto valor e negociações face a face.",
       "Na astrologia védica, é Kalatra Bhava (Casa da União e dos Acordos Públicos): você cresce muito mais acompanhado das pessoas certas do que tentando tudo sozinho.",

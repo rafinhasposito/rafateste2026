@@ -678,7 +678,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
   "3": {
     "dinheiro": {
       "match": 82,
-      "theme": "Vendas Ágeis, Infoprodutos e Negociações Inteligentes",
+      "theme": "Vendas Ágeis, projeto digitals e Negociações Inteligentes",
       "headline": "Passar seu aniversário {em_cidade} joga a favor da comunicação comercial, criando terreno fértil para transformar ideias, conteúdo e boas conversas em novas entradas de renda.",
       "secret": "Na Casa 3, a riqueza circula em velocidade alta. Em {cidade}, o dinheiro vem de multiplicar canais: vendas digitais, consultorias rápidas, cursos, comissões, intermediações e negociações destravadas onde uma boa conversa fecha o contrato.",
       "mantra": "Minhas ideias têm alto valor comercial e cada conversa estratégica abre portas para novos ganhos.",
@@ -2030,7 +2030,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
   "7": {
     "dinheiro": {
       "match": 72,
-      "theme": "Contratos Ganha-Ganha, Sociedades e Receita Compartilhada",
+      "theme": "Contratos justos para os dois lados, Sociedades e Receita Compartilhada",
       "headline": "Celebrar a Casa 7 {em_cidade} joga a favor do crescimento em conjunto: abre terreno fértil para buscar parcerias, sociedades e acordos comerciais bem estruturados.",
       "secret": "Na Casa 7, o dinheiro entra pela porta das relações bilaterais. Em {cidade}, contratos com grandes clientes, co-produções, alianças comerciais e divisão inteligente de esforços podem ampliar seus resultados além do que seria possível apenas no esforço solo.",
       "mantra": "Eu fecho acordos claros, prósperos e justos onde todas as partes crescem e lucram juntas.",
