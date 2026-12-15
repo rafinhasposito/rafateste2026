@@ -6,13 +6,13 @@ import GooeyNav from "./reactbits/GooeyNav";
 
 const SIGNAL_MAP_LABELS: Record<
   SupportedLocale,
-  { aria: string; origin: string; radiusWord: string; activeSignal: string }
+  { aria: string; origin: string; radiusWord: string; activeSignal: string; mapTitle: string }
 > = {
-  pt: { aria: "Mapa de sinais em 3 raios de distância", origin: "SUA ORIGEM", radiusWord: "RAIO", activeSignal: "Sinal Ativo ✦" },
-  es: { aria: "Mapa de señales en 3 radios de distancia", origin: "TU ORIGEN", radiusWord: "RADIO", activeSignal: "Señal Activa ✦" },
-  en: { aria: "Signal map across 3 distance rings", origin: "YOUR ORIGIN", radiusWord: "RING", activeSignal: "Active Signal ✦" },
-  fr: { aria: "Carte des signaux en 3 rayons de distance", origin: "VOTRE ORIGINE", radiusWord: "RAYON", activeSignal: "Signal Actif ✦" },
-  it: { aria: "Mappa dei segnali in 3 raggi di distanza", origin: "TUA ORIGINE", radiusWord: "RAGGIO", activeSignal: "Segnale Attivo ✦" },
+  pt: { aria: "Mapa de sinais em 3 raios de distância", origin: "SUA ORIGEM", radiusWord: "RAIO", activeSignal: "Sinal Ativo ✦", mapTitle: "MAPA DE RAIOS" },
+  es: { aria: "Mapa de señales en 3 radios de distancia", origin: "TU ORIGEN", radiusWord: "RADIO", activeSignal: "Señal Activa ✦", mapTitle: "MAPA DE RADIOS" },
+  en: { aria: "Signal map across 3 distance rings", origin: "YOUR ORIGIN", radiusWord: "RING", activeSignal: "Active Signal ✦", mapTitle: "DISTANCE MAP" },
+  fr: { aria: "Carte des signaux en 3 rayons de distance", origin: "VOTRE ORIGINE", radiusWord: "RAYON", activeSignal: "Signal Actif ✦", mapTitle: "CARTE DES RAYONS" },
+  it: { aria: "Mappa dei segnali in 3 raggi di distanza", origin: "TUA ORIGINE", radiusWord: "RAGGIO", activeSignal: "Segnale Attivo ✦", mapTitle: "MAPPA DEI RAGGI" },
 };
 
 export interface SignalRingNode {
@@ -107,7 +107,7 @@ export default function SolarSignalMap({ rings, activeIndex, onChange }: SolarSi
             }}
           >
             <Radio size={12} />
-            SIGNAL MAP · {activeNode.ring}
+            {labels.mapTitle} · {activeNode.ring}
           </span>
           <span
             style={{

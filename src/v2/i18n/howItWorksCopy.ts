@@ -126,6 +126,26 @@ export interface HowItWorksCopy {
   finalSub: string;
   finalCtaFree: string;
   finalCtaConsult: string;
+  heroSubShort: string;
+  heroTrust: [string, string, string];
+  simKicker: string;
+  simHeading: string;
+  simSub: string;
+  applyKicker: string;
+  applyTitle: string;
+  applyTabs: [string, string, string];
+  applyStayKicker: string;
+  applyStayTitle: string;
+  applyStayBody: string;
+  applyTravelKicker: string;
+  applyTravelTitle: string;
+  applyTravelBody: string;
+  applyReceiveKicker: string;
+  applyReceiveTitle: string;
+  applyInvestmentLabel: string;
+  radiusWord: string;
+  finalShortSub: string;
+  swissNote: string;
 }
 
 export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
@@ -302,7 +322,7 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     offerKicker: "✦ O QUE VOCÊ RECEBE NA TELA",
-    offerTitle: "Um dossiê tático do seu ano — não um horóscopo genérico.",
+    offerTitle: "Um dossiê prático do seu ano — não um horóscopo genérico.",
     passportAria: "Exemplo de Passaporte Solar",
     passportPreviewHead: "✦ PRÉVIA DO SEU PASSAPORTE",
     passportExampleHead: "✦ PASSAPORTE SOLAR · EXEMPLO",
@@ -319,10 +339,9 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
     passportReadingLabel: "LEITURA COMPLETA",
     passportReadingValue: "8 áreas práticas + guia",
     deliverables: [
-      "Funciona ficando na sua cidade (Busca por Cidade) ou viajando (Busca por Casa em 3 raios)",
-      "Horário exato da sua virada solar no fuso local e protocolo simples de permanência de 24h",
-      "Dossiê prático das 8 áreas da vida (Dinheiro, Carreira, Amor, Saúde, Rotina e mais)",
-      "Passaporte Solar e Carta da Casa salvos no perfil · Pagamento único a partir de R$ 19,90"
+      "Horário exato da sua virada solar no fuso local e orientação simples para as 24h",
+      "Leitura prática das 8 áreas da vida (Dinheiro, Carreira, Amor, Saúde, Rotina e mais) + roteiro dos 12 meses",
+      "Passaporte Solar e Dossiê A4 salvos no seu perfil · Pagamento único a partir de R$ 19,90"
     ],
     priceFreeLabel: "TESTE DO ÚLTIMO ANIVERSÁRIO",
     priceFreeValue: "Grátis",
@@ -367,12 +386,32 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     finalAria: "Começar consulta",
-    finalEyebrow: "RESULTADO NA TELA EM MENOS DE 1 MINUTO",
+    finalEyebrow: "RESULTADO EM MENOS DE 1 MIN",
     finalTitleStart: "Não acredite na teoria.",
     finalTitleAccent: "Tire a prova em um ano que você já viveu.",
     finalSub: "Informe onde passou o seu último aniversário na Consulta Grátis — seja na sua própria cidade ou em viagem — e compare se a Casa ativada bate com o ciclo que você realmente viveu.",
     finalCtaFree: "Fazer Consulta Grátis →",
-    finalCtaConsult: "Consultar por Cidade ou Casa"
+    finalCtaConsult: "Consultar por Cidade ou Casa",
+    heroSubShort: "Em 1 minuto e meio, entenda por que a cidade onde você está no dia do aniversário define qual área da vida ganha força pelos próximos 12 meses.",
+    heroTrust: ["Sem cadastro antes", "Funciona sem viajar", "A partir de R$ 19,90 para o próximo ciclo"],
+    simKicker: "✦ MESMO MAPA NATAL · 4 DESTINOS REAIS",
+    simHeading: "Mude a coordenada. Mude o foco do ano.",
+    simSub: "Toque em qualquer cidade abaixo para ver como o ano do Theo muda completamente de assunto:",
+    applyKicker: "✦ TUDO EM UM SÓ LUGAR",
+    applyTitle: "Como você aplica na sua vida",
+    applyTabs: ["1. Sem viajar (0 km)", "2. Viajando (3 raios)", "3. O que você recebe"],
+    applyStayKicker: "SEM PASSAGEM · ZERO CUSTO DE VIAGEM",
+    applyStayTitle: "Descubra qual Casa já ativa onde você mora",
+    applyStayBody: "Não quer ou não pode viajar? Perfeito. Sua própria cidade acende uma Casa exata no minuto da virada — e entender esse terreno antes do ano começar evita esforço no lugar errado.",
+    applyTravelKicker: "ESCOLHA O FOCO DO ANO",
+    applyTravelTitle: "Não precisa ir pra Europa para girar seu mapa",
+    applyTravelBody: "Escolha Dinheiro, Amor, Carreira ou Conexões e veja cidades reais organizadas em 3 raios de distância — muitas a um fim de semana de carro.",
+    applyReceiveKicker: "SEU DOSSIÊ COMPLETO",
+    applyReceiveTitle: "Clareza prática para os 365 dias",
+    applyInvestmentLabel: "✦ INVESTIMENTO TRANSPARENTE",
+    radiusWord: "RAIO",
+    finalShortSub: "Coloque onde passou seu último aniversário e confira agora — grátis e sem cadastro.",
+    swissNote: "Cálculo astronômico real via Swiss Ephemeris — sem assinatura nem renovação automática."
   },
 
   es: {
@@ -548,7 +587,7 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     offerKicker: "✦ QUÉ RECIBES EN PANTALLA",
-    offerTitle: "Un dosier táctico de tu año — no un horóscopo genérico.",
+    offerTitle: "Un dosier práctico de tu año — no un horóscopo genérico.",
     passportAria: "Ejemplo de Pasaporte Solar",
     passportPreviewHead: "✦ VISTA PREVIA DE TU PASAPORTE",
     passportExampleHead: "✦ PASAPORTE SOLAR · EJEMPLO",
@@ -565,10 +604,9 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
     passportReadingLabel: "LECTURA COMPLETA",
     passportReadingValue: "8 áreas prácticas + guía",
     deliverables: [
-      "Funciona en tu ciudad (Búsqueda por Ciudad) o viajando (Búsqueda por Casa en 3 radios)",
-      "Hora exacta de tu vuelta solar en huso local y protocolo simple de permanencia de 24h",
-      "Dosier práctico de las 8 áreas de la vida (Dinero, Carrera, Amor, Salud, Rutina y más)",
-      "Pasaporte Solar y Carta de la Casa guardados en tu perfil · Pago único"
+      "Hora exacta de tu vuelta solar en huso local y orientación simple para las 24h",
+      "Lectura práctica de las 8 áreas de la vida (Dinero, Carrera, Amor, Salud, Rutina y más) + hoja de ruta de 12 meses",
+      "Pasaporte Solar y Dosier A4 guardados en tu perfil · Pago único desde R$ 19,90"
     ],
     priceFreeLabel: "PRUEBA DEL ÚLTIMO CUMPLEAÑOS",
     priceFreeValue: "Gratis",
@@ -613,12 +651,32 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     finalAria: "Comenzar consulta",
-    finalEyebrow: "RESULTADO EN PANTALLA EN MENOS DE 1 MINUTO",
+    finalEyebrow: "RESULTADO EN MENOS DE 1 MIN",
     finalTitleStart: "No creas en la teoría.",
     finalTitleAccent: "Compruébalo en un año que ya viviste.",
     finalSub: "Indica dónde pasaste tu último cumpleaños en la Consulta Gratis — en tu ciudad o de viaje — y comprueba si la Casa activada encaja con tu ciclo real.",
     finalCtaFree: "Hacer Consulta Gratis →",
-    finalCtaConsult: "Consultar por Ciudad o Casa"
+    finalCtaConsult: "Consultar por Ciudad o Casa",
+    heroSubShort: "En minuto y medio entiende por qué la ciudad donde estás el día de tu cumpleaños define qué área de tu vida toma fuerza los próximos 12 meses.",
+    heroTrust: ["Sin registro previo", "Funciona sin viajar", "Desde R$ 19,90 para el próximo ciclo"],
+    simKicker: "✦ MISMA CARTA NATAL · 4 DESTINOS REALES",
+    simHeading: "Cambia la coordenada. Cambia el foco del año.",
+    simSub: "Toca cualquier ciudad abajo para ver cómo el año de Theo cambia por completo:",
+    applyKicker: "✦ TODO EN UN SOLO LUGAR",
+    applyTitle: "Cómo lo aplicas en tu vida",
+    applyTabs: ["1. Sin viajar (0 km)", "2. Viajando (3 radios)", "3. Qué recibes"],
+    applyStayKicker: "SIN PASAJE · CERO COSTO DE VIAJE",
+    applyStayTitle: "Descubre qué Casa ya se activa donde vives",
+    applyStayBody: "¿No quieres o no puedes viajar? Perfecto. Tu propia ciudad enciende una Casa exacta en el minuto de tu cumpleaños — conocer ese terreno evita desgaste innecesario.",
+    applyTravelKicker: "ELIGE EL FOCO DEL AÑO",
+    applyTravelTitle: "No necesitas ir a Europa para girar tu mapa",
+    applyTravelBody: "Elige Dinero, Amor, Carrera o Conexiones y mira ciudades reales en 3 radios de distancia — muchas a un fin de semana en auto.",
+    applyReceiveKicker: "TU DOSIER COMPLETO",
+    applyReceiveTitle: "Claridad práctica para los 365 días",
+    applyInvestmentLabel: "✦ INVERSIÓN TRANSPARENTE",
+    radiusWord: "RADIO",
+    finalShortSub: "Indica dónde pasaste tu último cumpleaños y compruébalo ahora — gratis y sin registro.",
+    swissNote: "Cálculo astronómico real con Swiss Ephemeris — sin suscripción ni cobros automáticos."
   },
 
   en: {
@@ -794,7 +852,7 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     offerKicker: "✦ WHAT YOU GET ON SCREEN",
-    offerTitle: "A tactical dossier for your year — not a generic horoscope.",
+    offerTitle: "A practical guide for your year — not a generic horoscope.",
     passportAria: "Solar Passport example",
     passportPreviewHead: "✦ YOUR PASSPORT PREVIEW",
     passportExampleHead: "✦ SOLAR PASSPORT · SAMPLE",
@@ -811,10 +869,9 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
     passportReadingLabel: "FULL READING",
     passportReadingValue: "8 practical areas + guide",
     deliverables: [
-      "Works staying in your city (Search by City) or traveling (Search by House across 3 distance rings)",
-      "Exact local Solar Return timestamp plus a simple 24-hour stay protocol",
-      "Practical dossier across 8 life areas (Money, Career, Love, Health, Routine & more)",
-      "Solar Passport and House Card saved to your profile · One-time payment"
+      "Exact local Solar Return timestamp plus clear guidance for the 24-hour window",
+      "Practical reading across 8 life areas (Money, Career, Love, Health, Routine & more) + 12-month roadmap",
+      "Solar Passport and printable A4 Dossier saved to your profile · One-time payment"
     ],
     priceFreeLabel: "LAST BIRTHDAY PROOF TEST",
     priceFreeValue: "Free",
@@ -859,12 +916,32 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     finalAria: "Start reading",
-    finalEyebrow: "ON-SCREEN RESULT IN UNDER 1 MINUTE",
+    finalEyebrow: "RESULT IN UNDER 1 MIN",
     finalTitleStart: "Don't take theory on faith.",
     finalTitleAccent: "Test it against a year you already lived.",
     finalSub: "Enter where you spent your last birthday in the Free Audit — at home or abroad — and check whether the activated House matches your real year.",
     finalCtaFree: "Start Free Audit →",
-    finalCtaConsult: "Search by City or House"
+    finalCtaConsult: "Search by City or House",
+    heroSubShort: "In 90 seconds, see why the city you are in on your birthday sets which area of life gains momentum for the next 12 months.",
+    heroTrust: ["No sign-up first", "Works without traveling", "From R$ 19.90 for your next cycle"],
+    simKicker: "✦ SAME NATAL CHART · 4 REAL DESTINATIONS",
+    simHeading: "Change the coordinate. Change the year's focus.",
+    simSub: "Tap any city below to see how Theo's year shifts completely:",
+    applyKicker: "✦ ALL IN ONE PLACE",
+    applyTitle: "How you apply it to your life",
+    applyTabs: ["1. Stay home (0 km)", "2. Travel (3 rings)", "3. What you get"],
+    applyStayKicker: "NO FLIGHT · ZERO TRAVEL COST",
+    applyStayTitle: "See which House activates right where you live",
+    applyStayBody: "Not planning to travel? Perfect. Your hometown activates one exact House at the minute of your Solar Return — knowing that terrain lets you work with it instead of against it.",
+    applyTravelKicker: "PICK YOUR YEAR'S FOCUS",
+    applyTravelTitle: "You don't need Europe to shift your chart",
+    applyTravelBody: "Choose Money, Love, Career, or Connections and see real cities across 3 distance rings — many just a weekend drive away.",
+    applyReceiveKicker: "YOUR COMPLETE DOSSIER",
+    applyReceiveTitle: "Practical clarity for all 365 days",
+    applyInvestmentLabel: "✦ TRANSPARENT PRICING",
+    radiusWord: "RING",
+    finalShortSub: "Enter where you spent your last birthday and see right away — free, no sign-up.",
+    swissNote: "Real astronomical calculation via Swiss Ephemeris — one-time payment, no subscription."
   },
 
   fr: {
@@ -1040,7 +1117,7 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     offerKicker: "✦ CE QUE VOUS RECEVEZ À L'ÉCRAN",
-    offerTitle: "Un dossier tactique pour votre année — pas un horoscope générique.",
+    offerTitle: "Un guide pratique pour votre année — pas un horoscope générique.",
     passportAria: "Exemple de Passeport Solaire",
     passportPreviewHead: "✦ APERÇU DE VOTRE PASSEPORT",
     passportExampleHead: "✦ PASSEPORT SOLAIRE · EXEMPLE",
@@ -1057,10 +1134,9 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
     passportReadingLabel: "LECTURE COMPLÈTE",
     passportReadingValue: "8 domaines pratiques + guide",
     deliverables: [
-      "Fonctionne dans votre ville (Par Ville) ou en voyageant (Par Maison sur 3 rayons)",
-      "Heure exacte du retour solaire en heure locale et protocole simple de 24h",
-      "Dossier pratique des 8 domaines de vie (Argent, Carrière, Amour, Santé, Routine…)",
-      "Passeport Solaire et Carte de Maison enregistrés dans votre profil · Paiement unique"
+      "Heure exacte du retour solaire en heure locale et repères simples pour les 24h",
+      "Lecture pratique des 8 domaines de vie (Argent, Carrière, Amour, Santé, Routine…) + feuille de route 12 mois",
+      "Passeport Solaire et Dossier A4 enregistrés dans votre profil · Paiement unique"
     ],
     priceFreeLabel: "TEST DU DERNIER ANNIVERSAIRE",
     priceFreeValue: "Gratuit",
@@ -1105,12 +1181,32 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     finalAria: "Commencer la lecture",
-    finalEyebrow: "RÉSULTAT À L'ÉCRAN EN MOINS D'1 MINUTE",
+    finalEyebrow: "RÉSULTAT EN MOINS D'1 MIN",
     finalTitleStart: "Ne croyez pas à la théorie.",
     finalTitleAccent: "Vérifiez-la sur une année déjà vécue.",
     finalSub: "Indiquez où vous avez passé votre dernier anniversaire dans la Consultation Gratuite — chez vous ou en voyage — et vérifiez si la Maison correspond à votre réalité.",
     finalCtaFree: "Faire l'Audit Gratuit →",
-    finalCtaConsult: "Consulter par Ville ou Maison"
+    finalCtaConsult: "Consulter par Ville ou Maison",
+    heroSubShort: "En 1 minute 30, comprenez pourquoi la ville où vous passez votre anniversaire définit quel domaine de vie prend l'élan pour les 12 mois suivants.",
+    heroTrust: ["Sans inscription avant", "Fonctionne sans voyager", "Dès R$ 19,90 pour le prochain cycle"],
+    simKicker: "✦ MÊME THÈME NATAL · 4 DESTINATIONS RÉELLES",
+    simHeading: "Changez de coordonnées. Changez le thème de l'année.",
+    simSub: "Touchez n'importe quelle ville ci-dessous pour voir comment l'année de Théo change de sujet :",
+    applyKicker: "✦ TOUT AU MÊME ENDROIT",
+    applyTitle: "Comment l'appliquer dans votre vie",
+    applyTabs: ["1. Sans voyager (0 km)", "2. En voyageant (3 rayons)", "3. Ce que vous recevez"],
+    applyStayKicker: "SANS BILLET · ZÉRO FRAIS DE VOYAGE",
+    applyStayTitle: "Découvrez quelle Maison s'active là où vous vivez",
+    applyStayBody: "Pas envie ou pas possible de voyager ? Parfait. Votre ville active une Maison précise à la minute de votre retour solaire — connaître ce terrain clarifie toute votre année.",
+    applyTravelKicker: "CHOISISSEZ LE THÈME DE L'ANNÉE",
+    applyTravelTitle: "Pas besoin d'aller loin pour faire tourner votre carte",
+    applyTravelBody: "Choisissez Argent, Amour, Carrière ou Connexions et explorez des villes réelles dans 3 rayons de distance — souvent à un week-end de route.",
+    applyReceiveKicker: "VOTRE DOSSIER COMPLET",
+    applyReceiveTitle: "Clarté pratique pour les 365 jours",
+    applyInvestmentLabel: "✦ TARIF TRANSPARENT",
+    radiusWord: "RAYON",
+    finalShortSub: "Indiquez où vous avez passé votre dernier anniversaire et vérifiez tout de suite — gratuit et sans inscription.",
+    swissNote: "Calcul astronomique réel Swiss Ephemeris — paiement unique, sans abonnement."
   },
 
   it: {
@@ -1286,7 +1382,7 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     offerKicker: "✦ COSA RICEVI SULLO SCHERMO",
-    offerTitle: "Un dossier tattico per il tuo anno — non un oroscopo generico.",
+    offerTitle: "Una guida pratica per il tuo anno — non un oroscopo generico.",
     passportAria: "Esempio di Passaporto Solare",
     passportPreviewHead: "✦ ANTEPRIMA DEL TUO PASSAPORTO",
     passportExampleHead: "✦ PASSAPORTO SOLARE · ESEMPIO",
@@ -1303,10 +1399,9 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
     passportReadingLabel: "LETTURA COMPLETA",
     passportReadingValue: "8 aree pratiche + guida",
     deliverables: [
-      "Funziona nella tua città (Cerca per Città) o viaggiando (Cerca per Casa in 3 raggi)",
-      "Orario esatto del ritorno solare nel fuso locale e protocollo semplice di 24 ore",
-      "Dossier pratico delle 8 aree della vita (Denaro, Carriera, Amore, Salute, Routine e altro)",
-      "Passaporto Solare e Carta della Casa salvati nel profilo · Pagamento unico"
+      "Orario esatto del ritorno solare nel fuso locale e indicazioni semplici per le 24 ore",
+      "Lettura pratica delle 8 aree della vita (Denaro, Carriera, Amore, Salute, Routine e altro) + guida dei 12 mesi",
+      "Passaporto Solare e Dossier A4 salvati nel profilo · Pagamento unico"
     ],
     priceFreeLabel: "TEST DELL'ULTIMO COMPLEANNO",
     priceFreeValue: "Gratis",
@@ -1351,11 +1446,31 @@ export const HOW_IT_WORKS_COPY: Record<SupportedLocale, HowItWorksCopy> = {
       }
     ],
     finalAria: "Inizia lettura",
-    finalEyebrow: "RISULTATO SULLO SCHERMO IN MENO DI 1 MINUTO",
+    finalEyebrow: "RISULTATO IN MENO DI 1 MIN",
     finalTitleStart: "Non credere alla teoria.",
     finalTitleAccent: "Mettila alla prova su un anno già vissuto.",
     finalSub: "Indica dove hai trascorso l'ultimo compleanno nella Prova Gratuita — a casa o in viaggio — e verifica se la Casa attivata corrisponde al tuo ciclo reale.",
     finalCtaFree: "Fai la Prova Gratuita →",
-    finalCtaConsult: "Cerca per Città o Casa"
+    finalCtaConsult: "Cerca per Città o Casa",
+    heroSubShort: "In un minuto e mezzo scopri perché la città in cui ti trovi il giorno del compleanno definisce quale area della vita prende slancio nei 12 mesi successivi.",
+    heroTrust: ["Senza registrazione prima", "Funziona senza viaggiare", "Da R$ 19,90 per il prossimo ciclo"],
+    simKicker: "✦ STESSO TEMA NATALE · 4 METE REALI",
+    simHeading: "Cambia le coordinate. Cambia il focus dell'anno.",
+    simSub: "Tocca una città qui sotto per vedere come cambia l'anno di Theo:",
+    applyKicker: "✦ TUTTO IN UN SOLO POSTO",
+    applyTitle: "Come lo applichi nella tua vita",
+    applyTabs: ["1. Senza viaggiare (0 km)", "2. Viaggiando (3 raggi)", "3. Cosa ricevi"],
+    applyStayKicker: "SENZA BIGLIETTO · ZERO COSTI DI VIAGGIO",
+    applyStayTitle: "Scopri quale Casa si attiva già dove vivi",
+    applyStayBody: "Non vuoi o non puoi viaggiare? Perfetto. La tua città accende una Casa precisa al minuto del ritorno solare — conoscere quel terreno chiarisce tutto l'anno.",
+    applyTravelKicker: "SCEGLI IL FOCUS DELL'ANNO",
+    applyTravelTitle: "Non serve andare lontano per ruotare la tua carta",
+    applyTravelBody: "Scegli Denaro, Amore, Carriera o Connessioni e scopri città reali in 3 raggi di distanza — molte a un fine settimana d'auto.",
+    applyReceiveKicker: "IL TUO DOSSIER COMPLETO",
+    applyReceiveTitle: "Chiarezza pratica per tutti i 365 giorni",
+    applyInvestmentLabel: "✦ PREZZO TRASPARENTE",
+    radiusWord: "RAGGIO",
+    finalShortSub: "Inserisci dove hai trascorso l'ultimo compleanno e verifica subito — gratis e senza registrazione.",
+    swissNote: "Calcolo astronomico reale Swiss Ephemeris — pagamento unico, senza abbonamento."
   }
 };
