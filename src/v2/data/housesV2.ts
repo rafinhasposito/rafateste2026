@@ -186,7 +186,7 @@ export const HOUSES_V2: HouseV2[] = [
 
 export const LIFE_AREAS_V2 = [
   { id: "dinheiro", label: "Dinheiro & Recursos", text: "Fortalece sua relação com ganhos, precificação e novas oportunidades financeiras nos próximos 12 meses." },
-  { id: "trabalho", label: "Trabalho & Carreira", text: "Direciona a energia do seu ano para ganhar tração profissional, autoridade e novos resultados." },
+  { id: "trabalho", label: "Trabalho & Carreira", text: "Direciona a energia do seu ano para crescer na carreira, ganhar respeito e conquistar novos resultados." },
   { id: "identidade", label: "Identidade & Imagem", text: "Fortalece seu posicionamento pessoal, autoconfiança e a forma como o mundo percebe o seu valor." },
   { id: "amor", label: "Amor & Alianças", text: "Ativa o melhor alinhamento para viver conexões afetivas mais verdadeiras, maduras e leves." },
   { id: "networking", label: "Networking & Rede", text: "Aproxima pessoas estratégicas, mentores e alianças capazes de abrir novas portas no seu caminho." },

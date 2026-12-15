@@ -56,68 +56,68 @@ export interface DefinitiveHouseGuide {
 export const DEFINITIVE_GUIDES: Partial<Record<number, DefinitiveHouseGuide>> = {
   11: {
     houseId: 11,
-    latinTitle: "Bonus Daemon · Casa da Boa Fortuna",
-    vedicTitle: "Labha Bhava · Casa dos Ganhos",
+    latinTitle: "Casa da Boa Fortuna",
+    vedicTitle: "Casa dos Ganhos e da Rede",
     intro:
-      "Quando a Revolução Solar enfatiza a Décima Primeira Casa, você ingressa em um ciclo governado pela força das alianças, pela frutificação da carreira e por projetos de longo prazo que ganham escala através das conexões certas.",
+      "Quando a Revolução Solar destaca a Casa 11, você entra em um ano movido pela força das boas conexões, dos frutos do trabalho e de projetos maiores construídos com as pessoas certas.",
     codeSummary: [
-      "A tradição clássica chamou a Casa 11 de Bonus Daemon (Boa Fortuna): ela estabiliza e colhe os frutos do esforço da Casa 10 através de ajudas visíveis e invisíveis.",
-      "Na astrologia védica, é Labha Bhava (Casa dos Ganhos — a 2ª casa a partir da 10ª): bônus, lucros, contratos por indicação, receitas recorrentes e aportes de parceiros.",
-      "No eixo 5–11, a Casa 5 é o artista no palco; a Casa 11 é a comunidade e a egrégora que acolhem, escalam e sustentam a sua criação."
+      "Na tradição clássica, a Casa 11 é chamada de Casa da Boa Fortuna: ela traz os frutos do esforço que você já plantou através de portas abertas por outras pessoas.",
+      "Ela também é conhecida como a Casa dos Ganhos: indicações espontâneas, oportunidades em grupo, bons acordos e novas fontes de renda que nascem da sua reputação.",
+      "Enquanto a Casa 5 é a sua criação individual, a Casa 11 é a rede e a comunidade que acolhem, divulgam e sustentam o que você faz."
     ],
     structuralMatrix: [
       {
-        dimension: "Círculo Social & Tribos",
-        manifestation: "Participação em grupos, associações, federações e comunidades de interesse compartilhado.",
-        impact: "Ampliação dos canais de circulação de projetos e dissolução do isolamento operacional."
+        dimension: "Círculo Social & Grupos",
+        manifestation: "Participação em grupos, comunidades, encontros e ambientes de interesse em comum.",
+        impact: "Mais oportunidades circulando ao seu redor e o fim da sensação de carregar tudo sozinho."
       },
       {
-        dimension: "Labha Bhava (Ganhos)",
-        manifestation: "Monetização decorrente da reputação profissional e frutos indiretos da carreira.",
-        impact: "Entradas financeiras facilitadas por indicações, contratos corporativos e parcerias."
+        dimension: "Ganhos pela Reputação",
+        manifestation: "Retorno financeiro que nasce do seu bom nome e dos resultados que você já entregou.",
+        impact: "Entradas que chegam por indicação, parcerias verdadeiras e projetos em conjunto."
       },
       {
         dimension: "Projetos de Futuro",
-        manifestation: "Desenho de metas de médio e longo prazo que extrapolam o ciclo anual imediato.",
-        impact: "Construção de alicerces para empreendimentos com desdobramentos plurianuais."
+        manifestation: "Planos de médio e longo prazo que vão além da rotina imediata deste ano.",
+        impact: "Bases sólidas para ideias e mudanças que continuam rendendo nos próximos anos."
       },
       {
-        dimension: "Patronagem & Protetores",
-        manifestation: "Presença de mentores, patrocinadores, investidores-anjo e figuras influentes de suporte.",
-        impact: "Acesso a portas fechadas no mercado através da chancela e do aval de aliados de peso."
+        dimension: "Mentores & Aliados",
+        manifestation: "Presença de pessoas experientes, amigos influentes e apoiadores que acreditam no seu potencial.",
+        impact: "Acesso a portas antes difíceis através do apoio e da recomendação de quem já chegou lá."
       },
       {
-        dimension: "Consciência Coletiva",
-        manifestation: "Engajamento em causas sociais, redes digitais abertas e plataformas colaborativas.",
-        impact: "Escalabilidade digital e ressonância com públicos que compartilham dos mesmos ideais."
+        dimension: "Alcance & Comunidade",
+        manifestation: "Trocas mais amplas, causas compartilhadas e boa presença em grupos ou na internet.",
+        impact: "Sua voz e seu trabalho chegam muito mais longe junto de pessoas que pensam parecido."
       }
     ],
     dailyLife: {
       trabalho:
-        "A progressão profissional deixa de depender só de horas na mesa e passa a vir do reconhecimento entre pares e circulação em ambientes estratégicos — painéis, comitês, comunidades, eventos e escala digital. O networking não substitui a competência técnica, mas faz a competência circular no mercado.",
+        "O crescimento profissional deixa de depender só de horas extras sozinho e passa a vir de quem conhece e recomenda o seu trabalho — encontros, comunidades, eventos e boa circulação. Competência continua essencial, mas agora ela chega a muito mais gente.",
       dinheiro:
-        "As oportunidades chegam pela via relacional: indicações espontâneas, afiliados, coproduções, investidores privados e contratos com associações. Os projetos desenhados neste ano criam renda recorrente que ultrapassa os 12 meses. Seu patrimônio acompanha a qualidade da confiança cultivada na sua rede.",
+        "As melhores oportunidades financeiras vêm através de pessoas: indicações sinceras, projetos em conjunto, parcerias justas e ideias que continuam rendendo além destes 12 meses. Quanto mais confiança você constrói na sua rede, melhor o retorno.",
       amor:
-        "Tônica de companheirismo, liberdade e afinidade mental. Para solteiros, romances promissores nascem em círculos sociais preexistentes, cursos e eventos. Para casais, o ano pede projetos futuros em comum e espaço saudável para amizades e vida social independente."
+        "Clima de companheirismo, leveza e afinidade de ideias. Para solteiros, boas histórias costumam nascer entre amigos, cursos e eventos. Para casais, o ano pede sonhos em comum e espaço saudável para amizades."
     },
     phasesMeta: [
       {
         phase: 1,
-        title: "Diagnóstico e Organização da Rede",
+        title: "Clareza e Escolha da Companhia",
         range: "Meses 1 a 3",
-        summary: "Alinhar expectativas, limpar interferências do passado e preparar os projetos que serão apresentados aos aliados."
+        summary: "Definir objetivos claros, limpar o que drena sua atenção e testar suas ideias com gente de confiança."
       },
       {
         phase: 2,
-        title: "Extroversão Máxima e Alianças",
+        title: "Circulação e Alianças Reais",
         range: "Meses 4 a 8",
-        summary: "Ápice de circulação externa, visibilidade em comunidades, parcerias formais e acesso a padrinhos."
+        summary: "Sair da bolha, transformar boas conversas em projetos concretos e contar com pessoas experientes."
       },
       {
         phase: 3,
-        title: "Escala, Monetização e Transição",
+        title: "Colheita, Leveza e Próximo Passo",
         range: "Meses 9 a 12",
-        summary: "Colheita dos ganhos de Labha Bhava, delegação operacional, celebração da rede e balanço crítico."
+        summary: "Colher os frutos da rede, dividir o peso do operacional, fortalecer vínculos e preparar o próximo ciclo."
       }
     ],
     months: [

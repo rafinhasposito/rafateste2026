@@ -554,7 +554,7 @@ const HOUSE_MONEY_LOVE: Record<SupportedLocale, Record<number, { money: PastHous
       love: { tag: "Aconchego e vida íntima", line: "No amor, você quis menos exposição e mais cumplicidade real, paz dentro de casa e gente de confiança?" }
     },
     5: {
-      money: { tag: "Ganhar fazendo algo autoral", line: "Você sentiu vontade de monetizar um talento próprio, projeto autoral ou algo que levasse de verdade a sua assinatura?" },
+      money: { tag: "Ganhar fazendo algo autoral", line: "Você sentiu vontade de ganhar dinheiro com um talento próprio, projeto autoral ou algo que levasse de verdade a sua marca?" },
       love: { tag: "Paixão, flerte e brilho no olho", line: "Romance, atração forte, encontros marcantes ou recuperar a chama e o prazer ganharam destaque nesse ano?" }
     },
     6: {
@@ -654,7 +654,7 @@ const HOUSE_MONEY_LOVE: Record<SupportedLocale, Record<number, { money: PastHous
       love: { tag: "Refugio y calma íntima", line: "En el amor, ¿preferiste menos ruido externo y más paz, confianza y calidez en casa?" }
     },
     5: {
-      money: { tag: "Ganar con tu sello propio", line: "¿Sentiste impulso por monetizar un talento propio o lanzar un proyecto con tu firma personal?" },
+      money: { tag: "Ganar con tu sello propio", line: "¿Sentiste ganas de ganar dinero con un talento propio o lanzar un proyecto con tu firma personal?" },
       love: { tag: "Romance, chispa y disfrute", line: "¿La pasión, el coqueteo o recuperar la ilusión y el placer cobraron protagonismo este año?" }
     },
     6: {

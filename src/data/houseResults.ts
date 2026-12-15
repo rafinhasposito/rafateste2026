@@ -228,7 +228,7 @@ export const HOUSE_RESULTS = {
         "text": "Fase de lidar com burocracias, resolver dívidas do passado, inventários ou encerrar ciclos financeiros tóxicos que não têm mais futuro."
       },
       {
-        "phase": "Fase 2: Alavancagem",
+        "phase": "Fase 2: Virada",
         "period": "Meses 5 a 8",
         "text": "Excelente para conseguir aportes financeiros de bancos ou investidores. O seu dinheiro começa a trabalhar para você em investimentos inteligentes."
       },

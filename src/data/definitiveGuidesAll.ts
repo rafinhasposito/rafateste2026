@@ -116,7 +116,7 @@ const HOUSE_BLUEPRINTS: Record<number, HouseBlueprint> = {
       {
         name: "O Tesoureiro",
         subtitle: "Domínio de Caixa & Margem",
-        description: "Transforma faturamento solto em reserva sólida, eliminando vazamentos silenciosos do orçamento."
+        description: "Transforma entradas soltas em reserva sólida, eliminando vazamentos silenciosos do orçamento."
       },
       {
         name: "O Construtor",
@@ -365,12 +365,12 @@ const HOUSE_BLUEPRINTS: Record<number, HouseBlueprint> = {
   },
   5: {
     latinTitle: "Bona Fortuna · Casa da Alegria & Criação",
-    vedicTitle: "Putra Bhava · Casa do Talento & Carisma",
+    vedicTitle: "Casa do Talento & Carisma",
     intro:
       "Quando a Revolução Solar destaca a Quinta Casa, o ano reacende magnetismo pessoal, prazer de viver, projetos autorais, romance e a coragem criativa de colocar sua assinatura no mundo.",
     codeSummary: [
-      "Os antigos chamaram a Casa 5 de Bona Fortuna (Boa Sorte Criativa): é o espaço do jogo, do romance, dos filhos, da arte e da expressão autêntica.",
-      "Na astrologia védica, é Putra Bhava (Casa da Criação e do Mérito): obras autorais, carisma em palco e escolhas feitas com entusiasmo multiplicam resultados.",
+      "Os antigos chamaram a Casa 5 de Casa da Boa Sorte Criativa: é o espaço do jogo, do romance, dos filhos, da arte e da expressão autêntica.",
+      "É também a Casa da Criação: obras autorais, carisma natural e escolhas feitas com entusiasmo multiplicam resultados.",
       "Na prática do ano: criar algo com sua cara, viver afetos leves e resgatar lazer de qualidade devolvem brilho."
     ],
     archetypes: [
@@ -550,7 +550,7 @@ const HOUSE_BLUEPRINTS: Record<number, HouseBlueprint> = {
     archetypes: [
       {
         name: "O Diplomata",
-        subtitle: "Acordos Ganha-Ganha",
+        subtitle: "Acordos Justos",
         description: "Cria pontes elegantes entre interesses diferentes e fecha contratos duradouros."
       },
       {
@@ -642,7 +642,7 @@ const HOUSE_BLUEPRINTS: Record<number, HouseBlueprint> = {
       },
       {
         name: "O Investidor",
-        subtitle: "Capital & Alavancagem Inteligente",
+        subtitle: "Capital & Decisões Inteligentes",
         description: "Opera recursos compartilhados, sociedades, créditos e ativos com visão fria de risco."
       },
       {
@@ -685,7 +685,7 @@ const HOUSE_BLUEPRINTS: Record<number, HouseBlueprint> = {
       },
       {
         title: "Risco Sem Lastro",
-        text: "Assumir alavancagem financeira ou promessas de ganho rápido sem auditoria rigorosa."
+        text: "Assumir dívidas ou promessas de ganho rápido sem conferir os detalhes com calma."
       },
       {
         title: "Guardar Ressentimentos",
@@ -754,7 +754,7 @@ const HOUSE_BLUEPRINTS: Record<number, HouseBlueprint> = {
       },
       {
         title: "Voz Publicada",
-        text: "Aumenta o espaço para ensinar, dar palestras, lançar infoprodutos ou publicar sua visão."
+        text: "Aumenta o espaço para ensinar, dar palestras, compartilhar o que sabe ou publicar sua visão."
       },
       {
         title: "Otimismo Lúcido",

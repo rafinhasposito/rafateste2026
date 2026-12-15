@@ -68,7 +68,7 @@ export const houseThemes: Record<number, HouseTheme> = {
       {
         "avatarM": "homem preto negro.png",
         "avatarF": "mulher loira.png",
-        "text": "Busca reconhecer e monetizar seu valor real, cobrando de forma justa por seus talentos e dedicação."
+        "text": "Busca reconhecer e ser bem pago pelo seu valor real, cobrando de forma justa por seus talentos e dedicação."
       },
       {
         "avatarM": "homem jovem.png",
@@ -405,7 +405,7 @@ export const houseThemes: Record<number, HouseTheme> = {
       {
         "avatarM": "homem loiro de oculos.png",
         "avatarF": "mulher chapeu branco.png",
-        "text": "Cansou de carregar a vida sozinho no esforço individual e entendeu que o seu crescimento depende do ecossistema certo."
+        "text": "Cansou de carregar a vida sozinho e entendeu que o seu crescimento depende das pessoas certas ao seu redor."
       },
       {
         "avatarM": "homem preto negro.png",
@@ -425,7 +425,7 @@ export const houseThemes: Record<number, HouseTheme> = {
         "text": "Um ciclo onde pessoas, grupos, comunidades e novas conexões desempenham um papel vital na realização dos seus objetivos práticos."
       },
       {
-        "title": "Força do Ecossistema",
+        "title": "Força da Sua Rede",
         "text": "Carregar a vida sozinho nas costas tem limite; a força deste ciclo está em olhar para o lado, aceitar o apoio certo e permitir que o grupo impulsione seus passos."
       },
       {

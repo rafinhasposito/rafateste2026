@@ -2,7 +2,7 @@
 export const DNA_MATRIX: Record<number, Record<string, { essencia: string; metodo: string; fase: string }>> = {
   "1": {
     "dinheiro": {
-      "essencia": "Sua força de vontade vira o combustível principal pra gerar renda: esse lugar te lembra que seu faturamento depende diretamente da sua atitude.",
+      "essencia": "Sua força de vontade vira o combustível principal pra gerar renda: esse lugar te lembra que sua renda depende diretamente da sua atitude.",
       "metodo": "Sua ação fica corajosa e sem enrolação, facilitando negociar direto com quem decide e buscar novas entradas de dinheiro sem depender de ninguém.",
       "fase": "Seu momento de vida não aceita mais migalhas nem controle alheio sobre seus ganhos: o foco é criar sua própria independência financeira."
     },
@@ -76,7 +76,7 @@ export const DNA_MATRIX: Record<number, Record<string, { essencia: string; metod
     "networking": {
       "essencia": "Sua rede de contatos passa pelo filtro do pragmatismo, atraindo relacionamentos maduros que somam valor real e trocas honestas.",
       "metodo": "Sua abordagem social foca na reciprocidade, ajudando a construir parcerias sólidas de negócios onde todos ganham de verdade.",
-      "fase": "Sua maturidade afasta contatos vampiros que só buscam favores, mantendo um círculo seleto de aliados estratégicos."
+      "fase": "Sua maturidade afasta contatos desgastantes que só buscam favores, mantendo um círculo seleto de aliados estratégicos."
     },
     "amor": {
       "essencia": "Seu coração busca paz e aconchego, entendendo que o amor verdadeiro se demonstra no respeito, no cuidado e na estabilidade diária.",
@@ -97,7 +97,7 @@ export const DNA_MATRIX: Record<number, Record<string, { essencia: string; metod
   "3": {
     "dinheiro": {
       "essencia": "Sua mente fica afiada pra enxergar oportunidades de renda em ideias rápidas, vendas diretas e negociações do dia a dia.",
-      "metodo": "Sua comunicação vira uma ferramenta de faturamento, facilitando divulgar seu trabalho, fechar acordos e fazer a grana girar.",
+      "metodo": "Sua comunicação vira uma fonte real de renda, facilitando divulgar seu trabalho, fechar acordos e fazer a grana girar.",
       "fase": "Sua maturidade busca diversificar pequenas fontes de receita, deixando pra trás planos lentos e travados pela burocracia."
     },
     "trabalho": {
@@ -191,7 +191,7 @@ export const DNA_MATRIX: Record<number, Record<string, { essencia: string; metod
   "5": {
     "dinheiro": {
       "essencia": "Sua criatividade e seus talentos únicos viram a chave pra atrair renda, te lembrando que colocar sua marca no que faz valoriza seu bolso.",
-      "metodo": "Sua atitude audaciosa facilita monetizar hobbies, lançar projetos autorais e buscar fontes de lucro ligadas ao entretenimento ou paixões.",
+      "metodo": "Sua atitude audaciosa facilita transformar hobbies em renda, lançar projetos autorais e buscar fontes de lucro ligadas ao entretenimento ou paixões.",
       "fase": "Sua maturidade aprende a equilibrar prazer e responsabilidade, curtindo a vida sem gastar irresponsavelmente só pra ostentar."
     },
     "trabalho": {
@@ -472,8 +472,8 @@ export const DNA_MATRIX: Record<number, Record<string, { essencia: string; metod
   },
   "11": {
     "dinheiro": {
-      "essencia": "Seu faturamento se multiplica através do poder das redes, comunidades, internet e projetos coletivos, mostrando que o faturamento escala no grupo.",
-      "metodo": "Sua atuação estratégica lança infoprodutos, atrai patrocinadores, capta clientes por indicação e monetiza audiências com facilidade.",
+      "essencia": "Seu faturamento se multiplica através do poder das redes, comunidades, internet e projetos coletivos, mostrando que a renda escala no grupo.",
+      "metodo": "Sua atuação estratégica lança projetos digitais, atrai patrocinadores, capta clientes por indicação e monetiza audiências com facilidade.",
       "fase": "Sua maturidade abandona o esforço financeiro isolado, aprendendo a alavancar seus ganhos através do alcance de parcerias e plataformas."
     },
     "trabalho": {

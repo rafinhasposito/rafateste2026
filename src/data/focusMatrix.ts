@@ -4,7 +4,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
       "match": 75,
       "theme": "Independência, Marca Pessoal e Grana no Bolso",
       "headline": "Passar seu aniversário {em_cidade} joga a favor de assumir o comando das suas finanças, agir com mais coragem e transformar iniciativa pessoal em novas oportunidades de renda.",
-      "secret": "Na Casa 1, você entra no centro do palco do seu novo ciclo. Em {cidade}, o faturamento deixa de depender da sorte ou de terceiros e passa a responder direto à sua iniciativa — é o ano ideal para lançar algo autoral, reajustar preços sem pedir desculpas e assumir postura de dono.",
+      "secret": "Na Casa 1, você entra no centro do palco do seu novo ciclo. Em {cidade}, a renda deixa de depender da sorte ou de terceiros e passa a responder direto à sua iniciativa — é o ano ideal para lançar algo autoral, reajustar preços sem pedir desculpas e assumir postura de dono.",
       "mantra": "Eu assumo a liderança das minhas decisões financeiras e transformo minha autenticidade em renda real.",
       "blindSpot": "Agir por impulso em compras ou apostas financeiras para provar independência rápida, sem revisar a margem real antes.",
       "defenseProtocol": "Antes de fechar qualquer gasto ou investimento novo, espere 24 horas e confira o impacto no seu caixa livre.",
@@ -28,7 +28,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
           "description": "Os primeiros 4 meses pedem clareza para encerrar fontes que drenam energia e lançar sua primeira oferta solo."
         },
         {
-          "title": "Tração Comercial",
+          "title": "Movimento Comercial",
           "description": "Do 5º ao 8º mês, sua postura confiante atrai clientes mais decididos e acelera fechamentos diretos."
         },
         {
@@ -38,7 +38,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
       ],
       "ritual": {
         "step1": "No horário exato do seu Retorno Solar {em_cidade}, vista algo que te faça sentir poderoso(a) e abra sua conta principal.",
-        "step2": "Anote em um papel o novo valor-hora ou meta de faturamento que você decidiu sustentar neste ciclo.",
+        "step2": "Anote em um papel o novo valor-hora ou meta de renda que você decidiu sustentar neste ciclo.",
         "step3": "Guarde uma cédula física nova na carteira como marco de autonomia financeira para os próximos 12 meses."
       }
     },
@@ -349,7 +349,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
       "pillars": [
         {
           "title": "Caixa em Alta",
-          "description": "O ambiente {em_cidade} favorece aumentar o faturamento real e transformar talento em receita previsível."
+          "description": "O ambiente {em_cidade} favorece aumentar a renda real e transformar talento em receita previsível."
         },
         {
           "title": "Torneiras Fechadas",
@@ -370,7 +370,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
           "description": "Do 5º ao 8º mês é a janela mais fértil do ano para fechar contratos mais rentáveis e negociar aumento."
         },
         {
-          "title": "Blindagem Patrimonial",
+          "title": "Proteção do Que Você Construiu",
           "description": "No último quadrimestre, você consolida investimentos e termina o ano com folga real no bolso."
         }
       ],
@@ -713,7 +713,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
         }
       ],
       "ritual": {
-        "step1": "Compre um caderno ou abra uma nota exclusiva {em_cidade} chamada 'Ideias Que Pagam' e registre 5 formas rápidas de monetizar o que você sabe.",
+        "step1": "Compre um caderno ou abra uma nota exclusiva {em_cidade} chamada 'Ideias Que Pagam' e registre 5 formas rápidas de gerar renda com o que você sabe.",
         "step2": "Grave um áudio de 60 segundos explicando sua principal oferta com clareza total — como se estivesse em um café.",
         "step3": "Envie uma proposta comercial direta nas primeiras 48 horas após seu aniversário."
       }
@@ -1355,7 +1355,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
     "dinheiro": {
       "match": 72,
       "theme": "Lucro Autoral, Criatividade Rentável e Ousadia Calculada",
-      "headline": "Celebrar seu aniversário {em_cidade} joga a favor do seu lado criador, favorecendo caminhos para monetizar talentos autorais e projetos que você realiza com entusiasmo.",
+      "headline": "Celebrar seu aniversário {em_cidade} joga a favor do seu lado criador, favorecendo caminhos para gerar renda com talentos autorais e projetos que você realiza com entusiasmo.",
       "secret": "Na Casa 5, dinheiro nasce do entusiasmo genuíno e da assinatura exclusiva. Em {cidade}, produtos ou projetos com a sua cara vendem muito mais do que cópias genéricas do mercado — é o ano de apostar na sua originalidade com risco calculado.",
       "mantra": "Minha criatividade tem valor raro; eu transformo talento autoral e prazer em prosperidade real.",
       "blindSpot": "Torrar lucros em comemorações, luxos impulsivos ou apostas arriscadas antes de consolidar o resultado.",
@@ -1696,7 +1696,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
       "headline": "Passar a virada {em_cidade} joga a favor de transformar desorganização financeira em método: favorece cortar desperdícios, otimizar sua operação e buscar receita mais previsível.",
       "secret": "Na Casa 6, prosperidade é consequência de eficiência diária. Em {cidade}, o dinheiro cresce quando você elimina retrabalho, melhora sua margem de lucro por hora trabalhada e estrutura contratos mensais previsíveis.",
       "mantra": "Minha organização financeira gera tranquilidade, margem limpa e prosperidade contínua todos os meses.",
-      "blindSpot": "Perder horas economizando centavos enquanto adia melhorar o processo que multiplicaria seu faturamento.",
+      "blindSpot": "Perder horas economizando centavos enquanto adia melhorar o processo que multiplicaria sua renda.",
       "defenseProtocol": "Automatize contas fixas e investimentos e revise seus números por 20 minutos toda sexta-feira.",
       "pillars": [
         {
@@ -2039,7 +2039,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
       "pillars": [
         {
           "title": "Força em Dupla",
-          "description": "Unir seu talento com quem domina a área complementar acelera o faturamento."
+          "description": "Unir seu talento com quem domina a área complementar acelera a renda."
         },
         {
           "title": "Contratos B2B",
@@ -2067,7 +2067,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
       "ritual": {
         "step1": "Escreva {em_cidade} o perfil exato do parceiro ou cliente ideal com quem você quer fechar negócio este ano.",
         "step2": "Revise seus contratos atuais e atualize termos que estejam desalinhados ou vagos.",
-        "step3": "Marque uma conversa franca de parceria ganha-ganha com alguém que você respeita nos próximos 15 dias."
+        "step3": "Marque uma conversa franca de parceria justos para os dois lados com alguém que você respeita nos próximos 15 dias."
       }
     },
     "trabalho": {
@@ -2707,7 +2707,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
     "dinheiro": {
       "match": 75,
       "theme": "Renda Global, Moedas Fortes e Conhecimento Que Escala",
-      "headline": "Celebrar seu aniversário {em_cidade} joga a favor de ampliar fronteiras financeiras: cria terreno propício para explorar novos mercados, receitas digitais ou monetizar seu conhecimento.",
+      "headline": "Celebrar seu aniversário {em_cidade} joga a favor de ampliar fronteiras financeiras: cria terreno propício para explorar novos mercados, receitas digitais ou gerar renda com seu conhecimento.",
       "secret": "Na Casa 9, dinheiro cresce quando você pensa grande e cruza fronteiras. Em {cidade}, mentorias, cursos, publicações, comércio exterior, clientes internacionais ou negócios digitais sem teto geográfico podem abrir espaço para uma nova faixa de receita.",
       "mantra": "Minha visão atravessa fronteiras; meu conhecimento tem valor global e atrai prosperidade abundante.",
       "blindSpot": "Gastar com viagens e cursos caros no entusiasmo sem transformar o aprendizado em produto ou caixa real.",
@@ -2733,7 +2733,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
         },
         {
           "title": "Voos Maiores",
-          "description": "Do 5º ao 8º mês, propostas fora da sua cidade e convites de ensino aumentam o faturamento."
+          "description": "Do 5º ao 8º mês, propostas fora da sua cidade e convites de ensino aumentam a renda."
         },
         {
           "title": "Horizonte Rentável",
@@ -3079,7 +3079,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
         }
       ],
       "ritual": {
-        "step1": "No alto de um mirante ou andar elevado {em_cidade}, visualize sua meta de faturamento anual como já alcançada.",
+        "step1": "No alto de um mirante ou andar elevado {em_cidade}, visualize sua meta de renda anual como já alcançada.",
         "step2": "Revise sua proposta comercial ou plano de carreira eliminando qualquer linguagem pequena ou insegura.",
         "step3": "Separe uma reserva dedicada ao crescimento da sua marca pessoal e reputação ao longo do ano."
       }
@@ -3384,7 +3384,7 @@ export const FOCUS_MATRIX: Record<number, Record<string, any>> = {
       "match": 82,
       "theme": "Economia em Rede, Comunidades Rentáveis e Escalabilidade",
       "headline": "Passar seu aniversário {em_cidade} joga a favor de escalar ganhos por meio de grupos: cria terreno propício para comunidades, projetos digitais, parcerias e modelos coletivos.",
-      "secret": "Na Casa 11, o dinheiro deixa de ser linear (1 para 1) e vira exponencial (1 para muitos). Em {cidade}, assinaturas em grupo, lançamentos digitais, tecnologia, indicações em massa e parcerias com investidores de visão podem acelerar o crescimento do seu faturamento.",
+      "secret": "Na Casa 11, o dinheiro deixa de ser linear (1 para 1) e vira exponencial (1 para muitos). Em {cidade}, assinaturas em grupo, lançamentos digitais, tecnologia, indicações em massa e parcerias com investidores de visão podem acelerar o crescimento do sua renda.",
       "mantra": "Minha visão conecta pessoas, cria valor coletivo e gera prosperidade escalável para mim e minha rede.",
       "blindSpot": "Apostar em modinhas tecnológicas sem modelo de negócio claro ou emprestar dinheiro a amigos sem critério.",
       "defenseProtocol": "Valide demanda real com sua audiência antes de investir pesado e separe amizade de empréstimos financeiros.",

@@ -687,7 +687,7 @@ export const V2_UI_PT = {
     titleIntent: "Comece Pelo Que Você Quer Viver",
     titleHouse: "Escolha Onde Passar Seu Aniversário",
     subCity:
-      "Informe a cidade que você tem em mente — calculamos exatamente qual Casa Solar ela acende na sua virada.",
+      "Pode ser onde você já mora ou um destino de viagem — calculamos qual Casa ela ativa na sua virada.",
     subIntent: "Escolha seu foco principal para este ciclo e encontre as melhores cidades do mundo para ativá-lo.",
     subHouse:
       "Selecione a Casa Solar desejada e descubra as cidades exatas do planeta que ativam esse tema no seu mapa.",
@@ -753,7 +753,7 @@ export const V2_UI_PT = {
     descHouseFull: "Mapa Completo (12 Casas) — Casa {house} em {year}",
     descHouseSingle: "Consulta Solar — Casa {house} em {year}",
     intents12: [
-      { id: "dinheiro", label: "Dinheiro & Caixa Forte", sub: "Prosperidade, receita e valorização pessoal" },
+      { id: "dinheiro", label: "Dinheiro & Prosperidade", sub: "Ganhar mais, organizar as contas e valorizar seu trabalho" },
       { id: "carreira", label: "Carreira, Status & Topo", sub: "Autoridade, liderança e visibilidade" },
       { id: "amor", label: "Amor & Parceria Madura", sub: "Relacionamento sério, casamento ou sociedades" },
       { id: "conexoes", label: "Networking & Aliados", sub: "Novos grupos, clientes, indicações e futuro" },
@@ -895,7 +895,7 @@ export const V2_UI_PT = {
     dnaCardPhase: "Sua Fase Atual",
     signalsFullMatch: "98% de sintonia — {city} é exatamente a virada do seu novo ciclo.",
     blindSpotLabel: "Ponto Cego & Risco",
-    defenseLabel: "Protocolo de Defesa",
+    defenseLabel: "Como se proteger",
     mantraLabel: "✦ O Mantra de Ativação · Casa {code}",
     ritualTitle: "Ritual 24h em {city}.",
     ritualStep1Tag: "1º Passo · Primeiras 24h ({returnDate})",
@@ -1006,7 +1006,7 @@ export const V2_UI_PT = {
       q2Nav: "Q2 · {month}",
       q2Code: "Q2 · Meses 4–6",
       q2Summary: "Revisar o avanço real em {area} e ajustar a rotina antes da segunda metade do ano.",
-      q2FallbackTitle: "Marco 2 · Tração & Execução",
+      q2FallbackTitle: "Fase 2 · Movimento & Ação",
       q2Exec: "Movimento de {area}",
       q3Nav: "Q3 · {month}",
       q3Code: "Q3 · Meses 7–9",
@@ -1053,7 +1053,7 @@ export const V2_UI_PT = {
       sub4WithCity:
         "Quatro sinais práticos que mostram na rotina quando a energia da Casa {code} entra em movimento a partir de {city}.",
       sub4NoCity: "Quatro sinais práticos que mostram na rotina quando a energia da Casa {code} entra em movimento.",
-      eyebrow5: "05 · Blindagem Ativa",
+      eyebrow5: "05 · O Que Evitar",
       title5: "Qual Risco Pode Te Atrapalhar?",
       sub5: "Todo ciclo favorável tem seus excessos. Veja onde mora o tropeço e como se proteger.",
       trapLabel: "Armadilha · {title}",
@@ -1073,7 +1073,7 @@ export const V2_UI_PT = {
       virada: "Virada de fase"
     },
     milestone1Fallback: "Fundação & Corte",
-    milestone2Fallback: "Tração & Execução",
+    milestone2Fallback: "Movimento & Ação",
     milestone3Fallback: "Pico & Expansão",
     milestone4Fallback: "Consolidação & Colheita",
     sunTitle: "Sol em {sign}",
@@ -1145,7 +1145,7 @@ export const V2_UI_PT = {
     p7CheckpointsTitle: "Pontos de Conferência · Marque ao Revisar",
     p7CompassTitle: "Bússola · Sol em {sign} ({element})",
     p8Eyebrow: "Arquivo Profundo · Casa {code}",
-    p8Title: "Arquétipos, Confirmação & Blindagem",
+    p8Title: "Perfil do Ano, Sinais & Cuidados",
     p8TraditionTitle: "Tradição & Os 4 Arquétipos para Assumir",
     p8WallpapersHint: "Fundos 9:16 disponíveis no site",
     p8ConfirmTitle: "Como saber que está dando certo?",
@@ -1226,7 +1226,7 @@ export const V2_UI_PT = {
       },
       {
         label: "Rafael · 38 · Escorpião",
-        wish: "Escalar minha empresa e dobrar faturamento"
+        wish: "Aumentar minha renda e crescer no trabalho"
       },
       {
         label: "Lu · 45 · Peixes",
@@ -1307,7 +1307,7 @@ export const V2_UI_PT = {
         inicio: "Entrar cedo na mesa certa vale mais do que dez anos tentando sozinho.",
         escala: "Tocar tudo solo estagnou sua escala; o próximo salto vem de rede e distribuição.",
         consolidacao: "Aos {age} anos, continuar isolado no operacional desperdiça seu maior ativo: aliados no seu nível.",
-        legado: "Aos {age} anos, você lidera ecossistemas inteiros onde visão e influência multiplicam resultados."
+        legado: "Aos {age} anos, você já tem bagagem para inspirar pessoas e multiplicar o que construiu."
       },
       "12": {
         inicio: "Desacelerar o ruído externo cedo clareia qual batalha realmente merece sua vida.",
@@ -1362,7 +1362,7 @@ export const V2_UI_PT = {
     descRotaSuffix: "revela a coordenada geográfica que catalisa esta área no seu ano — e já inclui o 1º Foco desta Casa.",
     sealFocus: "Ativação exclusiva do ciclo anual",
     sealRoute: "Ancoragem geográfica solar",
-    sealSub: "Inclui coordenadas GPS, cálculo astronômico e manual de imantação de 24h.",
+    sealSub: "Inclui coordenadas exatas, cálculo astronômico e guia prático para o dia da virada.",
     singlePassLabel: "Passe Individual",
     oneTimeActivation: "ativação única",
     singleBoxFocusDesc: "Desbloqueia apenas a energia de {label} para a {houseTag}.",
