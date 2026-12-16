@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { preloadLocaleBundle } from "@/i18n/dataLoader";
 
 export type SupportedLocale = "pt" | "es" | "en" | "fr" | "it";
@@ -39,6 +39,32 @@ export function extractLocaleFromPath(pathname: string): {
   const locale = (wasEngAlias ? "en" : rawToken) as SupportedLocale;
   const rest = match[2] ? `/${match[2]}` : "/";
   return { locale, strippedPath: rest, wasEngAlias };
+}
+
+const NON_PREFIXED_ROUTE_RE = /^\/(admin|v1-arquivo|concepts|reset-password|app\/|i\/|r\/|lab-|previa-)/i;
+
+export function buildLocalizedUrl(
+  pathname: string,
+  search: string,
+  hash: string,
+  nextLocale: SupportedLocale
+): string {
+  const { strippedPath } = extractLocaleFromPath(pathname);
+  const params = new URLSearchParams(search || "");
+  params.delete("lang");
+
+  if (NON_PREFIXED_ROUTE_RE.test(strippedPath)) {
+    if (nextLocale !== "pt") params.set("lang", nextLocale);
+    const qs = params.toString();
+    return `${strippedPath}${qs ? `?${qs}` : ""}${hash || ""}`;
+  }
+
+  const targetPath =
+    nextLocale === "pt"
+      ? strippedPath
+      : `/${nextLocale}${strippedPath === "/" ? "" : strippedPath}`;
+  const qs = params.toString();
+  return `${targetPath}${qs ? `?${qs}` : ""}${hash || ""}`;
 }
 
 function parseLocaleToken(raw: string | null | undefined): SupportedLocale | null {
@@ -1226,14 +1252,14 @@ const I18nContext = createContext<I18nContextValue>({
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<SupportedLocale>(() => detectBrowserLocaleSync());
 
-  const setLocale = (next: SupportedLocale) => {
+  const setLocale = useCallback((next: SupportedLocale) => {
     setLocaleState(next);
     try {
       localStorage.setItem("ps_lang_manual", next);
     } catch {
       // ignore storage errors
     }
-  };
+  }, []);
 
   // Update <html lang="..."> and preload localized data bundle whenever locale changes
   useEffect(() => {
@@ -1299,7 +1325,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       setLocale,
       t: DICTIONARIES[locale] || DICTIONARIES.pt,
     }),
-    [locale]
+    [locale, setLocale]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

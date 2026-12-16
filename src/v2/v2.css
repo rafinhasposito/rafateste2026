@@ -279,6 +279,8 @@
 .v2-specular-btn {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  contain: paint;
   height: 54px;
   padding: 0 28px;
   border: 0;
@@ -364,6 +366,8 @@
 .v2-free-hook-btn {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  contain: paint;
   width: 100%;
   min-height: 50px;
   padding: 12px 20px;

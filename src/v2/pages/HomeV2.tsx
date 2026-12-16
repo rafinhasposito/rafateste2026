@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { extractLocaleFromPath, useI18n, type SupportedLocale } from "@/lib/i18n";
+import { buildLocalizedUrl, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { usePricing } from "@/hooks/usePricing";
@@ -307,10 +307,10 @@ export default function HomeV2() {
 
   const handleLocaleSelect = (next: SupportedLocale) => {
     setLocale(next);
-    const { locale: activePrefix, strippedPath } = extractLocaleFromPath(location.pathname);
-    if (activePrefix) {
-      const targetPath = `/${next}${strippedPath === "/" ? "" : strippedPath}`;
-      navigate(`${targetPath}${location.search}${location.hash}`, { replace: true });
+    const nextUrl = buildLocalizedUrl(location.pathname, location.search, location.hash, next);
+    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
+    if (nextUrl !== currentUrl) {
+      navigate(nextUrl, { replace: true });
     }
   };
 

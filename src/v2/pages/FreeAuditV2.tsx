@@ -127,7 +127,7 @@ function ScrambleValue({ text, delayMs = 0 }: { text: string; delayMs?: number }
   return <span>{shown}</span>;
 }
 
-export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean }) {
+export default function FreeAuditV2({ guestMode = true }: { guestMode?: boolean }) {
   const { user, profile } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { locale, ui, focusMatrix, getHouseV2 } = useLocalizedData();
@@ -152,10 +152,23 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
   const [birthCity, setBirthCity] = useState(
     () => profile?.birth_city || (!user ? sessionStorage.getItem("ps_natal_place") || "" : "")
   );
-  const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>(() =>
-    profile?.birth_lat && profile?.birth_lon ? { lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) } : undefined
-  );
+  const [birthCoords, setBirthCoords] = useState<CityCoords | undefined>(() => {
+    if (profile?.birth_lat && profile?.birth_lon) {
+      return { lat: Number(profile.birth_lat), lon: Number(profile.birth_lon) };
+    }
+    try {
+      const raw = sessionStorage.getItem("ps_free_audit_draft_birth_coords");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.lat === "number" && typeof parsed?.lon === "number") return parsed;
+      }
+    } catch { /* ignore */ }
+    return undefined;
+  });
   const [editingNatal, setEditingNatal] = useState(() => {
+    try {
+      if (sessionStorage.getItem("ps_free_audit_draft_editing_natal") === "1") return true;
+    } catch { /* ignore */ }
     const hasDate = Boolean(profile?.birth_date || (!user && sessionStorage.getItem("ps_natal_date")));
     const hasCity = Boolean(profile?.birth_city || (!user && sessionStorage.getItem("ps_natal_place")));
     return !(hasDate && hasCity);
@@ -175,9 +188,47 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
       vid.play().catch(() => {});
     });
   };
-  const [pastCity, setPastCity] = useState("");
-  const [pastCoords, setPastCoords] = useState<CityCoords | undefined>();
-  const [sameCity, setSameCity] = useState(false);
+  const [pastCity, setPastCity] = useState(() => {
+    try { return sessionStorage.getItem("ps_free_audit_draft_past_city") || ""; } catch { return ""; }
+  });
+  const [pastCoords, setPastCoords] = useState<CityCoords | undefined>(() => {
+    try {
+      const raw = sessionStorage.getItem("ps_free_audit_draft_past_coords");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.lat === "number" && typeof parsed?.lon === "number") return parsed;
+      }
+    } catch { /* ignore */ }
+    return undefined;
+  });
+  const [sameCity, setSameCity] = useState(() => {
+    try { return sessionStorage.getItem("ps_free_audit_draft_same_city") === "1"; } catch { return false; }
+  });
+
+  // Preserva campos preenchidos ao alternar idioma (/consulta-gratis <-> /en/consulta-gratis)
+  useEffect(() => {
+    try {
+      if (!user) {
+        if (name) sessionStorage.setItem("ps_natal_name", name);
+        else sessionStorage.removeItem("ps_natal_name");
+        if (birthDate) sessionStorage.setItem("ps_natal_date", birthDate);
+        else sessionStorage.removeItem("ps_natal_date");
+        if (birthTime) sessionStorage.setItem("ps_natal_time", birthTime);
+        else sessionStorage.removeItem("ps_natal_time");
+        sessionStorage.setItem("ps_natal_unknown_time", noTime ? "1" : "0");
+        if (birthCity) sessionStorage.setItem("ps_natal_place", birthCity);
+        else sessionStorage.removeItem("ps_natal_place");
+      }
+      if (birthCoords) sessionStorage.setItem("ps_free_audit_draft_birth_coords", JSON.stringify(birthCoords));
+      else sessionStorage.removeItem("ps_free_audit_draft_birth_coords");
+      if (pastCity) sessionStorage.setItem("ps_free_audit_draft_past_city", pastCity);
+      else sessionStorage.removeItem("ps_free_audit_draft_past_city");
+      if (pastCoords) sessionStorage.setItem("ps_free_audit_draft_past_coords", JSON.stringify(pastCoords));
+      else sessionStorage.removeItem("ps_free_audit_draft_past_coords");
+      sessionStorage.setItem("ps_free_audit_draft_same_city", sameCity ? "1" : "0");
+      sessionStorage.setItem("ps_free_audit_draft_editing_natal", editingNatal ? "1" : "0");
+    } catch { /* ignore */ }
+  }, [user, name, birthDate, birthTime, noTime, birthCity, birthCoords, pastCity, pastCoords, sameCity, editingNatal]);
 
   const [loading, setLoading] = useState(false);
   const [checkingAccountLock, setCheckingAccountLock] = useState(false);
@@ -1929,24 +1980,22 @@ export default function FreeAuditV2({ guestMode = false }: { guestMode?: boolean
                       </button>
                     )}
 
-                    {user && (
-                      <button
-                        type="button"
-                        disabled={savingFree || Boolean(result.savedId)}
-                        onClick={handleSaveFreeResult}
-                        style={{
-                          background: "none",
-                          border: "none",
-                          padding: "6px 4px",
-                          fontSize: 13,
-                          fontWeight: 700,
-                          color: result.savedId ? "#0A4B37" : activeHouse.env,
-                          cursor: result.savedId ? "default" : "pointer"
-                        }}
-                      >
-                        {result.savedId ? fa.savedInHistory : savingFree ? ui.common.saving : fa.saveInHistory}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      disabled={savingFree || Boolean(result.savedId)}
+                      onClick={handleSaveFreeResult}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        padding: "6px 4px",
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: result.savedId ? "#0A4B37" : activeHouse.env,
+                        cursor: result.savedId ? "default" : "pointer"
+                      }}
+                    >
+                      {result.savedId ? fa.savedInHistory : savingFree ? ui.common.saving : fa.saveInHistory}
+                    </button>
                   </div>
                 </div>
               </div>

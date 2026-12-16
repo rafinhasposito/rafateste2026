@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType, useParams, useSearchParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -118,8 +118,14 @@ const AffiliateRefTracker = () => {
 const ScrollManager = () => {
   const { pathname, hash } = useLocation();
   const navType = useNavigationType();
+  const prevLogicalPathRef = useRef<string | null>(null);
   useEffect(() => {
+    const logicalPath = extractLocaleFromPath(pathname).strippedPath;
+    const prevLogicalPath = prevLogicalPathRef.current;
+    prevLogicalPathRef.current = logicalPath;
     if (navType === "POP" || hash) return;
+    // Switching only the locale prefix (/consulta-gratis -> /en/consulta-gratis) keeps scroll position
+    if (prevLogicalPath !== null && prevLogicalPath === logicalPath) return;
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     // Second pass after lazy chunk/Suspense paints, so late layout never leaves us mid-page.
     const t = window.setTimeout(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }), 120);
@@ -129,14 +135,11 @@ const ScrollManager = () => {
 };
 
 const LocalePrefixRouter = ({ prefixLocale }: { prefixLocale: SupportedLocale }) => {
-  const { locale, setLocale } = useI18n();
-  const location = useLocation();
+  const { setLocale } = useI18n();
 
   useEffect(() => {
-    if (locale !== prefixLocale) {
-      setLocale(prefixLocale);
-    }
-  }, [prefixLocale, location.pathname, setLocale, locale]);
+    setLocale(prefixLocale);
+  }, [prefixLocale, setLocale]);
 
   return (
     <Routes>
@@ -224,9 +227,9 @@ function renderConsumerRoutes() {
       <Route path="/casa" element={<Navigate to="/#colecao" replace />} />
       <Route path="/casa/:houseId" element={<HouseSingularRedirect />} />
       <Route path="/casas/:houseId" element={<Suspense fallback={v2Fallback}><HouseV2 /></Suspense>} />
-      <Route path="/consulta-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
+      <Route path="/consulta-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />
       <Route path="/teste-gratis" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />
-      <Route path="/meu-passado" element={<Suspense fallback={v2Fallback}><FreeAuditV2 /></Suspense>} />
+      <Route path="/meu-passado" element={<Suspense fallback={v2Fallback}><FreeAuditV2 guestMode /></Suspense>} />
       <Route path="/consultar" element={<Suspense fallback={v2Fallback}><ConsultV2 /></Suspense>} />
       <Route path="/consultar/casa" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />
       <Route path="/consultar/casa/:houseId" element={<Suspense fallback={v2Fallback}><ConsultV2 initialRouteMode="house" /></Suspense>} />

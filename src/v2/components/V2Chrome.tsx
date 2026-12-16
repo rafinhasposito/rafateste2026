@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LOCALE_OPTIONS, extractLocaleFromPath, useI18n, type SupportedLocale } from "@/lib/i18n";
+import { LOCALE_OPTIONS, buildLocalizedUrl, useI18n, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { useV2Ui } from "../i18n/useV2Ui";
 import { SolarCoin, formatCredits } from "./SolarCoin";
@@ -23,10 +23,10 @@ export function V2TopNav({ activeTab, backTo, forceMobile = false }: V2ChromePro
 
   const handleLocaleSwitch = (next: SupportedLocale) => {
     setLocale(next);
-    const { locale: activePrefix, strippedPath } = extractLocaleFromPath(location.pathname);
-    if (activePrefix) {
-      const targetPath = `/${next}${strippedPath === "/" ? "" : strippedPath}`;
-      navigate(`${targetPath}${location.search}${location.hash}`, { replace: true });
+    const nextUrl = buildLocalizedUrl(location.pathname, location.search, location.hash, next);
+    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
+    if (nextUrl !== currentUrl) {
+      navigate(nextUrl, { replace: true });
     }
   };
   const { user, profile } = useAuth();
@@ -207,10 +207,10 @@ export function V2MenuSheet({ open, onClose }: { open: boolean; onClose: () => v
 
   const handleSheetLocale = (next: SupportedLocale) => {
     setLocale(next);
-    const { locale: activePrefix, strippedPath } = extractLocaleFromPath(location.pathname);
-    if (activePrefix) {
-      const targetPath = `/${next}${strippedPath === "/" ? "" : strippedPath}`;
-      navigate(`${targetPath}${location.search}${location.hash}`, { replace: true });
+    const nextUrl = buildLocalizedUrl(location.pathname, location.search, location.hash, next);
+    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
+    if (nextUrl !== currentUrl) {
+      navigate(nextUrl, { replace: true });
     }
   };
 
