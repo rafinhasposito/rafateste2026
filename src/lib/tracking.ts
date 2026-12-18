@@ -27,6 +27,67 @@ declare global {
 let initialized = false;
 const firedPurchases = new Set<string>();
 
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  return m ? decodeURIComponent(m[1]) : undefined;
+}
+
+function getMetaFbc(): string | undefined {
+  const fromCookie = readCookie("_fbc");
+  if (fromCookie) return fromCookie;
+  if (typeof window === "undefined") return undefined;
+  try {
+    const fbclid = new URLSearchParams(window.location.search).get("fbclid");
+    if (fbclid) return `fb.1.${Date.now()}.${fbclid}`;
+  } catch { /* ignore */ }
+  return undefined;
+}
+
+function makeEventId(prefix: string): string {
+  const rnd = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID().slice(0, 12)
+    : Math.random().toString(36).slice(2, 12);
+  return `ps_${prefix}_${Date.now()}_${rnd}`;
+}
+
+function sendMetaCapiEvent(params: {
+  eventName: string;
+  eventId: string;
+  customData?: Record<string, any>;
+  email?: string;
+  externalId?: string;
+}): void {
+  if (typeof window === "undefined") return;
+  const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
+  const anonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim();
+  if (!supabaseUrl) return;
+  try {
+    const fbp = readCookie("_fbp");
+    const fbc = getMetaFbc();
+    fetch(`${supabaseUrl.replace(/\/+$/, "")}/functions/v1/meta-capi`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        ...(anonKey ? { apikey: anonKey } : {}),
+      },
+      body: JSON.stringify({
+        event_name: params.eventName,
+        event_id: params.eventId,
+        event_source_url: window.location.href,
+        custom_data: params.customData,
+        user_data: {
+          ...(fbp ? { fbp } : {}),
+          ...(fbc ? { fbc } : {}),
+          ...(params.email ? { email: params.email } : {}),
+          ...(params.externalId ? { external_id: params.externalId } : {}),
+        },
+      }),
+    }).catch(() => { /* silent non-blocking CAPI */ });
+  } catch { /* ignore */ }
+}
+
 export function getConfiguredPixels(): {
   metaId: string;
   tiktokId: string;
@@ -113,8 +174,10 @@ export function trackPageView(pagePath?: string): void {
   initTracking();
   const path =
     pagePath || (typeof window !== "undefined" ? window.location.pathname + window.location.search : "/");
+  const eventId = makeEventId("pv");
   try {
-    window.fbq?.("track", "PageView");
+    window.fbq?.("track", "PageView", {}, { eventID: eventId });
+    sendMetaCapiEvent({ eventName: "PageView", eventId });
     window.ttq?.page?.();
     window.gtag?.("event", "page_view", { page_path: path });
   } catch { /* ignore */ }
@@ -128,13 +191,16 @@ export function trackViewContent(params: {
 }): void {
   initTracking();
   const currency = params.currency || "BRL";
+  const eventId = makeEventId("vc");
+  const payload = {
+    content_name: params.contentName,
+    content_category: params.contentCategory || "protocolo_solar",
+    value: params.value,
+    currency,
+  };
   try {
-    window.fbq?.("track", "ViewContent", {
-      content_name: params.contentName,
-      content_category: params.contentCategory || "protocolo_solar",
-      value: params.value,
-      currency,
-    });
+    window.fbq?.("track", "ViewContent", payload, { eventID: eventId });
+    sendMetaCapiEvent({ eventName: "ViewContent", eventId, customData: payload });
     window.ttq?.track?.("ViewContent", {
       content_name: params.contentName,
       content_type: "product",
@@ -152,12 +218,15 @@ export function trackViewContent(params: {
 
 export function trackLead(params: { houseId?: number; city?: string; source?: string }): void {
   initTracking();
+  const eventId = makeEventId("lead");
+  const payload = {
+    content_name: params.source || "free_past_audit",
+    content_category: params.houseId ? `house_${params.houseId}` : "solar_audit",
+    city: params.city,
+  };
   try {
-    window.fbq?.("track", "Lead", {
-      content_name: params.source || "free_past_audit",
-      content_category: params.houseId ? `house_${params.houseId}` : "solar_audit",
-      city: params.city,
-    });
+    window.fbq?.("track", "Lead", payload, { eventID: eventId });
+    sendMetaCapiEvent({ eventName: "Lead", eventId, customData: payload });
     window.ttq?.track?.("SubmitForm", {
       content_name: params.source || "free_past_audit",
       content_category: params.houseId ? `house_${params.houseId}` : "solar_audit",
@@ -178,13 +247,16 @@ export function trackInitiateCheckout(params: {
 }): void {
   initTracking();
   const currency = params.currency || "BRL";
+  const eventId = makeEventId("ic");
+  const payload = {
+    content_name: params.tier,
+    value: params.value,
+    currency,
+    payment_method: params.method || "pix",
+  };
   try {
-    window.fbq?.("track", "InitiateCheckout", {
-      content_name: params.tier,
-      value: params.value,
-      currency,
-      payment_method: params.method || "pix",
-    });
+    window.fbq?.("track", "InitiateCheckout", payload, { eventID: eventId });
+    sendMetaCapiEvent({ eventName: "InitiateCheckout", eventId, customData: payload });
     window.ttq?.track?.("InitiateCheckout", {
       content_name: params.tier,
       value: params.value,
@@ -211,15 +283,18 @@ export function trackPurchase(params: {
   if (firedPurchases.has(dedupeKey)) return;
   firedPurchases.add(dedupeKey);
   const currency = params.currency || "BRL";
+  const eventId = params.orderId ? `ps_purchase_${params.orderId}` : makeEventId("purchase");
+  const payload = {
+    content_name: params.tier,
+    value: params.value,
+    currency,
+    order_id: params.orderId,
+    payment_method: params.method || "pix",
+  };
 
   try {
-    window.fbq?.("track", "Purchase", {
-      content_name: params.tier,
-      value: params.value,
-      currency,
-      order_id: params.orderId,
-      payment_method: params.method || "pix",
-    });
+    window.fbq?.("track", "Purchase", payload, { eventID: eventId });
+    sendMetaCapiEvent({ eventName: "Purchase", eventId, customData: payload });
     window.ttq?.track?.("CompletePayment", {
       content_name: params.tier,
       value: params.value,

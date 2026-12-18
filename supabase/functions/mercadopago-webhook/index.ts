@@ -1,6 +1,68 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 
+async function sha256Hex(value: string): Promise<string> {
+  const data = new TextEncoder().encode(value.trim().toLowerCase());
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sendMetaCapiPurchase(params: {
+  orderId: string;
+  amount: number;
+  email?: string | null;
+  userId?: string | null;
+  paymentMethod?: string | null;
+}) {
+  const accessToken = (Deno.env.get("META_CAPI_TOKEN") || "").trim();
+  const pixelId = (Deno.env.get("META_PIXEL_ID") || "1148688351131828").trim();
+  if (!accessToken || !pixelId) return;
+
+  try {
+    const userData: Record<string, unknown> = {};
+    if (params.email && params.email.includes("@")) {
+      userData.em = [await sha256Hex(params.email)];
+    }
+    if (params.userId) {
+      userData.external_id = [await sha256Hex(params.userId)];
+    }
+
+    const tierName = params.amount <= 25 ? "single_house" : params.amount <= 60 ? "three_cities" : "full_12_houses";
+    const eventId = `ps_purchase_${params.orderId}`;
+
+    const res = await fetch(
+      `https://graph.facebook.com/v22.0/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(accessToken)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          data: [
+            {
+              event_name: "Purchase",
+              event_time: Math.floor(Date.now() / 1000),
+              event_id: eventId,
+              action_source: "website",
+              event_source_url: "https://protocolosolar.com.br/creditos/",
+              user_data: userData,
+              custom_data: {
+                currency: "BRL",
+                value: Number(params.amount),
+                content_name: tierName,
+                order_id: params.orderId,
+                payment_method: params.paymentMethod || "pix",
+              },
+            },
+          ],
+        }),
+      }
+    );
+    const json = await res.json().catch(() => ({}));
+    console.log(`[mp-webhook] Meta CAPI Purchase sent (event_id=${eventId}, received=${json?.events_received ?? 0})`);
+  } catch (err) {
+    console.warn("[mp-webhook] Meta CAPI Purchase warning:", err);
+  }
+}
+
 serve(async (req) => {
   // Respond OK to preflight checks
   if (req.method === 'OPTIONS') {
@@ -87,7 +149,7 @@ serve(async (req) => {
 
     const { data: orderRow, error: orderFetchError } = await supabaseAdmin
       .from('credit_orders')
-      .select('id, amount')
+      .select('id, user_id, amount')
       .eq('id', orderId)
       .single();
 
@@ -113,6 +175,18 @@ serve(async (req) => {
 
     if (processed) {
       console.log(`[mp-webhook] Successfully processed order ${orderId} and added credits to user profile`);
+      let buyerEmail: string | null = paymentData?.payer?.email || null;
+      if (!buyerEmail && orderRow.user_id) {
+        const { data: uData } = await supabaseAdmin.auth.admin.getUserById(orderRow.user_id).catch(() => ({ data: null }));
+        buyerEmail = uData?.user?.email || null;
+      }
+      await sendMetaCapiPurchase({
+        orderId,
+        amount: Number(orderRow.amount),
+        email: buyerEmail,
+        userId: orderRow.user_id || null,
+        paymentMethod: paymentData?.payment_type_id === "bank_transfer" ? "pix" : (paymentData?.payment_type_id || "pix"),
+      });
     } else {
       console.log(`[mp-webhook] Order ${orderId} was already processed. Idempotent ignore.`);
     }
